@@ -1,0 +1,42 @@
+"""
+URL configuration for dbfightfire project.
+
+The `urlpatterns` list routes URLs to views. For more information please see:
+    https://docs.djangoproject.com/en/5.1/topics/http/urls/
+Examples:
+Function views
+    1. Add an import:  from my_app import views
+    2. Add a URL to urlpatterns:  path('', views.home, name='home')
+Class-based views
+    1. Add an import:  from other_app.views import Home
+    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
+Including another URLconf
+    1. Import the include() function: from django.urls import include, path
+    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+"""
+from django.contrib import admin
+from django.urls import path, include
+from django.shortcuts import redirect
+
+# from dbfightfire.admin_panel.views.logs import logs_view
+from dbfightfire.admin_panel.views.docs_old import docs_view
+from dbfightfire.admin_panel.views.documentation import documentation_view
+from dbfightfire.views.ToEWS.edit_field import ApiView
+
+# def docs_old_redirect_view(request):
+#     return redirect('docs_old', filename='manual')
+def docs_redirect_view(request):
+    return redirect('documentation', slug='manual')
+urlpatterns = [
+    # path('admin/docs_old/', docs_old_redirect_view),
+    # path('admin/docs_old/<str:filename>/', docs_view, name='docs_old'),
+    path('docs/', docs_redirect_view),
+    path('admin/docs/<str:slug>/', documentation_view, name='documentation'),
+    # path('admin/logs/', logs_view, name='logs'),
+    path('admin/', admin.site.urls),
+    path('api/edit/', ApiView.as_view(), name='api_catch_request'),
+    path('markdownx/', include('markdownx.urls')),
+    # path('api/edit/', api_catch_request, name='api_catch_request'),
+    # path('api/edit/', edit_field, name='api_edit_field'),
+]
+

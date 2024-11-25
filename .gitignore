@@ -1,0 +1,9 @@
+.venv/
+.idea/
+*.pyc
+static/
+.env
+my/
+logs/
+keys/
+db.sqlite3

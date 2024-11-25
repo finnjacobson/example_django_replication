@@ -1,0 +1,40 @@
+from django.contrib import admin
+from dbfightfire.models import GHL_Custom_Fields
+from django.utils import formats
+
+@admin.register(GHL_Custom_Fields)
+class GHLCustomFieldsAdmin(admin.ModelAdmin):
+    search_fields = ('ghl_name', 'aws_property_name')
+    list_display = (
+        'ghl_name',
+        'ghl_dataType',
+        'aws_property_name',
+        'updated_at',
+    )
+    ordering = ('ghl_name',)
+
+    fields = [
+        'ghl_id',
+        'ghl_name',
+        'ghl_fieldKey',
+        'ghl_placeholder',
+        'ghl_dataType',
+        'ghl_position',
+        'aws_property_name',
+        ('created_at', 'updated_at')
+    ]
+    readonly_fields = (
+        'ghl_id',
+        'ghl_name',
+        'ghl_fieldKey',
+        'ghl_placeholder',
+        'ghl_dataType',
+        'ghl_position',
+        'created_at',
+        'updated_at',
+    )
+
+    def formatted_updated_at(self, obj):
+        return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
+
+    formatted_updated_at.short_description = 'Updated At'

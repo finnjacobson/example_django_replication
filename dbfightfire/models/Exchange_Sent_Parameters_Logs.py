@@ -1,0 +1,26 @@
+from django.db import models
+
+class Exchange_Sent_Parameters_Logs(models.Model):
+    class StatusCode(models.IntegerChoices):
+        OK = 0, 'OK'
+        FIELD_WAS_NOT_UPDATED = 1, 'FIELD NOT UPDATED'
+        USER_NOT_FOUND = 9, 'USER NOT FOUND'
+        CRITICAL = 50, 'CRITICAL'
+
+    email = models.CharField(max_length=100)
+    body = models.TextField()
+    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.OK)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Logs: Exchange Sent Parameters'  # Единственное число
+        verbose_name_plural = 'Logs: Exchange Sent Parameters'  # Множественное число
+
+    def updated_at_readable(self):
+        return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
+
+    updated_at_readable.short_description = 'Updated'
+
+    def __str__(self):
+        return self.email
