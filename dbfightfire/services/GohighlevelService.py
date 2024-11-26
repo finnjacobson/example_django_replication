@@ -38,8 +38,15 @@ class GohighlevelService:
 
             new_data = {}
             for name, value in changed_properties.items():
-                custom_field = ghl_custom_fields.get(aws_property_name=name)
-                new_data[custom_field['ghl_id']] = value
+                try:
+                    custom_field = ghl_custom_fields.get(aws_property_name=name)
+                    new_data[custom_field['ghl_id']] = value
+                except GHL_Custom_Fields.DoesNotExist:
+                    print(f"Custom field for {name} does not exist.")
+                    continue
+                except GHL_Custom_Fields.MultipleObjectsReturned:
+                    print(f"Multiple custom fields found for {name}.")
+                    continue
 
             # Send data and receive a response to verify and generate logs
             res = gohighlevel_api_service.update_custom_fields(contact_id, new_data)

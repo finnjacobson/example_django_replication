@@ -47,8 +47,36 @@ class GohighlevelAPIService:
         return response.json()
 
     def update_custom_fields(self, user_id, new_data):
+        """
+        Updates the custom fields in GoHighLevel for the specified user.
+
+        Parameters:
+        user_id (str): The user's ID in GoHighLevel.
+        new_data (dict): A dictionary of new values for updating custom fields, where the key is the field ID, and the value is the new value for that field.
+
+        Returns:
+        dict: The response structure containing the update results. The structure includes the following keys:
+            - 'success' (bool): Whether the operation was successful (True or False).
+            - 'description' (dict): The expected and actual values for each updated field. The keys are field IDs.
+            - 'error' (dict): Errors, if any, that occurred during the update. The keys are field IDs with errors and the error descriptions.
+
+        Example of the returned object:
+        {
+            'success': True,
+            'description': {
+                'field_id_1': {'Expected': 'new_value_1', 'Got': 'new_value_1'},
+                'field_id_2': {'Expected': 'new_value_2', 'Got': 'error'}
+            },
+            'error': {
+                'field_id_2': {'Expected': 'new_value_2', 'Got': 'error'}
+            }
+        }
+        """
+        res = {'success': True, 'description': {}, 'error': {}}
         if not new_data or len(new_data) == 0:
-            return False
+            res['success'] = False
+            res['error'] = 'Custom field'
+            return res
 
         data = {
             "customField": new_data
@@ -56,7 +84,6 @@ class GohighlevelAPIService:
 
         response = requests.put(f'{ghl_url}contacts/{user_id}', json=data, headers=self.get_headers())
 
-        res = {'success': True, 'description': {}, 'error': {}}
         if response.status_code == 200:
             updated_contact_response = response.json()
             updated_custom_fields = {field['id']: field['value'] for field in
