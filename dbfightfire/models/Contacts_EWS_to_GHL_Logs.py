@@ -13,8 +13,8 @@ class Contacts_EWS_to_GHL_Logs(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Logs: Contact EWS to GHL'
-        verbose_name_plural = 'Logs: Contacts EWS to GHL'
+        verbose_name = 'GHL: _logs'
+        verbose_name_plural = 'GHL: _logs'
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")

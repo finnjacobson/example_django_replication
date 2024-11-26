@@ -18,8 +18,8 @@ class Contacts_EWS(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Contact EWS'
-        verbose_name_plural = 'Contacts EWS'
+        verbose_name = 'EWS: Contact'
+        verbose_name_plural = 'EWS: Contacts'
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")

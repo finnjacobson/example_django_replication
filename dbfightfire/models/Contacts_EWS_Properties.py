@@ -30,8 +30,8 @@ class Contacts_EWS_Properties(models.Model):
         # return self.to_json()
 
     class Meta:
-        verbose_name = 'Contact EWS Property'  # Единственное число
-        verbose_name_plural = 'Contacts EWS Properties'  # Множественное число
+        verbose_name = 'EWS: Property'
+        verbose_name_plural = 'EWS: Properties'
     '''
     def __str__(self):
         # return json.dumps(self.properties, ensure_ascii=False)

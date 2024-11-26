@@ -14,8 +14,8 @@ class Exchange_Sent_Parameters_Logs(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = 'Logs: Exchange Sent Parameters'  # Единственное число
-        verbose_name_plural = 'Logs: Exchange Sent Parameters'  # Множественное число
+        verbose_name = 'EWS: _logs'
+        verbose_name_plural = 'EWS: _logs'
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")

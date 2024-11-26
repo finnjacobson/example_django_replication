@@ -13,8 +13,8 @@ class GHL_Custom_Fields(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'GHL: Custom Field'
-        verbose_name_plural = 'GHL: All Custom Fields'
+        verbose_name = 'GHL: Custom field'
+        verbose_name_plural = 'GHL: Custom fields'
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
