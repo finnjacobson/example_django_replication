@@ -15,6 +15,8 @@ class ContactsEWSAdmin(admin.ModelAdmin):
     )
     ordering = ('-last_modified_time',)
 
+    list_editable = ('status_code',)
+
     fields = [
         # 'email',
         'contact_id',
