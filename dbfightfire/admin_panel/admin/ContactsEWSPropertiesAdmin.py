@@ -14,6 +14,8 @@ class ContactsEWSPropertiesAdmin(admin.ModelAdmin):
     )
     ordering = ('property_name',)
 
+    list_editable = ('visibility',)
+
     fields = [
         'property_name',
         'property_type',

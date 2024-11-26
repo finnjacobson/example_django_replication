@@ -13,6 +13,8 @@ class GHLCustomFieldsAdmin(admin.ModelAdmin):
     )
     ordering = ('ghl_name',)
 
+    list_editable = ('aws_property_name',)
+
     fields = [
         'ghl_id',
         'ghl_name',
