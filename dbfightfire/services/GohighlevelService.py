@@ -1,4 +1,5 @@
 from dbfightfire.models import GHL_Custom_Fields, Contacts_EWS, Contacts_EWS_to_GHL_Logs
+from dbfightfire.services.ContactsService import ContactsService
 from dbfightfire.services.GohighlevelAPIService import GohighlevelAPIService
 
 class GohighlevelService:
@@ -24,6 +25,7 @@ class GohighlevelService:
 
     # select fields with the status “in progress” and send them to GohighlevelAPI.
     def get_in_progress_fields_from_contacts_ews_and_update_gohighlevel_db(self):
+        contacts_service = ContactsService()
         contacts_in_progress = Contacts_EWS.objects.filter(status_code=Contacts_EWS.StatusCode.IN_PROGRESS)
         # data = data.values('email', 'changed_properties')
 
@@ -40,6 +42,7 @@ class GohighlevelService:
             for name, value in changed_properties.items():
                 try:
                     custom_field = ghl_custom_fields.get(aws_property_name=name)
+                    value = contacts_service.sanitize_value(value)
                     new_data[custom_field['ghl_id']] = value
                 except GHL_Custom_Fields.DoesNotExist:
                     print(f"Custom field for {name} does not exist.")

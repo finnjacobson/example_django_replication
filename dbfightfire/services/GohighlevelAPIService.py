@@ -1,6 +1,8 @@
 import requests, json
 from decouple import config
 
+from dbfightfire.services.ContactsService import ContactsService
+
 ghl_url = config('GHL_URL', default=None)
 api_key = config('GHL_API_KEY', default=None)
 
@@ -72,6 +74,7 @@ class GohighlevelAPIService:
             }
         }
         """
+        contacts_service = ContactsService()
         res = {'success': True, 'description': {}, 'error': {}}
         if not new_data or len(new_data) == 0:
             res['success'] = False
@@ -89,13 +92,15 @@ class GohighlevelAPIService:
             updated_custom_fields = {field['id']: field['value'] for field in
                                      updated_contact_response['contact']['customField']}
 
+
             for field_id, field_value in new_data.items():
-                # if updated_custom_fields.get(field_id) == field_value:
-                if str(updated_custom_fields.get(field_id) or '') == str(field_value or ''):
-                    res['description'][field_id] = {'Expected': field_value, 'Got': updated_custom_fields.get(field_id)}
+                updated_custom_fields_sanitized = contacts_service.sanitize_value(updated_custom_fields.get(field_id))
+                field_value_sanitized = contacts_service.sanitize_value(field_value)
+                if updated_custom_fields_sanitized == field_value_sanitized:
+                    res['description'][field_id] = {'Expected': field_value_sanitized, 'Got': updated_custom_fields_sanitized}
                 else:
                     res['success'] = False
-                    res['error'][field_id] = {'Expected': field_value, 'Got': updated_custom_fields.get(field_id)}
+                    res['error'][field_id] = {'Expected': field_value_sanitized, 'Got': updated_custom_fields_sanitized}
 
             return res
         else:

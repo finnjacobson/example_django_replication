@@ -8,4 +8,9 @@ class ContactsService:
 
     @staticmethod
     def get_contact_folder(value):
-            return False
+        return False
+
+    @staticmethod
+    def sanitize_value(value):
+        value = str(value) if value is not None else ''
+        return None if value == '' else value
