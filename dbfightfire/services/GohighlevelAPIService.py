@@ -90,7 +90,8 @@ class GohighlevelAPIService:
                                      updated_contact_response['contact']['customField']}
 
             for field_id, field_value in new_data.items():
-                if updated_custom_fields.get(field_id) == field_value:
+                # if updated_custom_fields.get(field_id) == field_value:
+                if str(updated_custom_fields.get(field_id) or '') == str(field_value or ''):
                     res['description'][field_id] = {'Expected': field_value, 'Got': updated_custom_fields.get(field_id)}
                 else:
                     res['success'] = False
