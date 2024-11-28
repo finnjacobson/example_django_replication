@@ -1,9 +1,33 @@
 from django.contrib import admin
-from dbfightfire.models import Contacts_EWS
+from dbfightfire.models import Contacts_EWS, Contacts_EWS_to_GHL_Logs
 from django.utils import formats
+
+class ContactsEWStoGHLLogsInline(admin.TabularInline):  #admin.StackedInline
+    model = Contacts_EWS_to_GHL_Logs
+    fields = (
+        'changed_properties',
+        'body',
+        'status_code',
+        'updated_at',
+    )
+    readonly_fields = (
+        'changed_properties',
+        'body',
+        'status_code',
+        'updated_at',
+    )
+    extra = 0
+    can_delete = False
+    ordering = ['-updated_at']
 
 @admin.register(Contacts_EWS)
 class ContactsEWSAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    inlines = [ContactsEWStoGHLLogsInline]
+
+    list_per_page = 100
     search_fields = ('email', 'last_modified_name')
     list_display = (
         'email',

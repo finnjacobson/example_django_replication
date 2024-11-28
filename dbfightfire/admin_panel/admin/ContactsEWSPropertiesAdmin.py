@@ -4,6 +4,7 @@ from django.utils import formats
 
 @admin.register(Contacts_EWS_Properties)
 class ContactsEWSPropertiesAdmin(admin.ModelAdmin):
+    list_per_page = 100
     search_fields = ('property_name',)
     list_display = (
         'property_name',

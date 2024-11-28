@@ -4,6 +4,9 @@ from django.utils import formats
 
 @admin.register(Exchange_Sent_Parameters_Logs)
 class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
     search_fields = ('id', 'email')
     list_display = (
         'id',

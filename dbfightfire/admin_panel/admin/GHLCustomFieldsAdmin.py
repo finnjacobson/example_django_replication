@@ -4,6 +4,7 @@ from django.utils import formats
 
 @admin.register(GHL_Custom_Fields)
 class GHLCustomFieldsAdmin(admin.ModelAdmin):
+    list_per_page = 500
     search_fields = ('ghl_name', 'aws_property_name')
     list_display = (
         'ghl_name',

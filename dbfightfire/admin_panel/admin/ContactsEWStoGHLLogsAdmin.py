@@ -4,6 +4,9 @@ from django.utils import formats
 
 @admin.register(Contacts_EWS_to_GHL_Logs)
 class ContactsEWStoGHLLogsAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
     verbose_name = 'Custom Model Name'
     verbose_name_plural = 'Custom Models Name'
 
