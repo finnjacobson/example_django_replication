@@ -15,7 +15,6 @@ class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
         'status_code',
         'updated_at'
     )
-    list_filter = ()
     ordering = ('-id',)
 
     fields = [
