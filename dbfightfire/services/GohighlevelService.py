@@ -89,6 +89,6 @@ class GohighlevelService:
                     errors={'error': error}
                 )
         if error:
-            return False, {}
+            return False, {}, {}
 
         return True, main_fields, custom_fields
