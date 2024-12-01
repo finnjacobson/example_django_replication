@@ -76,19 +76,17 @@ def handle_requested_data(data):
 
 def edit_field(property_name_to_set, property_type_to_set, field_value_to_set, contact_email) -> None:
     errors_to_log_dict = {}
-    field_name = property_name_to_set
 
     try:
-
         # Define the custom field using the DASL and named properties
-        if not hasattr(Contact, field_name):
+        if not hasattr(Contact, property_name_to_set):
             class TestDate(ExtendedProperty):
                 property_set_id = property_set_id_conf
                 property_name = property_name_to_set
                 property_type = property_type_to_set
 
             # Register the extended property with the Contact item
-            Contact.register(field_name, TestDate)
+            Contact.register(property_name_to_set, TestDate)
 
 
 
@@ -116,19 +114,19 @@ def edit_field(property_name_to_set, property_type_to_set, field_value_to_set, c
             return
 
 
-        old_value_from_ews = getattr(contact_item, field_name, None)
+        old_value_from_ews = getattr(contact_item, property_name_to_set, None)
 
-        setattr(contact_item, field_name, field_value_to_set)
-        contact_item.save(update_fields=[field_name])
+        setattr(contact_item, property_name_to_set, field_value_to_set)
+        contact_item.save(update_fields=[property_name_to_set])
 
         errors_to_log_dict.update({
-            field_name: {
+            property_name_to_set: {
                 'from': old_value_from_ews.strftime('%m-%d-%Y %H:%M:%S') if isinstance(old_value_from_ews, EWSDateTime) else old_value_from_ews,
                 'to': field_value_to_set.strftime('%m-%d-%Y %H:%M:%S') if isinstance(field_value_to_set, EWSDateTime) else field_value_to_set,
             }
         })
 
-        contact_deregister_properties([field_name])
+        contact_deregister_properties([property_name_to_set])
         add_to_logs_db(contact_email, errors_to_log_dict, Exchange_Sent_Parameters_Logs.StatusCode.OK)
 
 
@@ -141,7 +139,7 @@ def edit_field(property_name_to_set, property_type_to_set, field_value_to_set, c
         add_to_logs_db(contact_email, errors_to_log_dict, Exchange_Sent_Parameters_Logs.StatusCode.CRITICAL)
 
     finally:
-        contact_deregister_properties([field_name])
+        contact_deregister_properties([property_name_to_set])
 
 def contact_deregister_properties(property_name_arr):
     for property_name in property_name_arr:
