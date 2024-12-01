@@ -3,6 +3,7 @@ from django.db import models
 class GHL_Custom_Fields(models.Model):
 
     ghl_id = models.CharField(max_length=255, unique=True)
+    main_field = models.BooleanField(default=False)
     ghl_name = models.CharField(max_length=255, unique=False)
     ghl_fieldKey = models.CharField(max_length=255)
     ghl_placeholder = models.CharField(max_length=255, blank=True)

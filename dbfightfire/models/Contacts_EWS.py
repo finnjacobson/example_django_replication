@@ -6,6 +6,7 @@ class Contacts_EWS(models.Model):
         IN_PROGRESS = 1, 'In Progress'
         COMPLETED = 5, 'Completed'
         CANCELED = 19, 'Canceled'
+        ERROR = 400, 'Error'
 
     email = models.EmailField(max_length=100, blank=True, null=True)
     contact_id = models.CharField(max_length=255, unique=True)

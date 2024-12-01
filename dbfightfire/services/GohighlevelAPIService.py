@@ -48,65 +48,52 @@ class GohighlevelAPIService:
 
         return response.json()
 
-    def update_custom_fields(self, user_id, new_data):
+    def update_contacts_fields(self, user_id, main_fields = None, custom_fields = None):
         """
         Updates the custom fields in GoHighLevel for the specified user.
 
         Parameters:
         user_id (str): The user's ID in GoHighLevel.
-        new_data (dict): A dictionary of new values for updating custom fields, where the key is the field ID, and the value is the new value for that field.
-
-        Returns:
-        dict: The response structure containing the update results. The structure includes the following keys:
-            - 'success' (bool): Whether the operation was successful (True or False).
-            - 'description' (dict): The expected and actual values for each updated field. The keys are field IDs.
-            - 'error' (dict): Errors, if any, that occurred during the update. The keys are field IDs with errors and the error descriptions.
-
-        Example of the returned object:
-        {
-            'success': True,
-            'description': {
-                'field_id_1': {'Expected': 'new_value_1', 'Got': 'new_value_1'},
-                'field_id_2': {'Expected': 'new_value_2', 'Got': 'error'}
-            },
-            'error': {
-                'field_id_2': {'Expected': 'new_value_2', 'Got': 'error'}
-            }
-        }
+        custom_fields (dict): A dictionary of new values for updating custom fields, where the key is the field ID, and the value is the new value for that field.
         """
+
         contacts_service = ContactsService()
-        res = {'success': True, 'description': {}, 'error': {}}
-        if not new_data or len(new_data) == 0:
-            res['success'] = False
-            res['error'] = 'Custom field'
-            return res
+        # if not custom_fields or len(custom_fields) == 0:
+        #     return False, 'Custom field is empty'
 
         data = {
-            "customField": new_data
+            'customField': custom_fields
         }
+        data.update(main_fields)
 
         response = requests.put(f'{ghl_url}contacts/{user_id}', json=data, headers=self.get_headers())
 
         if response.status_code == 200:
             updated_contact_response = response.json()
+            updated_main_fields = updated_contact_response['contact']
             updated_custom_fields = {field['id']: field['value'] for field in
                                      updated_contact_response['contact']['customField']}
 
 
-            for field_id, field_value in new_data.items():
+            error_bool = False
+            res = {}
+            for field_id, field_value in custom_fields.items():
                 updated_custom_fields_sanitized = contacts_service.sanitize_value(updated_custom_fields.get(field_id))
                 field_value_sanitized = contacts_service.sanitize_value(field_value)
-                if updated_custom_fields_sanitized == field_value_sanitized:
-                    res['description'][field_id] = {'Expected': field_value_sanitized, 'Got': updated_custom_fields_sanitized}
-                else:
-                    res['success'] = False
-                    res['error'][field_id] = {'Expected': field_value_sanitized, 'Got': updated_custom_fields_sanitized}
+                res[field_id] = {'Expected': field_value_sanitized, 'Got': updated_custom_fields_sanitized}
+                if updated_custom_fields_sanitized != field_value_sanitized:
+                    error_bool = True
 
-            return res
+            for field_id, field_value in main_fields.items():
+                updated_main_fields_sanitized = contacts_service.sanitize_value(updated_main_fields.get(field_id))
+                field_value_sanitized = contacts_service.sanitize_value(field_value)
+                res[field_id] = {'Expected': field_value_sanitized, 'Got': updated_main_fields_sanitized}
+                if updated_main_fields_sanitized != field_value_sanitized:
+                    error_bool = True
+
+            return error_bool, res
         else:
-            res['success'] = False
-            res['error'] = response.text
-            return res
+            return False, response.text
 
     def get_contact_id_from_email(self, email):
         data = self.get_contacts_by_query(email)
@@ -149,14 +136,16 @@ class GohighlevelAPIService:
 # user_id = 'sZmDH4ccGYCrYZiIYDf5'
 # user_email = 'test9@automation.com'
 
-# GohighlevelAPIService().get_contacts()
-# GohighlevelAPIService().update_contact()
-# GohighlevelAPIService().get_custom_fields()
-# data = GohighlevelAPIService().get_custom_fields_by_user('sZmDH4ccGYCrYZiIYDf5')
-# data = GohighlevelAPIService().get_contacts_by_query('test9@automation.com')
+# data = GohighlevelAPIService().get_contacts()
+# data = GohighlevelAPIService().update_contact()
+# data = GohighlevelAPIService().get_custom_fields()
+# data = GohighlevelAPIService().get_custom_fields_by_user('vgMeNhfdYnH0tNPHHc8y')
+# data = GohighlevelAPIService().get_contacts_by_query('dmytro.svietnoi@gmail.com')
+# data = GohighlevelAPIService().get_contact_id_from_email('dmytro.svietnoi@gmail.com') #vgMeNhfdYnH0tNPHHc8y
 
 
 # formatted_response = json.dumps(data, indent=4, ensure_ascii=False)
+# print(data)
 # print(formatted_response)
 
 # {
@@ -170,3 +159,81 @@ class GohighlevelAPIService:
 
 #v1 curl -X GET "https://rest.gohighlevel.com/v1/contacts/" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2NhdGlvbl9pZCI6Imw2VmtBYTFMWjkxcHU0YVpnNXhWIiwiY29tcGFueV9pZCI6ImhTdG5iUThTMUtRb1ZVY3RkS2RvIiwidmVyc2lvbiI6MSwiaWF0IjoxNzA2MjE4MjI0NTQzLCJzdWIiOiJ1c2VyX2lkIn0.URMxzVLUUwrn4jfUzSLlsy3HUQPMTKyZzX65bCyfYO4" -H "Content-Type: application/json"
 #v2 curl -X GET "https://rest.gohighlevel.com/v2/accounts/" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2NhdGlvbl9pZCI6Imw2VmtBYTFMWjkxcHU0YVpnNXhWIiwiY29tcGFueV9pZCI6ImhTdG5iUThTMUtRb1ZVY3RkS2RvIiwidmVyc2lvbiI6MSwiaWF0IjoxNzA2MjE4MjI0NTQzLCJzdWIiOiJ1c2VyX2lkIn0.URMxzVLUUwrn4jfUzSLlsy3HUQPMTKyZzX65bCyfYO4" -H "Content-Type: application/json"
+
+
+"""
+{
+    "contacts": [
+        {
+            "id": "vgMeNhfdYnH0tNPHHc8y",
+            "locationId": "oCupZJEoKndmFk1XDVio",
+            "contactName": "dmytro svietnoi",
+            "firstName": "dmytro",
+            "lastName": "svietnoi",
+            "companyName": null,
+            "email": "dmytro.svietnoi@gmail.com",
+            "phone": "+15415149016",
+            "dnd": false,
+            "type": "lead",
+            "source": "Instagram Ideal Avatar Campaign",
+            "assignedTo": "8AFoI4Dzfx2A89bbydrU",
+            "city": "Spfld",
+            "state": "OR",
+            "postalCode": null,
+            "address1": null,
+            "dateAdded": "2024-10-15T15:43:49.368Z",
+            "dateUpdated": "2024-12-01T00:30:07.840Z",
+            "dateOfBirth": "1982-05-12",
+            "tags": [
+                "instagram applicant",
+                "new hire cold"
+            ],
+            "country": "US",
+            "website": null,
+            "timezone": "America/Los_Angeles",
+            "lastActivity": 1732565973230,
+            "customField": [
+                {
+                    "id": "8AEHkBsuIi2CU3FtoQEF",
+                    "value": "No"
+                },
+                {
+                    "id": "5G3hJDl19cHN5JbxFrkn",
+                    "value": [
+                        "Yes, I agree to receive SMS messages, human resource department messages, company information, news, appointment reminders, work notices, work requests, training, task requests, task request completions"
+                    ]
+                },
+                {
+                    "id": "cgOl1pIhu7ixapY8D118",
+                    "value": "Yes"
+                },
+                {
+                    "id": "jt0pWC1iWI2ceKl1Zocr",
+                    "value": "No"
+                },
+                {
+                    "id": "8TJEU9VQkm6JGjifyWPK",
+                    "value": "OR, C727195"
+                },
+                {
+                    "id": "SY1NoC9xu6wrhBweehkY",
+                    "value": 1746489600000
+                },
+                {
+                    "id": "av2V1BswRE3OTEkhgkXl",
+                    "value": 1735689600000
+                }
+            ]
+        }
+    ],
+    "meta": {
+        "total": 1,
+        "nextPageUrl": "http://rest.gohighlevel.com/v1/contacts/?query=dmytro.svietnoi%40gmail.com&startAfter=1729007029368&startAfterId=vgMeNhfdYnH0tNPHHc8y",
+        "startAfterId": "vgMeNhfdYnH0tNPHHc8y",
+        "startAfter": 1729007029368,
+        "currentPage": 1,
+        "nextPage": "",
+        "prevPage": null
+    }
+}
+"""

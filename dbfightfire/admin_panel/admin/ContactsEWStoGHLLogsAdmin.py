@@ -14,8 +14,9 @@ class ContactsEWStoGHLLogsAdmin(admin.ModelAdmin):
     list_display = (
         'contacts_ews',
         'changed_properties',
-        'status_code',
         'body',
+        'errors',
+        'status_code',
         'updated_at',
     )
     ordering = ('-updated_at',)
@@ -23,13 +24,15 @@ class ContactsEWStoGHLLogsAdmin(admin.ModelAdmin):
     fields = [
         'contacts_ews',
         'changed_properties',
-        'status_code',
         'body',
+        'errors',
+        'status_code',
         ('created_at', 'updated_at')
     ]
     readonly_fields = (
         'contacts_ews',
         'changed_properties',
+        'errors',
         'created_at',
         'updated_at',
     )

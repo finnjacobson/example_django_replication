@@ -9,6 +9,7 @@ class GHLCustomFieldsAdmin(admin.ModelAdmin):
     list_display = (
         'ghl_name',
         'ghl_dataType',
+        'main_field',
         'aws_property_name',
         'updated_at',
     )
@@ -19,6 +20,7 @@ class GHLCustomFieldsAdmin(admin.ModelAdmin):
     fields = [
         'ghl_id',
         'ghl_name',
+        'main_field',
         'ghl_fieldKey',
         'ghl_placeholder',
         'ghl_dataType',
@@ -29,6 +31,7 @@ class GHLCustomFieldsAdmin(admin.ModelAdmin):
     readonly_fields = (
         'ghl_id',
         'ghl_name',
+        'main_field',
         'ghl_fieldKey',
         'ghl_placeholder',
         'ghl_dataType',

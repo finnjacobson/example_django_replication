@@ -9,6 +9,7 @@ class Contacts_EWS_to_GHL_Logs(models.Model):
     changed_properties = models.JSONField(default=dict, blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=Contacts_EWS.StatusCode, default=Contacts_EWS.StatusCode.NEW)
     body = models.JSONField(default=dict, blank=True, null=True)
+    errors = models.JSONField(default=dict, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
