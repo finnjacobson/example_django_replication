@@ -58,6 +58,7 @@ class Command(BaseCommand):
 
         try:
             ews_service = EWSService()
+            # RUN: do_update_from_ews
             list_of_changed_emails = ews_service.do_update_from_ews(remove_all=remove_all_contacts, from_date = from_date_str)
             self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
             self.stdout.write(self.style.NOTICE(str(list_of_changed_emails)))
@@ -73,7 +74,7 @@ class Command(BaseCommand):
             Cron_Logs.objects.create(body={str(e)})
             # return {'status': Exchange_Sent_Parameters_Logs.StatusCode.CRITICAL, 'error': f'{e} + {traceback.format_exc()}'}
 
-        # Get in_progress fields from contact ews and update gohighlevel
+        # RUN: Get in_progress fields from contact ews and update gohighlevel
         service = GohighlevelService()
         service.update_custom_fields_in_db()
         service.get_in_progress_fields_from_contacts_ews_and_update_gohighlevel_db()
