@@ -24,8 +24,8 @@ class ContactsEWStoGHLLogsInline(admin.TabularInline):  #admin.StackedInline
 class ContactsEWSAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
-
-    inlines = [ContactsEWStoGHLLogsInline]
+    # Уберу это, а то сохраняются все связи вместе с основным обьектом.
+    # inlines = [ContactsEWStoGHLLogsInline]
 
     list_per_page = 100
     search_fields = ('email', 'last_modified_name')
