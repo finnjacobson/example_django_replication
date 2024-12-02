@@ -11,7 +11,7 @@ class GohighlevelService:
     def load_custom_fields(self):
         if self.ghl_custom_fields is None:
             self.ghl_custom_fields = list(
-                GHL_Custom_Fields.objects.all().values('ghl_id', 'ghl_name', 'aws_property_name', 'main_field')
+                GHL_Custom_Fields.objects.all().values('ghl_id', 'ghl_name', 'aws_property_name', 'main_field', 'date_time_format')
             )
 
     # update GHL_Custom_Fields in db from Gohighlevel
@@ -74,7 +74,7 @@ class GohighlevelService:
             ghl_custom_fields_i = next((item for item in self.ghl_custom_fields if item['aws_property_name'] == name), None)
 
             if ghl_custom_fields_i:
-                sanitized_value = self.contacts_service.sanitize_value(value)
+                sanitized_value = self.contacts_service.sanitize_value(value, ghl_custom_fields_i['date_time_format'])
                 if ghl_custom_fields_i['main_field'] is True:
                     main_fields[ghl_custom_fields_i['ghl_name']] = sanitized_value
                 else:

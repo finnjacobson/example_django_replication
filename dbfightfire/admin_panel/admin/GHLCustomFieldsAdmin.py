@@ -11,6 +11,7 @@ class GHLCustomFieldsAdmin(admin.ModelAdmin):
         'ghl_dataType',
         'main_field',
         'aws_property_name',
+        'date_time_format',
         'updated_at',
     )
     ordering = ('ghl_name',)
@@ -25,6 +26,7 @@ class GHLCustomFieldsAdmin(admin.ModelAdmin):
         'ghl_placeholder',
         'ghl_dataType',
         'ghl_position',
+        'date_time_format',
         'aws_property_name',
         ('created_at', 'updated_at')
     ]

@@ -9,6 +9,7 @@ class GHL_Custom_Fields(models.Model):
     ghl_placeholder = models.CharField(max_length=255, blank=True)
     ghl_dataType = models.CharField(max_length=255)
     ghl_position = models.CharField(max_length=50)
+    date_time_format = models.CharField(max_length=50, blank=True)
     aws_property_name = models.CharField(max_length=255, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)

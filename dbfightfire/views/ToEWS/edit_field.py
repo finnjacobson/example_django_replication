@@ -30,11 +30,16 @@ class ApiView(View):
             'status' : 'ok-tests: '+str(random.randint(1000, 9999))
         }
 
-        # property_name_to_set = 'Test 3'
+        # property_name_to_set = 'Test 333'
         # property_type_to_set = 'String'
-        # field_value_to_set = 'asdfg246'
+        # field_value_to_set = 't-333'
         # contact_email = 'test10@automation.com'
-        # edit_field(property_name_to_set, property_type_to_set, field_value_to_set, contact_email)
+
+        property_name_to_set = 'DOB'
+        property_type_to_set = 'SystemTime'
+        field_value_to_set = 't-333'
+        contact_email = 'dmytro.svietnoi@gmail.com'
+        edit_field(property_name_to_set, property_type_to_set, field_value_to_set, contact_email)
 
         return JsonResponse(json_string)
 
