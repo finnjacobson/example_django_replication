@@ -40,6 +40,7 @@ class EWSService:
 
         list_of_changed_emails = []
         for contact in last_modified_contacts:
+            # RUN: save_last_modified_contact_to_db
             email = save_last_modified_contact_to_db(contact, property_name_arr)
             list_of_changed_emails.append(email)
         contact_deregister_properties(property_name_arr)
