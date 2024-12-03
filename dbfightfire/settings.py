@@ -39,6 +39,7 @@ ALLOWED_HOSTS = ['*']
 INSTALLED_APPS = [
     'dbfightfire',
     'dbfightfire.admin_panel',
+    # 'cells',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -85,10 +86,19 @@ WSGI_APPLICATION = 'dbfightfire.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'dbfightfire',
+        'USER': 'root',
+        'PASSWORD': 'dbfightfire213#__DbF!locK',
+        'HOST': 'localhost',
+        'PORT': '3306',
+    },
+    # 'sqlite': {
+    #     'ENGINE': 'django.db.backends.sqlite3',
+    #     'NAME': BASE_DIR / 'db.sqlite3',
+    # }
 }
+
 
 
 # Password validation

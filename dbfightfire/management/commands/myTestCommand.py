@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from dbfightfire.services.GohighlevelService import GohighlevelService
+from dbfightfire.services.PrivserService import PrivserService
 
 
 # python manage.py myTestCommand --from_date="2024-11-21 14:30:00"
@@ -17,7 +17,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         from_date_str = options.get('from_date')
 
-        service = GohighlevelService()
+        service = PrivserService()
         service.update_custom_fields_in_db()
-        service.get_in_progress_fields_from_contacts_ews_and_update_gohighlevel_db()
+        service.get_in_progress_fields_from_exchange_contacts_and_update_gohighlevel_db()
         self.stdout.write(self.style.SUCCESS('Done') + '\n')

@@ -3,8 +3,8 @@ from django.core.management.base import BaseCommand
 import os, time
 
 from dbfightfire.models import Cron_Logs
-from dbfightfire.services.EWSService import EWSService
-from dbfightfire.services.GohighlevelService import GohighlevelService
+from dbfightfire.services.ExchangeService import ExchangeService
+from dbfightfire.services.PrivserService import PrivserService
 
 
 # python manage.py runUpdateFromEWSCommand --ignore_lock --remove_all --from_date="2024-11-21 14:30:00"
@@ -57,7 +57,7 @@ class Command(BaseCommand):
                 f.write(str(os.getpid()) + '\n')
 
         try:
-            ews_service = EWSService()
+            ews_service = ExchangeService()
             # RUN: do_update_from_ews
             list_of_changed_emails = ews_service.do_update_from_ews(remove_all=remove_all_contacts, from_date = from_date_str)
             self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
@@ -72,12 +72,12 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR(str(e)))
 
             Cron_Logs.objects.create(body={str(e)})
-            # return {'status': Exchange_Sent_Parameters_Logs.StatusCode.CRITICAL, 'error': f'{e} + {traceback.format_exc()}'}
+            # return {'status': Exchange_Contacts_Prop_Logs.StatusCode.CRITICAL, 'error': f'{e} + {traceback.format_exc()}'}
 
         # RUN: Get in_progress fields from contact ews and update gohighlevel
-        service = GohighlevelService()
+        service = PrivserService()
         service.update_custom_fields_in_db()
-        service.get_in_progress_fields_from_contacts_ews_and_update_gohighlevel_db()
+        service.get_in_progress_fields_from_exchange_contacts_and_update_gohighlevel_db()
 
         self.stdout.write(self.style.NOTICE('Removing lock file.'))
         os.remove(lock_file)

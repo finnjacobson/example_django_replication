@@ -1,8 +1,8 @@
 from django.contrib import admin
-from dbfightfire.models import Exchange_Sent_Parameters_Logs
+from dbfightfire.models import Exchange_Contacts_Prop_Logs
 from django.utils import formats
 
-@admin.register(Exchange_Sent_Parameters_Logs)
+@admin.register(Exchange_Contacts_Prop_Logs)
 class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
@@ -33,4 +33,4 @@ class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
     formatted_updated_at.short_description = 'Updated At'  # Заголовок колонки
 
 # Register your models here.
-# admin.site.register(Exchange_Sent_Parameters_Logs, ExchangeSentParametersLogsAdmin)
+# admin.site.register(Exchange_Contacts_Prop_Logs, ExchangeSentParametersLogsAdmin)

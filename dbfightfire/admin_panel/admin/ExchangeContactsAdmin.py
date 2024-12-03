@@ -1,9 +1,9 @@
 from django.contrib import admin
-from dbfightfire.models import Contacts_EWS, Contacts_EWS_to_GHL_Logs
+from dbfightfire.models import Exchange_Contacts, Exchange_Contacts_To_Privser_Logs
 from django.utils import formats
 
-class ContactsEWStoGHLLogsInline(admin.TabularInline):  #admin.StackedInline
-    model = Contacts_EWS_to_GHL_Logs
+class ExchangecontactstoPrivserLogsInline(admin.TabularInline):  #admin.StackedInline
+    model = Exchange_Contacts_To_Privser_Logs
     fields = (
         'changed_properties',
         'body',
@@ -20,12 +20,12 @@ class ContactsEWStoGHLLogsInline(admin.TabularInline):  #admin.StackedInline
     can_delete = False
     ordering = ['-updated_at']
 
-@admin.register(Contacts_EWS)
-class ContactsEWSAdmin(admin.ModelAdmin):
+@admin.register(Exchange_Contacts)
+class ExchangeContactsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
     # Уберу это, а то сохраняются все связи вместе с основным обьектом.
-    # inlines = [ContactsEWStoGHLLogsInline]
+    # inlines = [ExchangecontactstoPrivserLogsInline]
 
     list_per_page = 100
     search_fields = ('email', 'last_modified_name')

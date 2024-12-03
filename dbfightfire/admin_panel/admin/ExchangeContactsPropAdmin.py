@@ -1,9 +1,9 @@
 from django.contrib import admin
-from dbfightfire.models import Contacts_EWS_Properties
+from dbfightfire.models import Exchange_Contacts_Prop
 from django.utils import formats
 
-@admin.register(Contacts_EWS_Properties)
-class ContactsEWSPropertiesAdmin(admin.ModelAdmin):
+@admin.register(Exchange_Contacts_Prop)
+class ExchangeContactsPropAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ('property_name',)
     list_display = (

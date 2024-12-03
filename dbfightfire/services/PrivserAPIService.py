@@ -3,11 +3,11 @@ from decouple import config
 
 from dbfightfire.services.ContactsService import ContactsService
 
-ghl_url = config('GHL_URL', default=None)
-api_key = config('GHL_API_KEY', default=None)
+privser_url = config('PRIVSER_URL', default=None)
+api_key = config('PRIVSER_API_KEY', default=None)
 
 # https://help.gohighlevel.com/support/solutions/articles/48001060529-highlevel-api
-class GohighlevelAPIService:
+class PrivserAPIService:
     def get_headers(self):
         headers = {
             "Authorization": f"Bearer {api_key}",
@@ -15,7 +15,7 @@ class GohighlevelAPIService:
         }
         return headers
     def get_all_contacts(self):
-        response = requests.get(f'{ghl_url}contacts/', headers=self.get_headers())
+        response = requests.get(f'{privser_url}contacts/', headers=self.get_headers())
 
         if response.status_code == 200:
             data = response.json()
@@ -30,7 +30,7 @@ class GohighlevelAPIService:
         params = {
             'query': query,
         }
-        response = requests.get(f'{ghl_url}contacts/', headers=self.get_headers(), params=params)
+        response = requests.get(f'{privser_url}contacts/', headers=self.get_headers(), params=params)
         # if response.status_code == 200:
         #     data = response.json()
         #     formatted_response = json.dumps(data, indent=4, ensure_ascii=False)
@@ -40,11 +40,11 @@ class GohighlevelAPIService:
         return response.json()
 
     def get_custom_fields(self):
-        response = requests.get(f'{ghl_url}custom-fields/', headers=self.get_headers())
+        response = requests.get(f'{privser_url}custom-fields/', headers=self.get_headers())
         return response.json()
 
     def get_custom_fields_by_user(self, user_id):
-        response = requests.get(f'{ghl_url}contacts/{user_id}/customFields', headers=self.get_headers())
+        response = requests.get(f'{privser_url}contacts/{user_id}/customFields', headers=self.get_headers())
 
         return response.json()
 
@@ -66,7 +66,7 @@ class GohighlevelAPIService:
         }
         data.update(main_fields)
 
-        response = requests.put(f'{ghl_url}contacts/{user_id}', json=data, headers=self.get_headers())
+        response = requests.put(f'{privser_url}contacts/{user_id}', json=data, headers=self.get_headers())
 
         if response.status_code == 200:
             updated_contact_response = response.json()
@@ -121,7 +121,7 @@ class GohighlevelAPIService:
             "Content-Type": "application/json"
         }
 
-        response = requests.put(f'{ghl_url}contacts/{user_id}', headers=headers, data=json.dumps(properties))
+        response = requests.put(f'{privser_url}contacts/{user_id}', headers=headers, data=json.dumps(properties))
 
         if response.status_code == 200:
             return True
@@ -136,12 +136,12 @@ class GohighlevelAPIService:
 # user_id = 'sZmDH4ccGYCrYZiIYDf5'
 # user_email = 'test9@automation.com'
 
-# data = GohighlevelAPIService().get_contacts()
-# data = GohighlevelAPIService().update_contact()
-# data = GohighlevelAPIService().get_custom_fields()
-# data = GohighlevelAPIService().get_custom_fields_by_user('vgMeNhfdYnH0tNPHHc8y')
-# data = GohighlevelAPIService().get_contacts_by_query('dmytro.svietnoi@gmail.com')
-# data = GohighlevelAPIService().get_contact_id_from_email('dmytro.svietnoi@gmail.com') #vgMeNhfdYnH0tNPHHc8y
+# data = PrivserAPIService().get_contacts()
+# data = PrivserAPIService().update_contact()
+# data = PrivserAPIService().get_custom_fields()
+# data = PrivserAPIService().get_custom_fields_by_user('vgMeNhfdYnH0tNPHHc8y')
+# data = PrivserAPIService().get_contacts_by_query('dmytro.svietnoi@gmail.com')
+# data = PrivserAPIService().get_contact_id_from_email('dmytro.svietnoi@gmail.com') #vgMeNhfdYnH0tNPHHc8y
 
 
 # formatted_response = json.dumps(data, indent=4, ensure_ascii=False)

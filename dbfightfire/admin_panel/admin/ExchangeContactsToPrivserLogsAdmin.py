@@ -1,18 +1,15 @@
 from django.contrib import admin
-from dbfightfire.models import Contacts_EWS_to_GHL_Logs
+from dbfightfire.models import Exchange_Contacts_To_Privser_Logs
 from django.utils import formats
 
-@admin.register(Contacts_EWS_to_GHL_Logs)
-class ContactsEWStoGHLLogsAdmin(admin.ModelAdmin):
+@admin.register(Exchange_Contacts_To_Privser_Logs)
+class ExchangeContactsToPrivserLogsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    verbose_name = 'Custom Model Name'
-    verbose_name_plural = 'Custom Models Name'
-
-    search_fields = ('contacts_ews__email',)
+    search_fields = ('exchange_contacts__email',)
     list_display = (
-        'contacts_ews',
+        'exchange_contacts',
         'changed_properties',
         'body',
         'errors',
@@ -22,7 +19,7 @@ class ContactsEWStoGHLLogsAdmin(admin.ModelAdmin):
     ordering = ('-updated_at',)
 
     fields = [
-        'contacts_ews',
+        'exchange_contacts',
         'changed_properties',
         'body',
         'errors',
@@ -30,7 +27,7 @@ class ContactsEWStoGHLLogsAdmin(admin.ModelAdmin):
         ('created_at', 'updated_at')
     ]
     readonly_fields = (
-        'contacts_ews',
+        'exchange_contacts',
         'changed_properties',
         'errors',
         'created_at',

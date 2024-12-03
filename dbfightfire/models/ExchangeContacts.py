@@ -1,6 +1,6 @@
 from django.db import models
 
-class Contacts_EWS(models.Model):
+class Exchange_Contacts(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, 'New'
         IN_PROGRESS = 1, 'In Progress'
@@ -8,8 +8,9 @@ class Contacts_EWS(models.Model):
         CANCELED = 19, 'Canceled'
         ERROR = 400, 'Error'
 
+    id = models.AutoField(primary_key=True)
     email = models.EmailField(max_length=100, blank=True, null=True)
-    contact_id = models.CharField(max_length=255, unique=True)
+    contact_id = models.CharField(max_length=255, unique=False) #TODO unique=True
     changed_properties = models.JSONField(default=dict, blank=True, null=True)
     properties = models.JSONField(default=dict, blank=True, null=True)
     last_modified_name = models.CharField(max_length=255, blank=True, null=True)
@@ -19,8 +20,8 @@ class Contacts_EWS(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'EWS: Contact'
-        verbose_name_plural = 'EWS: Contacts'
+        verbose_name = 'Exchange: Contact'
+        verbose_name_plural = 'Exchange: Contacts'
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
@@ -31,7 +32,7 @@ class Contacts_EWS(models.Model):
         # if self.changed_properties and len(self.changed_properties) > 0:
         #     self.status_code = self.StatusCode.IN_PROGRESS
         # if self.pk:
-        #     original = Contacts_EWS.objects.get(pk=self.pk)
+        #     original = Exchange_Contacts.objects.get(pk=self.pk)
         #     if original.changed_properties != self.changed_properties:
         #         self.status_code = self.StatusCode.IN_PROGRESS
 

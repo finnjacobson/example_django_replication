@@ -1,7 +1,6 @@
 from django.db import models
-import json
 
-class Contacts_EWS_Properties(models.Model):
+class Exchange_Contacts_Prop(models.Model):
     TYPE_CHOICES = [
         ('String', 'String'),
         ('SystemTime', 'SystemTime'),
@@ -30,8 +29,8 @@ class Contacts_EWS_Properties(models.Model):
         # return self.to_json()
 
     class Meta:
-        verbose_name = 'EWS: Property'
-        verbose_name_plural = 'EWS: Properties'
+        verbose_name = 'Exchange: Property'
+        verbose_name_plural = 'Exchange: Properties'
     '''
     def __str__(self):
         # return json.dumps(self.properties, ensure_ascii=False)

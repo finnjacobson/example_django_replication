@@ -1,6 +1,6 @@
 from django.db import models
 
-class Exchange_Sent_Parameters_Logs(models.Model):
+class Exchange_Contacts_Prop_Logs(models.Model):
     class StatusCode(models.IntegerChoices):
         OK = 0, 'OK'
         FIELD_WAS_NOT_UPDATED = 1, 'FIELD NOT UPDATED'
@@ -14,8 +14,8 @@ class Exchange_Sent_Parameters_Logs(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = 'EWS: _logs'
-        verbose_name_plural = 'EWS: _logs'
+        verbose_name = 'Exchange: _logs'
+        verbose_name_plural = 'Exchange: _logs'
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")

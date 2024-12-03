@@ -1,8 +1,8 @@
 import os
 
-from dbfightfire.models.My_Logs import My_Logs
+from dbfightfire.models.MyLogs import My_Logs
 
-class SetMyLogsService:
+class SetMy_LogsService:
     @staticmethod
     def setData(data_to_body, force: bool = False):
         debug = os.getenv('DEBUG', 'False') == 'True'
