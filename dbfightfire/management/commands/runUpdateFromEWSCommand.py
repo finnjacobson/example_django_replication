@@ -7,9 +7,9 @@ from dbfightfire.services.ExchangeService import ExchangeService
 from dbfightfire.services.PrivserService import PrivserService
 
 
-# python manage.py runUpdateFromEWSCommand --ignore_lock --remove_all --from_date="2024-11-21 14:30:00"
+# python manage.py runUpdateFromExchangeCommand --ignore_lock --remove_all --from_date="2024-11-21 14:30:00"
 class Command(BaseCommand):
-    help = "Run UpdateFromEWS"
+    help = "Run UpdateFromExchange"
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -35,7 +35,7 @@ class Command(BaseCommand):
         ignore_lock = options['ignore_lock']
         from_date_str = options.get('from_date')
 
-        lock_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runUpdateFromEWSCommand.lock')
+        lock_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runUpdateFromExchangeCommand.lock')
         formatted_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         if os.path.exists(lock_file):
@@ -57,9 +57,9 @@ class Command(BaseCommand):
                 f.write(str(os.getpid()) + '\n')
 
         try:
-            ews_service = ExchangeService()
-            # RUN: do_update_from_ews
-            list_of_changed_emails = ews_service.do_update_from_ews(remove_all=remove_all_contacts, from_date = from_date_str)
+            exchange_service = ExchangeService()
+            # RUN: do_update_from_exchange
+            list_of_changed_emails = exchange_service.do_update_from_exchange(remove_all=remove_all_contacts, from_date = from_date_str)
             self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
             self.stdout.write(self.style.NOTICE(str(list_of_changed_emails)))
 
@@ -70,13 +70,17 @@ class Command(BaseCommand):
             Cron_Logs.objects.create(body={'date': str(formatted_datetime), **emails})
         except Exception as e:
             self.stdout.write(self.style.ERROR(str(e)))
-
             Cron_Logs.objects.create(body={str(e)})
             # return {'status': Exchange_Contacts_Prop_Logs.StatusCode.CRITICAL, 'error': f'{e} + {traceback.format_exc()}'}
 
-        # RUN: Get in_progress fields from contact ews and update gohighlevel
+        # RUN: Get in_progress fields from contact Exchange and update gohighlevel
         service = PrivserService()
-        service.update_custom_fields_in_db()
+        try:
+            service.update_custom_fields_in_db()
+        except Exception as e:
+            self.stdout.write(self.style.ERROR(str(e)))
+            Cron_Logs.objects.create(body={str(e)})
+
         service.get_in_progress_fields_from_exchange_contacts_and_update_gohighlevel_db()
 
         self.stdout.write(self.style.NOTICE('Removing lock file.'))

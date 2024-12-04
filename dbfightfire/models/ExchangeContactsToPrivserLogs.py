@@ -23,4 +23,5 @@ class Exchange_Contacts_To_Privser_Logs(models.Model):
     updated_at_readable.short_description = 'Updated'
 
     def __str__(self):
-        return self.exchange_contacts.email
+        return self.exchange_contacts.email if self.exchange_contacts.email else 'None'
+        # return self.exchange_contacts.email

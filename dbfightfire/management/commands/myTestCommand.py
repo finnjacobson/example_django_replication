@@ -5,7 +5,7 @@ from dbfightfire.services.PrivserService import PrivserService
 
 # python manage.py myTestCommand --from_date="2024-11-21 14:30:00"
 class Command(BaseCommand):
-    help = "Run UpdateFromEWS"
+    help = "Run UpdateFromExchange"
 
     def add_arguments(self, parser):
         parser.add_argument(

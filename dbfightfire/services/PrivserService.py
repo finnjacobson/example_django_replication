@@ -1,0 +1,94 @@
+from dbfightfire.models import Privser_Custom_Fields, Exchange_Contacts, Exchange_Contacts_To_Privser_Logs
+from dbfightfire.services.ContactsService import ContactsService
+from dbfightfire.services.PrivserAPIService import PrivserAPIService
+
+class PrivserService:
+    def __init__(self):
+        self.gohighlevel_api_service = PrivserAPIService()
+        self.contacts_service = ContactsService()
+        self.privser_custom_fields = None
+
+    def load_custom_fields(self):
+        if self.privser_custom_fields is None:
+            self.privser_custom_fields = list(
+                Privser_Custom_Fields.objects.all().values('privser_id', 'privser_name', 'exchange_property_name', 'main_field', 'date_time_format')
+            )
+
+    # update Privser_Custom_Fields in db from Gohighlevel
+    def update_custom_fields_in_db(self):
+        custom_fields_arr = self.gohighlevel_api_service.get_custom_fields()
+
+        for custom_field in custom_fields_arr['customFields']:
+            obj, created = Privser_Custom_Fields.objects.get_or_create(
+                privser_id = custom_field['id'],
+                privser_name = custom_field['name'],
+            )
+
+            obj.privser_id = custom_field['id']
+            obj.privser_name = custom_field['name']
+            obj.privser_fieldKey = custom_field['fieldKey']
+            obj.privser_placeholder = custom_field['placeholder']
+            obj.privser_dataType = custom_field['dataType']
+            obj.privser_position = custom_field['position']
+            obj.save()
+        self.load_custom_fields()
+
+    # select fields with the status “in progress” and send them to GohighlevelAPI.
+    def get_in_progress_fields_from_exchange_contacts_and_update_gohighlevel_db(self):
+        self.load_custom_fields()
+        contacts_in_progress = Exchange_Contacts.objects.filter(status_code=Exchange_Contacts.StatusCode.IN_PROGRESS)
+        # data = data.values('email', 'changed_properties')
+
+        for exchange_contacts_i in contacts_in_progress:
+            changed_properties_mem = exchange_contacts_i.changed_properties
+            success, main_fields, custom_fields = self.get_new_data_for_gohighlevel_update_contacts_fields(exchange_contacts_i)
+            if not success:
+                continue
+            del success
+
+            # Send data and receive a response to verify and generate logs
+            contact_id = self.gohighlevel_api_service.get_contact_id_from_email(exchange_contacts_i.email)
+            error, res = self.gohighlevel_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
+
+            # Update Exchange_Contacts
+            if error:
+                exchange_contacts_i.status_code = Exchange_Contacts.StatusCode.ERROR
+            else:
+                exchange_contacts_i.changed_properties = {}
+                exchange_contacts_i.status_code = Exchange_Contacts.StatusCode.COMPLETED
+            exchange_contacts_i.save()
+
+            # Exchange_Contacts_To_Privser_Logs save
+            Exchange_Contacts_To_Privser_Logs.objects.create(
+                exchange_contacts_id=exchange_contacts_i.id,
+                changed_properties=changed_properties_mem,
+                status_code=exchange_contacts_i.status_code,
+                body=res
+            )
+
+    def get_new_data_for_gohighlevel_update_contacts_fields(self, exchange_contacts):
+        main_fields = {}
+        custom_fields = {}
+        error = None
+        for name, value in exchange_contacts.changed_properties.items():
+            privser_custom_fields_i = next((item for item in self.privser_custom_fields if item['exchange_property_name'] == name), None)
+
+            if privser_custom_fields_i:
+                sanitized_value = self.contacts_service.sanitize_value(value, privser_custom_fields_i['date_time_format'])
+                if privser_custom_fields_i['main_field'] is True:
+                    main_fields[privser_custom_fields_i['privser_name']] = sanitized_value
+                else:
+                    custom_fields[privser_custom_fields_i['privser_id']] = sanitized_value
+            else:
+                error = f"Custom field for {name} does not exist."
+                Exchange_Contacts_To_Privser_Logs.objects.create(
+                    exchange_contacts_id=exchange_contacts.id,
+                    changed_properties=exchange_contacts.changed_properties,
+                    status_code=Exchange_Contacts.StatusCode.ERROR,
+                    body={},
+                    errors={'error': error}
+                )
+        if error:
+            return False, {}, {}
+
+        return True, main_fields, custom_fields
