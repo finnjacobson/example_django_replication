@@ -4,7 +4,7 @@ from dbfightfire.services.PrivserAPIService import PrivserAPIService
 
 class PrivserService:
     def __init__(self):
-        self.gohighlevel_api_service = PrivserAPIService()
+        self.privser_api_service = PrivserAPIService()
         self.contacts_service = ContactsService()
         self.privser_custom_fields = None
 
@@ -14,9 +14,9 @@ class PrivserService:
                 Privser_Custom_Fields.objects.all().values('privser_id', 'privser_name', 'exchange_property_name', 'main_field', 'date_time_format')
             )
 
-    # update Privser_Custom_Fields in db from Gohighlevel
+    # update Privser_Custom_Fields in db from Privser
     def update_custom_fields_in_db(self):
-        custom_fields_arr = self.gohighlevel_api_service.get_custom_fields()
+        custom_fields_arr = self.privser_api_service.get_custom_fields()
 
         for custom_field in custom_fields_arr['customFields']:
             obj, created = Privser_Custom_Fields.objects.get_or_create(
@@ -33,22 +33,22 @@ class PrivserService:
             obj.save()
         self.load_custom_fields()
 
-    # select fields with the status “in progress” and send them to GohighlevelAPI.
-    def get_in_progress_fields_from_exchange_contacts_and_update_gohighlevel_db(self):
+    # select fields with the status “in progress” and send them to PrivserAPI.
+    def get_in_progress_fields_from_exchange_contacts_and_update_privser_db(self):
         self.load_custom_fields()
         contacts_in_progress = Exchange_Contacts.objects.filter(status_code=Exchange_Contacts.StatusCode.IN_PROGRESS)
         # data = data.values('email', 'changed_properties')
 
         for exchange_contacts_i in contacts_in_progress:
             changed_properties_mem = exchange_contacts_i.changed_properties
-            success, main_fields, custom_fields = self.get_new_data_for_gohighlevel_update_contacts_fields(exchange_contacts_i)
+            success, main_fields, custom_fields = self.get_new_data_for_privser_update_contacts_fields(exchange_contacts_i)
             if not success:
                 continue
             del success
 
             # Send data and receive a response to verify and generate logs
-            contact_id = self.gohighlevel_api_service.get_contact_id_from_email(exchange_contacts_i.email)
-            error, res = self.gohighlevel_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
+            contact_id = self.privser_api_service.get_contact_id_from_email(exchange_contacts_i.email)
+            error, res = self.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
 
             # Update Exchange_Contacts
             if error:
@@ -66,7 +66,7 @@ class PrivserService:
                 body=res
             )
 
-    def get_new_data_for_gohighlevel_update_contacts_fields(self, exchange_contacts):
+    def get_new_data_for_privser_update_contacts_fields(self, exchange_contacts):
         main_fields = {}
         custom_fields = {}
         error = None

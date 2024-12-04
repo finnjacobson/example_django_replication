@@ -17,7 +17,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         from_date_str = options.get('from_date')
 
-        service = PrivserService()
-        service.update_custom_fields_in_db()
-        service.get_in_progress_fields_from_exchange_contacts_and_update_gohighlevel_db()
+        # service = PrivserService()
+        # service.update_custom_fields_in_db()
+        # service.get_in_progress_fields_from_exchange_contacts_and_update_privser_db()
         self.stdout.write(self.style.SUCCESS('Done') + '\n')

@@ -50,10 +50,10 @@ class PrivserAPIService:
 
     def update_contacts_fields(self, user_id, main_fields = None, custom_fields = None):
         """
-        Updates the custom fields in GoHighLevel for the specified user.
+        Updates the custom fields in Privser for the specified user.
 
         Parameters:
-        user_id (str): The user's ID in GoHighLevel.
+        user_id (str): The user's ID in Privser.
         custom_fields (dict): A dictionary of new values for updating custom fields, where the key is the field ID, and the value is the new value for that field.
         """
 

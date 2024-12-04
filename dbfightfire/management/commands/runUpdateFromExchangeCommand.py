@@ -73,7 +73,7 @@ class Command(BaseCommand):
             Cron_Logs.objects.create(body={str(e)})
             # return {'status': Exchange_Contacts_Prop_Logs.StatusCode.CRITICAL, 'error': f'{e} + {traceback.format_exc()}'}
 
-        # RUN: Get in_progress fields from contact Exchange and update gohighlevel
+        # RUN: Get in_progress fields from contact Exchange and update Privser
         service = PrivserService()
         try:
             service.update_custom_fields_in_db()
@@ -81,7 +81,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR(str(e)))
             Cron_Logs.objects.create(body={str(e)})
 
-        service.get_in_progress_fields_from_exchange_contacts_and_update_gohighlevel_db()
+        service.get_in_progress_fields_from_exchange_contacts_and_update_privser_db()
 
         self.stdout.write(self.style.NOTICE('Removing lock file.'))
         os.remove(lock_file)
