@@ -246,6 +246,49 @@ def get_some_attributes_from_contact(contact):
         phone_number = contact.phone_numbers[0].phone_number
     except Exception as e:
         phone_number = str(e)
+
+
+    """
+    subject='Dmyt Svie - Dust Busters Plus, LLC',
+    sensitivity='Normal',
+    text_body='\r\n\r\n',
+    body='<html>\r\n<head>\r\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\r\n<meta name="Generator" content="Microsoft Exchange Server">\r\n<!-- converted from rtf -->\r\n<style><!-- .EmailQuote { margin-left: 1pt; padding-left: 4pt; border-left: #800000 2px solid; } --></style>\r\n</head>\r\n<body>\r\n<font face="Calibri" size="2"><span style="font-size:11pt;">\r\n<div>&nbsp;</div>\r\n<div>&nbsp;</div>\r\n</span></font>\r\n</body>\r\n</html>\r\n',
+    attachments=[],
+    datetime_received=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key='UTC')),
+    size=7721,
+    importance='Normal',
+    is_submitted=False,
+    is_draft=False,
+    is_from_me=False,
+    is_resend=False,
+    is_unmodified=False,
+    datetime_sent=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key='UTC')),
+    datetime_created=EWSDateTime(2024, 11, 25, 19, 59, 24, tzinfo=EWSTimeZone(key='UTC')),
+    reminder_is_set=False,
+    reminder_minutes_before_start=0,
+    has_attachments=False,
+    Driver's License Expiration Date='5/6/2025',
+    culture='en-US',
+    effective_rights=EffectiveRights(create_associated=False, create_contents=False, create_hierarchy=False, delete=False, modify=True, read=True, view_private_items=False),
+    last_modified_name='Exchange Sync',
+    last_modified_time=EWSDateTime(2024, 12, 4, 6, 29, 53, tzinfo=EWSTimeZone(key='UTC')),
+    is_associated=False,
+    web_client_read_form_query_string='https://mail.privser.com/owa?ItemID=AQIARgAAAxpEc5CqZhHNm8gAqgAvxFoJAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAADy7w6A6MWMTKhQqDM7ARKlAAYBzq84AAAALgAAAxpEc5CqZhHNm8gAqgAvxFoDAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAAA%3D&exvsurl=1&viewmodel=PersonaCardViewModelFactory',
+    conversation_id=ConversationId(id='AAQkAGNiZTMxOWU0LWNlMGMtNDk0Yy04N2ExLWMyMTM3YzAyNDdiZAAQAEKgpYbJc0skr4CAHWu131k=', changekey=None),
+    file_as='Svie, Dmytro',
+    file_as_mapping='LastCommaFirst',
+    display_name='Dmo Svi',
+    given_name='Dmytro',
+    initials='D.S.',
+    complete_name=CompleteName(title=None, first_name='Dmytro', middle_name=None, last_name='Svi', suffix=None, initials='D.S.', full_name='Dmy Sviei', nickname=None, yomi_first_name=None, yomi_last_name=None),
+    company_name='Dust Busters Plus, LLC',
+    email_addresses=[EmailAddress(label='EmailAddress1', email='dmyi@gml.cm')],
+    phone_numbers=[PhoneNumber(label='MobilePhone', phone_number='(541) 514-9017')],
+    im_addresses=[ImAddress(label='ImAddress1', im_address=None)],
+    job_title='Administrative Staff',
+    postal_address_index='None',
+    surname='Svi'
+    """
         
     attr['job_title'] = job_title
     attr['phone_number'] = phone_number

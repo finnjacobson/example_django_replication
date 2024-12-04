@@ -52,13 +52,6 @@ class PrivserService:
             contact_id = self.privser_api_service.get_contact_id_from_email(exchange_contacts_i.email)
             status, response_privser, errors = self.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
 
-
-
-
-
-
-
-            # Update Exchange_Contacts TODO Убрать вообще изменения в контактах и весь этот функционал из контактов
             if status == Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR:
                 exchange_contacts_i.status_code = Exchange_Contacts.StatusCode.ERROR
             else:
