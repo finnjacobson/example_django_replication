@@ -1,6 +1,7 @@
 import requests, json
 from decouple import config
 
+from dbfightfire.models import Exchange_Contacts_To_Privser_Logs
 from dbfightfire.services.ContactsService import ContactsService
 
 privser_url = config('PRIVSER_URL', default=None)
@@ -66,34 +67,35 @@ class PrivserAPIService:
         }
         data.update(main_fields)
 
-        response = requests.put(f'{privser_url}contacts/{user_id}', json=data, headers=self.get_headers())
+        response_privser = requests.put(f'{privser_url}contacts/{user_id}', json=data, headers=self.get_headers())
 
-        if response.status_code == 200:
-            updated_contact_response = response.json()
+        if response_privser.status_code == 200:
+            status = Exchange_Contacts_To_Privser_Logs.StatusCode.COMPLETED
+            updated_contact_response = response_privser.json()
             updated_main_fields = updated_contact_response['contact']
             updated_custom_fields = {field['id']: field['value'] for field in
                                      updated_contact_response['contact']['customField']}
 
 
-            error_bool = False
-            res = {}
+            errors = {}
             for field_id, field_value in custom_fields.items():
                 updated_custom_fields_sanitized = contacts_service.sanitize_value(updated_custom_fields.get(field_id))
                 field_value_sanitized = contacts_service.sanitize_value(field_value)
-                res[field_id] = {'Expected': field_value_sanitized, 'Got': updated_custom_fields_sanitized}
                 if updated_custom_fields_sanitized != field_value_sanitized:
-                    error_bool = True
+                    errors[field_id] = {'Requested': field_value_sanitized, 'Received': updated_custom_fields_sanitized}
+                    status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
 
             for field_id, field_value in main_fields.items():
                 updated_main_fields_sanitized = contacts_service.sanitize_value(updated_main_fields.get(field_id))
                 field_value_sanitized = contacts_service.sanitize_value(field_value)
-                res[field_id] = {'Expected': field_value_sanitized, 'Got': updated_main_fields_sanitized}
                 if updated_main_fields_sanitized != field_value_sanitized:
-                    error_bool = True
+                    errors[field_id] = {'Requested': field_value_sanitized, 'Received': updated_main_fields_sanitized}
+                    status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
 
-            return error_bool, res
+            return status, updated_contact_response, errors
         else:
-            return False, response.text
+            status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
+            return status, response_privser.json(), {}
 
     def get_contact_id_from_email(self, email):
         data = self.get_contacts_by_query(email)

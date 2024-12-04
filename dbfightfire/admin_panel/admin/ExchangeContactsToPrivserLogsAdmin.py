@@ -11,7 +11,6 @@ class ExchangeContactsToPrivserLogsAdmin(admin.ModelAdmin):
     list_display = (
         'exchange_contacts',
         'changed_properties',
-        'body',
         'errors',
         'status_code',
         'updated_at',
@@ -21,7 +20,7 @@ class ExchangeContactsToPrivserLogsAdmin(admin.ModelAdmin):
     fields = [
         'exchange_contacts',
         'changed_properties',
-        'body',
+        'response_privser',
         'errors',
         'status_code',
         ('created_at', 'updated_at')
@@ -29,6 +28,7 @@ class ExchangeContactsToPrivserLogsAdmin(admin.ModelAdmin):
     readonly_fields = (
         'exchange_contacts',
         'changed_properties',
+        'response_privser',
         'errors',
         'created_at',
         'updated_at',

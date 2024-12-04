@@ -33,13 +33,15 @@ class PrivserService:
             obj.save()
         self.load_custom_fields()
 
+    def get_contacts_in_progres(self):
+        return Exchange_Contacts.objects.filter(status_code=Exchange_Contacts.StatusCode.IN_PROGRESS)
+
     # select fields with the status “in progress” and send them to PrivserAPI.
-    def get_in_progress_fields_from_exchange_contacts_and_update_privser_db(self):
+    def get_in_progress_fields_from_exchange_contacts_and_update_privser_db(self, contacts_in_progres):
         self.load_custom_fields()
-        contacts_in_progress = Exchange_Contacts.objects.filter(status_code=Exchange_Contacts.StatusCode.IN_PROGRESS)
         # data = data.values('email', 'changed_properties')
 
-        for exchange_contacts_i in contacts_in_progress:
+        for exchange_contacts_i in contacts_in_progres:
             changed_properties_mem = exchange_contacts_i.changed_properties
             success, main_fields, custom_fields = self.get_new_data_for_privser_update_contacts_fields(exchange_contacts_i)
             if not success:
@@ -48,10 +50,16 @@ class PrivserService:
 
             # Send data and receive a response to verify and generate logs
             contact_id = self.privser_api_service.get_contact_id_from_email(exchange_contacts_i.email)
-            error, res = self.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
+            status, response_privser, errors = self.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
 
-            # Update Exchange_Contacts
-            if error:
+
+
+
+
+
+
+            # Update Exchange_Contacts TODO Убрать вообще изменения в контактах и весь этот функционал из контактов
+            if status == Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR:
                 exchange_contacts_i.status_code = Exchange_Contacts.StatusCode.ERROR
             else:
                 exchange_contacts_i.changed_properties = {}
@@ -62,14 +70,15 @@ class PrivserService:
             Exchange_Contacts_To_Privser_Logs.objects.create(
                 exchange_contacts_id=exchange_contacts_i.id,
                 changed_properties=changed_properties_mem,
-                status_code=exchange_contacts_i.status_code,
-                body=res
+                status_code=status,
+                errors=errors,
+                response_privser = response_privser
             )
 
     def get_new_data_for_privser_update_contacts_fields(self, exchange_contacts):
         main_fields = {}
         custom_fields = {}
-        error = None
+        errors = None
         for name, value in exchange_contacts.changed_properties.items():
             privser_custom_fields_i = next((item for item in self.privser_custom_fields if item['exchange_property_name'] == name), None)
 
@@ -80,15 +89,14 @@ class PrivserService:
                 else:
                     custom_fields[privser_custom_fields_i['privser_id']] = sanitized_value
             else:
-                error = f"Custom field for {name} does not exist."
+                errors = f"Custom field for {name} does not exist."
                 Exchange_Contacts_To_Privser_Logs.objects.create(
                     exchange_contacts_id=exchange_contacts.id,
                     changed_properties=exchange_contacts.changed_properties,
-                    status_code=Exchange_Contacts.StatusCode.ERROR,
-                    body={},
-                    errors={'error': error}
+                    status_code=Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR,
+                    errors={'errors': errors}
                 )
-        if error:
+        if errors:
             return False, {}, {}
 
         return True, main_fields, custom_fields
