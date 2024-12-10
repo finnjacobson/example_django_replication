@@ -4,11 +4,14 @@ class Exchange_Contacts_Prop_Logs(models.Model):
     class StatusCode(models.IntegerChoices):
         OK = 0, 'OK'
         FIELD_WAS_NOT_UPDATED = 1, 'FIELD NOT UPDATED'
+        SAVE = 5, 'SAVE'
+        IGNORE = 6, 'IGNORE'
         USER_NOT_FOUND = 9, 'USER NOT FOUND'
         CRITICAL = 50, 'CRITICAL'
 
     email = models.CharField(max_length=100)
-    body = models.TextField()
+    # body = models.TextField()
+    body = models.JSONField(default=dict, blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.OK)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -10,21 +10,31 @@ class PropertiesService:
     TYPE_NONE = 'None'
 
     @staticmethod
-    def is_date(value) -> bool:
-        date_format = '%Y-%m-%d'
-        try:
-            datetime.strptime(value, date_format)
-            return True
-        except ValueError:
-            return False
+    def parse_date(value):
+        formats = [
+            "%Y-%m-%d %H:%M:%S",
+            "%Y-%m-%d %H:%M",
+            "%Y-%m-%d",
+        ]
+
+        for date_format in formats:
+            try:
+                is_date = True
+                return is_date, datetime.strptime(value, date_format)
+            except ValueError:
+                continue
+        is_date = False
+        return is_date, value
 
     @staticmethod
     def get_property_type_by_data(value: str) -> str:
         if value is None:
             return ''
+
+        is_date, _ = PropertiesService.parse_date(value)
         if isinstance(value, EWSDateTime):
             property_type = PropertiesService.TYPE_EWSDATETIME
-        elif PropertiesService.is_date(value):
+        elif is_date:
             property_type = PropertiesService.TYPE_SYSTEMTIME
         else:
             property_type = PropertiesService.TYPE_STRING

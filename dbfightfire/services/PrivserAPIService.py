@@ -100,14 +100,16 @@ class PrivserAPIService:
     def get_contact_id_from_email(self, email):
         data = self.get_contacts_by_query(email)
 
-        try:
-            #TODO Пока плохо, но будем предполагать, что нашло только одного юзера по этому емеилу
-            #(есть много вариантов это проверять. Но пока нету на это времени)
-            contact_id = data['contacts'][0]['id']
-        except Exception:
-            contact_id = None
-
-        return contact_id
+        # Check the number of contacts in the received data
+        if 'contacts' in data and len(data['contacts']) == 1:
+            # If exactly one contact is found, return its ID
+            return data['contacts'][0]['id']
+        elif 'contacts' not in data or len(data['contacts']) == 0:
+            # If no contacts are found, throw an exception
+            raise ValueError("No contact found with this email.")
+        else:
+            # If more than one contact is found, throw an exception
+            raise ValueError("More than one contact found with this email.")
 
     def update_contact(self, user_id, properties):
 

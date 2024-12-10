@@ -1,3 +1,5 @@
+import traceback
+
 from dbfightfire.models import Privser_Custom_Fields, Exchange_Contacts, Exchange_Contacts_To_Privser_Logs
 from dbfightfire.services.ContactsService import ContactsService
 from dbfightfire.services.PrivserAPIService import PrivserAPIService
@@ -48,8 +50,20 @@ class PrivserService:
                 continue
             del success
 
-            # Send data and receive a response to verify and generate logs
-            contact_id = self.privser_api_service.get_contact_id_from_email(exchange_contacts_i.email)
+            try:
+                # Send data and receive a response to verify and generate logs
+                contact_id = self.privser_api_service.get_contact_id_from_email(exchange_contacts_i.email)
+            except Exception as e:
+                # Exchange_Contacts_To_Privser_Logs save
+                Exchange_Contacts_To_Privser_Logs.objects.create(
+                    exchange_contacts_id=exchange_contacts_i.id,
+                    changed_properties=changed_properties_mem,
+                    status_code=Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR,
+                    errors={'error': f'{e} + {traceback.format_exc()}'},
+                    response_privser={}
+                )
+                return {'status': 'error', 'error': f'{e} + {traceback.format_exc()}'}
+
             status, response_privser, errors = self.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
 
             if status == Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR:

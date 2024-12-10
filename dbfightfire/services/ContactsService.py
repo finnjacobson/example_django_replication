@@ -17,4 +17,4 @@ class ContactsService:
             value = datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
             value = value.strftime(date_time_format)
 
-        return None if value == '' else value
+        return None if value == '' else value.strip()
