@@ -95,7 +95,7 @@ class ExchangeService:
 
 
             if isinstance(field_value_to_set, EWSDateTime):
-                field_value_to_set_sanitized = old_value_from_exchange.strftime('%m-%d-%Y %H:%M:%S')
+                field_value_to_set_sanitized = field_value_to_set.strftime('%m-%d-%Y %H:%M:%S')
             else:
                 field_value_to_set_sanitized = self.contacts_service.sanitize_value(field_value_to_set)
 
