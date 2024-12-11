@@ -88,7 +88,15 @@ class PrivserAPIService:
             for field_id, field_value in main_fields.items():
                 updated_main_fields_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(updated_main_fields.get(field_id))
                 field_value_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value)
-                if updated_main_fields_sanitized != field_value_sanitized:
+
+                error_bool = True
+                if 'phone' in field_id:
+                    updated_main_fields_sanitized = contacts_service.format_phone_sanitize_to_str(updated_main_fields_sanitized)
+                    field_value_sanitized = contacts_service.format_phone_sanitize_to_str(field_value_sanitized)
+                    if field_value_sanitized in updated_main_fields_sanitized:
+                        error_bool = False
+
+                if error_bool and updated_main_fields_sanitized != field_value_sanitized:
                     errors[field_id] = {'Requested': field_value_sanitized, 'Received': updated_main_fields_sanitized}
                     status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
 

@@ -44,7 +44,7 @@ class ExchangeService:
         property_name_main_list = [
             'job_title',
             "Driver's License Expiration Date",
-            'phone_numbers',
+            'MobilePhone',
         ]
         if property_name_to_set in property_name_main_list:
             self.edit_main_field(property_name_to_set, field_value_to_set, contact_email)
@@ -127,7 +127,8 @@ class ExchangeService:
     def edit_main_field(self, property_name_to_set, field_value_to_set, contact_email) -> None:
         errors_to_log_dict = {}
 
-        if property_name_to_set == 'phone_numbers':
+        if property_name_to_set == 'MobilePhone':
+            property_name_to_set = 'phone_numbers'
             field_value_to_set = [
                     PhoneNumber(label='MobilePhone', phone_number=field_value_to_set),
                 ]
@@ -144,6 +145,12 @@ class ExchangeService:
                 #         zipcode="8237",
                 #     )
                 # ],
+        # elif property_name_to_set == 'job_title':
+
+
+
+
+
         try:
 
             folder = get_exchange_folder()
@@ -162,6 +169,10 @@ class ExchangeService:
             old_value_from_exchange = getattr(contact_item, property_name_to_set, None)
             old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
             field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
+
+            if 'phone' in property_name_to_set:
+                old_value_from_exchange_sanitized = self.contacts_service.format_phone_sanitize_to_str(old_value_from_exchange_sanitized)
+                field_value_to_set_sanitized = self.contacts_service.format_phone_sanitize_to_str(field_value_to_set_sanitized)
 
             if old_value_from_exchange_sanitized != field_value_to_set_sanitized:
                 status_code = Exchange_Contacts_Prop_Logs.StatusCode.SAVE
@@ -262,8 +273,8 @@ def get_last_modified_contacts_by_time(datetime_after):
     folder = get_exchange_folder()
 
     # We will always update here, and we will transfer “Exchange Sync” to sending changes via API
-    contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).exclude(last_modified_name='Exchange Sync')
-    # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by('last_modified_time')
+    # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by('last_modified_time').exclude(last_modified_name='Exchange Sync')
+    contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by('last_modified_time')
 
     return contacts
 

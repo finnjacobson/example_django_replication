@@ -1,17 +1,8 @@
-#TODO
-# вынести сюда NEW class TestDate(ExtendedProperty)
-# ...
-from datetime import datetime
+import re
 
 from exchangelib import EWSDateTime
 
-
 class ContactsService:
-
-    @staticmethod
-    def get_contact_folder(value):
-        return False
-
     @staticmethod
     def format_ewsdatetime_as_naive_utc_or_sanitize_to_str(value) -> str or None:
         if isinstance(value, EWSDateTime):
@@ -23,3 +14,10 @@ class ContactsService:
             elif isinstance(value, str):
                 return value.strip()
             return str(value).strip()
+
+    @staticmethod
+    def format_phone_sanitize_to_str(value) -> str or None:
+        if value is None:
+            return None
+        value = re.sub(r'[\s\-\(\)\+]', '', value)
+        return value if value else None
