@@ -28,6 +28,9 @@ class PrivserAPIService:
             print("Ошибка:", response.status_code, response.text)
 
     def get_contacts_by_query(self, query):
+        if not query:
+            raise ValueError("The requested search string is empty.")
+
         params = {
             "query": query,
         }
