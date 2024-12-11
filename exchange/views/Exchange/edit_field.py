@@ -4,7 +4,7 @@ from django.http import JsonResponse
 import json
 import random, traceback
 
-from core.models import My_Logs
+from exchange.models import Request_To_Exchange
 from exchange.services.ExchangeService import ExchangeService
 
 class ApiView(View):
@@ -23,10 +23,10 @@ class ApiView(View):
         # field_value_to_set = "t-334"
         # contact_email = "test10@automation.com"
 
-        # property_name_to_set = "Driver"s License Expiration Date"
+        # property_name_to_set = "Driver's License Expiration Date"
         # # property_type_to_set = "SystemTime"
         # # property_type_to_set = "String"
-        # field_value_to_set = "Driver"s License Expiration Date"
+        # field_value_to_set = "Driver's License Expiration Date"
         # contact_email = "dmytro.svietnoi@gmail.com"
 
         property_name_to_set = "phone_numbers"
@@ -70,20 +70,21 @@ class ApiView(View):
         return JsonResponse(response)
 
 def handle_requested_data(data):
-    My_Logs(
-        body=data,
+
+    exchange_service = ExchangeService()
+    contact_email = data["email"]
+    Request_To_Exchange(
+        request=data,
+        exchange_contacts=contact_email
     ).save()
 
+    # TODO background задача обработки запросов из таблицы созданной выше
 
     custom_data_arr = data["customData"]
-
     for key, value in custom_data_arr.items():
-
-        contact_email = data["email"]
         try:
-            exchange_service = ExchangeService()
             exchange_service.edit_field(key, value, contact_email)
         except Exception as e:
             return {"status": "error", "error": f"{e} + {traceback.format_exc()}"}
 
-    return {"status": "ok"}
+    return JsonResponse({'status': 'ok'}, status=200)

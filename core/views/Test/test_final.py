@@ -9,10 +9,10 @@ import random, traceback
 import time
 
 
-privser_primary_smtp_address = "ESync@privser.com"
-privser_username = "ESync@privser.com"
-privser_password = "aa2414hbBMW#ESY"
-folder_path = "Contasts Shared DB/ChloeTest"
+privser_primary_smtp_address = "ES.com"
+privser_username = "ESom"
+privser_password = "aSY"
+folder_path = "Conest"
 
 
 credentials = Credentials(username=privser_username, password=privser_password)

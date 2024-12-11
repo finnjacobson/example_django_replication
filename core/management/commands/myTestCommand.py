@@ -28,8 +28,8 @@ class Command(BaseCommand):
         # data = privser_api_service.update_contact()
         # data = privser_api_service.get_custom_fields()
         # data = privser_api_service.get_custom_fields_by_user("vgMeNhfdYnH0tNPHHc8y")
-        # data = privser_api_service.get_contacts_by_query("dmytro.svietnoi@gmail.com")
-        # data = privser_api_service.get_contact_id_from_email("dmytro.svietnoi@gmail.com") #vgMeNhfdYnH0tNPHHc8y
+        # data = privser_api_service.get_contacts_by_query("dmnoi@gmail.com")
+        # data = privser_api_service.get_contact_id_from_email("dmoi@gmail.com") #vgMeNhfdYnH0tNPHHc8y
 
         # formatted_response = json.dumps(data, indent=4, ensure_ascii=False)
         # print(data)

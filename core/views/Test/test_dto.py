@@ -11,10 +11,10 @@ import time
 from core.dto.customExtendedProperty import ExtendedPropertyDTO
 
 
-privser_primary_smtp_address = "ESync@privser.com"
-privser_username = "ESync@privser.com"
-privser_password = "aa2414hbBMW#ESY"
-folder_path = "Contasts Shared DB/ChloeTest"
+privser_primary_smtp_address = "ES.com"
+privser_username = "ESer.com"
+privser_password = "aY"
+folder_path = "ContTest"
 
 
 
