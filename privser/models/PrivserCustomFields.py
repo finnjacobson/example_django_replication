@@ -15,13 +15,13 @@ class Privser_Custom_Fields(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Privser: Custom field'
-        verbose_name_plural = 'Privser: Custom fields'
+        verbose_name = "Privser: Custom field"
+        verbose_name_plural = "Privser: Custom fields"
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
 
-    updated_at_readable.short_description = 'Updated'
+    updated_at_readable.short_description = "Updated"
 
     def __str__(self):
         return self.privser_name

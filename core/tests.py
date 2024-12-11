@@ -6,13 +6,13 @@ from django.urls import reverse
 class MyViewTest(TestCase):
     def test_example(self):
 
-        # obj = Exchange_Contacts_Prop_Logs.objects.create(body='10')
+        # obj = Exchange_Contacts_Prop_Logs.objects.create(body="10")
         # obj.save()
         # print("Created object:", obj)
         # self.assertIsNotNone(obj.id)
         #
         #
-        # obj = Exchange_Contacts_Prop_Logs.objects.create(body='10')
+        # obj = Exchange_Contacts_Prop_Logs.objects.create(body="10")
         # print("Created object:", obj)
         #
         # # Проверяем, что объект был создан
@@ -21,19 +21,19 @@ class MyViewTest(TestCase):
         try:
 
             response = self.client.post(
-                reverse('api_catch_request'),
-                data=json.dumps({'email': 'test2@automation.com', 'customData': {'Last Login LD': '2024-01-02'}}),
-                content_type='application/json'
+                reverse("api_catch_request"),
+                data=json.dumps({"email": "test2@automation.com", "customData": {"Last Login LD": "2024-01-02"}}),
+                content_type="application/json"
             )
             print(response)
 
             self.assertEqual(response.status_code, 200)
-            # res = edit_field('Test 3', 'String', 'ttesttt', 'test10@automation.com')
+            # res = edit_field("Test 3", "String", "ttesttt", "test10@automation.com")
             # print(res)
 
             obj = Exchange_Contacts_Prop_Logs.objects.last()
-            # self.assertEqual(obj.name, 'Test object')
-            print(f'\nemail: {obj.email}\nstatus_code: {obj.status_code}\nbody: {obj.body}\nupdated_at: {obj.updated_at}\n')
+            # self.assertEqual(obj.name, "Test object")
+            print(f"\nemail: {obj.email}\nstatus_code: {obj.status_code}\nbody: {obj.body}\nupdated_at: {obj.updated_at}\n")
 
         except Exception:
             traceback.print_exc()
@@ -43,10 +43,10 @@ class MyViewTest(TestCase):
 
 
     # def setUp(self):
-    #     property_name_to_set = ''
-    #     property_type_to_set = ''
-    #     field_value_to_set = ''
-    #     contact_email = ''
+    #     property_name_to_set = ""
+    #     property_type_to_set = ""
+    #     field_value_to_set = ""
+    #     contact_email = ""
     #
     # class SimpleTest(TestCase):
     #     # def setUp(self):
@@ -57,5 +57,5 @@ class MyViewTest(TestCase):
     #     #     )
     #
     # def test_edit_field(self):
-    #     print('ttt')
-    #     data = {'Test 3': 1230}
+    #     print("ttt")
+    #     data = {"Test 3": 1230}

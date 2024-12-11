@@ -8,14 +8,14 @@ from core.models import Cron_Logs
 class TestView(View):
 
     def get(self, request):
-        Cron_Logs.objects.create(body={'ggg': f'The existence of the lock file is NNNNNNNNNNNNNNNN second`s'})
+        Cron_Logs.objects.create(body={"ggg": f"The existence of the lock file is NNNNNNNNNNNNNNNN second`s"})
 
 
         """
-        privser_custom_fields = Privser_Custom_Fields.objects.all().values('privser_id', 'privser_name', 'exchange_property_name')
+        privser_custom_fields = Privser_Custom_Fields.objects.all().values("privser_id", "privser_name", "exchange_property_name")
         print(privser_custom_fields)
 
-        name = 'Rating2'
+        name = "Rating2"
 
         try:
             custom_field = privser_custom_fields.get(exchange_property_name=name)
@@ -26,7 +26,7 @@ class TestView(View):
             custom_field = None
             print("Multiple matches found.")
 
-        print(custom_field['privser_id'])
+        print(custom_field["privser_id"])
         """
 
-        return JsonResponse({'sssss': 'ok'})
+        return JsonResponse({"sssss": "ok"})

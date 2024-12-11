@@ -7,18 +7,18 @@
 {% block content %}
 
     <div class="container text-center">
-        <h4 class="text-center">LOGS FOR: {{ errors|default:'all'|upper }}</h4>
+        <h4 class="text-center">LOGS FOR: {{ errors|default:"all"|upper }}</h4>
 
-        <a href="{% url 'logs' %}">
-            <button class="btn btn-primary" {% if errors == 'all' %}disabled{% endif %}>All</button>
+        <a href="{% url "logs" %}">
+            <button class="btn btn-primary" {% if errors == "all" %}disabled{% endif %}>All</button>
         </a>
-        <a href="{% url 'logs' %}?errors=errors">
-            <button class="btn btn-warning" {% if errors == 'errors' %}disabled{% endif %}>Errors</button>
+        <a href="{% url "logs" %}?errors=errors">
+            <button class="btn btn-warning" {% if errors == "errors" %}disabled{% endif %}>Errors</button>
         </a>
-        <a href="{% url 'logs' %}?errors=successful">
-            <button class="btn btn-success" {% if errors == 'successful' %}disabled{% endif %}>Successful</button>
+        <a href="{% url "logs" %}?errors=successful">
+            <button class="btn btn-success" {% if errors == "successful" %}disabled{% endif %}>Successful</button>
         </a>
-        <a href="{% url 'logs' %}?errors={{ status_code_critical }}">
+        <a href="{% url "logs" %}?errors={{ status_code_critical }}">
             <button class="btn btn-danger" {% if errors == status_code_critical %}disabled{% endif %}>Critical</button>
         </a>
     </div>

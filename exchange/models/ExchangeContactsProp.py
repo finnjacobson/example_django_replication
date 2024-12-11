@@ -2,8 +2,8 @@ from django.db import models
 
 class Exchange_Contacts_Prop(models.Model):
     TYPE_CHOICES = [
-        ('String', 'String'),
-        ('SystemTime', 'SystemTime'),
+        ("String", "String"),
+        ("SystemTime", "SystemTime"),
     ]
     property_name = models.CharField(max_length=255, unique=True)
     property_type = models.CharField(choices=TYPE_CHOICES, max_length=50)
@@ -29,10 +29,10 @@ class Exchange_Contacts_Prop(models.Model):
         # return self.to_json()
 
     class Meta:
-        verbose_name = 'Exchange: Property'
-        verbose_name_plural = 'Exchange: Properties'
-    '''
+        verbose_name = "Exchange: Property"
+        verbose_name_plural = "Exchange: Properties"
+    """
     def __str__(self):
         # return json.dumps(self.properties, ensure_ascii=False)
         return f"{self.property_name}: {self.property_value}"
-    '''
+    """

@@ -13,12 +13,12 @@ from exchange.services.PropertiesService import PropertiesService
 
 before_time_began = datetime(2000, 1, 1, 0, 0, 0, tzinfo=pytz.UTC)
 
-timezone_conf = config('TIMEZONE_CONF', default=None)
-privser_primary_smtp_address = config('PRIVSER_PRIMARY_SMTP_ADDRESS', default=None)
-privser_username = config('PRIVSER_USERNAME', default=None)
-privser_password = config('PRIVSER_PASSWORD', default=None)
-property_set_id_conf = config('PROPERTY_SET_ID_CONF', default=None)
-folder_path = config('FOLDER_PATH', default=None)
+timezone_conf = config("TIMEZONE_CONF", default=None)
+privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
+privser_username = config("PRIVSER_USERNAME", default=None)
+privser_password = config("PRIVSER_PASSWORD", default=None)
+property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
+folder_path = config("FOLDER_PATH", default=None)
 
 
 class ExchangeService:
@@ -42,9 +42,9 @@ class ExchangeService:
 
     def edit_field(self, property_name_to_set, field_value_to_set, contact_email) -> None:
         property_name_main_list = [
-            'job_title',
-            "Driver's License Expiration Date",
-            'MobilePhone',
+            "job_title",
+            "Driver"s License Expiration Date",
+            "MobilePhone",
         ]
         if property_name_to_set in property_name_main_list:
             self.edit_main_field(property_name_to_set, field_value_to_set, contact_email)
@@ -74,7 +74,7 @@ class ExchangeService:
                 contact_item = folder.get(email_addresses=contact_email)
             except Exception as e:
                 errors_to_log_dict.update({
-                    'error': f'{contact_email} not found',
+                    "error": f"{contact_email} not found",
                 })
                 add_to_logs_db(contact_email, errors_to_log_dict, Exchange_Contacts_Prop_Logs.StatusCode.USER_NOT_FOUND)
                 return
@@ -103,8 +103,8 @@ class ExchangeService:
 
             errors_to_log_dict.update({
                 property_name_to_set: {
-                    'from': old_value_from_exchange_sanitized,
-                    'to': field_value_to_set_sanitized,
+                    "from": old_value_from_exchange_sanitized,
+                    "to": field_value_to_set_sanitized,
                 }
             })
 
@@ -115,7 +115,7 @@ class ExchangeService:
         # BaseException
         except Exception as e:
             errors_to_log_dict.update({
-                'error': f'{e} + {traceback.format_exc()}',
+                "error": f"{e} + {traceback.format_exc()}",
             })
 
             add_to_logs_db(contact_email, errors_to_log_dict, Exchange_Contacts_Prop_Logs.StatusCode.CRITICAL)
@@ -127,10 +127,10 @@ class ExchangeService:
     def edit_main_field(self, property_name_to_set, field_value_to_set, contact_email) -> None:
         errors_to_log_dict = {}
 
-        if property_name_to_set == 'MobilePhone':
-            property_name_to_set = 'phone_numbers'
+        if property_name_to_set == "MobilePhone":
+            property_name_to_set = "phone_numbers"
             field_value_to_set = [
-                    PhoneNumber(label='MobilePhone', phone_number=field_value_to_set),
+                    PhoneNumber(label="MobilePhone", phone_number=field_value_to_set),
                 ]
                 # email_addresses = [
                 #     EmailAddress(label="EmailAddress1", email="test@test.si"),
@@ -145,7 +145,7 @@ class ExchangeService:
                 #         zipcode="8237",
                 #     )
                 # ],
-        # elif property_name_to_set == 'job_title':
+        # elif property_name_to_set == "job_title":
 
 
 
@@ -161,7 +161,7 @@ class ExchangeService:
                 contact_item = folder.get(email_addresses=contact_email)
             except Exception as e:
                 errors_to_log_dict.update({
-                    'error': f'{contact_email} not found',
+                    "error": f"{contact_email} not found",
                 })
                 add_to_logs_db(contact_email, errors_to_log_dict, Exchange_Contacts_Prop_Logs.StatusCode.USER_NOT_FOUND)
                 return
@@ -170,7 +170,7 @@ class ExchangeService:
             old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
             field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
 
-            if 'phone' in property_name_to_set:
+            if "phone" in property_name_to_set:
                 old_value_from_exchange_sanitized = self.contacts_service.format_phone_sanitize_to_str(old_value_from_exchange_sanitized)
                 field_value_to_set_sanitized = self.contacts_service.format_phone_sanitize_to_str(field_value_to_set_sanitized)
 
@@ -184,8 +184,8 @@ class ExchangeService:
 
             errors_to_log_dict.update({
                 property_name_to_set: {
-                    'from': old_value_from_exchange_sanitized,
-                    'to': field_value_to_set_sanitized,
+                    "from": old_value_from_exchange_sanitized,
+                    "to": field_value_to_set_sanitized,
                 }
             })
 
@@ -195,7 +195,7 @@ class ExchangeService:
         # BaseException
         except Exception as e:
             errors_to_log_dict.update({
-                'error': f'{e} + {traceback.format_exc()}',
+                "error": f"{e} + {traceback.format_exc()}",
             })
 
             add_to_logs_db(contact_email, errors_to_log_dict, Exchange_Contacts_Prop_Logs.StatusCode.CRITICAL)
@@ -241,7 +241,7 @@ def get_exchange_folder():
     account = get_exchange_account()
     public_folders_root = account.public_folders_root
     folder = public_folders_root
-    for i in folder_path.split('/'):
+    for i in folder_path.split("/"):
         folder = folder / i
     return folder
 
@@ -251,12 +251,12 @@ def get_last_modified_time_from_db(remove_all=False, from_date: str = None):
             Exchange_Contacts.objects.all().delete()
             last_modified_time_from_db = before_time_began
         else:
-            last_modified_time_from_db = Exchange_Contacts.objects.latest('last_modified_time').last_modified_time
+            last_modified_time_from_db = Exchange_Contacts.objects.latest("last_modified_time").last_modified_time
     except Exception:
         last_modified_time_from_db = before_time_began
 
     if from_date:
-        last_modified_time_from_db = datetime.strptime(from_date, '%Y-%m-%d %H:%M:%S')
+        last_modified_time_from_db = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S")
         last_modified_time_from_db = pytz.UTC.localize(last_modified_time_from_db)
 
     return last_modified_time_from_db
@@ -273,14 +273,14 @@ def get_last_modified_contacts_by_time(datetime_after):
     folder = get_exchange_folder()
 
     # We will always update here, and we will transfer “Exchange Sync” to sending changes via API
-    # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by('last_modified_time').exclude(last_modified_name='Exchange Sync')
-    contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by('last_modified_time')
+    # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
+    contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time")
 
     return contacts
 
 def save_last_modified_contact_to_db(contact, property_name_arr) -> str:
-    str_from_last_modified_time_EWSDateTime = contact.last_modified_time.strftime('%Y-%m-%d %H:%M:%S')
-    last_modified_time_datetime = datetime.strptime(str_from_last_modified_time_EWSDateTime, '%Y-%m-%d %H:%M:%S').replace(tzinfo=pytz.UTC)
+    str_from_last_modified_time_EWSDateTime = contact.last_modified_time.strftime("%Y-%m-%d %H:%M:%S")
+    last_modified_time_datetime = datetime.strptime(str_from_last_modified_time_EWSDateTime, "%Y-%m-%d %H:%M:%S").replace(tzinfo=pytz.UTC)
     #TODO
     attr = get_some_attributes_from_contact(contact)
 
@@ -304,9 +304,9 @@ def save_last_modified_contact_to_db(contact, property_name_arr) -> str:
         contact_id = contact.id,
         email = contact_email,
         defaults = {
-            'contact_id': contact.id,
-            'email': contact_email,
-            'last_modified_time': last_modified_time_datetime
+            "contact_id": contact.id,
+            "email": contact_email,
+            "last_modified_time": last_modified_time_datetime
         }
     )
 
@@ -336,7 +336,7 @@ def save_last_modified_contact_to_db(contact, property_name_arr) -> str:
 def get_some_attributes_from_contact(contact):
     attr = {}
 
-    attr['job_title'] = contact.job_title
+    attr["job_title"] = contact.job_title
 
     for i in contact.phone_numbers:
         attr[i.label] = i.phone_number
@@ -346,45 +346,45 @@ def get_some_attributes_from_contact(contact):
 
 
     """
-    subject='Dmyt Svie - Dust Busters Plus, LLC',
-    sensitivity='Normal',
-    text_body='\r\n\r\n',
-    body='<html>\r\n<head>\r\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\r\n<meta name="Generator" content="Microsoft Exchange Server">\r\n<!-- converted from rtf -->\r\n<style><!-- .EmailQuote { margin-left: 1pt; padding-left: 4pt; border-left: #800000 2px solid; } --></style>\r\n</head>\r\n<body>\r\n<font face="Calibri" size="2"><span style="font-size:11pt;">\r\n<div>&nbsp;</div>\r\n<div>&nbsp;</div>\r\n</span></font>\r\n</body>\r\n</html>\r\n',
+    subject="Dmyt Svie - Dust Busters Plus, LLC",
+    sensitivity="Normal",
+    text_body="\r\n\r\n",
+    body="<html>\r\n<head>\r\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\r\n<meta name="Generator" content="Microsoft Exchange Server">\r\n<!-- converted from rtf -->\r\n<style><!-- .EmailQuote { margin-left: 1pt; padding-left: 4pt; border-left: #800000 2px solid; } --></style>\r\n</head>\r\n<body>\r\n<font face="Calibri" size="2"><span style="font-size:11pt;">\r\n<div>&nbsp;</div>\r\n<div>&nbsp;</div>\r\n</span></font>\r\n</body>\r\n</html>\r\n",
     attachments=[],
-    datetime_received=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key='UTC')),
+    datetime_received=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key="UTC")),
     size=7721,
-    importance='Normal',
+    importance="Normal",
     is_submitted=False,
     is_draft=False,
     is_from_me=False,
     is_resend=False,
     is_unmodified=False,
-    datetime_sent=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key='UTC')),
-    datetime_created=EWSDateTime(2024, 11, 25, 19, 59, 24, tzinfo=EWSTimeZone(key='UTC')),
+    datetime_sent=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key="UTC")),
+    datetime_created=EWSDateTime(2024, 11, 25, 19, 59, 24, tzinfo=EWSTimeZone(key="UTC")),
     reminder_is_set=False,
     reminder_minutes_before_start=0,
     has_attachments=False,
-    Driver's License Expiration Date='5/6/2025',
-    culture='en-US',
+    Driver"s License Expiration Date="5/6/2025",
+    culture="en-US",
     effective_rights=EffectiveRights(create_associated=False, create_contents=False, create_hierarchy=False, delete=False, modify=True, read=True, view_private_items=False),
-    last_modified_name='Exchange Sync',
-    last_modified_time=EWSDateTime(2024, 12, 4, 6, 29, 53, tzinfo=EWSTimeZone(key='UTC')),
+    last_modified_name="Exchange Sync",
+    last_modified_time=EWSDateTime(2024, 12, 4, 6, 29, 53, tzinfo=EWSTimeZone(key="UTC")),
     is_associated=False,
-    web_client_read_form_query_string='https://mail.privser.com/owa?ItemID=AQIARgAAAxpEc5CqZhHNm8gAqgAvxFoJAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAADy7w6A6MWMTKhQqDM7ARKlAAYBzq84AAAALgAAAxpEc5CqZhHNm8gAqgAvxFoDAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAAA%3D&exvsurl=1&viewmodel=PersonaCardViewModelFactory',
-    conversation_id=ConversationId(id='AAQkAGNiZTMxOWU0LWNlMGMtNDk0Yy04N2ExLWMyMTM3YzAyNDdiZAAQAEKgpYbJc0skr4CAHWu131k=', changekey=None),
-    file_as='Svie, Dmytro',
-    file_as_mapping='LastCommaFirst',
-    display_name='Dmo Svi',
-    given_name='Dmytro',
-    initials='D.S.',
-    complete_name=CompleteName(title=None, first_name='Dmytro', middle_name=None, last_name='Svi', suffix=None, initials='D.S.', full_name='Dmy Sviei', nickname=None, yomi_first_name=None, yomi_last_name=None),
-    company_name='Dust Busters Plus, LLC',
-    email_addresses=[EmailAddress(label='EmailAddress1', email='dmyi@gml.cm')],
-    phone_numbers=[PhoneNumber(label='MobilePhone', phone_number='(541) 514-9017')],
-    im_addresses=[ImAddress(label='ImAddress1', im_address=None)],
-    job_title='Administrative Staff',
-    postal_address_index='None',
-    surname='Svi'
+    web_client_read_form_query_string="https://mail.privser.com/owa?ItemID=AQIARgAAAxpEc5CqZhHNm8gAqgAvxFoJAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAADy7w6A6MWMTKhQqDM7ARKlAAYBzq84AAAALgAAAxpEc5CqZhHNm8gAqgAvxFoDAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAAA%3D&exvsurl=1&viewmodel=PersonaCardViewModelFactory",
+    conversation_id=ConversationId(id="AAQkAGNiZTMxOWU0LWNlMGMtNDk0Yy04N2ExLWMyMTM3YzAyNDdiZAAQAEKgpYbJc0skr4CAHWu131k=", changekey=None),
+    file_as="Svie, Dmytro",
+    file_as_mapping="LastCommaFirst",
+    display_name="Dmo Svi",
+    given_name="Dmytro",
+    initials="D.S.",
+    complete_name=CompleteName(title=None, first_name="Dmytro", middle_name=None, last_name="Svi", suffix=None, initials="D.S.", full_name="Dmy Sviei", nickname=None, yomi_first_name=None, yomi_last_name=None),
+    company_name="Dust Busters Plus, LLC",
+    email_addresses=[EmailAddress(label="EmailAddress1", email="dmyi@gml.cm")],
+    phone_numbers=[PhoneNumber(label="MobilePhone", phone_number="(541) 514-9017")],
+    im_addresses=[ImAddress(label="ImAddress1", im_address=None)],
+    job_title="Administrative Staff",
+    postal_address_index="None",
+    surname="Svi"
     """
         
     return attr

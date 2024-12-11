@@ -4,10 +4,10 @@ from exchangelib import EWSDateTime
 
 
 class PropertiesService:
-    TYPE_STRING = 'String'
-    TYPE_SYSTEMTIME = 'SystemTime'
-    TYPE_EWSDATETIME = 'EWSDateTime'
-    TYPE_NONE = 'None'
+    TYPE_STRING = "String"
+    TYPE_SYSTEMTIME = "SystemTime"
+    TYPE_EWSDATETIME = "EWSDateTime"
+    TYPE_NONE = "None"
 
     @staticmethod
     def parse_date(value):
@@ -29,7 +29,7 @@ class PropertiesService:
     @staticmethod
     def get_property_type_by_data(value: str) -> str:
         if value is None:
-            return ''
+            return ""
 
         if isinstance(value, EWSDateTime):
             return PropertiesService.TYPE_EWSDATETIME

@@ -11,9 +11,9 @@ import time
 from core.dto.customExtendedProperty import ExtendedPropertyDTO
 
 
-privser_primary_smtp_address = 'ESync@privser.com'
-privser_username = 'ESync@privser.com'
-privser_password = 'aa2414hbBMW#ESY'
+privser_primary_smtp_address = "ESync@privser.com"
+privser_username = "ESync@privser.com"
+privser_password = "aa2414hbBMW#ESY"
 folder_path = "Contasts Shared DB/ChloeTest"
 
 
@@ -35,7 +35,7 @@ def get_custom_extended_property(dto: ExtendedPropertyDTO):
     # contacts_folder = account.contacts
     public_folders_root = account.public_folders_root
     folder = public_folders_root
-    for i in folder_path.split('/'):
+    for i in folder_path.split("/"):
         folder = folder / i
     print(dto.property_name)
     class CustomExtendedProperty(ExtendedProperty):
@@ -52,7 +52,7 @@ def get_custom_extended_property(dto: ExtendedPropertyDTO):
     print(f"OLD Property Value  ----->>>>>>>>>>   : {custom_value}")
 
     #SET
-    setattr(contact_item, "Test 333", '5-lm')
+    setattr(contact_item, "Test 333", "5-lm")
     contact_item.save(update_fields=["Test 333"])
 
     #GET
@@ -60,7 +60,7 @@ def get_custom_extended_property(dto: ExtendedPropertyDTO):
     print(f"NEW Property Value  ----->>>>>>>>>>   : {custom_value}")
 
 def setCustomExtendedProperty():
-    setattr(contact_item, "Test 333", '5-lm')
+    setattr(contact_item, "Test 333", "5-lm")
     contact_item.save(update_fields=["Test 333"])
 
 
@@ -68,16 +68,16 @@ def setCustomExtendedProperty():
 
 
 
-# property_set_id = '00020329-0000-0000-C000-000000000046'
+# property_set_id = "00020329-0000-0000-C000-000000000046"
 # # property_tag = 0x3A16
-# property_name = 'Test 3'
+# property_name = "Test 3"
 # property_type = "String"
 # attr_name = "custom_property"
 
 
-property_set_id = '00020329-0000-0000-C000-000000000046'
+property_set_id = "00020329-0000-0000-C000-000000000046"
 # property_tag = 0x3A16
-property_name = 'Test 333'
+property_name = "Test 333"
 property_type = "String"
 attr_name = "custom_property"
 

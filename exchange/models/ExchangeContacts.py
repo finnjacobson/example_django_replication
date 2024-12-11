@@ -2,11 +2,11 @@ from django.db import models
 
 class Exchange_Contacts(models.Model):
     class StatusCode(models.IntegerChoices):
-        NEW = 0, 'New'
-        IN_PROGRESS = 1, 'In Progress'
-        COMPLETED = 5, 'Completed'
-        CANCELED = 19, 'Canceled'
-        ERROR = 400, 'Error'
+        NEW = 0, "New"
+        IN_PROGRESS = 1, "In Progress"
+        COMPLETED = 5, "Completed"
+        CANCELED = 19, "Canceled"
+        ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
     email = models.EmailField(max_length=100, blank=True, null=True)
@@ -20,13 +20,13 @@ class Exchange_Contacts(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Exchange: Contact'
-        verbose_name_plural = 'Exchange: Contacts'
+        verbose_name = "Exchange: Contact"
+        verbose_name_plural = "Exchange: Contacts"
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
 
-    updated_at_readable.short_description = 'Updated'
+    updated_at_readable.short_description = "Updated"
 
     def save(self, *args, **kwargs):
         # if self.changed_properties and len(self.changed_properties) > 0:
@@ -39,4 +39,4 @@ class Exchange_Contacts(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.email if self.email is not None else 'None'
+        return self.email if self.email is not None else "None"

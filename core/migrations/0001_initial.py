@@ -13,38 +13,38 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='Cron_Logs',
+            name="Cron_Logs",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('body', models.TextField()),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("body", models.TextField()),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'verbose_name': '_Cron: _logs',
-                'verbose_name_plural': '_Cron: _logs',
+                "verbose_name": "_Cron: _logs",
+                "verbose_name_plural": "_Cron: _logs",
             },
         ),
         migrations.CreateModel(
-            name='Documentation_Page',
+            name="Documentation_Page",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=200)),
-                ('slug', models.SlugField(blank=True, default='untitled', max_length=200, null=True, unique=True)),
-                ('content', markdownx.models.MarkdownxField()),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=200)),
+                ("slug", models.SlugField(blank=True, default="untitled", max_length=200, null=True, unique=True)),
+                ("content", markdownx.models.MarkdownxField()),
             ],
             options={
-                'verbose_name': '_Documentation: Page',
-                'verbose_name_plural': '_Documentation: Pages',
+                "verbose_name": "_Documentation: Page",
+                "verbose_name_plural": "_Documentation: Pages",
             },
         ),
         migrations.CreateModel(
-            name='My_Logs',
+            name="My_Logs",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('body', models.TextField()),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("body", models.TextField()),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
         ),
     ]

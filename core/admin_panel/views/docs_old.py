@@ -9,26 +9,26 @@ from django.urls import reverse
 @staff_member_required
 def docs_view(request, filename=None):
     if filename is None:
-        return redirect('docs_old', filename='manual')
+        return redirect("docs_old", filename="manual")
 
     file_list = os.listdir(settings.MANUALS_DIR)
 
-    md_files_without_extension = [file[:-3] for file in file_list if file.endswith('.md')]
+    md_files_without_extension = [file[:-3] for file in file_list if file.endswith(".md")]
     urls = {}
     for filen in md_files_without_extension:
-        urls[filen] = reverse('docs_old', kwargs={'filename': filen})
+        urls[filen] = reverse("docs_old", kwargs={"filename": filen})
 
     markdown_file = os.path.join(settings.MANUALS_DIR, f"{filename}.md")
 
     if not os.path.exists(markdown_file):
-        return redirect('docs_old', filename='manual')
+        return redirect("docs_old", filename="manual")
 
-    with open(markdown_file, 'r') as f:
+    with open(markdown_file, "r") as f:
         md_content = f.read()
 
     context = {
-        'title': 'Docs',
-        'html_content': markdown.markdown(md_content),
-        'urls': urls
+        "title": "Docs",
+        "html_content": markdown.markdown(md_content),
+        "urls": urls
     }
-    return render(request, 'docs_old.html', context)
+    return render(request, "docs_old.html", context)

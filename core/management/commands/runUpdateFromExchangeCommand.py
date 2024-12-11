@@ -13,48 +13,48 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--remove_all',
-            action='store_true',
-            help='Remove all contacts',
+            "--remove_all",
+            action="store_true",
+            help="Remove all contacts",
         )
 
         parser.add_argument(
-            '--ignore_lock',
-            action='store_true',
-            help='Ignore lock file',
+            "--ignore_lock",
+            action="store_true",
+            help="Ignore lock file",
         )
 
         parser.add_argument(
-            '--from_date',
+            "--from_date",
             type=str,
-            help='Specify the start date and time in the format YYYY-MM-DD HH:MM:SS',
+            help="Specify the start date and time in the format YYYY-MM-DD HH:MM:SS",
         )
 
     def handle(self, *args, **options):
-        remove_all_contacts = options['remove_all']
-        ignore_lock = options['ignore_lock']
-        from_date_str = options.get('from_date')
+        remove_all_contacts = options["remove_all"]
+        ignore_lock = options["ignore_lock"]
+        from_date_str = options.get("from_date")
 
-        lock_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runUpdateFromExchangeCommand.lock')
+        lock_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runUpdateFromExchangeCommand.lock")
         formatted_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         if os.path.exists(lock_file):
             # If Lock file is older than N seconds. Deleting it...
             file_age_seconds = time.time() - os.path.getmtime(lock_file)
-            self.stdout.write(self.style.NOTICE(f'The existence of the lock file is {file_age_seconds} second`s'))
-            Cron_Logs.objects.create(body={f'The existence of the lock file is {file_age_seconds} second`s'})
+            self.stdout.write(self.style.NOTICE(f"The existence of the lock file is {file_age_seconds} second`s"))
+            Cron_Logs.objects.create(body={f"The existence of the lock file is {file_age_seconds} second`s"})
             if file_age_seconds > 3600:
-                self.stdout.write(self.style.WARNING('Lock file is older than 1 hour.'))
-                self.stdout.write(self.style.NOTICE('Removing lock file.'))
+                self.stdout.write(self.style.WARNING("Lock file is older than 1 hour."))
+                self.stdout.write(self.style.NOTICE("Removing lock file."))
                 os.remove(lock_file)
                 return
             if ignore_lock is False:
-                self.stdout.write(self.style.WARNING('The command is already running.'))
+                self.stdout.write(self.style.WARNING("The command is already running."))
                 return
         else:
-            with open(lock_file, 'w') as f:
-                self.stdout.write(self.style.NOTICE('Creating lock file..'))
-                f.write(str(os.getpid()) + '\n')
+            with open(lock_file, "w") as f:
+                self.stdout.write(self.style.NOTICE("Creating lock file.."))
+                f.write(str(os.getpid()) + "\n")
 
         try:
             exchange_service = ExchangeService()
@@ -65,13 +65,13 @@ class Command(BaseCommand):
 
             emails = {}
             if list_of_changed_emails:
-                emails = {'emails': str(list_of_changed_emails)}
+                emails = {"emails": str(list_of_changed_emails)}
 
-            Cron_Logs.objects.create(body={'date': str(formatted_datetime), **emails})
+            Cron_Logs.objects.create(body={"date": str(formatted_datetime), **emails})
         except Exception as e:
             self.stdout.write(self.style.ERROR(str(e)))
             Cron_Logs.objects.create(body={str(e)})
-            # return {'status': Exchange_Contacts_Prop_Logs.StatusCode.CRITICAL, 'error': f'{e} + {traceback.format_exc()}'}
+            # return {"status": Exchange_Contacts_Prop_Logs.StatusCode.CRITICAL, "error": f"{e} + {traceback.format_exc()}"}
 
         # RUN: Get in_progress fields from contact Exchange and update Privser
         privser_service = PrivserService()
@@ -84,6 +84,6 @@ class Command(BaseCommand):
         contacts_in_progres = privser_service.get_contacts_in_progres()
         privser_service.get_in_progress_fields_from_exchange_contacts_and_update_privser_db(contacts_in_progres)
 
-        self.stdout.write(self.style.NOTICE('Removing lock file.'))
+        self.stdout.write(self.style.NOTICE("Removing lock file."))
         os.remove(lock_file)
-        self.stdout.write(self.style.SUCCESS('Done') + '\n')
+        self.stdout.write(self.style.SUCCESS("Done") + "\n")
