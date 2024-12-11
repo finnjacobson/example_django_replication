@@ -21,9 +21,9 @@ from django.shortcuts import redirect
 # from core.admin_panel.views.logs import logs_view
 # from core.admin_panel.views.docs_old import docs_view
 from core.admin_panel.views.documentation import documentation_view
-# from core.views.ToEWS.edit_field import ApiView
+# from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
-from exchange.views.ToEWS.edit_field import ApiView
+from exchange.views.Exchange.edit_field import ApiView
 
 # def docs_old_redirect_view(request):
 #     return redirect('docs_old', filename='manual')

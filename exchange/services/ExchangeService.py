@@ -80,12 +80,7 @@ class ExchangeService:
                 return
 
             old_value_from_exchange = getattr(contact_item, property_name_to_set, None)
-
-            if isinstance(old_value_from_exchange, EWSDateTime):
-                old_value_from_exchange_sanitized = old_value_from_exchange.strftime('%m-%d-%Y %H:%M:%S')
-            else:
-                old_value_from_exchange_sanitized = self.contacts_service.sanitize_value(old_value_from_exchange)
-
+            old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
 
             is_date, date_obj = PropertiesService.parse_date(field_value_to_set)
             if is_date:
@@ -94,10 +89,7 @@ class ExchangeService:
                 field_value_to_set = EWSDateTime.from_datetime(aware_date)
 
 
-            if isinstance(field_value_to_set, EWSDateTime):
-                field_value_to_set_sanitized = field_value_to_set.strftime('%m-%d-%Y %H:%M:%S')
-            else:
-                field_value_to_set_sanitized = self.contacts_service.sanitize_value(field_value_to_set)
+            field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
 
             if old_value_from_exchange_sanitized != field_value_to_set_sanitized:
                 status_code = Exchange_Contacts_Prop_Logs.StatusCode.SAVE
