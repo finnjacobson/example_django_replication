@@ -43,7 +43,7 @@ class ExchangeService:
     def edit_field(self, property_name_to_set, field_value_to_set, contact_email) -> None:
         property_name_main_list = [
             "job_title",
-            "Driver"s License Expiration Date",
+            "Driver's License Expiration Date",
             "MobilePhone",
         ]
         if property_name_to_set in property_name_main_list:
@@ -364,7 +364,7 @@ def get_some_attributes_from_contact(contact):
     reminder_is_set=False,
     reminder_minutes_before_start=0,
     has_attachments=False,
-    Driver"s License Expiration Date="5/6/2025",
+    Driver's License Expiration Date="5/6/2025",
     culture="en-US",
     effective_rights=EffectiveRights(create_associated=False, create_contents=False, create_hierarchy=False, delete=False, modify=True, read=True, view_private_items=False),
     last_modified_name="Exchange Sync",
