@@ -75,7 +75,7 @@ def handle_requested_data(data):
     contact_email = data["email"]
     Request_To_Exchange(
         request=data,
-        exchange_contacts=contact_email
+        email=contact_email
     ).save()
 
     # TODO background задача обработки запросов из таблицы созданной выше
