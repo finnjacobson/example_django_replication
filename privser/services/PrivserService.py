@@ -94,7 +94,7 @@ class PrivserService:
             if privser_custom_fields_i:
                 sanitized_value = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(value)
                 if privser_custom_fields_i['date_time_format'] and sanitized_value:
-                    sanitized_value = datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+                    sanitized_value = datetime.strptime(sanitized_value, '%Y-%m-%d %H:%M:%S')
                     sanitized_value = sanitized_value.strftime(privser_custom_fields_i['date_time_format'])
 
                 if privser_custom_fields_i['main_field'] is True:
