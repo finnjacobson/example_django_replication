@@ -1,5 +1,6 @@
 import traceback
 
+from datetime import datetime
 from privser.models import Privser_Custom_Fields, Exchange_Contacts_To_Privser_Logs
 from exchange.models import Exchange_Contacts
 from exchange.services.ContactsService import ContactsService
@@ -91,7 +92,11 @@ class PrivserService:
             privser_custom_fields_i = next((item for item in self.privser_custom_fields if item['exchange_property_name'] == name), None)
 
             if privser_custom_fields_i:
-                sanitized_value = self.contacts_service.sanitize_value(value, privser_custom_fields_i['date_time_format'])
+                sanitized_value = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(value)
+                if privser_custom_fields_i['date_time_format'] and sanitized_value:
+                    sanitized_value = datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+                    sanitized_value = sanitized_value.strftime(privser_custom_fields_i['date_time_format'])
+
                 if privser_custom_fields_i['main_field'] is True:
                     main_fields[privser_custom_fields_i['privser_name']] = sanitized_value
                 else:

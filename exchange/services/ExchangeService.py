@@ -32,7 +32,7 @@ class ExchangeService:
 
         list_of_changed_emails = []
         for contact in last_modified_contacts:
-            # RUN: save_last_modified_contact_to_db
+            # RUN:
             email = save_last_modified_contact_to_db(contact, property_name_arr)
             list_of_changed_emails.append(email)
 
@@ -160,8 +160,8 @@ class ExchangeService:
                 return
 
             old_value_from_exchange = getattr(contact_item, property_name_to_set, None)
-            old_value_from_exchange_sanitized = self.contacts_service.sanitize_value(old_value_from_exchange)
-            field_value_to_set_sanitized = self.contacts_service.sanitize_value(field_value_to_set)
+            old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
+            field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
 
             if old_value_from_exchange_sanitized != field_value_to_set_sanitized:
                 status_code = Exchange_Contacts_Prop_Logs.StatusCode.SAVE
@@ -278,12 +278,11 @@ def save_last_modified_contact_to_db(contact, property_name_arr) -> str:
     except Exception as e:
         contact_email = str(e)
 
-
+    contacts_service = ContactsService()
     new_properties_from_aws_arr = {}
     for property_name_str in property_name_arr:
         new_value = getattr(contact, property_name_str, None)
-        if isinstance(new_value, EWSDateTime):
-            new_value = new_value.strftime('%Y-%m-%d %H:%M:%S')
+        new_value = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(new_value)
         new_properties_from_aws_arr[property_name_str] = new_value
 
     new_properties_from_aws_arr = new_properties_from_aws_arr | attr

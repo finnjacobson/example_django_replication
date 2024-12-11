@@ -79,15 +79,15 @@ class PrivserAPIService:
 
             errors = {}
             for field_id, field_value in custom_fields.items():
-                updated_custom_fields_sanitized = contacts_service.sanitize_value(updated_custom_fields.get(field_id))
-                field_value_sanitized = contacts_service.sanitize_value(field_value)
+                updated_custom_fields_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(updated_custom_fields.get(field_id))
+                field_value_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value)
                 if updated_custom_fields_sanitized != field_value_sanitized:
                     errors[field_id] = {'Requested': field_value_sanitized, 'Received': updated_custom_fields_sanitized}
                     status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
 
             for field_id, field_value in main_fields.items():
-                updated_main_fields_sanitized = contacts_service.sanitize_value(updated_main_fields.get(field_id))
-                field_value_sanitized = contacts_service.sanitize_value(field_value)
+                updated_main_fields_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(updated_main_fields.get(field_id))
+                field_value_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value)
                 if updated_main_fields_sanitized != field_value_sanitized:
                     errors[field_id] = {'Requested': field_value_sanitized, 'Received': updated_main_fields_sanitized}
                     status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR

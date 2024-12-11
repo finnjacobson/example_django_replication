@@ -40,6 +40,14 @@ class ApiView(View):
         field_value_to_set = "Job test title24"
         contact_email = 'Test10@Automation.com'
 
+        property_name_to_set = "Last Login LD"
+        field_value_to_set = "10-22-2024 00:00:00"
+        contact_email = 'Test10@Automation.com'
+
+        property_name_to_set = "Manifest Date, 2024"
+        field_value_to_set = "2022-11-22 00:00:00"
+        contact_email = 'Test10@Automation.com'
+
         # property_name_to_set = "phone_numbers"
         # # property_type_to_set = 'SystemTime'
         # # property_type_to_set = 'String'
