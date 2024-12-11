@@ -1,0 +1,72 @@
+from django.template.defaultfilters import random
+from django.views import View
+from django.http import JsonResponse
+import json
+import random, traceback
+
+from exchange.services.ExchangeService import ExchangeService
+
+class ApiView(View):
+
+    def get(self, request):
+        # with open('responsesPOSTnew.txt', 'w', encoding='utf-8') as file:
+        #     file.write(str(request.body))
+        # request.GET.get('val', None)
+
+        json_string =  {
+            'status' : 'ok-tests: '+str(random.randint(1000, 9999))
+        }
+
+        # property_name_to_set = 'Test 333'
+        # # property_type_to_set = 'String'
+        # field_value_to_set = 't-334'
+        # contact_email = 'test10@automation.com'
+
+        # property_name_to_set = "Driver's License Expiration Date"
+        # # property_type_to_set = 'SystemTime'
+        # # property_type_to_set = 'String'
+        # field_value_to_set = "Driver's License Expiration Date"
+        # contact_email = 'dmytro.svietnoi@gmail.com'
+
+        property_name_to_set = "phone_numbers"
+        # property_type_to_set = 'SystemTime'
+        # property_type_to_set = 'String'
+        field_value_to_set = "+33444556"
+        contact_email = 'Test10@Automation.com'
+
+        property_name_to_set = "job_title"
+        # property_type_to_set = 'SystemTime'
+        # property_type_to_set = 'String'
+        field_value_to_set = "Job test title24"
+        contact_email = 'Test10@Automation.com'
+
+        # property_name_to_set = "phone_numbers"
+        # # property_type_to_set = 'SystemTime'
+        # # property_type_to_set = 'String'
+        # field_value_to_set = "987654321"
+        # contact_email = 'Test10@Automation.com'
+
+        exchange_service = ExchangeService()
+        exchange_service.edit_field(property_name_to_set, field_value_to_set, contact_email)
+
+        return JsonResponse(json_string)
+
+    def post(self, request) -> JsonResponse:
+        data = json.loads(request.body)
+        response = handle_requested_data(data)
+
+        return JsonResponse(response)
+
+def handle_requested_data(data):
+    custom_data_arr = data['customData']
+
+    for key, value in custom_data_arr.items():
+
+        contact_email = data['email']
+        try:
+            exchange_service = ExchangeService()
+            exchange_service.edit_field(key, value, contact_email)
+        except Exception as e:
+            return {'status': 'error', 'error': f'{e} + {traceback.format_exc()}'}
+
+    return {'status': 'ok'}

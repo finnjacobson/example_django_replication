@@ -15,4 +15,4 @@ cd /home/ubuntu/Project/app
 #/home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py makemigrations
 echo "y" | /home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py migrate
 echo "yes" | /home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py collectstatic
-nohup gunicorn --workers 3 dbfightfire.wsgi:application &
+nohup gunicorn --workers 3 core.wsgi:application &
