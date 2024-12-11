@@ -27,5 +27,5 @@ class Request_To_Exchange(models.Model):
 
 
     def __str__(self):
-        return self.exchange_contacts.email if self.exchange_contacts.email else "None"
-        # return self.exchange_contacts.email
+        # return self.email if self.email else "None"
+        return self.email or "null"

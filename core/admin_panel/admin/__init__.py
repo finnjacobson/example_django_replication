@@ -5,3 +5,4 @@ from .ExchangeContactsToPrivserLogsAdmin import ExchangeContactsToPrivserLogsAdm
 from .PrivserCustomFieldsAdmin import PrivserCustomFieldsAdmin
 from .DocumentationPage import DocumentationPageAdmin
 from .CronLogsAdmin import CronLogsAdmin
+from .RequestToExchangeAdmin import RequestToExchangeAdmin
