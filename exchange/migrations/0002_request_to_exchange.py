@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
                 ("errors", models.JSONField(blank=True, default=dict, null=True)),
                 ("updated", models.DateTimeField(auto_now=True)),
                 ("created", models.DateTimeField(auto_now_add=True)),
-                ("exchange_contacts", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="request_to_exchange", to="exchange.exchange_contacts")),
+                ("contacts", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="request_to_exchange", to="exchange.contacts")),
             ],
             options={
                 "verbose_name": "Request",

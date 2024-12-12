@@ -1,6 +1,6 @@
 from django.db import models
 
-class Exchange_Contacts_Prop_Logs(models.Model):
+class Contacts_Prop_Logs(models.Model):
     class StatusCode(models.IntegerChoices):
         OK = 0, "OK"
         FIELD_WAS_NOT_UPDATED = 1, "FIELD NOT UPDATED"

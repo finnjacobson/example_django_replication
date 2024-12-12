@@ -1,6 +1,6 @@
 from django.db import models
 
-class Privser_Custom_Fields(models.Model):
+class Custom_Fields(models.Model):
 
     privser_id = models.CharField(max_length=255, blank=True, null=True, unique=False)
     main_field = models.BooleanField(default=False)

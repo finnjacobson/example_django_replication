@@ -1,2 +1,2 @@
-from .ExchangeContactsToPrivserLogs import Exchange_Contacts_To_Privser_Logs
-from .PrivserCustomFields import Privser_Custom_Fields
+from .ContactsToPrivserLogs import Contacts_To_Privser_Logs
+from .CustomFields import Custom_Fields

@@ -1,5 +1,7 @@
 from django.core.management.base import BaseCommand
 
+from exchange.models import Request_To_Exchange
+from exchange.services.ExchangeEditFieldsService import ExchangeEditFieldsService
 from privser.services.PrivserAPIService import PrivserAPIService
 from privser.services.PrivserService import PrivserService
 
@@ -16,6 +18,18 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        exchange_edit_fields_service = ExchangeEditFieldsService()
+
+        data = Request_To_Exchange.objects.get(
+            id=20
+        ).request
+
+
+        res = exchange_edit_fields_service.handle_data(data=data)
+        print(res)
+        exit()
+
+        # ___
         from_date_str = options.get("from_date")
 
         privser_service = PrivserService()
@@ -37,6 +51,6 @@ class Command(BaseCommand):
         # exit()
 
         contacts_in_progres = privser_service.get_contacts_in_progres()
-        privser_service.get_in_progress_fields_from_exchange_contacts_and_update_privser_db(contacts_in_progres)
+        privser_service.get_in_progress_fields_from_contacts_and_update_privser_db(contacts_in_progres)
 
         self.stdout.write(self.style.SUCCESS("Done") + "\n")

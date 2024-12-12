@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name="Privser_Custom_Fields",
+            name="Custom_Fields",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("privser_id", models.CharField(blank=True, max_length=255, null=True)),
@@ -35,7 +35,7 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
-            name="Exchange_Contacts_To_Privser_Logs",
+            name="Contacts_To_Privser_Logs",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("changed_properties", models.JSONField(blank=True, default=dict, null=True)),
@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                 ("errors", models.JSONField(blank=True, default=dict, null=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
-                ("exchange_contacts", models.ForeignKey(default=1, on_delete=django.db.models.deletion.CASCADE, related_name="children", to="exchange.exchange_contacts")),
+                ("contacts", models.ForeignKey(default=1, on_delete=django.db.models.deletion.CASCADE, related_name="children", to="exchange.contacts")),
             ],
             options={
                 "verbose_name": "Privser: _logs",

@@ -12,17 +12,17 @@ class TestView(View):
 
 
         """
-        privser_custom_fields = Privser_Custom_Fields.objects.all().values("privser_id", "privser_name", "exchange_property_name")
-        print(privser_custom_fields)
+        custom_fields = Custom_Fields.objects.all().values("privser_id", "privser_name", "exchange_property_name")
+        print(custom_fields)
 
         name = "Rating2"
 
         try:
-            custom_field = privser_custom_fields.get(exchange_property_name=name)
-        except Privser_Custom_Fields.DoesNotExist:
+            custom_field = custom_fields.get(exchange_property_name=name)
+        except Custom_Fields.DoesNotExist:
             custom_field = None
             print("No match found.")
-        except Privser_Custom_Fields.MultipleObjectsReturned:
+        except Custom_Fields.MultipleObjectsReturned:
             custom_field = None
             print("Multiple matches found.")
 

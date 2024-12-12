@@ -1,6 +1,6 @@
 from django.db import models
 
-class Exchange_Contacts_Prop(models.Model):
+class Contacts_Prop(models.Model):
     TYPE_CHOICES = [
         ("String", "String"),
         ("SystemTime", "SystemTime"),

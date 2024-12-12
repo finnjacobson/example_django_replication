@@ -1,10 +1,10 @@
 from django.contrib import admin
-from privser.models import Exchange_Contacts_To_Privser_Logs
-from exchange.models import Exchange_Contacts
+from privser.models import Contacts_To_Privser_Logs
+from exchange.models import Contacts
 from django.utils import formats
 
-class ExchangecontactstoPrivserLogsInline(admin.TabularInline):  #admin.StackedInline
-    model = Exchange_Contacts_To_Privser_Logs
+class ContactstoPrivserLogsInline(admin.TabularInline):  #admin.StackedInline
+    model = Contacts_To_Privser_Logs
     fields = (
         "changed_properties",
         "body",
@@ -21,12 +21,12 @@ class ExchangecontactstoPrivserLogsInline(admin.TabularInline):  #admin.StackedI
     can_delete = False
     ordering = ["-updated_at"]
 
-@admin.register(Exchange_Contacts)
-class ExchangeContactsAdmin(admin.ModelAdmin):
+@admin.register(Contacts)
+class ContactsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
     # Уберу это, а то сохраняются все связи вместе с основным обьектом.
-    # inlines = [ExchangecontactstoPrivserLogsInline]
+    # inlines = [ContactstoPrivserLogsInline]
 
     list_per_page = 100
     search_fields = ("email", "last_modified_name")

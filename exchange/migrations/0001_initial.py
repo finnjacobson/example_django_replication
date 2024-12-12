@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name="Exchange_Contacts",
+            name="Contacts",
             fields=[
                 ("id", models.AutoField(primary_key=True, serialize=False)),
                 ("email", models.EmailField(blank=True, max_length=100, null=True)),
@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
-            name="Exchange_Contacts_Prop",
+            name="Contacts_Prop",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("property_name", models.CharField(max_length=255, unique=True)),
@@ -47,7 +47,7 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
-            name="Exchange_Contacts_Prop_Logs",
+            name="Contacts_Prop_Logs",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("email", models.CharField(max_length=100)),

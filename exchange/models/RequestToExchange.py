@@ -1,5 +1,5 @@
 from django.db import models
-from exchange.models import Exchange_Contacts
+from exchange.models import Contacts
 
 class Request_To_Exchange(models.Model):
     class StatusCode(models.IntegerChoices):
@@ -9,7 +9,7 @@ class Request_To_Exchange(models.Model):
         CANCELED = 19, "Canceled"
         ERROR = 400, "Error"
 
-    exchange_contacts = models.ForeignKey(Exchange_Contacts, on_delete=models.CASCADE, related_name="request_to_exchange", blank=True, null=True)
+    contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="request_to_exchange", blank=True, null=True)
 
     request = models.JSONField(default=dict)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)

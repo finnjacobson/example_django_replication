@@ -1,9 +1,9 @@
 from django.contrib import admin
-from privser.models import Privser_Custom_Fields
+from privser.models import Custom_Fields
 from django.utils import formats
 
-@admin.register(Privser_Custom_Fields)
-class PrivserCustomFieldsAdmin(admin.ModelAdmin):
+@admin.register(Custom_Fields)
+class CustomFieldsAdmin(admin.ModelAdmin):
     list_per_page = 500
     search_fields = ("privser_id", "privser_name", "exchange_property_name")
     list_display = (

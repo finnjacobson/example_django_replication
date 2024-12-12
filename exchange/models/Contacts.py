@@ -1,6 +1,6 @@
 from django.db import models
 
-class Exchange_Contacts(models.Model):
+class Contacts(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"
         IN_PROGRESS = 1, "In Progress"
@@ -32,7 +32,7 @@ class Exchange_Contacts(models.Model):
         # if self.changed_properties and len(self.changed_properties) > 0:
         #     self.status_code = self.StatusCode.IN_PROGRESS
         # if self.pk:
-        #     original = Exchange_Contacts.objects.get(pk=self.pk)
+        #     original = Contacts.objects.get(pk=self.pk)
         #     if original.changed_properties != self.changed_properties:
         #         self.status_code = self.StatusCode.IN_PROGRESS
 

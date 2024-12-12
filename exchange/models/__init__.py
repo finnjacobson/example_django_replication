@@ -1,4 +1,4 @@
-from .ExchangeContacts import Exchange_Contacts
-from .ExchangeContactsProp import Exchange_Contacts_Prop
-from .ExchangeContactsPropLogs import Exchange_Contacts_Prop_Logs
+from .Contacts import Contacts
+from .ContactsProp import Contacts_Prop
+from .ContactsPropLogs import Contacts_Prop_Logs
 from .RequestToExchange import Request_To_Exchange

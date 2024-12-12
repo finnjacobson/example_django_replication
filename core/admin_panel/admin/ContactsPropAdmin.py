@@ -1,9 +1,9 @@
 from django.contrib import admin
-from exchange.models import Exchange_Contacts_Prop
+from exchange.models import Contacts_Prop
 from django.utils import formats
 
-@admin.register(Exchange_Contacts_Prop)
-class ExchangeContactsPropAdmin(admin.ModelAdmin):
+@admin.register(Contacts_Prop)
+class ContactsPropAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("property_name",)
     list_display = (

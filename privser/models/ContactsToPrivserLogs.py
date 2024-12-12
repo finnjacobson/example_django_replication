@@ -1,7 +1,7 @@
 from django.db import models
-from exchange.models import Exchange_Contacts
+from exchange.models import Contacts
 
-class Exchange_Contacts_To_Privser_Logs(models.Model):
+class Contacts_To_Privser_Logs(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"
         IN_PROGRESS = 1, "In Progress"
@@ -9,9 +9,9 @@ class Exchange_Contacts_To_Privser_Logs(models.Model):
         CANCELED = 19, "Canceled"
         ERROR = 400, "Error"
 
-    exchange_contacts = models.ForeignKey(Exchange_Contacts, on_delete=models.CASCADE, related_name="children", default=1)
+    contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="children", default=1)
 
-    # exchange_contacts_id = models.IntegerField()
+    # contacts_id = models.IntegerField()
     changed_properties = models.JSONField(default=dict, blank=True, null=True)
     response_privser = models.JSONField(default=dict, blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
@@ -29,5 +29,5 @@ class Exchange_Contacts_To_Privser_Logs(models.Model):
     updated_at_readable.short_description = "Updated"
 
     def __str__(self):
-        return self.exchange_contacts.email if self.exchange_contacts.email else "None"
-        # return self.exchange_contacts.email
+        return self.contacts.email if self.contacts.email else "None"
+        # return self.contacts.email

@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AlterField(
             model_name='request_to_exchange',
-            name='exchange_contacts',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='request_to_exchange', to='exchange.exchange_contacts'),
+            name='contacts',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='request_to_exchange', to='exchange.contacts'),
         ),
     ]

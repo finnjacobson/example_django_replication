@@ -1,4 +1,4 @@
-from core.models import Exchange_Contacts_Prop_Logs
+from core.models import Contacts_Prop_Logs
 import traceback, json
 from django.test import TestCase
 from django.urls import reverse
@@ -6,13 +6,13 @@ from django.urls import reverse
 class MyViewTest(TestCase):
     def test_example(self):
 
-        # obj = Exchange_Contacts_Prop_Logs.objects.create(body="10")
+        # obj = Contacts_Prop_Logs.objects.create(body="10")
         # obj.save()
         # print("Created object:", obj)
         # self.assertIsNotNone(obj.id)
         #
         #
-        # obj = Exchange_Contacts_Prop_Logs.objects.create(body="10")
+        # obj = Contacts_Prop_Logs.objects.create(body="10")
         # print("Created object:", obj)
         #
         # # Проверяем, что объект был создан
@@ -31,7 +31,7 @@ class MyViewTest(TestCase):
             # res = edit_field("Test 3", "String", "ttesttt", "test10@automation.com")
             # print(res)
 
-            obj = Exchange_Contacts_Prop_Logs.objects.last()
+            obj = Contacts_Prop_Logs.objects.last()
             # self.assertEqual(obj.name, "Test object")
             print(f"\nemail: {obj.email}\nstatus_code: {obj.status_code}\nbody: {obj.body}\nupdated_at: {obj.updated_at}\n")
 

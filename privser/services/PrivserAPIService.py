@@ -1,7 +1,7 @@
 import requests, json
 from decouple import config
 
-from privser.models import Exchange_Contacts_To_Privser_Logs
+from privser.models import Contacts_To_Privser_Logs
 from exchange.services.ContactsService import ContactsService
 
 privser_url = config("PRIVSER_URL", default=None)
@@ -73,7 +73,7 @@ class PrivserAPIService:
         response_privser = requests.put(f"{privser_url}contacts/{user_id}", json=data, headers=self.get_headers())
 
         if response_privser.status_code == 200:
-            status = Exchange_Contacts_To_Privser_Logs.StatusCode.COMPLETED
+            status = Contacts_To_Privser_Logs.StatusCode.COMPLETED
             updated_contact_response = response_privser.json()
             updated_main_fields = updated_contact_response["contact"]
             updated_custom_fields = {field["id"]: field["value"] for field in
@@ -86,7 +86,7 @@ class PrivserAPIService:
                 field_value_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value)
                 if updated_custom_fields_sanitized != field_value_sanitized:
                     errors[field_id] = {"Requested": field_value_sanitized, "Received": updated_custom_fields_sanitized}
-                    status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
+                    status = Contacts_To_Privser_Logs.StatusCode.ERROR
 
             for field_id, field_value in main_fields.items():
                 updated_main_fields_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(updated_main_fields.get(field_id))
@@ -101,11 +101,11 @@ class PrivserAPIService:
 
                 if error_bool and updated_main_fields_sanitized != field_value_sanitized:
                     errors[field_id] = {"Requested": field_value_sanitized, "Received": updated_main_fields_sanitized}
-                    status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
+                    status = Contacts_To_Privser_Logs.StatusCode.ERROR
 
             return status, updated_contact_response, errors
         else:
-            status = Exchange_Contacts_To_Privser_Logs.StatusCode.ERROR
+            status = Contacts_To_Privser_Logs.StatusCode.ERROR
             return status, response_privser.json(), {}
 
     def get_contact_id_from_email(self, email):

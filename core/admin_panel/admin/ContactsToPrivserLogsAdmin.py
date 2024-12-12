@@ -1,15 +1,15 @@
 from django.contrib import admin
-from privser.models import Exchange_Contacts_To_Privser_Logs
+from privser.models import Contacts_To_Privser_Logs
 from django.utils import formats
 
-@admin.register(Exchange_Contacts_To_Privser_Logs)
-class ExchangeContactsToPrivserLogsAdmin(admin.ModelAdmin):
+@admin.register(Contacts_To_Privser_Logs)
+class ContactsToPrivserLogsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    search_fields = ("exchange_contacts__email",)
+    search_fields = ("contacts__email",)
     list_display = (
-        "exchange_contacts",
+        "contacts",
         "changed_properties",
         "errors",
         "status_code",
@@ -18,7 +18,7 @@ class ExchangeContactsToPrivserLogsAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
     fields = [
-        "exchange_contacts",
+        "contacts",
         "changed_properties",
         "response_privser",
         "errors",
@@ -26,7 +26,7 @@ class ExchangeContactsToPrivserLogsAdmin(admin.ModelAdmin):
         ("created_at", "updated_at")
     ]
     readonly_fields = (
-        "exchange_contacts",
+        "contacts",
         "changed_properties",
         "response_privser",
         "errors",
