@@ -5,31 +5,29 @@ from django.utils import formats
 @admin.register(Custom_Fields)
 class CustomFieldsAdmin(admin.ModelAdmin):
     list_per_page = 50
-    search_fields = ("privser_id", "privser_name", "exchange_property_name")
+    search_fields = ("privser_id", "privser_name", "exchange_property")
     list_display = (
         "privser_name",
+        "exchange_property",
         "privser_dataType",
         "main_field",
-        "exchange_property_name",
-        "exchange_property",
         "date_time_format",
         "updated_at",
     )
     ordering = ("privser_name",)
 
-    list_editable = ("exchange_property_name", "exchange_property")
+    list_editable = ("exchange_property",)
 
     fields = [
         "privser_id",
         "privser_name",
+        "exchange_property",
         "main_field",
         "privser_fieldKey",
         "privser_placeholder",
         "privser_dataType",
         "privser_position",
         "date_time_format",
-        "exchange_property_name",
-        "exchange_property",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
