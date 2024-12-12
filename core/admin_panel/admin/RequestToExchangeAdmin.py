@@ -11,7 +11,7 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
     search_fields = ("email",)
     list_display = (
         "email",
-        "request",
+        # "request",
         "errors",
         "status_code",
         "updated"
