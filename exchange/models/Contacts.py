@@ -20,8 +20,8 @@ class Contacts(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Exchange: Contact"
-        verbose_name_plural = "Exchange: Contacts"
+        verbose_name = "Contact"
+        verbose_name_plural = "Contacts"
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")

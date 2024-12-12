@@ -29,8 +29,8 @@ class Contacts_Prop(models.Model):
         # return self.to_json()
 
     class Meta:
-        verbose_name = "Exchange: Property"
-        verbose_name_plural = "Exchange: Properties"
+        verbose_name = "Property"
+        verbose_name_plural = "Properties"
     """
     def __str__(self):
         # return json.dumps(self.properties, ensure_ascii=False)

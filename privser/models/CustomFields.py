@@ -15,8 +15,8 @@ class Custom_Fields(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Privser: Custom field"
-        verbose_name_plural = "Privser: Custom fields"
+        verbose_name = "Custom field"
+        verbose_name_plural = "Custom fields"
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")

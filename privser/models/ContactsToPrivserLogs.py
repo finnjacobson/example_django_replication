@@ -20,8 +20,8 @@ class Contacts_To_Privser_Logs(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Privser: _logs"
-        verbose_name_plural = "Privser: _logs"
+        verbose_name = "_logs"
+        verbose_name_plural = "_logs"
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
