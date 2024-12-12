@@ -5,6 +5,7 @@ class Contacts_Prop(models.Model):
         ("String", "String"),
         ("SystemTime", "SystemTime"),
     ]
+    id = models.AutoField(primary_key=True)
     property_name = models.CharField(max_length=255, unique=True)
     property_type = models.CharField(choices=TYPE_CHOICES, max_length=50)
     property_tag = models.CharField(max_length=50, blank=True, null=True)

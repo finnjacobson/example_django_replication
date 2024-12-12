@@ -1,5 +1,8 @@
 from django.db import models
 
+from exchange.models import Contacts_Prop
+
+
 class Custom_Fields(models.Model):
 
     privser_id = models.CharField(max_length=255, blank=True, null=True, unique=False)
@@ -11,6 +14,7 @@ class Custom_Fields(models.Model):
     privser_position = models.CharField(max_length=50, blank=True, null=True)
     date_time_format = models.CharField(max_length=50, blank=True, null=True)
     exchange_property_name = models.CharField(max_length=255, blank=True, null=True)
+    exchange_property = models.OneToOneField(Contacts_Prop, on_delete=models.SET_NULL, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
