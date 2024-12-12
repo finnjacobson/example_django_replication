@@ -11,8 +11,8 @@ class Documentation_Page(models.Model):
         return markdownify(self.content)
 
     class Meta:
-        verbose_name = "_Documentation: Page"
-        verbose_name_plural = "_Documentation: Pages"
+        verbose_name = "Documentation: Page"
+        verbose_name_plural = "Documentation: Pages"
 
     def __str__(self):
         return self.title
