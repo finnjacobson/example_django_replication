@@ -10,6 +10,7 @@ class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
     search_fields = ("id", "email")
     list_display = (
         "id",
+        "request_to_exchange_id",
         "email",
         "body",
         "status_code",

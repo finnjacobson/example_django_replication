@@ -11,6 +11,7 @@ class Request_To_Exchange(models.Model):
         CANCELED = 19, "Canceled"
         ERROR = 400, "Error"
 
+    id = models.AutoField(primary_key=True)
     contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="request_to_exchange", blank=True, null=True)
 
     request = models.JSONField(default=dict)

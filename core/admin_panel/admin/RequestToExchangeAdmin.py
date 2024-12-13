@@ -1,6 +1,5 @@
 from django.contrib import admin
 from exchange.models import Request_To_Exchange
-from django.utils import formats
 
 @admin.register(Request_To_Exchange)
 class RequestToExchangeAdmin(admin.ModelAdmin):
@@ -10,6 +9,7 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("email",)
     list_display = (
+        "id",
         "email",
         # "request",
         "errors",
@@ -21,6 +21,7 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
     list_editable = ("status_code",)
 
     fields = [
+        "id",
         # "email",
         "request",
         "errors",
@@ -28,6 +29,7 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
         ("created", "updated")
     ]
     readonly_fields = (
+        "id",
         "email",
         "request",
         "created",

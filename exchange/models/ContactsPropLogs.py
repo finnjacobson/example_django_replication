@@ -11,6 +11,7 @@ class Contacts_Prop_Logs(models.Model):
 
     email = models.CharField(max_length=100)
     # body = models.TextField()
+    request_to_exchange_id = models.IntegerField(blank=True, null=True)
     body = models.JSONField(default=dict, blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.OK)
     created_at = models.DateTimeField(auto_now_add=True)

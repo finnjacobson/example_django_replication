@@ -5,7 +5,7 @@ from django.utils import formats
 @admin.register(Custom_Fields)
 class CustomFieldsAdmin(admin.ModelAdmin):
     list_per_page = 50
-    search_fields = ("privser_id", "privser_name", "exchange_property")
+    search_fields = ("privser_id", "privser_name")
     list_display = (
         "privser_name",
         "exchange_property",
@@ -46,3 +46,10 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
 
     formatted_updated_at.short_description = "Updated At"
+
+
+
+    def has_add_permission(self, request):
+        return False
+    def has_delete_permission(self, request, obj=None):
+        return False
