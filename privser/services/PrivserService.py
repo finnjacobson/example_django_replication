@@ -102,7 +102,7 @@ class PrivserService:
                 else:
                     custom_fields[custom_fields_i["privser_id"]] = sanitized_value
             else:
-                errors = f"Custom field for {name} does not exist."
+                errors = f"Custom field for '{name}' does not exist."
                 Contacts_To_Privser_Logs.objects.create(
                     contacts_id=contacts.id,
                     changed_properties=contacts.changed_properties,
