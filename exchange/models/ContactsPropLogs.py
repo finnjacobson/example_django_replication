@@ -2,7 +2,7 @@ from django.db import models
 
 class Contacts_Prop_Logs(models.Model):
     class StatusCode(models.IntegerChoices):
-        OK = 0, "OK"
+        NEW = 0, "NEW"
         FIELD_WAS_NOT_UPDATED = 1, "FIELD NOT UPDATED"
         SAVE = 5, "SAVE"
         IGNORE = 6, "IGNORE"
@@ -13,7 +13,7 @@ class Contacts_Prop_Logs(models.Model):
     # body = models.TextField()
     request_to_exchange_id = models.IntegerField(blank=True, null=True)
     body = models.JSONField(default=dict, blank=True, null=True)
-    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.OK)
+    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -105,7 +105,7 @@ class PrivserAPIService:
 
             return status, updated_contact_response, errors
         else:
-            status = Contacts_To_Privser_Logs.StatusCode.ERROR
+            status = Contacts_To_Privser_Logs.StatusCode.CRITICAL
             return status, response_privser.json(), {}
 
     def get_contact_id_from_email(self, email):

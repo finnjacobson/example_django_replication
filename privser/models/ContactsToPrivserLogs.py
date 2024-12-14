@@ -7,7 +7,9 @@ class Contacts_To_Privser_Logs(models.Model):
         IN_PROGRESS = 1, "In Progress"
         COMPLETED = 5, "Completed"
         CANCELED = 19, "Canceled"
+        EMAIL_ERRORS = 35, "EMAIL ERRORS"
         ERROR = 400, "Error"
+        CRITICAL = 404, "Critical"
 
     contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="children", default=1)
 

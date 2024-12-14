@@ -1,3 +1,4 @@
+import traceback
 from datetime import datetime
 from django.core.management.base import BaseCommand
 import os, time
@@ -70,6 +71,7 @@ class Command(BaseCommand):
             Cron_Logs.objects.create(body={"date": str(formatted_datetime), **emails})
         except Exception as e:
             self.stdout.write(self.style.ERROR(str(e)))
+            self.stdout.write(self.style.ERROR(traceback.format_exc()))
             Cron_Logs.objects.create(body={str(e)})
             # return {"status": Contacts_Prop_Logs.StatusCode.CRITICAL, "error": f"{e} + {traceback.format_exc()}"}
 

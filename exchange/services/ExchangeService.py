@@ -2,14 +2,14 @@ from exchangelib import Credentials, Account, Configuration, ExtendedProperty, D
 from decouple import config
 import pytz
 from datetime import datetime, timedelta
-from exchangelib import EWSDateTime
-import traceback
 
 from exchangelib.indexed_properties import PhoneNumber
 
-from exchange.models import Contacts, Contacts_Prop, Contacts_Prop_Logs
+from core.services.SanitazerService import SanitazerService
+from exchange.models import Contacts, Contacts_Prop, Contacts_Prop_Logs, Contacts_Parameters, Request_To_Exchange
 from exchange.services.ContactsService import ContactsService
 from exchange.services.PropertiesService import PropertiesService
+from privser.models import Custom_Fields
 
 before_time_began = datetime(2000, 1, 1, 0, 0, 0, tzinfo=pytz.UTC)
 
@@ -24,107 +24,200 @@ folder_path = config("FOLDER_PATH", default=None)
 class ExchangeService:
     def __init__(self):
         self.contacts_service = ContactsService()
+        self.sanitazer_service = SanitazerService()
+
 
     def do_update_from_exchange(self, remove_all = False, from_date: str = None) -> list[str]:
         last_modified_time_from_db = get_last_modified_time_from_db(remove_all, from_date)
         last_modified_contacts = get_last_modified_contacts_by_time(last_modified_time_from_db)
-        property_name_arr = contact_register_properties()
+        property_name_arr = contact_register_all_properties()
 
         list_of_changed_emails = []
         for contact in last_modified_contacts:
             # RUN:
-            email = save_last_modified_contact_to_db(contact, property_name_arr)
+            email = save_last_modified_contact_and_changed_properties(contact, property_name_arr)
             list_of_changed_emails.append(email)
 
         contact_deregister_properties(property_name_arr)
 
         return list_of_changed_emails
 
-    def edit_field(self, property_name_to_set, field_value_to_set, contact_email) -> None:
-        property_name_main_list = [
-            "job_title",
-            "Driver's License Expiration Date",
-            "MobilePhone",
-        ]
-        if property_name_to_set in property_name_main_list:
-            self.edit_main_field(property_name_to_set, field_value_to_set, contact_email)
-            return
+
+    def handle_request_to_exchange(self, request_to_exchange: Request_To_Exchange):
+        try:
+            status_code, errors = self.handle_request_to_exchange_sub(request_to_exchange)
+            request_to_exchange.errors = errors
+            request_to_exchange.status_code = status_code
+            request_to_exchange.save()
+        except Exception as e:
+            contact_deregister_all_properties()
+
+            status_code = Request_To_Exchange.StatusCode.ERROR
+            errors = str(e)
+            request_to_exchange.errors = errors
+            request_to_exchange.status_code = status_code
+            request_to_exchange.save()
+
+        return status_code, errors
 
 
+    def handle_request_to_exchange_sub(self, request_to_exchange: Request_To_Exchange):
+        status_return = []
+        data = request_to_exchange.request
+        email = data.get('email')
 
-        errors_to_log_dict = {}
-        property_type_to_set = PropertiesService.get_property_type_by_data(field_value_to_set)
+        # custom_fields_values = Custom_Fields.objects.all().values("privser_name", "exchange_property__property_name")
+        # custom_fields_values = Custom_Fields.objects.select_related("exchange_property").values("privser_name", "exchange_property__property_name")
+        custom_fields_values = Custom_Fields.objects.select_related("exchange_property").values(
+            "privser_name",
+            "exchange_property__property_name",
+            "exchange_property__property_type",
+            "exchange_property__visibility",
+            "date_time_format",
+        )
+
+        lookup = {}
+        for field in custom_fields_values:
+            if field["exchange_property__visibility"]:
+                lookup[field["privser_name"]] = {
+                    "exchange_property__property_name": field["exchange_property__property_name"],
+                    "exchange_property__property_type": field["exchange_property__property_type"],
+                    "date_time_format": field["date_time_format"],
+                    "new_value": data.get(field["privser_name"]),
+                }
+
+
+        # TODO если это не аттрибут, а главный параметр
+        # тут пока вставим метод по обработке мейн филдов. Потом придумать, как это красивее сделать.
+        keys_to_delete = []
+        for data_key, val in lookup.items():
+            property_name_main_list = [
+                "job_title",
+                "Driver's License Expiration Date",
+                "MobilePhone",
+            ]
+            if val.get("exchange_property__property_name") in property_name_main_list:
+                self.edit_main_field(val.get("exchange_property__property_name"), val.get("new_value"), email, request_to_exchange.id)
+                keys_to_delete.append(data_key)
+
+
+        # print('____=======DDDDOOOOOOO')
+        # print(lookup)
+        # exit()
+
+        for key in keys_to_delete:
+            del lookup[key]
+
+        # print('____=======PPPPPPPPPPP')
+        # print(lookup)
+        # exit()
+        # теперь обработка Extended properties
+        for data_key, val in lookup.items():
+            self.contact_register_property(val.get("exchange_property__property_name"), val.get("exchange_property__property_type"))
+
+        folder = get_exchange_folder()
 
         try:
-            # Define the custom field using the DASL and named properties
-            if not hasattr(Contact, property_name_to_set):
-                class TestDate(ExtendedProperty):
-                    property_set_id = property_set_id_conf
-                    property_name = property_name_to_set
-                    property_type = property_type_to_set
-
-                # Register the extended property with the Contact item
-                Contact.register(property_name_to_set, TestDate)
-
-            folder = get_exchange_folder()
-
-            try:
-                # contact_item = account.contacts.filter(email_addresses=contact_email)
-                # contact_item = folder.filter(display_name = contact_name)
-                contact_item = folder.get(email_addresses=contact_email)
-            except Exception as e:
-                errors_to_log_dict.update({
-                    "error": f"{contact_email} not found",
-                })
-                add_to_logs_db(contact_email, errors_to_log_dict, Contacts_Prop_Logs.StatusCode.USER_NOT_FOUND)
-                return
-
-            old_value_from_exchange = getattr(contact_item, property_name_to_set, None)
-            old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
-
-            is_date, date_obj = PropertiesService.parse_date(field_value_to_set)
-            if is_date:
-                timezone = pytz.timezone(timezone_conf)
-                aware_date = timezone.localize(date_obj)
-                field_value_to_set = EWSDateTime.from_datetime(aware_date)
-
-
-            field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
-
-            if old_value_from_exchange_sanitized != field_value_to_set_sanitized:
-                status_code = Contacts_Prop_Logs.StatusCode.SAVE
-
-                # TODO если это не аттрибут, а главный параметр
-                setattr(contact_item, property_name_to_set, field_value_to_set)
-                contact_item.save(update_fields=[property_name_to_set])
-            else:
-                status_code = Contacts_Prop_Logs.StatusCode.IGNORE
-
-
-            errors_to_log_dict.update({
-                property_name_to_set: {
-                    "from": old_value_from_exchange_sanitized,
-                    "to": field_value_to_set_sanitized,
-                }
-            })
-
-            contact_deregister_properties([property_name_to_set])
-            add_to_logs_db(contact_email, errors_to_log_dict, status_code)
-
-
-        # BaseException
+            # contact_item = account.contacts.filter(email_addresses=email)
+            # contact_item = folder.filter(display_name = email)
+            contact_item = folder.get(email_addresses=email)
         except Exception as e:
-            errors_to_log_dict.update({
-                "error": f"{e} + {traceback.format_exc()}",
-            })
+            errors = {"Email not found": email}
+            status_code = Request_To_Exchange.StatusCode.USER_NOT_FOUND
+            return status_code, errors
 
-            add_to_logs_db(contact_email, errors_to_log_dict, Contacts_Prop_Logs.StatusCode.CRITICAL)
 
-        finally:
-            contact_deregister_properties([property_name_to_set])
+        for data_key, val in lookup.items():
+            old_value_from_exchange = getattr(contact_item, val.get("exchange_property__property_name"), None)
+
+            old_value_from_exchange_sanitized = self.sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(old_value_from_exchange)
+            old_value_from_exchange_sanitized = self.sanitazer_service.format_datetime_str_to_str(old_value_from_exchange_sanitized)
+
+            new_value_sanitized = self.sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(val.get("new_value"))
+            new_value_sanitized = self.sanitazer_service.format_datetime_str_to_str(new_value_sanitized)
+
+
+            if new_value_sanitized != old_value_from_exchange_sanitized:
+
+                try:
+                    if val.get("exchange_property__property_type") == PropertiesService.TYPE_SYSTEMTIME:
+                        new_value_sanitized_for_save_to_exchange = self.sanitazer_service.datetime_str_to_ewsdatetime(new_value_sanitized)
+                    else:
+                        new_value_sanitized_for_save_to_exchange = new_value_sanitized
+
+                    setattr(contact_item, val.get("exchange_property__property_name"), new_value_sanitized_for_save_to_exchange)
+                    contact_item.save(update_fields=[val.get("exchange_property__property_name")])
+                    Contacts_Prop_Logs(
+                        email=email,
+                        body=
+                        {
+                            val.get("exchange_property__property_name"): {
+                                "from": old_value_from_exchange_sanitized,
+                                "to": new_value_sanitized,
+                            }
+                        },
+                        request_to_exchange_id = request_to_exchange.id,
+                        status_code=Contacts_Prop_Logs.StatusCode.SAVE,
+                    ).save()
+                    status_return.append(Contacts_Prop_Logs.StatusCode.SAVE)
+                except Exception as e:
+                    Contacts_Prop_Logs(
+                        email=email,
+                        body=
+                        {val.get("exchange_property__property_name"): str(e)},
+                        request_to_exchange_id=request_to_exchange.id,
+                        status_code=Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED,
+                    ).save()
+                    status_return.append(Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED)
+            else:
+                Contacts_Prop_Logs(
+                    email=email,
+                    body=
+                    {
+                        val.get("exchange_property__property_name"): {
+                            "from": old_value_from_exchange_sanitized,
+                            "to": new_value_sanitized,
+                        }
+                    },
+                    request_to_exchange_id=request_to_exchange.id,
+                    status_code=Contacts_Prop_Logs.StatusCode.IGNORE,
+                ).save()
+                status_return.append(Contacts_Prop_Logs.StatusCode.IGNORE)
+
+
+
+        for data_key, val in lookup.items():
+            contact_deregister_properties([val.get("exchange_property__property_name")])
+
+        if Contacts_Prop_Logs.StatusCode.CRITICAL in status_return:
+            return Request_To_Exchange.StatusCode.ERROR, {}
+        elif Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED in status_return:
+            return Request_To_Exchange.StatusCode.ERROR, {}
+        elif Contacts_Prop_Logs.StatusCode.IGNORE in status_return:
+            return Request_To_Exchange.StatusCode.IGNORE, {}
+        elif Contacts_Prop_Logs.StatusCode.SAVE in status_return:
+            return Request_To_Exchange.StatusCode.COMPLETED, {}
+
+
+    def contact_register_property(self, property_name_to_set, property_type_to_set):
+        if not hasattr(Contact, property_name_to_set):
+            class ContactRegisterExtendedProperty(ExtendedProperty):
+                property_set_id = property_set_id_conf
+                property_name = property_name_to_set
+                property_type = property_type_to_set
+
+            Contact.register(property_name_to_set, ContactRegisterExtendedProperty)
+        return
+
+
+
+
+
+
+
 
     # ужасное дерьмо!!!
-    def edit_main_field(self, property_name_to_set, field_value_to_set, contact_email) -> None:
+    def edit_main_field(self, property_name_to_set, field_value_to_set, email, request_to_exchange_id):
         errors_to_log_dict = {}
 
         if property_name_to_set == "MobilePhone":
@@ -151,57 +244,54 @@ class ExchangeService:
 
 
 
+
+        folder = get_exchange_folder()
+
         try:
-
-            folder = get_exchange_folder()
-
-            try:
-                # contact_item = account.contacts.filter(email_addresses=contact_email)
-                # contact_item = folder.filter(display_name = contact_name)
-                contact_item = folder.get(email_addresses=contact_email)
-            except Exception as e:
-                errors_to_log_dict.update({
-                    "error": f"{contact_email} not found",
-                })
-                add_to_logs_db(contact_email, errors_to_log_dict, Contacts_Prop_Logs.StatusCode.USER_NOT_FOUND)
-                return
-
-            old_value_from_exchange = getattr(contact_item, property_name_to_set, None)
-            old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
-            field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
-
-            if "phone" in property_name_to_set:
-                old_value_from_exchange_sanitized = self.contacts_service.format_phone_sanitize_to_str(old_value_from_exchange_sanitized)
-                field_value_to_set_sanitized = self.contacts_service.format_phone_sanitize_to_str(field_value_to_set_sanitized)
-
-            if old_value_from_exchange_sanitized != field_value_to_set_sanitized:
-                status_code = Contacts_Prop_Logs.StatusCode.SAVE
-                setattr(contact_item, property_name_to_set, field_value_to_set)
-                contact_item.save(update_fields=[property_name_to_set])
-            else:
-                status_code = Contacts_Prop_Logs.StatusCode.IGNORE
-
-
-            errors_to_log_dict.update({
-                property_name_to_set: {
-                    "from": old_value_from_exchange_sanitized,
-                    "to": field_value_to_set_sanitized,
-                }
-            })
-
-            add_to_logs_db(contact_email, errors_to_log_dict, status_code)
-
-
-        # BaseException
+            # contact_item = account.contacts.filter(email_addresses=email)
+            # contact_item = folder.filter(display_name = email)
+            contact_item = folder.get(email_addresses=email)
         except Exception as e:
-            errors_to_log_dict.update({
-                "error": f"{e} + {traceback.format_exc()}",
-            })
+            errors = {"Email not found": email}
+            status_code = Request_To_Exchange.StatusCode.USER_NOT_FOUND
+            return status_code, errors
 
-            add_to_logs_db(contact_email, errors_to_log_dict, Contacts_Prop_Logs.StatusCode.CRITICAL)
+        old_value_from_exchange = getattr(contact_item, property_name_to_set, None)
+        old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
+        field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
+
+        if "phone" in property_name_to_set:
+            old_value_from_exchange_sanitized = self.contacts_service.format_phone_sanitize_to_str(old_value_from_exchange_sanitized)
+            field_value_to_set_sanitized = self.contacts_service.format_phone_sanitize_to_str(field_value_to_set_sanitized)
+
+        if old_value_from_exchange_sanitized != field_value_to_set_sanitized:
+            status_code = Contacts_Prop_Logs.StatusCode.SAVE
+            setattr(contact_item, property_name_to_set, field_value_to_set)
+            contact_item.save(update_fields=[property_name_to_set])
+
+            Contacts_Prop_Logs(
+                email=email,
+                body=
+                {
+                    property_name_to_set: {
+                        "from": old_value_from_exchange_sanitized,
+                        "to": field_value_to_set,
+                    }
+                },
+                request_to_exchange_id=request_to_exchange_id,
+                status_code=Contacts_Prop_Logs.StatusCode.SAVE,
+            ).save()
+
+            return Contacts_Prop_Logs.StatusCode.SAVE, {}
+        else:
+            return Contacts_Prop_Logs.StatusCode.IGNORE, {}
 
 
-def contact_register_properties():
+
+
+
+
+def contact_register_all_properties():
     contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
 
     property_name_arr = []
@@ -222,6 +312,11 @@ def contact_register_properties():
             Contact.register(property_name_str, CustomExtendedProperty)
 
     return property_name_arr
+
+def contact_deregister_all_properties():
+    contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+    for c_prop_i in contacts_prop_db:
+        contact_deregister_properties(c_prop_i.property_name)
 
 
 def get_exchange_account():
@@ -278,29 +373,22 @@ def get_last_modified_contacts_by_time(datetime_after):
 
     return contacts
 
-def save_last_modified_contact_to_db(contact, property_name_arr) -> str:
+def save_last_modified_contact_and_changed_properties(contact, property_name_arr) -> str:
     str_from_last_modified_time_EWSDateTime = contact.last_modified_time.strftime("%Y-%m-%d %H:%M:%S")
     last_modified_time_datetime = datetime.strptime(str_from_last_modified_time_EWSDateTime, "%Y-%m-%d %H:%M:%S").replace(tzinfo=pytz.UTC)
-    #TODO
-    attr = get_some_attributes_from_contact(contact)
 
     try:
         contact_email = contact.email_addresses[0].email
     except Exception as e:
-        contact_email = str(e)
+        # str(contact.email_addresses)
+        # print("Cant get Email[0].email")
+        # print(contact.email_addresses)
+        return 'ERROR: Exchange c.id - '+contact.id
 
-    contacts_service = ContactsService()
-    new_properties_from_aws_arr = {}
-    for property_name_str in property_name_arr:
-        new_value = getattr(contact, property_name_str, None)
-        new_value = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(new_value)
-        new_properties_from_aws_arr[property_name_str] = new_value
-
-    new_properties_from_aws_arr = new_properties_from_aws_arr | attr
-
+    sanitazer_service = SanitazerService()
 
     # get_or_create Contacts object
-    obj, created = Contacts.objects.get_or_create(
+    contacts_obj, created = Contacts.objects.get_or_create(
         contact_id = contact.id,
         email = contact_email,
         defaults = {
@@ -310,26 +398,59 @@ def save_last_modified_contact_to_db(contact, property_name_arr) -> str:
         }
     )
 
-    current_properties_in_db_arr = obj.properties
+
+
+
+
+
+
+
+
+    #TODO
+    # attr = get_some_attributes_from_contact(contact)
+    attr = {}
+
+    # TODO attr ДОБАВТЬ!!
+    new_properties_from_aws_arr = {}
+    current_properties_in_db_arr = {}
+    for property_name_str in property_name_arr:
+        new_value = getattr(contact, property_name_str, None)
+        new_value = sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(new_value)
+        contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
+            name=property_name_str,
+            contacts=contacts_obj,
+            defaults = {
+                "name": property_name_str,
+                "value": new_value,
+                "contacts": contacts_obj
+            }
+        )
+        if created:
+            current_properties_in_db_arr[property_name_str] = None
+        else:
+            current_properties_in_db_arr[property_name_str] = contacts_parameters_obj.value
+            contacts_parameters_obj.value = new_value
+            contacts_parameters_obj.save()
+
+        new_properties_from_aws_arr[property_name_str] = new_value
+
+    new_properties_from_aws_arr = new_properties_from_aws_arr | attr
+
 
     diff_properties = {}
     for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
         if current_properties_in_db_arr[key] != new_properties_from_aws_arr[key]:
             diff_properties[key] = new_properties_from_aws_arr[key]
 
-    changed_properties_new = obj.changed_properties | diff_properties
+    changed_properties_new = contacts_obj.changed_properties | diff_properties
 
-
-    obj.contact_id = contact.id
-    obj.email = contact_email
-    obj.properties = new_properties_from_aws_arr
-    obj.changed_properties = changed_properties_new
+    contacts_obj.changed_properties = changed_properties_new
 
     if changed_properties_new and len(changed_properties_new) > 0:
-        obj.status_code = Contacts.StatusCode.IN_PROGRESS
-    obj.last_modified_time = last_modified_time_datetime
-    obj.last_modified_name = contact.last_modified_name
-    obj.save()
+        contacts_obj.status_code = Contacts.StatusCode.IN_PROGRESS
+    contacts_obj.last_modified_time = last_modified_time_datetime
+    contacts_obj.last_modified_name = contact.last_modified_name
+    contacts_obj.save()
 
     return contact_email
 
@@ -386,16 +507,5 @@ def get_some_attributes_from_contact(contact):
     postal_address_index="None",
     surname="Svi"
     """
-        
-    return attr
 
-# save to DB
-def add_to_logs_db(contact_email=None, errors_to_log_dict=None, error_code=None):
-    if errors_to_log_dict is None:
-        errors_to_log_dict = {}
-    contacts_prop_logs_db = Contacts_Prop_Logs(
-        email = contact_email,
-        body = errors_to_log_dict,
-        status_code = error_code,
-    )
-    contacts_prop_logs_db.save()
+    return attr

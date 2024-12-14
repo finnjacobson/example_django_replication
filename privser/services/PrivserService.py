@@ -60,7 +60,7 @@ class PrivserService:
                 Contacts_To_Privser_Logs.objects.create(
                     contacts_id=contacts_i.id,
                     changed_properties=changed_properties_mem,
-                    status_code=Contacts_To_Privser_Logs.StatusCode.ERROR,
+                    status_code=Contacts_To_Privser_Logs.StatusCode.EMAIL_ERRORS,
                     errors={"error": f"{e} + {traceback.format_exc()}"},
                     response_privser={}
                 )
@@ -68,11 +68,11 @@ class PrivserService:
 
             status, response_privser, errors = self.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
 
-            if status == Contacts_To_Privser_Logs.StatusCode.ERROR:
-                contacts_i.status_code = Contacts.StatusCode.ERROR
-            else:
+            if status == Contacts_To_Privser_Logs.StatusCode.COMPLETED:
                 contacts_i.changed_properties = {}
                 contacts_i.status_code = Contacts.StatusCode.COMPLETED
+            else:
+                contacts_i.status_code = Contacts.StatusCode.ERROR
             contacts_i.save()
 
             # Contacts_To_Privser_Logs save

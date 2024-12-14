@@ -15,6 +15,7 @@ class PropertiesService:
             "%Y-%m-%d %H:%M:%S",
             "%Y-%m-%d %H:%M",
             "%Y-%m-%d",
+            "%H:%M",
         ]
 
         for date_format in formats:
