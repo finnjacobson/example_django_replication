@@ -57,7 +57,7 @@ class ExchangeService:
             status_code = Request_To_Exchange.StatusCode.ERROR
             errors = str(e)
             request_to_exchange.errors = errors
-            request_to_exchange.critical = {"traceback": traceback.print_exc()}
+            request_to_exchange.critical = {"traceback": traceback.format_exc()}
             request_to_exchange.status_code = status_code
             request_to_exchange.save()
 
@@ -146,11 +146,22 @@ class ExchangeService:
             exchange_property__property_name = val.get("exchange_property__property_name")
             new_value = val.get("new_value")
 
+
+
             if exchange_property__property_name == "MobilePhone":
                 exchange_property__property_name = "phone_numbers"
-                new_value = [
-                    PhoneNumber(label="MobilePhone", phone_number=new_value),
-                ]
+
+                old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
+
+                if new_value:
+                    new_value = [
+                        PhoneNumber(label="MobilePhone", phone_number=new_value),
+                    ]
+                    new_value = old_value_from_exchange + new_value
+                else:
+                    new_value = [phone for phone in old_value_from_exchange if phone.label != "MobilePhone"]
+
+
                 # email_addresses = [
                 #     EmailAddress(label="EmailAddress1", email="test@test.si"),
                 #     EmailAddress(label="EmailAddress2", email="test2@test.si"),
@@ -172,9 +183,7 @@ class ExchangeService:
             #     old_value_from_exchange = self.sanitazer_service.format_phone_sanitize_to_str(old_value_from_exchange)
             #     new_value = self.sanitazer_service.format_phone_sanitize_to_str(new_value)
 
-
             old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
-
 
 
             old_value_from_exchange_sanitized = self.sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(old_value_from_exchange)
@@ -192,6 +201,10 @@ class ExchangeService:
                     else:
                         new_value_sanitized_for_save_to_exchange = new_value_sanitized
 
+
+
+                    print("exchange_property__property_name", exchange_property__property_name)
+                    print("new_value_sanitized_for_save_to_exchange", new_value_sanitized_for_save_to_exchange)
                     setattr(contact_item, exchange_property__property_name, new_value_sanitized_for_save_to_exchange)
                     contact_item.save(update_fields=[exchange_property__property_name])
                     Contacts_Prop_Logs(
@@ -214,7 +227,7 @@ class ExchangeService:
                         {
                             exchange_property__property_name: str(e)
                         },
-                        critical={"traceback": traceback.print_exc()},
+                        critical={"traceback": traceback.format_exc()},
                         request_to_exchange_id=request_to_exchange.id,
                         status_code=Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED,
                     ).save()

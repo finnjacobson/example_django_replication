@@ -21,6 +21,7 @@ class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
     fields = [
         "body",
         "status_code",
+        "critical",
         ("created_at", "updated_at")
     ]
     readonly_fields = ("email", "created_at", "updated_at",)
