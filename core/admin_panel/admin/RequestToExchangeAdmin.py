@@ -25,6 +25,7 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
         # "email",
         "request",
         "errors",
+        "critical",
         "status_code",
         ("created", "updated")
     ]

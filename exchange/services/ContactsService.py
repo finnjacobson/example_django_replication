@@ -15,6 +15,8 @@ class ContactsService:
                 return value.strip()
             return str(value).strip()
 
+
+    # TODO это перенес в SanitazerService. Это удалить
     @staticmethod
     def format_phone_sanitize_to_str(value) -> str or None:
         if value is None:

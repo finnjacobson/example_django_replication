@@ -1,3 +1,5 @@
+import re
+
 from dateutil.parser import parse
 from datetime import datetime
 from exchangelib import EWSDateTime, EWSTimeZone
@@ -55,3 +57,10 @@ class SanitazerService:
         # timezone = pytz.timezone(timezone_conf)
         # aware_date = timezone.localize(input_string)
         # return EWSDateTime.from_datetime(aware_date)
+
+    @staticmethod
+    def format_phone_sanitize_to_str(value) -> str or None:
+        if value is None:
+            return None
+        value = re.sub(r"[\s\-\(\)\+]", "", value)
+        return value if value else None
