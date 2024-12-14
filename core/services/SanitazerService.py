@@ -1,6 +1,6 @@
 from dateutil.parser import parse
-import pytz
-from exchangelib import EWSDateTime
+from datetime import datetime
+from exchangelib import EWSDateTime, EWSTimeZone
 from decouple import config
 
 timezone_conf = config("TIMEZONE_CONF", default=None)
@@ -29,11 +29,29 @@ class SanitazerService:
         try:
             parsed_date = parse(input_string)
             return parsed_date.strftime(output_format)
-        except ValueError as e:
+        except Exception as e:
             return input_string
 
     @staticmethod
     def datetime_str_to_ewsdatetime(input_string):
-        timezone = pytz.timezone(timezone_conf)
-        aware_date = timezone.localize(input_string)
-        return EWSDateTime.from_datetime(aware_date)
+        if input_string is None or input_string == "":
+            return None
+        naive_datetime = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
+
+        utc_tz = EWSTimeZone.localzone()
+
+        ews_datetime = EWSDateTime(
+            year=naive_datetime.year,
+            month=naive_datetime.month,
+            day=naive_datetime.day,
+            hour=naive_datetime.hour,
+            minute=naive_datetime.minute,
+            second=naive_datetime.second,
+            tzinfo=utc_tz
+        )
+        return ews_datetime
+
+        # было так
+        # timezone = pytz.timezone(timezone_conf)
+        # aware_date = timezone.localize(input_string)
+        # return EWSDateTime.from_datetime(aware_date)
