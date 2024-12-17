@@ -22,6 +22,7 @@ privser_password = config("PRIVSER_PASSWORD", default=None)
 property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
 folder_path = config("FOLDER_PATH", default=None)
 
+
 ignore_register_property_list = [
     "job_title",
     # "Driver's License Expiration Date",
@@ -30,9 +31,14 @@ ignore_register_property_list = [
 
 
 class ExchangeService:
-    def __init__(self):
+    get_changes_without_saving = False
+    body = {}
+
+    def __init__(self, get_changes_without_saving):
         self.contacts_service = ContactsService()
         self.sanitazer_service = SanitazerService()
+        self.get_changes_without_saving = get_changes_without_saving
+        self.body = {}
 
 
     def do_update_from_exchange(self, remove_all = False, from_date: str = None) -> list[str]:
@@ -54,21 +60,25 @@ class ExchangeService:
     def handle_request_to_exchange(self, request_to_exchange: Request_To_Exchange):
         try:
             status_code, errors = self.handle_request_to_exchange_sub(request_to_exchange)
-            request_to_exchange.errors = errors
-            request_to_exchange.critical = None
-            request_to_exchange.status_code = status_code
-            request_to_exchange.save()
+            if not self.get_changes_without_saving:
+                request_to_exchange.errors = errors
+                request_to_exchange.critical = None
+                request_to_exchange.status_code = status_code
+                request_to_exchange.save()
         except Exception as e:
             contact_deregister_all_properties()
 
             status_code = Request_To_Exchange.StatusCode.ERROR
             errors = str(e)
-            request_to_exchange.errors = errors
-            request_to_exchange.critical = {"traceback": traceback.format_exc()}
-            request_to_exchange.status_code = status_code
-            request_to_exchange.save()
+            if not self.get_changes_without_saving:
+                request_to_exchange.errors = errors
+                request_to_exchange.critical = {"traceback": traceback.format_exc()}
+                request_to_exchange.status_code = status_code
+                request_to_exchange.save()
 
-        return status_code, errors
+        return status_code, errors, self.body
+
+
 
 
     def handle_request_to_exchange_sub(self, request_to_exchange: Request_To_Exchange):
@@ -212,48 +222,63 @@ class ExchangeService:
                     else:
                         new_value_sanitized_for_save_to_exchange = new_value_sanitized
 
-
-
-                    setattr(contact_item, exchange_property__property_name, new_value_sanitized_for_save_to_exchange)
-                    contact_item.save(update_fields=[exchange_property__property_name])
+                    if not self.get_changes_without_saving:
+                        setattr(contact_item, exchange_property__property_name, new_value_sanitized_for_save_to_exchange)
+                        contact_item.save(update_fields=[exchange_property__property_name])
+                        Contacts_Prop_Logs(
+                            email=email,
+                            body=
+                            {
+                                exchange_property__property_name: {
+                                    "from": str(old_value_from_exchange_sanitized),
+                                    "to--": str(new_value_sanitized),
+                                }
+                            },
+                            request_to_exchange = request_to_exchange,
+                            status_code=Contacts_Prop_Logs.StatusCode.SAVE,
+                        ).save()
+                    self.body[exchange_property__property_name] = {
+                        "from": str(old_value_from_exchange_sanitized),
+                        "to--": str(new_value_sanitized),
+                        "status": Contacts_Prop_Logs.StatusCode.SAVE.label,
+                    }
+                    status_return_arr.append(Contacts_Prop_Logs.StatusCode.SAVE)
+                except Exception as e:
+                    if not self.get_changes_without_saving:
+                        Contacts_Prop_Logs(
+                            email=email,
+                            body=
+                            {
+                                exchange_property__property_name: str(e)
+                            },
+                            critical={"traceback": traceback.format_exc()},
+                            request_to_exchange=request_to_exchange,
+                            status_code=Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED,
+                        ).save()
+                    self.body[exchange_property__property_name] = {
+                        "error": str(e),
+                        "status": Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED.label,
+                    }
+                    status_return_arr.append(Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED)
+            else:
+                if not self.get_changes_without_saving:
                     Contacts_Prop_Logs(
                         email=email,
                         body=
                         {
                             exchange_property__property_name: {
                                 "from": str(old_value_from_exchange_sanitized),
-                                "to": str(new_value_sanitized),
+                                "to--": str(new_value_sanitized),
                             }
                         },
-                        request_to_exchange = request_to_exchange,
-                        status_code=Contacts_Prop_Logs.StatusCode.SAVE,
-                    ).save()
-                    status_return_arr.append(Contacts_Prop_Logs.StatusCode.SAVE)
-                except Exception as e:
-                    Contacts_Prop_Logs(
-                        email=email,
-                        body=
-                        {
-                            exchange_property__property_name: str(e)
-                        },
-                        critical={"traceback": traceback.format_exc()},
                         request_to_exchange=request_to_exchange,
-                        status_code=Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED,
+                        status_code=Contacts_Prop_Logs.StatusCode.IGNORE,
                     ).save()
-                    status_return_arr.append(Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED)
-            else:
-                Contacts_Prop_Logs(
-                    email=email,
-                    body=
-                    {
-                        exchange_property__property_name: {
-                            "from": str(old_value_from_exchange_sanitized),
-                            "to": str(new_value_sanitized),
-                        }
-                    },
-                    request_to_exchange=request_to_exchange,
-                    status_code=Contacts_Prop_Logs.StatusCode.IGNORE,
-                ).save()
+                self.body[exchange_property__property_name] = {
+                    "from": str(old_value_from_exchange_sanitized),
+                    "to--": str(new_value_sanitized),
+                    "status": Contacts_Prop_Logs.StatusCode.IGNORE.label,
+                }
                 status_return_arr.append(Contacts_Prop_Logs.StatusCode.IGNORE)
         return status_return_arr
 

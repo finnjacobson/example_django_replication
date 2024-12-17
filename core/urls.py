@@ -40,7 +40,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
     path("api/edit/", ApiView.as_view(), name="api_catch_request"),
-    path("run/handle/request/<int:id>", run_handle_request, name="run_handle_request"),
+    path("run/handle/request/<int:request_to_exchange_id>/<str:operation>", run_handle_request, name="run_handle_request"),
     # path("api/edit/", api_catch_request, name="api_catch_request"),
     # path("api/edit/", edit_field, name="api_edit_field"),
 ]

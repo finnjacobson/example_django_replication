@@ -1,5 +1,6 @@
 from django.contrib import admin
 from exchange.models import Request_To_Exchange, Contacts_Prop_Logs
+from django.utils.html import format_html
 
 class ContactsPropInline(admin.TabularInline):  #admin.StackedInline
     def has_add_permission(self, request, obj=None):
@@ -27,6 +28,13 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def request_link(self, obj):
+        return format_html(
+            '<a target="_blank" class="button" href="/run/handle/request/{}/preview">Preview</a>',
+            obj.id
+        )
+    request_link.short_description = "Preview"
+
     inlines = [ContactsPropInline]
 
     list_per_page = 100
@@ -37,7 +45,8 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
         # "request",
         "errors",
         "status_code",
-        "updated"
+        "updated",
+        "request_link"
     )
     ordering = ("-updated",)
 

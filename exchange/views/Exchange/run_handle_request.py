@@ -5,19 +5,26 @@ from exchange.models import Request_To_Exchange
 from exchange.services.ExchangeService import ExchangeService
 
 @staff_member_required
-def run_handle_request(request, id):
+def run_handle_request(request, request_to_exchange_id, operation):
+    if operation == 'execute':
+        get_changes_without_saving = False
+    elif operation == 'preview':
+        get_changes_without_saving = True
+    else:
+        return JsonResponse({"errors": "Operation not defined."}, status=403)
 
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
-    exchange_service = ExchangeService()
+    exchange_service = ExchangeService(get_changes_without_saving)
     request_to_exchange = Request_To_Exchange.objects.get(
-        id=id
+        id=request_to_exchange_id
     )
-    status_code, errors = exchange_service.handle_request_to_exchange(request_to_exchange)
+    status_code, errors, body = exchange_service.handle_request_to_exchange(request_to_exchange)
     response_data = {
-        "id": id,
-        "status_code": status_code,
+        "request_to_exchange_id": request_to_exchange_id,
+        "body": body,
+        "status_code": status_code.label,
         "errors": errors
     }
     return JsonResponse(response_data)
