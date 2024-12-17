@@ -10,6 +10,12 @@ timezone_conf = config("TIMEZONE_CONF", default=None)
 class SanitazerService:
 
     @staticmethod
+    def normalize_to_str(value, output_format="%Y-%m-%d %H:%M:%S", sanitize: bool = False) -> str or None:
+        value = SanitazerService.format_ewsdatetime_as_naive_utc_or_sanitize(value, sanitize)
+        value = SanitazerService.format_datetime_str_to_str(value, output_format)
+        return value
+
+    @staticmethod
     def format_ewsdatetime_as_naive_utc_or_sanitize(value, sanitize: bool = False) -> str or None:
         if isinstance(value, EWSDateTime):
             naive_utc = value.astimezone(tz=None).replace(tzinfo=None)

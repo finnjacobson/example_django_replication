@@ -22,6 +22,12 @@ privser_password = config("PRIVSER_PASSWORD", default=None)
 property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
 folder_path = config("FOLDER_PATH", default=None)
 
+ignore_register_property_list = [
+    "job_title",
+    # "Driver's License Expiration Date",
+    "MobilePhone",
+]
+
 
 class ExchangeService:
     def __init__(self):
@@ -66,12 +72,6 @@ class ExchangeService:
 
 
     def handle_request_to_exchange_sub(self, request_to_exchange: Request_To_Exchange):
-        ignore_register_property_list = [
-            "job_title",
-            # "Driver's License Expiration Date",
-            "MobilePhone",
-        ]
-
 
         data = request_to_exchange.request
         email = data.get('email')
@@ -200,11 +200,8 @@ class ExchangeService:
                 old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
 
 
-            old_value_from_exchange_sanitized = self.sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(old_value_from_exchange)
-            old_value_from_exchange_sanitized = self.sanitazer_service.format_datetime_str_to_str(old_value_from_exchange_sanitized)
-
-            new_value_sanitized = self.sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(new_value)
-            new_value_sanitized = self.sanitazer_service.format_datetime_str_to_str(new_value_sanitized)
+            old_value_from_exchange_sanitized = self.sanitazer_service.normalize_to_str(old_value_from_exchange)
+            new_value_sanitized = self.sanitazer_service.normalize_to_str(new_value)
 
 
             if new_value_sanitized != old_value_from_exchange_sanitized:
@@ -282,16 +279,18 @@ def contact_register_all_properties():
         property_type_str = c_prop_i.property_type
         property_set_id_str = property_set_id_conf
         # property_set_id_str = c_prop_i.property_set_id #from DB
-        property_name_arr.append(property_name_str)
 
-        if not hasattr(Contact, property_name_str):
-            class CustomExtendedProperty(ExtendedProperty):
-                property_set_id = property_set_id_str
-                # property_tag = 0x881A001F
-                property_name = property_name_str
-                property_type = property_type_str
+        if property_name_str not in ignore_register_property_list:
+            property_name_arr.append(property_name_str)
 
-            Contact.register(property_name_str, CustomExtendedProperty)
+            if not hasattr(Contact, property_name_str):
+                class CustomExtendedProperty(ExtendedProperty):
+                    property_set_id = property_set_id_str
+                    # property_tag = 0x881A001F
+                    property_name = property_name_str
+                    property_type = property_type_str
+
+                Contact.register(property_name_str, CustomExtendedProperty)
 
     return property_name_arr
 
@@ -380,24 +379,32 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
         }
     )
 
+    prop_name_arr = property_name_arr.copy()
 
-
-
-
-
-
-
-
-    #TODO
-    # attr = get_some_attributes_from_contact(contact)
-    attr = {}
-
-    # TODO attr ДОБАВТЬ!!
     new_properties_from_aws_arr = {}
     current_properties_in_db_arr = {}
-    for property_name_str in property_name_arr:
-        new_value = getattr(contact, property_name_str, None)
-        new_value = sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(new_value)
+    prop_name_arr.append("MobilePhone")
+    prop_name_arr.append("job_title")
+    for property_name_str in prop_name_arr:
+
+        if property_name_str == "MobilePhone":
+            new_value = getattr(contact, "phone_numbers", None)
+            new_value = next(
+                (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
+                None  # Возвращает None, если не найдено
+            )
+            # if new_value:
+            # else:
+            #     new_value = None
+
+        elif property_name_str == "job_title":
+            new_value = getattr(contact, "job_title", None)
+        else:
+            new_value = getattr(contact, property_name_str, None)
+
+
+        new_value = sanitazer_service.normalize_to_str(new_value)
+
         contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
             name=property_name_str,
             contacts=contacts_obj,
@@ -415,8 +422,6 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
             contacts_parameters_obj.save()
 
         new_properties_from_aws_arr[property_name_str] = new_value
-
-    new_properties_from_aws_arr = new_properties_from_aws_arr | attr
 
 
     diff_properties = {}
@@ -436,58 +441,45 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
 
     return contact_email
 
-def get_some_attributes_from_contact(contact):
-    attr = {}
 
-    attr["job_title"] = contact.job_title
-
-    for i in contact.phone_numbers:
-        attr[i.label] = i.phone_number
-
-    for i in contact.email_addresses:
-        attr[i.label] = i.email
-
-
-    """
-    subject="Dmyt Svie - Dust Busters Plus, LLC",
-    sensitivity="Normal",
-    text_body="\r\n\r\n",
-    body="<html>\r\n<head>\r\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\r\n<meta name="Generator" content="Microsoft Exchange Server">\r\n<!-- converted from rtf -->\r\n<style><!-- .EmailQuote { margin-left: 1pt; padding-left: 4pt; border-left: #800000 2px solid; } --></style>\r\n</head>\r\n<body>\r\n<font face="Calibri" size="2"><span style="font-size:11pt;">\r\n<div>&nbsp;</div>\r\n<div>&nbsp;</div>\r\n</span></font>\r\n</body>\r\n</html>\r\n",
-    attachments=[],
-    datetime_received=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key="UTC")),
-    size=7721,
-    importance="Normal",
-    is_submitted=False,
-    is_draft=False,
-    is_from_me=False,
-    is_resend=False,
-    is_unmodified=False,
-    datetime_sent=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key="UTC")),
-    datetime_created=EWSDateTime(2024, 11, 25, 19, 59, 24, tzinfo=EWSTimeZone(key="UTC")),
-    reminder_is_set=False,
-    reminder_minutes_before_start=0,
-    has_attachments=False,
-    Driver's License Expiration Date="5/6/2025",
-    culture="en-US",
-    effective_rights=EffectiveRights(create_associated=False, create_contents=False, create_hierarchy=False, delete=False, modify=True, read=True, view_private_items=False),
-    last_modified_name="Exchange Sync",
-    last_modified_time=EWSDateTime(2024, 12, 4, 6, 29, 53, tzinfo=EWSTimeZone(key="UTC")),
-    is_associated=False,
-    web_client_read_form_query_string="https://mail.privser.com/owa?ItemID=AQIARgAAAxpEc5CqZhHNm8gAqgAvxFoJAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAADy7w6A6MWMTKhQqDM7ARKlAAYBzq84AAAALgAAAxpEc5CqZhHNm8gAqgAvxFoDAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAAA%3D&exvsurl=1&viewmodel=PersonaCardViewModelFactory",
-    conversation_id=ConversationId(id="AAQkAGNiZTMxOWU0LWNlMGMtNDk0Yy04N2ExLWMyMTM3YzAyNDdiZAAQAEKgpYbJc0skr4CAHWu131k=", changekey=None),
-    file_as="Svie, Dmytro",
-    file_as_mapping="LastCommaFirst",
-    display_name="Dmo Svi",
-    given_name="Dmytro",
-    initials="D.S.",
-    complete_name=CompleteName(title=None, first_name="Dmytro", middle_name=None, last_name="Svi", suffix=None, initials="D.S.", full_name="Dmy Sviei", nickname=None, yomi_first_name=None, yomi_last_name=None),
-    company_name="Dust Busters Plus, LLC",
-    email_addresses=[EmailAddress(label="EmailAddress1", email="dmyi@gml.cm")],
-    phone_numbers=[PhoneNumber(label="MobilePhone", phone_number="(541) 514-9017")],
-    im_addresses=[ImAddress(label="ImAddress1", im_address=None)],
-    job_title="Administrative Staff",
-    postal_address_index="None",
-    surname="Svi"
-    """
-
-    return attr
+"""
+subject="Dmyt Svie - Dust Busters Plus, LLC",
+sensitivity="Normal",
+text_body="\r\n\r\n",
+body="<html>\r\n<head>\r\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\r\n<meta name="Generator" content="Microsoft Exchange Server">\r\n<!-- converted from rtf -->\r\n<style><!-- .EmailQuote { margin-left: 1pt; padding-left: 4pt; border-left: #800000 2px solid; } --></style>\r\n</head>\r\n<body>\r\n<font face="Calibri" size="2"><span style="font-size:11pt;">\r\n<div>&nbsp;</div>\r\n<div>&nbsp;</div>\r\n</span></font>\r\n</body>\r\n</html>\r\n",
+attachments=[],
+datetime_received=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key="UTC")),
+size=7721,
+importance="Normal",
+is_submitted=False,
+is_draft=False,
+is_from_me=False,
+is_resend=False,
+is_unmodified=False,
+datetime_sent=EWSDateTime(2024, 11, 25, 19, 58, 30, tzinfo=EWSTimeZone(key="UTC")),
+datetime_created=EWSDateTime(2024, 11, 25, 19, 59, 24, tzinfo=EWSTimeZone(key="UTC")),
+reminder_is_set=False,
+reminder_minutes_before_start=0,
+has_attachments=False,
+Driver's License Expiration Date="5/6/2025",
+culture="en-US",
+effective_rights=EffectiveRights(create_associated=False, create_contents=False, create_hierarchy=False, delete=False, modify=True, read=True, view_private_items=False),
+last_modified_name="Exchange Sync",
+last_modified_time=EWSDateTime(2024, 12, 4, 6, 29, 53, tzinfo=EWSTimeZone(key="UTC")),
+is_associated=False,
+web_client_read_form_query_string="https://mail.privser.com/owa?ItemID=AQIARgAAAxpEc5CqZhHNm8gAqgAvxFoJAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAADy7w6A6MWMTKhQqDM7ARKlAAYBzq84AAAALgAAAxpEc5CqZhHNm8gAqgAvxFoDAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAAA%3D&exvsurl=1&viewmodel=PersonaCardViewModelFactory",
+conversation_id=ConversationId(id="AAQkAGNiZTMxOWU0LWNlMGMtNDk0Yy04N2ExLWMyMTM3YzAyNDdiZAAQAEKgpYbJc0skr4CAHWu131k=", changekey=None),
+file_as="Svie, Dmytro",
+file_as_mapping="LastCommaFirst",
+display_name="Dmo Svi",
+given_name="Dmytro",
+initials="D.S.",
+complete_name=CompleteName(title=None, first_name="Dmytro", middle_name=None, last_name="Svi", suffix=None, initials="D.S.", full_name="Dmy Sviei", nickname=None, yomi_first_name=None, yomi_last_name=None),
+company_name="Dust Busters Plus, LLC",
+email_addresses=[EmailAddress(label="EmailAddress1", email="dmyi@gml.cm")],
+phone_numbers=[PhoneNumber(label="MobilePhone", phone_number="(541) 514-9017")],
+im_addresses=[ImAddress(label="ImAddress1", im_address=None)],
+job_title="Administrative Staff",
+postal_address_index="None",
+surname="Svi"
+"""

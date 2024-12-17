@@ -24,6 +24,7 @@ from core.admin_panel.views.documentation import documentation_view
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
 from exchange.views.Exchange.edit_field import ApiView
+from exchange.views.Exchange.run_handle_request import run_handle_request
 
 # def docs_old_redirect_view(request):
 #     return redirect("docs_old", filename="manual")
@@ -39,6 +40,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
     path("api/edit/", ApiView.as_view(), name="api_catch_request"),
+    path("run/handle/request/<int:id>", run_handle_request, name="run_handle_request"),
     # path("api/edit/", api_catch_request, name="api_catch_request"),
     # path("api/edit/", edit_field, name="api_edit_field"),
 ]

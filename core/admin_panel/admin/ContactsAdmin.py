@@ -44,7 +44,7 @@ class ContactsAdmin(admin.ModelAdmin):
         # "email",
         "contact_id",
         "changed_properties",
-        "properties",
+        # "properties", -- удалить из системы
         "last_modified_name",
         "last_modified_time",
         "status_code",
