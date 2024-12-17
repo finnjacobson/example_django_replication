@@ -70,12 +70,13 @@ def handle_requested_data(data):
     contact_email = data.get("email", "ERROR.NOT.FOUND")
     request_to_exchange = Request_To_Exchange.objects.create(
         request=data,
-        email=contact_email
+        email=contact_email,
+        status_code=Request_To_Exchange.StatusCode.NEW
     )
 
     # TODO background задача обработки запросов из таблицы созданной выше
 
-    exchange_service = ExchangeService()
-    exchange_service.handle_request_to_exchange(request_to_exchange)
+    # exchange_service = ExchangeService()
+    # exchange_service.handle_request_to_exchange(request_to_exchange)
 
     return JsonResponse({'status': 'ok'}, status=200)

@@ -49,6 +49,7 @@ class ExchangeService:
         try:
             status_code, errors = self.handle_request_to_exchange_sub(request_to_exchange)
             request_to_exchange.errors = errors
+            request_to_exchange.critical = None
             request_to_exchange.status_code = status_code
             request_to_exchange.save()
         except Exception as e:
@@ -65,9 +66,9 @@ class ExchangeService:
 
 
     def handle_request_to_exchange_sub(self, request_to_exchange: Request_To_Exchange):
-        property_name_main_list = [
+        ignore_register_property_list = [
             "job_title",
-            "Driver's License Expiration Date",
+            # "Driver's License Expiration Date",
             "MobilePhone",
         ]
 
@@ -96,7 +97,7 @@ class ExchangeService:
                         # "date_time_format": field["date_time_format"],
                         "new_value": data.get(field["privser_name"]),
                     }
-                    if field.get("exchange_property__property_name") not in property_name_main_list:
+                    if field.get("exchange_property__property_name") not in ignore_register_property_list:
                         register_properties_arr[field.get("privser_name")] = {
                             "exchange_property__property_name": field["exchange_property__property_name"],
                             "exchange_property__property_type": field["exchange_property__property_type"],
@@ -125,17 +126,17 @@ class ExchangeService:
         status_return_arr = self.handle_lookup(contact_item, lookup, request_to_exchange, email)
 
 
-        for data_key, val in lookup.items():
+        for data_key, val in register_properties_arr.items():
             contact_deregister_properties([val.get("exchange_property__property_name")])
 
         if Contacts_Prop_Logs.StatusCode.CRITICAL in status_return_arr:
             return Request_To_Exchange.StatusCode.ERROR, {}
         elif Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED in status_return_arr:
             return Request_To_Exchange.StatusCode.ERROR, {}
-        elif Contacts_Prop_Logs.StatusCode.IGNORE in status_return_arr:
-            return Request_To_Exchange.StatusCode.IGNORE, {}
         elif Contacts_Prop_Logs.StatusCode.SAVE in status_return_arr:
             return Request_To_Exchange.StatusCode.COMPLETED, {}
+        elif Contacts_Prop_Logs.StatusCode.IGNORE in status_return_arr:
+            return Request_To_Exchange.StatusCode.IGNORE, {}
 
 
 
@@ -153,13 +154,14 @@ class ExchangeService:
 
                 old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
 
+                old_value_exclude_current_phone = [phone for phone in old_value_from_exchange if phone.label != "MobilePhone"]
                 if new_value:
                     new_value = [
                         PhoneNumber(label="MobilePhone", phone_number=new_value),
                     ]
-                    new_value = old_value_from_exchange + new_value
+                    new_value = old_value_exclude_current_phone + new_value
                 else:
-                    new_value = [phone for phone in old_value_from_exchange if phone.label != "MobilePhone"]
+                    new_value = old_value_exclude_current_phone
 
 
                 # email_addresses = [
@@ -176,14 +178,26 @@ class ExchangeService:
                 #     )
                 # ],
             # elif exchange_property__property_name == "job_title":
+            #     old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
+            #     new_value = new_value
 
+            # elif exchange_property__property_name == "Driver's License Expiration Date":
+            #     old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
+            #
+            #     print(exchange_property__property_name)
+            #     print(old_value_from_exchange)
+            #     # exit()
+            #
+            #     new_value = new_value
 
             # Если в названии поля есть phone, то редактируем значение
             # if "phone" in exchange_property__property_name:
             #     old_value_from_exchange = self.sanitazer_service.format_phone_sanitize_to_str(old_value_from_exchange)
             #     new_value = self.sanitazer_service.format_phone_sanitize_to_str(new_value)
 
-            old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
+
+            else:
+                old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
 
 
             old_value_from_exchange_sanitized = self.sanitazer_service.format_ewsdatetime_as_naive_utc_or_sanitize(old_value_from_exchange)
@@ -203,8 +217,6 @@ class ExchangeService:
 
 
 
-                    print("exchange_property__property_name", exchange_property__property_name)
-                    print("new_value_sanitized_for_save_to_exchange", new_value_sanitized_for_save_to_exchange)
                     setattr(contact_item, exchange_property__property_name, new_value_sanitized_for_save_to_exchange)
                     contact_item.save(update_fields=[exchange_property__property_name])
                     Contacts_Prop_Logs(
@@ -216,7 +228,7 @@ class ExchangeService:
                                 "to": str(new_value_sanitized),
                             }
                         },
-                        request_to_exchange_id = request_to_exchange.id,
+                        request_to_exchange = request_to_exchange,
                         status_code=Contacts_Prop_Logs.StatusCode.SAVE,
                     ).save()
                     status_return_arr.append(Contacts_Prop_Logs.StatusCode.SAVE)
@@ -228,7 +240,7 @@ class ExchangeService:
                             exchange_property__property_name: str(e)
                         },
                         critical={"traceback": traceback.format_exc()},
-                        request_to_exchange_id=request_to_exchange.id,
+                        request_to_exchange=request_to_exchange,
                         status_code=Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED,
                     ).save()
                     status_return_arr.append(Contacts_Prop_Logs.StatusCode.FIELD_WAS_NOT_UPDATED)
@@ -242,7 +254,7 @@ class ExchangeService:
                             "to": str(new_value_sanitized),
                         }
                     },
-                    request_to_exchange_id=request_to_exchange.id,
+                    request_to_exchange=request_to_exchange,
                     status_code=Contacts_Prop_Logs.StatusCode.IGNORE,
                 ).save()
                 status_return_arr.append(Contacts_Prop_Logs.StatusCode.IGNORE)
@@ -258,79 +270,6 @@ class ExchangeService:
 
             Contact.register(property_name_to_set, ContactRegisterExtendedProperty)
         return
-
-
-    # ужасное дерьмо!!!
-    def edit_main_field(self, property_name_to_set, field_value_to_set, email, request_to_exchange_id):
-        errors_to_log_dict = {}
-
-        if property_name_to_set == "MobilePhone":
-            property_name_to_set = "phone_numbers"
-            field_value_to_set = [
-                    PhoneNumber(label="MobilePhone", phone_number=field_value_to_set),
-                ]
-                # email_addresses = [
-                #     EmailAddress(label="EmailAddress1", email="test@test.si"),
-                #     EmailAddress(label="EmailAddress2", email="test2@test.si"),
-                # ],
-                # physical_addresses = [
-                #     PhysicalAddress(
-                #         label="Home",
-                #         street="Test 30",
-                #         city="TestCity",
-                #         country="TestCountry",
-                #         zipcode="8237",
-                #     )
-                # ],
-        # elif property_name_to_set == "job_title":
-
-
-
-
-
-
-        folder = get_exchange_folder()
-
-        try:
-            # contact_item = account.contacts.filter(email_addresses=email)
-            # contact_item = folder.filter(display_name = email)
-            contact_item = folder.get(email_addresses=email)
-        except Exception as e:
-            errors = {"Email not found": email}
-            status_code = Request_To_Exchange.StatusCode.USER_NOT_FOUND
-            return status_code, errors
-
-        old_value_from_exchange = getattr(contact_item, property_name_to_set, None)
-        old_value_from_exchange_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(old_value_from_exchange)
-        field_value_to_set_sanitized = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value_to_set)
-
-        if "phone" in property_name_to_set:
-            old_value_from_exchange_sanitized = self.sanitazer_service.format_phone_sanitize_to_str(old_value_from_exchange_sanitized)
-            field_value_to_set_sanitized = self.sanitazer_service.format_phone_sanitize_to_str(field_value_to_set_sanitized)
-
-        if old_value_from_exchange_sanitized != field_value_to_set_sanitized:
-            setattr(contact_item, property_name_to_set, field_value_to_set)
-            contact_item.save(update_fields=[property_name_to_set])
-
-            Contacts_Prop_Logs(
-                email=email,
-                body=
-                {
-                    property_name_to_set: {
-                        "from": old_value_from_exchange_sanitized,
-                        "to": field_value_to_set,
-                    }
-                },
-                request_to_exchange_id=request_to_exchange_id,
-                status_code=Contacts_Prop_Logs.StatusCode.SAVE,
-            ).save()
-
-            return Contacts_Prop_Logs.StatusCode.SAVE, {}
-        else:
-            return Contacts_Prop_Logs.StatusCode.IGNORE, {}
-
-
-
 
 
 

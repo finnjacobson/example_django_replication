@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Contacts_Prop_Logs(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "NEW"
@@ -9,9 +10,10 @@ class Contacts_Prop_Logs(models.Model):
         USER_NOT_FOUND = 9, "USER NOT FOUND"
         CRITICAL = 50, "CRITICAL"
 
+    id = models.AutoField(primary_key=True)
     email = models.CharField(max_length=100)
-    # body = models.TextField()
-    request_to_exchange_id = models.IntegerField(blank=True, null=True)
+    request_to_exchange = models.ForeignKey("exchange.Request_To_Exchange", on_delete=models.CASCADE, related_name="prop_logs")
+    # request_to_exchange_id = models.IntegerField(blank=True, null=True)
     body = models.JSONField(default=dict, blank=True, null=True)
     critical = models.JSONField(default=dict, blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
