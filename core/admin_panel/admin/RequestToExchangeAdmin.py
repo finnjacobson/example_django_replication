@@ -28,12 +28,20 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    def request_link(self, obj):
+    def preview_link(self, obj):
         return format_html(
             '<a target="_blank" class="button" href="/run/handle/request/{}/preview">Preview</a>',
             obj.id
         )
-    request_link.short_description = "Preview"
+    preview_link.short_description = "Preview"
+
+    def execute_link(self, obj):
+        return format_html(
+            '<a class="button" style="background: var(--delete-button-bg);" href="/run/handle/request/{}/execute">Execute</a>',
+            obj.id
+        )
+    preview_link.short_description = "Preview"
+    execute_link.short_description = "Execute"
 
     inlines = [ContactsPropInline]
 
@@ -46,7 +54,8 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
         "errors",
         "status_code",
         "updated",
-        "request_link"
+        "preview_link",
+        "execute_link"
     )
     ordering = ("-updated",)
 

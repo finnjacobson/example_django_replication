@@ -34,7 +34,7 @@ class ExchangeService:
     get_changes_without_saving = False
     body = {}
 
-    def __init__(self, get_changes_without_saving):
+    def __init__(self, get_changes_without_saving = False):
         self.contacts_service = ContactsService()
         self.sanitazer_service = SanitazerService()
         self.get_changes_without_saving = get_changes_without_saving
@@ -274,11 +274,11 @@ class ExchangeService:
                         request_to_exchange=request_to_exchange,
                         status_code=Contacts_Prop_Logs.StatusCode.IGNORE,
                     ).save()
-                self.body[exchange_property__property_name] = {
-                    "from": str(old_value_from_exchange_sanitized),
-                    "to--": str(new_value_sanitized),
-                    "status": Contacts_Prop_Logs.StatusCode.IGNORE.label,
-                }
+                # self.body[exchange_property__property_name] = {
+                #     "from": str(old_value_from_exchange_sanitized),
+                #     "to--": str(new_value_sanitized),
+                #     "status": Contacts_Prop_Logs.StatusCode.IGNORE.label,
+                # }
                 status_return_arr.append(Contacts_Prop_Logs.StatusCode.IGNORE)
         return status_return_arr
 

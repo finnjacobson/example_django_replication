@@ -1,5 +1,5 @@
 from django.contrib.admin.views.decorators import staff_member_required
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseRedirect
 
 from exchange.models import Request_To_Exchange
 from exchange.services.ExchangeService import ExchangeService
@@ -7,8 +7,10 @@ from exchange.services.ExchangeService import ExchangeService
 @staff_member_required
 def run_handle_request(request, request_to_exchange_id, operation):
     if operation == 'execute':
+        referer = request.META.get('HTTP_REFERER', '/admin/exchange/request_to_exchange/')
         get_changes_without_saving = False
     elif operation == 'preview':
+        referer = None
         get_changes_without_saving = True
     else:
         return JsonResponse({"errors": "Operation not defined."}, status=403)
@@ -27,4 +29,6 @@ def run_handle_request(request, request_to_exchange_id, operation):
         "status_code": status_code.label,
         "errors": errors
     }
+    if referer:
+        return HttpResponseRedirect(referer)
     return JsonResponse(response_data)
