@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.utils.html import format_html
+
 from privser.models import Request_To_Privser
 from django.utils import formats
 
@@ -7,6 +9,13 @@ class RequestToPrivserAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def execute_link(self, obj):
+        return format_html(
+            '<a class="button" style="background: var(--delete-button-bg);" href="/request/to/privser/{}">Execute</a>',
+            obj.id
+        )
+    execute_link.short_description = "Execute"
+
     search_fields = ("contacts__email",)
     list_display = (
         "contacts",
@@ -14,6 +23,7 @@ class RequestToPrivserAdmin(admin.ModelAdmin):
         "errors",
         "status_code",
         "updated_at",
+        "execute_link",
     )
     ordering = ("-updated_at",)
 

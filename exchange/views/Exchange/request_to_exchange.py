@@ -5,7 +5,7 @@ from exchange.models import Request_To_Exchange
 from exchange.services.ExchangeService import ExchangeService
 
 @staff_member_required
-def run_handle_request(request, request_to_exchange_id, operation):
+def request_to_exchange(request, request_to_exchange_id, operation):
     if operation == 'execute':
         referer = request.META.get('HTTP_REFERER', '/admin/exchange/request_to_exchange/')
         get_changes_without_saving = False
@@ -19,12 +19,12 @@ def run_handle_request(request, request_to_exchange_id, operation):
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
     exchange_service = ExchangeService(get_changes_without_saving)
-    request_to_exchange = Request_To_Exchange.objects.get(
+    request_to_exchange_db = Request_To_Exchange.objects.get(
         id=request_to_exchange_id
     )
-    status_code, errors, body = exchange_service.handle_request_to_exchange(request_to_exchange)
+    status_code, errors, body = exchange_service.handle_request_to_exchange(request_to_exchange_db)
     response_data = {
-        "request_to_exchange_id": request_to_exchange_id,
+        "request_to_exchange_id": request_to_exchange_db.id,
         "body": body,
         "status_code": status_code.label,
         "errors": errors

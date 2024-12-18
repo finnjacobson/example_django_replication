@@ -30,14 +30,14 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
 
     def preview_link(self, obj):
         return format_html(
-            '<a target="_blank" class="button" href="/run/handle/request/{}/preview">Preview</a>',
+            '<a target="_blank" class="button" href="/request/to/exchange/{}/preview">Preview</a>',
             obj.id
         )
     preview_link.short_description = "Preview"
 
     def execute_link(self, obj):
         return format_html(
-            '<a class="button" style="background: var(--delete-button-bg);" href="/run/handle/request/{}/execute">Execute</a>',
+            '<a class="button" style="background: var(--delete-button-bg);" href="/request/to/exchange/{}/execute">Execute</a>',
             obj.id
         )
     preview_link.short_description = "Preview"

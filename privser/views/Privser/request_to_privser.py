@@ -1,0 +1,24 @@
+from django.contrib.admin.views.decorators import staff_member_required
+from django.http import JsonResponse, HttpResponseRedirect
+
+from privser.models import Request_To_Privser
+from privser.services.PrivserService import PrivserService
+
+
+@staff_member_required
+def request_to_privser(request, request_to_privser_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+
+    privser_service = PrivserService()
+
+    request_to_privser_db = Request_To_Privser.objects.get(
+        id=request_to_privser_id
+    )
+
+    # privser_service.create_request_to_privser_from_contact(contact)
+    privser_service.handle_request_to_privser(request_to_privser_db)
+
+
+    referer = request.META.get('HTTP_REFERER', '/admin/privser/request_to_privser/')
+    return HttpResponseRedirect(referer)

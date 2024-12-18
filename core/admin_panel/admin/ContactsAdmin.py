@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.utils.html import format_html
+
 from exchange.models import Contacts, Contacts_Parameters
 from django.utils import formats
 
@@ -24,6 +26,13 @@ class ContactsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def execute_link(self, obj):
+        return format_html(
+            '<a class="button" style="background: var(--delete-button-bg);" href="/create/request/to/privser/{}">Create</a>',
+            obj.id
+        )
+    execute_link.short_description = "Create"
+
     inlines = [ContactsParametersInline]
 
     list_per_page = 100
@@ -34,7 +43,8 @@ class ContactsAdmin(admin.ModelAdmin):
         "last_modified_name",
         "last_modified_time",
         "status_code",
-        "updated_at"
+        "updated_at",
+        "execute_link"
     )
     ordering = ("-last_modified_time",)
 
