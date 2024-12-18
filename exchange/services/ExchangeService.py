@@ -389,7 +389,7 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
         # str(contact.email_addresses)
         # print("Cant get Email[0].email")
         # print(contact.email_addresses)
-        return 'ERROR: Exchange c.id - '+contact.id
+        return f"ERROR: Exchange c.id - {contact.id}, display_name = {contact.display_name}"
 
     sanitazer_service = SanitazerService()
 
