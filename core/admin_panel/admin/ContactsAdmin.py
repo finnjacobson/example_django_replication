@@ -27,7 +27,7 @@ class ContactsAdmin(admin.ModelAdmin):
     inlines = [ContactsParametersInline]
 
     list_per_page = 100
-    search_fields = ("email", "last_modified_name")
+    search_fields = ("id", "email", "last_modified_name")
     list_display = (
         "email",
         "changed_properties",

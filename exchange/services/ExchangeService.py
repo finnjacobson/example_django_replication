@@ -409,18 +409,29 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
     new_properties_from_aws_arr = {}
     current_properties_in_db_arr = {}
     prop_name_arr.append("MobilePhone")
+    prop_name_arr.append("Email")
     prop_name_arr.append("job_title")
     for property_name_str in prop_name_arr:
 
         if property_name_str == "MobilePhone":
             new_value = getattr(contact, "phone_numbers", None)
-            new_value = next(
-                (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
-                None  # Возвращает None, если не найдено
-            )
-            # if new_value:
-            # else:
-            #     new_value = None
+            if new_value:
+                new_value = next(
+                    (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
+                    None  # Возвращает None, если не найдено
+                )
+            else:
+                new_value = None
+
+        elif property_name_str == "Email":
+            new_value = getattr(contact, "email_addresses", None)
+            if new_value:
+                new_value = next(
+                    (email.email for email in new_value if email.label == 'EmailAddress1'),
+                    None
+                )
+            else:
+                new_value = None
 
         elif property_name_str == "job_title":
             new_value = getattr(contact, "job_title", None)
