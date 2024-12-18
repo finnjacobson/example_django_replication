@@ -1,26 +1,31 @@
 import traceback
 
 from datetime import datetime
-from privser.models import Custom_Fields, Contacts_To_Privser_Logs
+
+from core.services.SanitazerService import SanitazerService
+from privser.models import Custom_Fields, Request_To_Privser
 from exchange.models import Contacts
 from exchange.services.ContactsService import ContactsService
 from privser.services.PrivserAPIService import PrivserAPIService
 
 class PrivserService:
-    def __init__(self):
-        self.privser_api_service = PrivserAPIService()
-        self.contacts_service = ContactsService()
-        self.custom_fields = None
+    privser_api_service = PrivserAPIService()
+    contacts_service = ContactsService()
+    sanitazer_service = SanitazerService()
 
-    def load_custom_fields(self):
-        if self.custom_fields is None:
-            self.custom_fields = list(
-                Custom_Fields.objects.all().values("privser_id", "privser_name", "exchange_property_name", "main_field", "date_time_format")
-            )
+    def get_custom_fields_from_db(self):
+        return Custom_Fields.objects.select_related("exchange_property").values(
+            "privser_id",
+            "privser_name",
+            "exchange_property__property_name",
+            "main_field",
+            "date_time_format",
+            "exchange_property__visibility",
+        )
 
     # update Custom_Fields in db from Privser
     def update_custom_fields_in_db(self):
-        custom_fields_arr = self.privser_api_service.get_custom_fields()
+        custom_fields_arr = PrivserService.privser_api_service.get_custom_fields()
 
         for custom_field in custom_fields_arr["customFields"]:
             obj, created = Custom_Fields.objects.get_or_create(
@@ -35,81 +40,86 @@ class PrivserService:
             obj.privser_dataType = custom_field["dataType"]
             obj.privser_position = custom_field["position"]
             obj.save()
-        self.load_custom_fields()
 
     def get_contacts_in_progres(self):
         return Contacts.objects.filter(status_code=Contacts.StatusCode.IN_PROGRESS)
 
-    # select fields with the status “in progress” and send them to PrivserAPI.
     def get_in_progress_fields_from_contacts_and_update_privser_db(self, contacts_in_progres):
-        self.load_custom_fields()
-        # data = data.values("email", "changed_properties")
-
         for contacts_i in contacts_in_progres:
-            changed_properties_mem = contacts_i.changed_properties
-            success, main_fields, custom_fields = self.get_new_data_for_privser_update_contacts_fields(contacts_i)
-            if not success:
-                continue
-            del success
+            request_to_privser = self.create_request_to_privser_from_contact(contacts_i)
+            self.handle_request_to_privser(request_to_privser)
 
-            try:
-                # Send data and receive a response to verify and generate logs
-                contact_id = self.privser_api_service.get_contact_id_from_email(contacts_i.email)
-            except Exception as e:
-                # Contacts_To_Privser_Logs save
-                Contacts_To_Privser_Logs.objects.create(
-                    contacts_id=contacts_i.id,
-                    changed_properties=changed_properties_mem,
-                    status_code=Contacts_To_Privser_Logs.StatusCode.EMAIL_ERRORS,
-                    errors={"error": f"{e} + {traceback.format_exc()}"},
-                    response_privser={}
-                )
-                return {"status": "error", "error": f"{e} + {traceback.format_exc()}"}
 
-            status, response_privser, errors = self.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields, custom_fields=custom_fields)
+    def create_request_to_privser_from_contact(self, contact):
+        contact.changed_properties = {}
+        contact.status_code = Contacts.StatusCode.COMPLETED
+        contact.save()
 
-            if status == Contacts_To_Privser_Logs.StatusCode.COMPLETED:
-                contacts_i.changed_properties = {}
-                contacts_i.status_code = Contacts.StatusCode.COMPLETED
-            else:
-                contacts_i.status_code = Contacts.StatusCode.ERROR
-            contacts_i.save()
+        return Request_To_Privser.objects.create(
+            contacts=contact,
+            changed_properties=contact.changed_properties,
+            status_code=Request_To_Privser.StatusCode.IN_PROGRESS,
+            errors=None
+        )
 
-            # Contacts_To_Privser_Logs save
-            Contacts_To_Privser_Logs.objects.create(
-                contacts_id=contacts_i.id,
-                changed_properties=changed_properties_mem,
-                status_code=status,
-                errors=errors,
-                response_privser = response_privser
+    def handle_request_to_privser(self, request_to_privser) -> None:
+        main_fields_privser, custom_fields_privser, errors = self.get_new_data_for_privser_update_contacts_fields(request_to_privser)
+
+        if errors:
+            request_to_privser.errors = errors
+            request_to_privser.status_code = Request_To_Privser.StatusCode.ERROR
+            request_to_privser.save()
+
+        if errors:
+            return
+
+        try:
+            contact_id = PrivserService.privser_api_service.get_contact_id_from_email(request_to_privser.contacts.email)
+        except Exception as e:
+            request_to_privser.errors = {"error": f"{e} + {traceback.format_exc()}"}
+            request_to_privser.status_code = Request_To_Privser.StatusCode.EMAIL_ERRORS
+            request_to_privser.save()
+            return
+
+        status, response_privser, errors = PrivserService.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields_privser, custom_fields=custom_fields_privser)
+
+        # if status == Request_To_Privser.StatusCode.COMPLETED:
+        #     request_to_privser.contacts.changed_properties = {}
+        #     request_to_privser.contacts.status_code = Contacts.StatusCode.COMPLETED
+        # else:
+        #     request_to_privser.contacts.status_code = Contacts.StatusCode.ERROR
+        # request_to_privser.contacts.save()
+
+        request_to_privser.errors = errors
+        request_to_privser.status_code = status
+        request_to_privser.response_privser = response_privser
+        request_to_privser.save()
+
+
+    def get_new_data_for_privser_update_contacts_fields(self, request_to_privser):
+        custom_fields_from_db = self.get_custom_fields_from_db()
+        main_fields_privser = {}
+        custom_fields_privser = {}
+        errors = []
+
+        for property_name, property_value in request_to_privser.changed_properties.items():
+            match = next(
+                (field for field in custom_fields_from_db
+                 if field.get('exchange_property__property_name') == property_name),
+                None
             )
 
-    def get_new_data_for_privser_update_contacts_fields(self, contacts):
-        main_fields = {}
-        custom_fields = {}
-        errors = None
-        for name, value in contacts.changed_properties.items():
-            custom_fields_i = next((item for item in self.custom_fields if item["exchange_property_name"] == name), None)
-
-            if custom_fields_i:
-                sanitized_value = self.contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(value)
-                if custom_fields_i["date_time_format"] and sanitized_value:
+            if match:
+                sanitized_value = PrivserService.sanitazer_service.normalize_to_str(property_value)
+                if match.get('date_time_format') and sanitized_value:
                     sanitized_value = datetime.strptime(sanitized_value, "%Y-%m-%d %H:%M:%S")
-                    sanitized_value = sanitized_value.strftime(custom_fields_i["date_time_format"])
+                    sanitized_value = sanitized_value.strftime(match.get('date_time_format'))
 
-                if custom_fields_i["main_field"] is True:
-                    main_fields[custom_fields_i["privser_name"]] = sanitized_value
+                if match.get("main_field") is True:
+                    main_fields_privser[match.get('privser_name')] = sanitized_value
                 else:
-                    custom_fields[custom_fields_i["privser_id"]] = sanitized_value
+                    custom_fields_privser[match.get("privser_id")] = sanitized_value
             else:
-                errors = f"Custom field for '{name}' does not exist."
-                Contacts_To_Privser_Logs.objects.create(
-                    contacts_id=contacts.id,
-                    changed_properties=contacts.changed_properties,
-                    status_code=Contacts_To_Privser_Logs.StatusCode.ERROR,
-                    errors={"errors": errors}
-                )
-        if errors:
-            return False, {}, {}
+                errors.append(f"Custom privser field '{property_name}' does not exist.")
 
-        return True, main_fields, custom_fields
+        return main_fields_privser, custom_fields_privser, errors

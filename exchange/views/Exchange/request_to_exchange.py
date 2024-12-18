@@ -32,3 +32,20 @@ def request_to_exchange(request, request_to_exchange_id, operation):
     if referer:
         return HttpResponseRedirect(referer)
     return JsonResponse(response_data)
+
+@staff_member_required
+def request_to_exchange_update_statuses_user_not_found(request):
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+
+    exchange_service = ExchangeService()
+    request_to_exchange_db = Request_To_Exchange.objects.filter(status_code__in=[0])
+
+    for request_to_exchange_i in request_to_exchange_db:
+        exchange_service.request_to_exchange_find_and_set_status_user_not_found(request_to_exchange_i)
+
+    response_data = {
+        "status": "ok"
+    }
+    return JsonResponse(response_data)

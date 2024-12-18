@@ -1,7 +1,8 @@
 import requests, json
 from decouple import config
 
-from privser.models import Contacts_To_Privser_Logs
+from core.services.SanitazerService import SanitazerService
+from privser.models import Request_To_Privser
 from exchange.services.ContactsService import ContactsService
 
 privser_url = config("PRIVSER_URL", default=None)
@@ -9,6 +10,8 @@ api_key = config("PRIVSER_API_KEY", default=None)
 
 # https://help.gohighlevel.com/support/solutions/articles/48001060529-highlevel-api
 class PrivserAPIService:
+    sanitazer_service = SanitazerService()
+
     def get_headers(self):
         headers = {
             "Authorization": f"Bearer {api_key}",
@@ -73,7 +76,7 @@ class PrivserAPIService:
         response_privser = requests.put(f"{privser_url}contacts/{user_id}", json=data, headers=self.get_headers())
 
         if response_privser.status_code == 200:
-            status = Contacts_To_Privser_Logs.StatusCode.COMPLETED
+            status = Request_To_Privser.StatusCode.COMPLETED
             updated_contact_response = response_privser.json()
             updated_main_fields = updated_contact_response["contact"]
             updated_custom_fields = {field["id"]: field["value"] for field in
@@ -82,15 +85,15 @@ class PrivserAPIService:
 
             errors = {}
             for field_id, field_value in custom_fields.items():
-                updated_custom_fields_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(updated_custom_fields.get(field_id))
-                field_value_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value)
+                updated_custom_fields_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str(updated_custom_fields.get(field_id))
+                field_value_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str(field_value)
                 if updated_custom_fields_sanitized != field_value_sanitized:
                     errors[field_id] = {"Requested": field_value_sanitized, "Received": updated_custom_fields_sanitized}
-                    status = Contacts_To_Privser_Logs.StatusCode.ERROR
+                    status = Request_To_Privser.StatusCode.ERROR
 
             for field_id, field_value in main_fields.items():
-                updated_main_fields_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(updated_main_fields.get(field_id))
-                field_value_sanitized = contacts_service.format_ewsdatetime_as_naive_utc_or_sanitize_to_str(field_value)
+                updated_main_fields_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str(updated_main_fields.get(field_id))
+                field_value_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str(field_value)
 
                 error_bool = True
                 if "phone" in field_id:
@@ -101,11 +104,11 @@ class PrivserAPIService:
 
                 if error_bool and updated_main_fields_sanitized != field_value_sanitized:
                     errors[field_id] = {"Requested": field_value_sanitized, "Received": updated_main_fields_sanitized}
-                    status = Contacts_To_Privser_Logs.StatusCode.ERROR
+                    status = Request_To_Privser.StatusCode.ERROR
 
             return status, updated_contact_response, errors
         else:
-            status = Contacts_To_Privser_Logs.StatusCode.CRITICAL
+            status = Request_To_Privser.StatusCode.CRITICAL
             return status, response_privser.json(), {}
 
     def get_contact_id_from_email(self, email):
@@ -182,12 +185,12 @@ class PrivserAPIService:
         {
             "id": "vgMeNhfdYnH0tNPHHc8y",
             "locationId": "oCupZJEoKndmFk1XDVio",
-            "contactName": "dmytro svietnoi",
+            "contactName": "dmy noi",
             "firstName": "dmytro",
             "lastName": "svietnoi",
             "companyName": null,
-            "email": "dmytro.svietnoi@gmail.com",
-            "phone": "+15415149016",
+            "email": "dmyail.com",
+            "phone": "+15416",
             "dnd": false,
             "type": "lead",
             "source": "Instagram Ideal Avatar Campaign",

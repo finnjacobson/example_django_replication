@@ -5,7 +5,7 @@ from decouple import config
 import pytz
 from datetime import datetime, timedelta
 
-from exchangelib.indexed_properties import PhoneNumber
+from exchangelib.indexed_properties import PhoneNumber, EmailAddress
 
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts, Contacts_Prop, Contacts_Prop_Logs, Contacts_Parameters, Request_To_Exchange
@@ -31,6 +31,7 @@ ignore_register_property_list = [
 
 
 class ExchangeService:
+    sanitazer_service = SanitazerService()
     get_changes_without_saving = False
     body = {}
 
@@ -149,6 +150,22 @@ class ExchangeService:
             return Request_To_Exchange.StatusCode.IGNORE, {}
 
 
+    def request_to_exchange_find_and_set_status_user_not_found(self, request_to_exchange: Request_To_Exchange) -> None:
+        data = request_to_exchange.request
+        email = data.get('email')
+        folder = get_exchange_folder()
+
+        try:
+            folder.get(email_addresses=email)
+            request_to_exchange.critical = None
+            request_to_exchange.status_code = Request_To_Exchange.StatusCode.IN_PROGRESS
+            request_to_exchange.save()
+        except Exception as e:
+            errors = {"Email not found": email}
+            request_to_exchange.errors = errors
+            request_to_exchange.critical = None
+            request_to_exchange.status_code = Request_To_Exchange.StatusCode.USER_NOT_FOUND
+            request_to_exchange.save()
 
 
     def handle_lookup(self, contact_item, lookup, request_to_exchange, email):
@@ -161,9 +178,7 @@ class ExchangeService:
 
             if exchange_property__property_name == "MobilePhone":
                 exchange_property__property_name = "phone_numbers"
-
                 old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
-
                 old_value_exclude_current_phone = [phone for phone in old_value_from_exchange if phone.label != "MobilePhone"]
                 if new_value:
                     new_value = [
@@ -172,6 +187,22 @@ class ExchangeService:
                     new_value = old_value_exclude_current_phone + new_value
                 else:
                     new_value = old_value_exclude_current_phone
+
+            elif exchange_property__property_name == "Email":
+                exchange_property__property_name = "email_addresses"
+                old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
+                old_value_exclude_current_email = [email for email in old_value_from_exchange if email.label != "EmailAddress1"]
+                if new_value:
+                    new_value = [
+                        EmailAddress(label="EmailAddress1", email=new_value),
+                    ]
+                    new_value = old_value_exclude_current_email + new_value
+                else:
+                    new_value = old_value_exclude_current_email
+
+            elif exchange_property__property_name == "job_title":
+                exchange_property__property_name = "job_title"
+                old_value_from_exchange = getattr(contact_item, "job_title", None)
 
 
                 # email_addresses = [
@@ -391,7 +422,7 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
         # print(contact.email_addresses)
         return f"ERROR: Exchange c.id - {contact.id}, display_name = {contact.display_name}"
 
-    sanitazer_service = SanitazerService()
+    print(contact_email)
 
     # get_or_create Contacts object
     contacts_obj, created = Contacts.objects.get_or_create(
@@ -439,7 +470,7 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
             new_value = getattr(contact, property_name_str, None)
 
 
-        new_value = sanitazer_service.normalize_to_str(new_value)
+        new_value = ExchangeService.sanitazer_service.normalize_to_str(new_value)
 
         contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
             name=property_name_str,
@@ -474,6 +505,8 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
     contacts_obj.last_modified_time = last_modified_time_datetime
     contacts_obj.last_modified_name = contact.last_modified_name
     contacts_obj.save()
+
+    del prop_name_arr, current_properties_in_db_arr, new_properties_from_aws_arr
 
     return contact_email
 
