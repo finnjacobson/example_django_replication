@@ -1,9 +1,9 @@
 from django.contrib import admin
-from privser.models import Contacts_To_Privser_Logs
+from privser.models import Request_To_Privser
 from django.utils import formats
 
-@admin.register(Contacts_To_Privser_Logs)
-class ContactsToPrivserLogsAdmin(admin.ModelAdmin):
+@admin.register(Request_To_Privser)
+class RequestToPrivserAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 

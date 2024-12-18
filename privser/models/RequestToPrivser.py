@@ -1,7 +1,7 @@
 from django.db import models
 from exchange.models import Contacts
 
-class Contacts_To_Privser_Logs(models.Model):
+class Request_To_Privser(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"
         IN_PROGRESS = 1, "In Progress"
@@ -22,8 +22,8 @@ class Contacts_To_Privser_Logs(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "_logs"
-        verbose_name_plural = "_logs"
+        verbose_name = "Request"
+        verbose_name_plural = "Requests"
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
