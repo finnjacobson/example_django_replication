@@ -61,9 +61,8 @@ class ApiView(View):
 
     def post(self, request) -> JsonResponse:
         data = json.loads(request.body)
-        response = handle_requested_data(data)
+        return handle_requested_data(data)
 
-        return JsonResponse(response)
 
 def handle_requested_data(data):
 
