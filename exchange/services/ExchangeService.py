@@ -15,7 +15,7 @@ from privser.models import Custom_Fields
 
 before_time_began = datetime(2000, 1, 1, 0, 0, 0, tzinfo=pytz.UTC)
 
-timezone_conf = config("TIMEZONE_CONF", default=None)
+# timezone_conf = config("TIMEZONE_CONF", default=None)
 privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
 privser_username = config("PRIVSER_USERNAME", default=None)
 privser_password = config("PRIVSER_PASSWORD", default=None)
@@ -239,7 +239,6 @@ class ExchangeService:
 
             else:
                 old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
-
 
             old_value_from_exchange_sanitized = self.sanitazer_service.normalize_to_str(old_value_from_exchange)
             new_value_sanitized = self.sanitazer_service.normalize_to_str(new_value)

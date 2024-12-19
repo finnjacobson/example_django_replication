@@ -3,9 +3,6 @@ import re
 from dateutil.parser import parse
 from datetime import datetime
 from exchangelib import EWSDateTime, EWSTimeZone
-from decouple import config
-
-timezone_conf = config("TIMEZONE_CONF", default=None)
 
 class SanitazerService:
 
@@ -15,11 +12,23 @@ class SanitazerService:
         value = SanitazerService.format_datetime_str_to_str(value, output_format)
         return value
 
+
     @staticmethod
     def format_ewsdatetime_as_naive_utc_or_sanitize(value, sanitize: bool = False) -> str or None:
         if isinstance(value, EWSDateTime):
-            naive_utc = value.astimezone(tz=None).replace(tzinfo=None)
-            return naive_utc.strftime("%Y-%m-%d %H:%M:%S")
+            local_tz = EWSTimeZone.localzone()
+            utc_time = EWSDateTime(
+                year=value.year,
+                month=value.month,
+                day=value.day,
+                hour=value.hour,
+                minute=value.minute,
+                second=value.second,
+                tzinfo=EWSTimeZone('UTC')
+            )
+            localized_time = utc_time.astimezone(local_tz)
+            result = localized_time.strftime("%Y-%m-%d %H:%M:%S")
+            return result
         else:
             if value is None or value == "":
                 return None
@@ -30,6 +39,7 @@ class SanitazerService:
             else:
                 return value
 
+
     @staticmethod
     def format_datetime_str_to_str(input_string, output_format="%Y-%m-%d %H:%M:%S"):
         if input_string is None or input_string == "":
@@ -39,6 +49,7 @@ class SanitazerService:
             return parsed_date.strftime(output_format)
         except Exception as e:
             return input_string
+
 
     @staticmethod
     def datetime_str_to_ewsdatetime(input_string):
