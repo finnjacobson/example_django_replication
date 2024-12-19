@@ -184,7 +184,7 @@ class ExchangeService:
                     new_value = [
                         PhoneNumber(label="MobilePhone", phone_number=new_value),
                     ]
-                    new_value = old_value_exclude_current_phone + new_value
+                    new_value = new_value + old_value_exclude_current_phone
                 else:
                     new_value = old_value_exclude_current_phone
 
@@ -196,7 +196,7 @@ class ExchangeService:
                     new_value = [
                         EmailAddress(label="EmailAddress1", email=new_value),
                     ]
-                    new_value = old_value_exclude_current_email + new_value
+                    new_value = new_value + old_value_exclude_current_email
                 else:
                     new_value = old_value_exclude_current_email
 
