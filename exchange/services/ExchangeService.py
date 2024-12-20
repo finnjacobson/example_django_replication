@@ -193,7 +193,7 @@ class ExchangeService:
                     new_value = [
                         PhoneNumber(label="MobilePhone", phone_number=new_value),
                     ]
-                    new_value = new_value + old_value_exclude_current_phone
+                    new_value = old_value_exclude_current_phone + new_value
                     new_value.sort(key=attrgetter('label'))
                 else:
                     new_value = old_value_exclude_current_phone
@@ -207,7 +207,7 @@ class ExchangeService:
                     new_value = [
                         EmailAddress(label="EmailAddress1", email=new_value),
                     ]
-                    new_value = new_value + old_value_exclude_current_email
+                    new_value = old_value_exclude_current_email + new_value
                     new_value.sort(key=attrgetter('label'))
                 else:
                     new_value = old_value_exclude_current_email
@@ -234,7 +234,7 @@ class ExchangeService:
             new_value_sanitized_compare = self.sanitazer_service.normalize_to_str(new_value, output_format="%Y-%m-%d")
 
 
-            if str(old_value_from_exchange_sanitized_compare) != str(new_value_sanitized_compare):
+            if str(old_value_from_exchange_sanitized_compare) != str(new_value_sanitized_compare) and new_value_sanitized_compare is not None:
 
                 try:
                     if val.get("exchange_property__property_type") == Contacts_Prop.TypeChoices.SYSTEM_TIME:
@@ -247,8 +247,7 @@ class ExchangeService:
                         new_value_sanitized_for_save_to_exchange = new_value_sanitized
 
                     if not self.get_changes_without_saving:
-                        print(new_value_sanitized_for_save_to_exchange)
-                        contact_item.phone_numbers.clear()
+                        # contact_item.phone_numbers.clear()
                         setattr(contact_item, exchange_property__property_name, new_value_sanitized_for_save_to_exchange)
                         contact_item.save(update_fields=[exchange_property__property_name])
                         Contacts_Prop_Logs(
@@ -450,6 +449,11 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
     current_properties_in_db_arr = {}
     prop_name_arr.append("MobilePhone")
     prop_name_arr.append("Email")
+    prop_name_arr.append("job_title")
+    prop_name_arr.append("given_name")
+    prop_name_arr.append("middle_name")
+    prop_name_arr.append("surname")
+    prop_name_arr.append("display_name")
     for property_name_str in prop_name_arr:
 
         if property_name_str == "MobilePhone":
@@ -457,7 +461,7 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
             if new_value:
                 new_value = next(
                     (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
-                    None  # Возвращает None, если не найдено
+                    None
                 )
             else:
                 new_value = None
@@ -472,11 +476,15 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
             else:
                 new_value = None
 
+        # elif property_name_str == "MobilePhone":
+
         else:
             new_value = getattr(contact, property_name_str, None)
 
 
-        new_value = ExchangeService.sanitazer_service.normalize_to_str(new_value, output_format="%Y-%m-%d")
+        new_value = ExchangeService.sanitazer_service.normalize_to_str(new_value, output_format="%Y-%m-%d %H:%M:%S")
+
+        new_value = str(new_value)
 
         contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
             name=property_name_str,
