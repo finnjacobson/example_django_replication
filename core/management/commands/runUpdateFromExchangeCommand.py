@@ -61,6 +61,8 @@ class Command(BaseCommand):
             exchange_service = ExchangeService()
             # RUN: do_update_from_exchange
             list_of_changed_emails = exchange_service.do_update_from_exchange(remove_all=remove_all_contacts, from_date = from_date_str)
+            # RUN: авто проверка на существования юзера и смена статуса
+            ExchangeService.fetch_request_to_exchange_by_status_and_set_not_found()
             self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
             self.stdout.write(self.style.NOTICE(str(list_of_changed_emails)))
 

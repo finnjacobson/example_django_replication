@@ -1,5 +1,8 @@
 import traceback
+from decimal import Decimal
+from operator import attrgetter
 
+from background_task import background
 from exchangelib import Credentials, Account, Configuration, ExtendedProperty, DELEGATE, Contact
 from decouple import config
 import pytz
@@ -10,7 +13,7 @@ from exchangelib.indexed_properties import PhoneNumber, EmailAddress
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts, Contacts_Prop, Contacts_Prop_Logs, Contacts_Parameters, Request_To_Exchange
 from exchange.services.ContactsService import ContactsService
-from exchange.services.PropertiesService import PropertiesService
+# from exchange.services.PropertiesService import PropertiesService
 from privser.models import Custom_Fields
 
 before_time_began = datetime(2000, 1, 1, 0, 0, 0, tzinfo=pytz.UTC)
@@ -25,8 +28,13 @@ folder_path = config("FOLDER_PATH", default=None)
 
 ignore_register_property_list = [
     "job_title",
+    "given_name",
+    "middle_name",
+    "surname",
+    "display_name",
     # "Driver's License Expiration Date",
     "MobilePhone",
+    "Email",
 ]
 
 
@@ -85,7 +93,8 @@ class ExchangeService:
     def handle_request_to_exchange_sub(self, request_to_exchange: Request_To_Exchange):
 
         data = request_to_exchange.request
-        email = data.get('email')
+        # email = data.get('email')
+        email = request_to_exchange.email
 
         # custom_fields_values = Custom_Fields.objects.all().values("privser_name", "exchange_property__property_name")
         # custom_fields_values = Custom_Fields.objects.select_related("exchange_property").values("privser_name", "exchange_property__property_name")
@@ -185,8 +194,10 @@ class ExchangeService:
                         PhoneNumber(label="MobilePhone", phone_number=new_value),
                     ]
                     new_value = new_value + old_value_exclude_current_phone
+                    new_value.sort(key=attrgetter('label'))
                 else:
                     new_value = old_value_exclude_current_phone
+                    new_value.sort(key=attrgetter('label'))
 
             elif exchange_property__property_name == "Email":
                 exchange_property__property_name = "email_addresses"
@@ -197,39 +208,16 @@ class ExchangeService:
                         EmailAddress(label="EmailAddress1", email=new_value),
                     ]
                     new_value = new_value + old_value_exclude_current_email
+                    new_value.sort(key=attrgetter('label'))
                 else:
                     new_value = old_value_exclude_current_email
+                    new_value.sort(key=attrgetter('label'))
 
-            elif exchange_property__property_name == "job_title":
-                exchange_property__property_name = "job_title"
-                old_value_from_exchange = getattr(contact_item, "job_title", None)
+            # elif exchange_property__property_name == "given_name":
+            #     exchange_property__property_name = "display_name"
+            #     old_value_from_exchange = getattr(contact_item, "display_name", None)
 
 
-                # email_addresses = [
-                #     EmailAddress(label="EmailAddress1", email="test@test.si"),
-                #     EmailAddress(label="EmailAddress2", email="test2@test.si"),
-                # ],
-                # physical_addresses = [
-                #     PhysicalAddress(
-                #         label="Home",
-                #         street="Test 30",
-                #         city="TestCity",
-                #         country="TestCountry",
-                #         zipcode="8237",
-                #     )
-                # ],
-            # elif exchange_property__property_name == "job_title":
-            #     old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
-            #     new_value = new_value
-
-            # elif exchange_property__property_name == "Driver's License Expiration Date":
-            #     old_value_from_exchange = getattr(contact_item, exchange_property__property_name, None)
-            #
-            #     print(exchange_property__property_name)
-            #     print(old_value_from_exchange)
-            #     # exit()
-            #
-            #     new_value = new_value
 
             # Если в названии поля есть phone, то редактируем значение
             # if "phone" in exchange_property__property_name:
@@ -242,17 +230,25 @@ class ExchangeService:
 
             old_value_from_exchange_sanitized = self.sanitazer_service.normalize_to_str(old_value_from_exchange)
             new_value_sanitized = self.sanitazer_service.normalize_to_str(new_value)
+            old_value_from_exchange_sanitized_compare = self.sanitazer_service.normalize_to_str(old_value_from_exchange, output_format="%Y-%m-%d")
+            new_value_sanitized_compare = self.sanitazer_service.normalize_to_str(new_value, output_format="%Y-%m-%d")
 
 
-            if new_value_sanitized != old_value_from_exchange_sanitized:
+            if str(old_value_from_exchange_sanitized_compare) != str(new_value_sanitized_compare):
 
                 try:
-                    if val.get("exchange_property__property_type") == PropertiesService.TYPE_SYSTEMTIME:
+                    if val.get("exchange_property__property_type") == Contacts_Prop.TypeChoices.SYSTEM_TIME:
                         new_value_sanitized_for_save_to_exchange = self.sanitazer_service.datetime_str_to_ewsdatetime(new_value_sanitized)
+                    elif val.get("exchange_property__property_type") == Contacts_Prop.TypeChoices.DOUBLE:
+                        new_value_sanitized_for_save_to_exchange = Decimal(new_value_sanitized)
+                    elif val.get("exchange_property__property_type") == Contacts_Prop.TypeChoices.STRING:
+                        new_value_sanitized_for_save_to_exchange = str(new_value_sanitized)
                     else:
                         new_value_sanitized_for_save_to_exchange = new_value_sanitized
 
                     if not self.get_changes_without_saving:
+                        print(new_value_sanitized_for_save_to_exchange)
+                        contact_item.phone_numbers.clear()
                         setattr(contact_item, exchange_property__property_name, new_value_sanitized_for_save_to_exchange)
                         contact_item.save(update_fields=[exchange_property__property_name])
                         Contacts_Prop_Logs(
@@ -323,7 +319,21 @@ class ExchangeService:
             Contact.register(property_name_to_set, ContactRegisterExtendedProperty)
         return
 
+    @staticmethod
+    def fetch_request_to_exchange_by_status_and_set_not_found():
+        request_to_exchange_db = Request_To_Exchange.objects.filter(status_code__in=[0])
+        for request_to_exchange_i in request_to_exchange_db:
+            ExchangeService.request_to_exchange_update_statuses_to_user_not_found(request_to_exchange_i.id)
 
+    @staticmethod
+    @background(schedule=5)
+    def request_to_exchange_update_statuses_to_user_not_found(request_to_exchange_id):
+        request_to_exchange_db = Request_To_Exchange.objects.get(id=request_to_exchange_id)
+
+        exchange_service = ExchangeService()
+        exchange_service.request_to_exchange_find_and_set_status_user_not_found(request_to_exchange_db)
+
+        print(f"Request {request_to_exchange_db.id} done.")
 
 def contact_register_all_properties():
     contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
@@ -440,7 +450,6 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
     current_properties_in_db_arr = {}
     prop_name_arr.append("MobilePhone")
     prop_name_arr.append("Email")
-    prop_name_arr.append("job_title")
     for property_name_str in prop_name_arr:
 
         if property_name_str == "MobilePhone":
@@ -463,13 +472,11 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
             else:
                 new_value = None
 
-        elif property_name_str == "job_title":
-            new_value = getattr(contact, "job_title", None)
         else:
             new_value = getattr(contact, property_name_str, None)
 
 
-        new_value = ExchangeService.sanitazer_service.normalize_to_str(new_value)
+        new_value = ExchangeService.sanitazer_service.normalize_to_str(new_value, output_format="%Y-%m-%d")
 
         contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
             name=property_name_str,

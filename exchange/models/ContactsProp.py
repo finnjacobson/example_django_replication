@@ -8,7 +8,7 @@ class Contacts_Prop(models.Model):
 
     id = models.AutoField(primary_key=True)
     property_name = models.CharField(max_length=255, unique=True)
-    property_type = models.CharField(choices=TypeChoices.choices, max_length=50)
+    property_type = models.CharField(choices=TypeChoices.choices, max_length=50, blank=True, null=True)
     property_tag = models.CharField(max_length=50, blank=True, null=True)
     property_set_id = models.CharField(max_length=100, blank=True, null=True)
     visibility = models.BooleanField(default=False)

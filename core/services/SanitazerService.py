@@ -28,6 +28,8 @@ class SanitazerService:
             )
             localized_time = utc_time.astimezone(local_tz)
             result = localized_time.strftime("%Y-%m-%d %H:%M:%S")
+            if localized_time.year > 3000:
+                return None
             return result
         else:
             if value is None or value == "":
@@ -41,12 +43,18 @@ class SanitazerService:
 
 
     @staticmethod
-    def format_datetime_str_to_str(input_string, output_format="%Y-%m-%d %H:%M:%S"):
+    def format_datetime_str_to_str(input_string, output_format):
         if input_string is None or input_string == "":
             return None
         try:
-            parsed_date = parse(input_string)
-            return parsed_date.strftime(output_format)
+            pattern = r"(\d{4}[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12][0-9]|3[01])|(0?[1-9]|[12][0-9]|3[01])[-/](0?[1-9]|1[0-2])[-/]\d{4}|(0?[1-9]|1[0-2])[-/](0?[1-9]|[12][0-9]|3[01])[-/]\d{4})"
+
+            match = re.search(pattern, input_string)
+            if match:
+                parsed_date = parse(input_string, fuzzy=False)
+                return parsed_date.strftime(output_format)
+            else:
+                return input_string
         except Exception as e:
             return input_string
 
