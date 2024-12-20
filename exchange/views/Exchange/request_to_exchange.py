@@ -40,21 +40,10 @@ def request_to_exchange_update_statuses_user_not_found(request):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
-    request_to_exchange_db = Request_To_Exchange.objects.filter(status_code__in=[0])
-
-    for request_to_exchange_i in request_to_exchange_db:
-        request_to_exchange_update_statuses_user_not_found_sub(request_to_exchange_i.id)
+    ExchangeService.fetch_request_to_exchange_by_status_and_set_not_found()
 
     response_data = {
         "status": "ok"
     }
     return JsonResponse(response_data)
 
-@background(schedule=5)
-def request_to_exchange_update_statuses_user_not_found_sub(request_to_exchange_id):
-    request_to_exchange_db = Request_To_Exchange.objects.get(id=request_to_exchange_id)
-
-    exchange_service = ExchangeService()
-    exchange_service.request_to_exchange_find_and_set_status_user_not_found(request_to_exchange_db)
-
-    print(f"Request {request_to_exchange_db.id} done.")

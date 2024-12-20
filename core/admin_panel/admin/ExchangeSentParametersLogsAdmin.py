@@ -7,7 +7,7 @@ class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    search_fields = ("id", "email")
+    search_fields = ("id", "email", "request_to_exchange__id")
     list_display = (
         "id",
         "request_to_exchange_id",
