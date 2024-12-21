@@ -68,6 +68,8 @@ class PrivserAPIService:
         # if not custom_fields or len(custom_fields) == 0:
         #     return False, "Custom field is empty"
 
+        main_fields.pop('contactName', None)
+
         data = {
             "customField": custom_fields
         }

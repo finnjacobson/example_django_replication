@@ -484,7 +484,9 @@ def save_last_modified_contact_and_changed_properties(contact, property_name_arr
 
         new_value = ExchangeService.sanitazer_service.normalize_to_str(new_value, output_format="%Y-%m-%d %H:%M:%S")
 
-        new_value = str(new_value)
+        if new_value is not None:
+            new_value = str(new_value)
+
 
         contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
             name=property_name_str,

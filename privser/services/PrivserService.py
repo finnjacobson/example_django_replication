@@ -51,16 +51,18 @@ class PrivserService:
 
 
     def create_request_to_privser_from_contact(self, contact):
-        contact.changed_properties = {}
-        contact.status_code = Contacts.StatusCode.COMPLETED
-        contact.save()
-
-        return Request_To_Privser.objects.create(
+        request_to_privser = Request_To_Privser.objects.create(
             contacts=contact,
             changed_properties=contact.changed_properties,
             status_code=Request_To_Privser.StatusCode.IN_PROGRESS,
             errors=None
         )
+
+        contact.changed_properties = {}
+        contact.status_code = Contacts.StatusCode.COMPLETED
+        contact.save()
+
+        return request_to_privser
 
     def handle_request_to_privser(self, request_to_privser) -> None:
         main_fields_privser, custom_fields_privser, errors = self.get_new_data_for_privser_update_contacts_fields(request_to_privser)
