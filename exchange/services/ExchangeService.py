@@ -213,9 +213,13 @@ class ExchangeService:
                     new_value = old_value_exclude_current_email
                     new_value.sort(key=attrgetter('label'))
 
-            # elif exchange_property__property_name == "given_name":
-            #     exchange_property__property_name = "display_name"
-            #     old_value_from_exchange = getattr(contact_item, "display_name", None)
+            elif exchange_property__property_name == "first_name_processed_in_code":
+                exchange_property__property_name = "given_name"
+                old_value_from_exchange = getattr(contact_item, "given_name", None)
+
+            elif exchange_property__property_name == "last_name_processed_in_code":
+                exchange_property__property_name = "surname"
+                old_value_from_exchange = getattr(contact_item, "surname", None)
 
 
 
