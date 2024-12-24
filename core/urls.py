@@ -23,22 +23,27 @@ from django.shortcuts import redirect
 from core.admin_panel.views.documentation import documentation_view
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
+from exchange.views.Exchange.create_test_request import create_test_request_to_exchange, create_test_request_to_privser
 from exchange.views.Exchange.edit_field import ApiView
-from exchange.views.Exchange.request_to_exchange import request_to_exchange, \
-    request_to_exchange_update_statuses_user_not_found
+from exchange.views.Exchange.request_to_exchange import request_to_exchange, request_to_exchange_update_statuses_user_not_found
 from privser.views.Privser.request_to_privser import request_to_privser
 from privser.views.Privser.create_request_to_privser_from_contact import create_request_to_privser_from_contact
+
 
 # def docs_old_redirect_view(request):
 #     return redirect("docs_old", filename="manual")
 def docs_redirect_view(request):
     return redirect("documentation", slug="manual")
+
+
 urlpatterns = [
     # path("admin/docs_old/", docs_old_redirect_view),
     # path("admin/docs_old/<str:filename>/", docs_view, name="docs_old"),
     path("test", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
     path("admin/docs/<str:slug>/", documentation_view, name="documentation"),
+    path("admin/create_test_request_to_exchange/", create_test_request_to_exchange, name="create_test_request_to_exchange"),
+    path("admin/create_test_request_to_privser/", create_test_request_to_privser, name="create_test_request_to_privser"),
     # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
@@ -50,4 +55,3 @@ urlpatterns = [
     # path("api/edit/", api_catch_request, name="api_catch_request"),
     # path("api/edit/", edit_field, name="api_edit_field"),
 ]
-

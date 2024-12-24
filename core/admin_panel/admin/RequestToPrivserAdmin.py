@@ -18,6 +18,7 @@ class RequestToPrivserAdmin(admin.ModelAdmin):
 
     search_fields = ("contacts__email",)
     list_display = (
+        "id",
         "contacts",
         "changed_properties",
         "errors",

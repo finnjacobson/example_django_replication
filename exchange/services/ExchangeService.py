@@ -12,8 +12,6 @@ from exchangelib.indexed_properties import PhoneNumber, EmailAddress
 
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts, Contacts_Prop, Contacts_Prop_Logs, Contacts_Parameters, Request_To_Exchange
-from exchange.services.ContactsService import ContactsService
-# from exchange.services.PropertiesService import PropertiesService
 from privser.models import Custom_Fields
 
 before_time_began = datetime(2000, 1, 1, 0, 0, 0, tzinfo=pytz.UTC)
@@ -44,7 +42,6 @@ class ExchangeService:
     body = {}
 
     def __init__(self, get_changes_without_saving = False):
-        self.contacts_service = ContactsService()
         self.sanitazer_service = SanitazerService()
         self.get_changes_without_saving = get_changes_without_saving
         self.body = {}
@@ -213,13 +210,6 @@ class ExchangeService:
                     new_value = old_value_exclude_current_email
                     new_value.sort(key=attrgetter('label'))
 
-            elif exchange_property__property_name == "first_name_processed_in_code":
-                exchange_property__property_name = "given_name"
-                old_value_from_exchange = getattr(contact_item, "given_name", None)
-
-            elif exchange_property__property_name == "last_name_processed_in_code":
-                exchange_property__property_name = "surname"
-                old_value_from_exchange = getattr(contact_item, "surname", None)
 
 
 

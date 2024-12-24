@@ -3,7 +3,6 @@ from decouple import config
 
 from core.services.SanitazerService import SanitazerService
 from privser.models import Request_To_Privser
-from exchange.services.ContactsService import ContactsService
 
 privser_url = config("PRIVSER_URL", default=None)
 api_key = config("PRIVSER_API_KEY", default=None)
@@ -64,11 +63,8 @@ class PrivserAPIService:
         custom_fields (dict): A dictionary of new values for updating custom fields, where the key is the field ID, and the value is the new value for that field.
         """
 
-        contacts_service = ContactsService()
         # if not custom_fields or len(custom_fields) == 0:
         #     return False, "Custom field is empty"
-
-        main_fields.pop('contactName', None)
 
         data = {
             "customField": custom_fields
@@ -99,8 +95,8 @@ class PrivserAPIService:
 
                 error_bool = True
                 if "phone" in field_id:
-                    updated_main_fields_sanitized = contacts_service.format_phone_sanitize_to_str(updated_main_fields_sanitized)
-                    field_value_sanitized = contacts_service.format_phone_sanitize_to_str(field_value_sanitized)
+                    updated_main_fields_sanitized = PrivserAPIService.sanitazer_service.format_phone_sanitize_to_str(updated_main_fields_sanitized)
+                    field_value_sanitized = PrivserAPIService.sanitazer_service.format_phone_sanitize_to_str(field_value_sanitized)
                     if field_value_sanitized in updated_main_fields_sanitized:
                         error_bool = False
 

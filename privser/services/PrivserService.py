@@ -5,12 +5,10 @@ from datetime import datetime
 from core.services.SanitazerService import SanitazerService
 from privser.models import Custom_Fields, Request_To_Privser
 from exchange.models import Contacts
-from exchange.services.ContactsService import ContactsService
 from privser.services.PrivserAPIService import PrivserAPIService
 
 class PrivserService:
     privser_api_service = PrivserAPIService()
-    contacts_service = ContactsService()
     sanitazer_service = SanitazerService()
 
     def get_custom_fields_from_db(self):
@@ -64,7 +62,11 @@ class PrivserService:
 
         return request_to_privser
 
-    def handle_request_to_privser(self, request_to_privser) -> None:
+    def handle_request_to_privser(self, request_to_privser):
+        status = None
+        response_privser = None
+        errors = None
+
         main_fields_privser, custom_fields_privser, errors = self.get_new_data_for_privser_update_contacts_fields(request_to_privser)
 
         if errors:
@@ -73,7 +75,7 @@ class PrivserService:
             request_to_privser.save()
 
         if errors:
-            return
+            return request_to_privser.status_code, response_privser, request_to_privser.errors
 
         try:
             contact_id = PrivserService.privser_api_service.get_contact_id_from_email(request_to_privser.contacts.email)
@@ -81,7 +83,7 @@ class PrivserService:
             request_to_privser.errors = {"error": f"{e} + {traceback.format_exc()}"}
             request_to_privser.status_code = Request_To_Privser.StatusCode.EMAIL_ERRORS
             request_to_privser.save()
-            return
+            return request_to_privser.status_code, response_privser, request_to_privser.errors
 
         status, response_privser, errors = PrivserService.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields_privser, custom_fields=custom_fields_privser)
 
@@ -97,6 +99,7 @@ class PrivserService:
         request_to_privser.response_privser = response_privser
         request_to_privser.save()
 
+        return request_to_privser.status_code, response_privser, request_to_privser.errors
 
     def get_new_data_for_privser_update_contacts_fields(self, request_to_privser):
         custom_fields_from_db = self.get_custom_fields_from_db()
@@ -107,21 +110,30 @@ class PrivserService:
         for property_name, property_value in request_to_privser.changed_properties.items():
             match = next(
                 (field for field in custom_fields_from_db
-                 if field.get('exchange_property__property_name') == property_name),
+                 if field.get("exchange_property__property_name") == property_name),
                 None
             )
 
             if match:
                 sanitized_value = PrivserService.sanitazer_service.normalize_to_str(property_value)
-                if match.get('date_time_format') and sanitized_value:
+                if match.get("date_time_format") and sanitized_value:
                     sanitized_value = datetime.strptime(sanitized_value, "%Y-%m-%d %H:%M:%S")
-                    sanitized_value = sanitized_value.strftime(match.get('date_time_format'))
+                    sanitized_value = sanitized_value.strftime(match.get("date_time_format"))
 
                 if match.get("main_field") is True:
-                    main_fields_privser[match.get('privser_name')] = sanitized_value
+                    main_fields_privser[match.get("privser_name")] = sanitized_value
                 else:
                     custom_fields_privser[match.get("privser_id")] = sanitized_value
             else:
                 errors.append(f"Custom privser field '{property_name}' does not exist.")
+
+        if "contactName" in main_fields_privser:
+            main_fields_privser.pop("contactName", None)
+        if "first_name" in main_fields_privser:
+            main_fields_privser["firstName"] = main_fields_privser.pop("first_name")
+        if "last_name" in main_fields_privser:
+            main_fields_privser["lastName"] = main_fields_privser.pop("last_name")
+        if "date_of_birth" in main_fields_privser:
+            main_fields_privser["dateOfBirth"] = main_fields_privser.pop("date_of_birth")
 
         return main_fields_privser, custom_fields_privser, errors
