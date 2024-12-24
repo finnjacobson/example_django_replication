@@ -6,6 +6,9 @@ from privser.models import Custom_Fields, Request_To_Privser
 from privser.services.PrivserService import PrivserService
 
 
+# Сначала загоняем все поля в Эксчендж
+# Потом из Эксчендж эти поля приходят нам по крону в запрос Привсерв
+# После этого тестируем Привсерв
 class TestAllFieldsService:
 
     def test_exchange(self, get_changes_without_saving: bool = True):
@@ -62,18 +65,6 @@ class TestAllFieldsService:
         request_to_privser_db.changed_properties = request_for_test
         request_to_privser_db.save()
 
-        # formatted_response = json.dumps(request_for_test, indent=4, ensure_ascii=False)
-        # print(formatted_response)
-        # exit()
-        #
-        # data = request_to_exchange_db.request.json()
-        #
-        # print(formatted_response)
-        # exit()
-
-
-
-
         request_to_exchange_db = Request_To_Exchange.objects.get(
             id=1
         )
@@ -97,32 +88,7 @@ class TestAllFieldsService:
             id=1
         )
 
-
-
         status, response_privser, errors = privser_service.handle_request_to_privser(request_to_privser_db)
-        # for response_privser_i in response_privser.items():
-        #     try:
-        #         cf = Custom_Fields.objects.get(privser_id=key)
-        #         if cf.exchange_property:
-        #             if cf.exchange_property.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
-        #                 request_for_test[key] = datetime_str
-        #             elif cf.exchange_property.property_type == Contacts_Prop.TypeChoices.DOUBLE:
-        #                 request_for_test[key] = double_str
-        #             elif cf.exchange_property.property_type == Contacts_Prop.TypeChoices.STRING:
-        #                 request_for_test[key] = string_str
-        #             else:
-        #                 request_for_test[key] = others_str
-        #
-        #             if cf.exchange_property.property_name == "MobilePhone":
-        #                 request_for_test[key] = mobilephone_str
-        #             if cf.exchange_property.property_name == "Email":
-        #                 request_for_test[key] = email_str
-        #         else:
-        #             data["NO PAIRING"].append(key)
-        #             # print("privser_name={} ".format(key))
-        #     except Custom_Fields.DoesNotExist:
-        #         data["NOT FOUND"].append(key)
-        #         # print("privser_name={} NOT FOUND".format(key))
 
         response_data = {
             "request_to_privser_id": request_to_privser_db.id,
