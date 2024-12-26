@@ -116,14 +116,15 @@ class PrivserService:
 
             if match:
                 sanitized_value = PrivserService.sanitazer_service.normalize_to_str(property_value)
-                if match.get("date_time_format") and sanitized_value:
-                    sanitized_value = datetime.strptime(sanitized_value, "%Y-%m-%d %H:%M:%S")
-                    sanitized_value = sanitized_value.strftime(match.get("date_time_format"))
+                if sanitized_value is not None:
+                    if match.get("date_time_format") and sanitized_value:
+                        sanitized_value = datetime.strptime(sanitized_value, "%Y-%m-%d %H:%M:%S")
+                        sanitized_value = sanitized_value.strftime(match.get("date_time_format"))
 
-                if match.get("main_field") is True:
-                    main_fields_privser[match.get("privser_name")] = sanitized_value
-                else:
-                    custom_fields_privser[match.get("privser_id")] = sanitized_value
+                    if match.get("main_field") is True:
+                        main_fields_privser[match.get("privser_name")] = sanitized_value
+                    else:
+                        custom_fields_privser[match.get("privser_id")] = sanitized_value
             else:
                 errors.append(f"Custom privser field '{property_name}' does not exist.")
 
