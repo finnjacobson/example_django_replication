@@ -177,6 +177,7 @@ class ExchangeService:
     def handle_lookup(self, contact_item, lookup, request_to_exchange, email):
         status_return_arr = []
         for data_key, val in lookup.items():
+            force_ignore = False
             exchange_property__property_name = val.get("exchange_property__property_name")
             new_value = val.get("new_value")
 
@@ -224,11 +225,19 @@ class ExchangeService:
 
             old_value_from_exchange_sanitized = self.sanitazer_service.normalize_to_str(old_value_from_exchange)
             new_value_sanitized = self.sanitazer_service.normalize_to_str(new_value)
+
+            if exchange_property__property_name == "phone_numbers":
+                old_phone = next(
+                    (phone.phone_number for phone in old_value_from_exchange if phone.label == 'MobilePhone'),
+                    None
+                )
+                force_ignore = self.sanitazer_service.contains_phone(old_phone, val.get("new_value"))
+
             old_value_from_exchange_sanitized_compare = self.sanitazer_service.normalize_to_str(old_value_from_exchange, output_format="%Y-%m-%d")
             new_value_sanitized_compare = self.sanitazer_service.normalize_to_str(new_value, output_format="%Y-%m-%d")
 
 
-            if str(old_value_from_exchange_sanitized_compare) != str(new_value_sanitized_compare) and new_value_sanitized_compare is not None:
+            if str(old_value_from_exchange_sanitized_compare) != str(new_value_sanitized_compare) and new_value_sanitized_compare is not None and force_ignore == False:
 
                 try:
                     if val.get("exchange_property__property_type") == Contacts_Prop.TypeChoices.SYSTEM_TIME:
@@ -249,16 +258,16 @@ class ExchangeService:
                             body=
                             {
                                 exchange_property__property_name: {
-                                    "from": str(old_value_from_exchange_sanitized),
-                                    "to--": str(new_value_sanitized),
+                                    "old__": str(old_value_from_exchange_sanitized),
+                                    "new__": str(new_value_sanitized),
                                 }
                             },
                             request_to_exchange = request_to_exchange,
                             status_code=Contacts_Prop_Logs.StatusCode.SAVE,
                         ).save()
                     self.body[exchange_property__property_name] = {
-                        "from": str(old_value_from_exchange_sanitized),
-                        "to--": str(new_value_sanitized),
+                        "old__": str(old_value_from_exchange_sanitized),
+                        "new__": str(new_value_sanitized),
                         "status": Contacts_Prop_Logs.StatusCode.SAVE.label,
                     }
                     status_return_arr.append(Contacts_Prop_Logs.StatusCode.SAVE)
@@ -286,16 +295,16 @@ class ExchangeService:
                         body=
                         {
                             exchange_property__property_name: {
-                                "from": str(old_value_from_exchange_sanitized),
-                                "to--": str(new_value_sanitized),
+                                "old__": str(old_value_from_exchange_sanitized),
+                                "new__": str(new_value_sanitized),
                             }
                         },
                         request_to_exchange=request_to_exchange,
                         status_code=Contacts_Prop_Logs.StatusCode.IGNORE,
                     ).save()
                 # self.body[exchange_property__property_name] = {
-                #     "from": str(old_value_from_exchange_sanitized),
-                #     "to--": str(new_value_sanitized),
+                #     "old__": str(old_value_from_exchange_sanitized),
+                #     "new__": str(new_value_sanitized),
                 #     "status": Contacts_Prop_Logs.StatusCode.IGNORE.label,
                 # }
                 status_return_arr.append(Contacts_Prop_Logs.StatusCode.IGNORE)
