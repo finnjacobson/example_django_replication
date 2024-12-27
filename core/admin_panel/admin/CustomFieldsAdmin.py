@@ -1,9 +1,31 @@
+from django.urls import reverse
+from django.utils.html import format_html
 from django.contrib import admin
 from privser.models import Custom_Fields
 from django.utils import formats
 
 @admin.register(Custom_Fields)
 class CustomFieldsAdmin(admin.ModelAdmin):
+
+
+    # actions = ['update_fields']
+    # def update_fields(self, request, queryset):
+    #     privser_service = PrivserService()
+    #     privser_service.update_custom_fields_in_db()
+    #     for obj in queryset:
+    #         obj.my_custom_function()
+    #     self.message_user(request, "Fields updated.")
+    #
+    # update_fields.short_description = "Update fields from Privser"
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        extra_context['custom_button'] = format_html(
+            '<a class="button" href="{}">Update fields from Privser</a>',
+            reverse('update_fields_from_privser')
+        )
+        return super().changelist_view(request, extra_context=extra_context)
+
     list_per_page = 50
     search_fields = ("privser_id", "privser_name")
     list_display = (

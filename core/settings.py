@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "background_task",
     "markdownx",
+    "django_extensions",
 ]
 
 MIDDLEWARE = [
