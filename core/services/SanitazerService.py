@@ -2,12 +2,14 @@ import re
 
 from dateutil.parser import parse
 from datetime import datetime
+
+from django.utils.timezone import make_aware
 from exchangelib import EWSDateTime, EWSTimeZone
 
 class SanitazerService:
 
     @staticmethod
-    def normalize_to_str(value, output_format="%Y-%m-%d %H:%M:%S", sanitize: bool = False) -> str or None:
+    def normalize_to_str_or_none(value, output_format="%Y-%m-%d %H:%M:%S", sanitize: bool = False) -> str or None:
         value = SanitazerService.format_ewsdatetime_as_naive_utc_or_sanitize(value, sanitize)
         value = SanitazerService.format_datetime_str_to_str(value, output_format)
         return value
@@ -78,14 +80,22 @@ class SanitazerService:
         )
         return ews_datetime
 
-        # было так
-        # timezone = pytz.timezone(timezone_conf)
-        # aware_date = timezone.localize(input_string)
-        # return EWSDateTime.from_datetime(aware_date)
+    @staticmethod
+    def datetime_str_to_datetime(input_string):
+        if input_string is None or input_string == "":
+            return None
+        input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
+        return make_aware(input_string)
+
 
     @staticmethod
     def format_phone_sanitize_to_str(value) -> str or None:
         if value is None:
             return None
         value = re.sub(r"[\s\-\(\)\+]", "", value)
+        value = value[-10:]
         return value if value else None
+
+    @staticmethod
+    def contains_phone(fullphone: str, subphone: str) -> bool:
+        return SanitazerService.format_phone_sanitize_to_str(subphone) in SanitazerService.format_phone_sanitize_to_str(fullphone)

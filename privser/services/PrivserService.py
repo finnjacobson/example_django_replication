@@ -115,7 +115,7 @@ class PrivserService:
             )
 
             if match:
-                sanitized_value = PrivserService.sanitazer_service.normalize_to_str(property_value)
+                sanitized_value = PrivserService.sanitazer_service.normalize_to_str_or_none(property_value)
                 if sanitized_value is not None:
                     if match.get("date_time_format") and sanitized_value:
                         sanitized_value = datetime.strptime(sanitized_value, "%Y-%m-%d %H:%M:%S")

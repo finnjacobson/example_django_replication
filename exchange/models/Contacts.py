@@ -16,6 +16,7 @@ class Contacts(models.Model):
     last_modified_name = models.CharField(max_length=255, blank=True, null=True)
     last_modified_time = models.DateTimeField()
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
+    test = models.SmallIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -28,7 +29,7 @@ class Contacts(models.Model):
 
     updated_at_readable.short_description = "Updated"
 
-    def save(self, *args, **kwargs):
+    # def save(self, *args, **kwargs):
         # if self.changed_properties and len(self.changed_properties) > 0:
         #     self.status_code = self.StatusCode.IN_PROGRESS
         # if self.pk:
@@ -36,7 +37,7 @@ class Contacts(models.Model):
         #     if original.changed_properties != self.changed_properties:
         #         self.status_code = self.StatusCode.IN_PROGRESS
 
-        super().save(*args, **kwargs)
+        # super().save(*args, **kwargs)
 
     def __str__(self):
         return self.email if self.email is not None else "None"
