@@ -48,9 +48,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "background_task",
     "markdownx",
     "django_extensions",
+    "django_celery_results",
 ]
 
 MIDDLEWARE = [
@@ -160,3 +160,14 @@ LOGGING = {
         },
     },
 }
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+# Хранилище результатов выполнения задач (опционально)
+# CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+# Сериализация задач и результатов
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_RESULT_BACKEND = 'django-db'
+CELERY_RESULT_EXTENDED = True       # Расширяет сохранение данных, включая task_name и task_args
+CELERY_TASK_TRACK_STARTED = True    # Отслеживает статус задачи как STARTED
