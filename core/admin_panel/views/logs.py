@@ -1,4 +1,4 @@
-#TODO Удалил это и не пользуемся этим больше, оставил это как для примера
+# Удалил это и не пользуемся этим больше, оставил это как для примера
 from django.contrib.admin.views.decorators import staff_member_required
 
 import logging
