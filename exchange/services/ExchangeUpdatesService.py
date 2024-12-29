@@ -1,0 +1,231 @@
+from celery import group
+from decouple import config
+from datetime import datetime, timedelta
+
+from django.utils.timezone import localtime
+
+from core.services.SanitazerService import SanitazerService
+from exchange.models import Contacts, Contacts_Parameters
+from exchange.services.ExchangeService import ExchangeService
+from core.tasks import do_update_from_exchange_task
+
+privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
+privser_username = config("PRIVSER_USERNAME", default=None)
+privser_password = config("PRIVSER_PASSWORD", default=None)
+property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
+folder_path = config("FOLDER_PATH", default=None)
+
+# python manage.py runUpdateFromExchangeCommand --refresh --from_date="2024-12-23 14:30:00"
+class ExchangeUpdatesService(ExchangeService):
+    @staticmethod
+    def do_update_from_exchange(refresh = False, from_date: str = None) -> list[str]:
+        if refresh or from_date:
+            monthly_datetime_ranges = ExchangeUpdatesService.generate_monthly_datetime_ranges(start_date_str = from_date)
+            list_of_changed_emails = group(
+                do_update_from_exchange_task.si(
+                    datetime_after_str=i.get("from"),
+                    datetime_before_str=i.get("to"),
+                    ignore_diff_properties=refresh
+                )
+                for i in monthly_datetime_ranges
+            )()
+            # for i in monthly_datetime_ranges:
+            #     list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=i.get("from"), datetime_before_str=i.get("to"))
+            try:
+                return list_of_changed_emails.get(timeout=43200)
+            except Exception as e:
+                return [str(e)]
+        else:
+            last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
+            list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
+            return list_of_changed_emails.get(timeout=360)
+
+
+    @staticmethod
+    def do_update_from_exchange_sub(datetime_after_str, datetime_before_str=None, ignore_diff_properties: bool = False) -> list[str]:
+        last_modified_contacts = ExchangeUpdatesService.get_last_modified_contacts_by_time(datetime_after_str=datetime_after_str,
+                                                                                           datetime_before_str=datetime_before_str)
+        property_name_arr = ExchangeService.contact_register_all_properties()
+
+        list_of_changed_emails = []
+        for contact in last_modified_contacts:
+            # RUN:
+            email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact, property_name_arr, ignore_diff_properties)
+            list_of_changed_emails.append(email)
+
+        ExchangeService.contact_deregister_properties(property_name_arr)
+        return list_of_changed_emails
+
+    @staticmethod
+    def get_last_modified_time_from_db():
+        return Contacts.objects.latest("last_modified_time").last_modified_time
+
+
+    @staticmethod
+    def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str = None):
+        # TODO We do this because the Exchange gives us the object without microseconds. And when we ask him to give us everything that is older, he constantly gives us this object.
+        datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
+
+
+        datetime_after_plus_one = datetime_after + timedelta(seconds=1)
+        datetime_after_plus_one_str = datetime_after_plus_one.strftime("%Y-%m-%d %H:%M:%S")
+
+        folder = ExchangeService.get_exchange_folder()
+
+        datetime_before = SanitazerService.datetime_str_to_ewsdatetime(datetime_before_str)
+        datetime_after_plus_one = SanitazerService.datetime_str_to_ewsdatetime(datetime_after_plus_one_str)
+
+        # We will always update here, and we will transfer “Exchange Sync” to sending changes via API
+        # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
+
+        if datetime_before_str:
+            contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one, last_modified_time__lt=datetime_before).order_by("last_modified_time")
+        else:
+            contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time")
+
+        return contacts
+
+    @staticmethod
+    def save_last_modified_contact_and_changed_properties(contact, property_name_arr, ignore_diff_properties: bool = False) -> str:
+        str_from_last_modified_time_ewsdatetime = contact.last_modified_time
+        last_modified_time_datetime = SanitazerService.format_ewsdatetime_as_naive_utc_or_sanitize(str_from_last_modified_time_ewsdatetime)
+        last_modified_time_datetime = SanitazerService.datetime_str_to_datetime(last_modified_time_datetime)
+
+        try:
+            contact_email = contact.email_addresses[0].email
+        except Exception as e:
+            # str(contact.email_addresses)
+            # print("Cant get Email[0].email")
+            # print(contact.email_addresses)
+            # return f"ERROR: Exchange c.id - {contact.id}, display_name = {contact.display_name}"
+            # display_name иногда с ошибкой: AttributeError: 'PostItem' object has no attribute 'display_name'. Did you mean: 'display_cc'?
+            return f"ERROR: Exchange c.id - {contact.id}"
+
+        print(contact_email)
+
+        # get_or_create Contacts object
+        contacts_obj, created = Contacts.objects.get_or_create(
+            contact_id = contact.id,
+            email = contact_email,
+            defaults = {
+                "contact_id": contact.id,
+                "email": contact_email,
+                "last_modified_time": last_modified_time_datetime
+            }
+        )
+
+        prop_name_arr = property_name_arr.copy()
+
+        new_properties_from_aws_arr = {}
+        current_properties_in_db_arr = {}
+        prop_name_arr.append("MobilePhone")
+        prop_name_arr.append("Email")
+        prop_name_arr.append("job_title")
+        prop_name_arr.append("given_name")
+        prop_name_arr.append("middle_name")
+        prop_name_arr.append("surname")
+        prop_name_arr.append("display_name")
+        for property_name_str in prop_name_arr:
+
+            if property_name_str == "MobilePhone":
+                new_value = getattr(contact, "phone_numbers", None)
+                if new_value:
+                    new_value = next(
+                        (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
+                        None
+                    )
+                else:
+                    new_value = None
+
+            elif property_name_str == "Email":
+                new_value = getattr(contact, "email_addresses", None)
+                if new_value:
+                    new_value = next(
+                        (email.email for email in new_value if email.label == 'EmailAddress1'),
+                        None
+                    )
+                else:
+                    new_value = None
+
+            else:
+                new_value = getattr(contact, property_name_str, None)
+
+
+            new_value = ExchangeService.sanitazer_service.normalize_to_str_or_none(new_value, output_format="%Y-%m-%d %H:%M:%S")
+
+            if new_value is not None:
+                new_value = str(new_value)
+
+
+            contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
+                name=property_name_str,
+                contacts=contacts_obj,
+                defaults = {
+                    "name": property_name_str,
+                    "value": new_value,
+                    "contacts": contacts_obj
+                }
+            )
+            if created:
+                current_properties_in_db_arr[property_name_str] = None
+            else:
+                current_properties_in_db_arr[property_name_str] = contacts_parameters_obj.value
+                contacts_parameters_obj.value = new_value
+                contacts_parameters_obj.save()
+
+            new_properties_from_aws_arr[property_name_str] = new_value
+
+        if not ignore_diff_properties:
+            diff_properties = {}
+            for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
+                if current_properties_in_db_arr[key] != new_properties_from_aws_arr[key]:
+                    diff_properties[key] = new_properties_from_aws_arr[key]
+            changed_properties_new = contacts_obj.changed_properties | diff_properties
+            contacts_obj.changed_properties = changed_properties_new
+            if changed_properties_new and len(changed_properties_new) > 0:
+                contacts_obj.status_code = Contacts.StatusCode.IN_PROGRESS
+            contacts_obj.test = 3
+        else:
+            contacts_obj.test = 2
+
+        contacts_obj.last_modified_time = last_modified_time_datetime
+        contacts_obj.last_modified_name = contact.last_modified_name
+        contacts_obj.save()
+
+        del prop_name_arr, current_properties_in_db_arr, new_properties_from_aws_arr
+
+        return contact_email
+
+    @staticmethod
+    def generate_monthly_datetime_ranges(start_date_str = "2018-06-01 00:00:00"):
+        if start_date_str is None:
+            start_date_str = "2018-06-01 00:00:00"
+        start_date = datetime.strptime(start_date_str, "%Y-%m-%d %H:%M:%S")
+        end_date = datetime.now() + timedelta(days=5)
+
+        date_arr = []
+
+        while start_date < end_date:
+            from_date = start_date
+
+            next_month = start_date.month + 1
+            year = start_date.year + (next_month - 1) // 12
+            next_month = (next_month - 1) % 12 + 1
+
+            # to_date = start_date.replace(year=year, month=next_month) - timedelta(seconds=1)
+            to_date = start_date.replace(year=year, month=next_month)
+
+            if to_date > end_date:
+                to_date = end_date
+
+            to_date_plus_minutes = to_date + timedelta(minutes=1)
+
+            date_arr.append({
+                'from': from_date.strftime("%Y-%m-%d %H:%M:%S"),
+                'to': to_date_plus_minutes.strftime("%Y-%m-%d %H:%M:%S")
+            })
+
+            start_date = to_date
+
+        return date_arr
+
