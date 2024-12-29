@@ -151,7 +151,7 @@ class ExchangeUpdatesService(ExchangeService):
                 new_value = getattr(contact, property_name_str, None)
 
 
-            new_value = ExchangeService.sanitazer_service.normalize_to_str_or_none(new_value, output_format="%Y-%m-%d %H:%M:%S")
+            new_value = SanitazerService.normalize_to_str_or_none(new_value, output_format="%Y-%m-%d %H:%M:%S")
 
             if new_value is not None:
                 new_value = str(new_value)
