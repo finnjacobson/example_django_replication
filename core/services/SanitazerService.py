@@ -87,6 +87,14 @@ class SanitazerService:
         input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
         return make_aware(input_string)
 
+    @staticmethod
+    def datetime_to_datetime_str(input_string):
+
+        if input_string is None or input_string == "":
+            return None
+        input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
+        return make_aware(input_string)
+
 
     @staticmethod
     def format_phone_sanitize_to_str(value) -> str or None:
