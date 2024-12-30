@@ -21,10 +21,16 @@ class TestAllFieldsService:
 
         mobilephone_str = "+18888882233"
         email_str = "test10@automation.com"
+
         datetime_str = "2011-01-11 11:00:00"
         double_str = "11"
         string_str = "Test-11"
         others_str = "Test-11"
+
+        # datetime_str = "2012-01-11 12:00:00"
+        # double_str = "12"
+        # string_str = "Test-12"
+        # others_str = "Test-12"
 
         property_name_arr, all_properties_arr  = ExchangeService.contact_register_all_properties()
 
@@ -63,6 +69,10 @@ class TestAllFieldsService:
                 "from": old_value_from_exchange,
                 "to--": new_value,
             }
+            # print("old_value_from_exchange", type(old_value_from_exchange), old_value_from_exchange)
+            # print("new_value", type(new_value), new_value)
+            # formatted_result = json.dumps(result, indent=4, ensure_ascii=False)
+            # print(formatted_result)
 
             # print("___")
             # print(f"{property_name}: {property_type}")
@@ -71,8 +81,15 @@ class TestAllFieldsService:
 
             if old_value_from_exchange != new_value:
                 errors[property_name] = {
-                    f"ERROR: {old_value_from_exchange} != {new_value}"
+                    "ERROR": f"{old_value_from_exchange} != {new_value}"
                 }
+                # print("property_name", property_name)
+                # print("old_value_from_exchange", type(old_value_from_exchange), old_value_from_exchange)
+                # print("new_value", type(new_value), new_value)
+                # formatted_result = json.dumps(errors, indent=4, ensure_ascii=False)
+                # print(formatted_result)
+
+
 
         formatted_result = json.dumps(result, indent=4, ensure_ascii=False)
         formatted_errors = json.dumps(errors, indent=4, ensure_ascii=False)

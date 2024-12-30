@@ -15,34 +15,40 @@ class SanitazerService:
             return value.strip()
         if isinstance(value, Decimal):
             return str(value)
-        value = SanitazerService.format_ewsdatetime_or_str_to_str(value)
+        value = SanitazerService.format_ewsdatetime_to_str(value)
         value = SanitazerService.check_datetime_str_to_str(value, output_format)
         return value
 
 
     @staticmethod
-    def format_ewsdatetime_or_str_to_str(value, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+    def format_ewsdatetime_to_str(value, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+        if value is None or value == "":
+            return None
+        if value.year > 3000:
+            return None
+        return SanitazerService.format_ewsdatetime_to_datetime(value).strftime(output_format)
+
+    @staticmethod
+    def format_ewsdatetime_to_datetime(value) -> str or None:
         if value is None or value == "":
             return None
 
         if isinstance(value, EWSDateTime):
-            local_tz = EWSTimeZone.localzone()
-            utc_time = EWSDateTime(
+            value = value.astimezone() # Преобразование в datetime (учитывая часовой пояс)
+            if value.year > 3000:
+                return None
+            return datetime(
                 year=value.year,
                 month=value.month,
                 day=value.day,
                 hour=value.hour,
                 minute=value.minute,
                 second=value.second,
-                tzinfo=EWSTimeZone('UTC')
+                microsecond=value.microsecond,
+                tzinfo=value.tzinfo
             )
-            localized_time = utc_time.astimezone(local_tz)
-            result = localized_time.strftime(output_format)
-            if localized_time.year > 3000:
-                return None
-            return result
 
-        return value
+        return None
 
 
     @staticmethod
@@ -66,17 +72,20 @@ class SanitazerService:
     def datetime_str_to_ewsdatetime(input_string):
         if input_string is None or input_string == "":
             return None
-        naive_datetime = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
+        value = SanitazerService.datetime_str_to_datetime(input_string)
+        return SanitazerService.datetime_to_ewsdatetime(value)
 
+    @staticmethod
+    def datetime_to_ewsdatetime(value):
         utc_tz = EWSTimeZone.localzone()
 
         ews_datetime = EWSDateTime(
-            year=naive_datetime.year,
-            month=naive_datetime.month,
-            day=naive_datetime.day,
-            hour=naive_datetime.hour,
-            minute=naive_datetime.minute,
-            second=naive_datetime.second,
+            year=value.year,
+            month=value.month,
+            day=value.day,
+            hour=value.hour,
+            minute=value.minute,
+            second=value.second,
             tzinfo=utc_tz
         )
         return ews_datetime

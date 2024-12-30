@@ -5,18 +5,19 @@ import os, time
 
 from core.models import Cron_Logs
 from exchange.services.ExchangeService import ExchangeService
+from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
 from privser.services.PrivserService import PrivserService
 
 
-# python manage.py runUpdateFromExchangeCommand --ignore_lock --remove_all --from_date="2024-11-21 14:30:00"
+# python manage.py runUpdateFromExchangeCommand --ignore_lock --refresh --from_date="2024-11-21 14:30:00"
 class Command(BaseCommand):
     help = "Run UpdateFromExchange"
 
     def add_arguments(self, parser):
         parser.add_argument(
-            "--remove_all",
+            "--refresh",
             action="store_true",
-            help="Remove all contacts",
+            help="Refresh all contacts",
         )
 
         parser.add_argument(
@@ -32,7 +33,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        remove_all_contacts = options["remove_all"]
+        refresh_all_contacts = options["refresh"]
         ignore_lock = options["ignore_lock"]
         from_date_str = options.get("from_date")
 

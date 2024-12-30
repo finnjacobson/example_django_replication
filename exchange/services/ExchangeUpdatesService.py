@@ -19,26 +19,41 @@ folder_path = config("FOLDER_PATH", default=None)
 class ExchangeUpdatesService(ExchangeService):
     @staticmethod
     def do_update_from_exchange(refresh = False, from_date: str = None) -> list[str]:
+        env = 'prod'
         if refresh or from_date:
             monthly_datetime_ranges = ExchangeUpdatesService.generate_monthly_datetime_ranges(start_date_str = from_date)
-            list_of_changed_emails = group(
-                do_update_from_exchange_task.si(
-                    datetime_after_str=i.get("from"),
-                    datetime_before_str=i.get("to"),
-                    ignore_diff_properties=refresh
-                )
-                for i in monthly_datetime_ranges
-            )()
-            # for i in monthly_datetime_ranges:
-            #     list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=i.get("from"), datetime_before_str=i.get("to"))
-            try:
-                return list_of_changed_emails.get(timeout=43200)
-            except Exception as e:
-                return [str(e)]
+
+            if env == 'dev':
+                list_of_changed_emails = []
+                for i in monthly_datetime_ranges:
+                    list_of_changed_emails = ExchangeUpdatesService.do_update_from_exchange_sub(
+                        datetime_after_str=i.get("from"),
+                        datetime_before_str=i.get("to"),
+                        ignore_diff_properties=refresh
+                    )
+                return list_of_changed_emails
+            else:
+                list_of_changed_emails = group(
+                    do_update_from_exchange_task.si(
+                        datetime_after_str=i.get("from"),
+                        datetime_before_str=i.get("to"),
+                        ignore_diff_properties=refresh
+                    )
+                    for i in monthly_datetime_ranges
+                )()
+                # for i in monthly_datetime_ranges:
+                #     list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=i.get("from"), datetime_before_str=i.get("to"))
+                try:
+                    return list_of_changed_emails.get(timeout=43200)
+                except Exception as e:
+                    return [str(e)]
         else:
             last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
-            list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
-            return list_of_changed_emails.get(timeout=360)
+            if env == 'dev':
+                return ExchangeUpdatesService.do_update_from_exchange_sub(datetime_after_str=last_modified_time_from_db)
+            else:
+                list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
+                return list_of_changed_emails.get(timeout=360)
 
 
     @staticmethod
@@ -65,15 +80,13 @@ class ExchangeUpdatesService(ExchangeService):
     def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str = None):
         # TODO We do this because the Exchange gives us the object without microseconds. And when we ask him to give us everything that is older, he constantly gives us this object.
         datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
-
-
         datetime_after_plus_one = datetime_after + timedelta(seconds=1)
-        datetime_after_plus_one_str = datetime_after_plus_one.strftime("%Y-%m-%d %H:%M:%S")
+        datetime_after_plus_one = SanitazerService.datetime_to_ewsdatetime(datetime_after_plus_one)
+
 
         folder = ExchangeService.get_exchange_folder()
 
         datetime_before = SanitazerService.datetime_str_to_ewsdatetime(datetime_before_str)
-        datetime_after_plus_one = SanitazerService.datetime_str_to_ewsdatetime(datetime_after_plus_one_str)
 
         # We will always update here, and we will transfer “Exchange Sync” to sending changes via API
         # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
@@ -88,8 +101,7 @@ class ExchangeUpdatesService(ExchangeService):
     @staticmethod
     def save_last_modified_contact_and_changed_properties(contact, property_name_arr, ignore_diff_properties: bool = False) -> str:
         str_from_last_modified_time_ewsdatetime = contact.last_modified_time
-        last_modified_time_datetime = SanitazerService.format_ewsdatetime_or_str_to_str(str_from_last_modified_time_ewsdatetime)
-        last_modified_time_datetime = SanitazerService.datetime_str_to_datetime(last_modified_time_datetime)
+        last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(str_from_last_modified_time_ewsdatetime)
 
         try:
             contact_email = contact.email_addresses[0].email
