@@ -6,3 +6,4 @@ from .CustomFieldsAdmin import CustomFieldsAdmin
 from .DocumentationPage import DocumentationPageAdmin
 from .CronLogsAdmin import CronLogsAdmin
 from .RequestToExchangeAdmin import RequestToExchangeAdmin
+from .RequestFromPrivserAdmin import RequestFromPrivserAdmin

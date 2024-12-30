@@ -4,8 +4,8 @@ from django.http import JsonResponse
 import json
 import random
 
-from exchange.models import Request_To_Exchange
-from exchange.services.ExchangeService import ExchangeService
+from privser.models import Request_From_Privser
+
 
 class ApiView(View):
 
@@ -67,10 +67,10 @@ class ApiView(View):
 def handle_requested_data(data):
 
     contact_email = data.get("email", "ERROR.NOT.FOUND")
-    request_to_exchange = Request_To_Exchange.objects.create(
+    request_from_privser = Request_From_Privser.objects.create(
         request=data,
         email=contact_email,
-        status_code=Request_To_Exchange.StatusCode.NEW
+        status_code=Request_From_Privser.StatusCode.NEW
     )
 
     # TODO background задача обработки запросов из таблицы созданной выше
