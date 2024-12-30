@@ -15,7 +15,6 @@ class ExchangeService:
         "middle_name",
         "surname",
         "display_name",
-        # "Driver's License Expiration Date",
         "MobilePhone",
         "Email",
     ]
@@ -35,6 +34,7 @@ class ExchangeService:
     def contact_register_all_properties():
         contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
 
+        all_properties_arr = []
         property_name_arr = []
         for c_prop_i in contacts_prop_db:
             property_name_str = c_prop_i.property_name
@@ -44,6 +44,10 @@ class ExchangeService:
 
             if property_name_str not in ExchangeService.ignore_register_property_list:
                 property_name_arr.append(property_name_str)
+                all_properties_arr.append({
+                    "property_name": c_prop_i.property_name,
+                    "property_type": c_prop_i.property_type,
+                })
 
                 if not hasattr(Contact, property_name_str):
                     class CustomExtendedProperty(ExtendedProperty):
@@ -54,7 +58,7 @@ class ExchangeService:
 
                     Contact.register(property_name_str, CustomExtendedProperty)
 
-        return property_name_arr
+        return property_name_arr, all_properties_arr
 
     @staticmethod
     def contact_deregister_all_properties():
@@ -106,7 +110,7 @@ class ExchangeService:
 
     @staticmethod
     def get_all_properties_for_contact(contact, property_name_arr):
-        property_name_arr = ExchangeService.contact_register_all_properties()
+        property_name_arr, all_properties_arr = ExchangeService.contact_register_all_properties()
         for property_name in property_name_arr:
             old_value_from_exchange = getattr(contact, property_name, None)
 

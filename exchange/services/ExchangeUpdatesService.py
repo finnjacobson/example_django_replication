@@ -45,7 +45,7 @@ class ExchangeUpdatesService(ExchangeService):
     def do_update_from_exchange_sub(datetime_after_str, datetime_before_str=None, ignore_diff_properties: bool = False) -> list[str]:
         last_modified_contacts = ExchangeUpdatesService.get_last_modified_contacts_by_time(datetime_after_str=datetime_after_str,
                                                                                            datetime_before_str=datetime_before_str)
-        property_name_arr = ExchangeService.contact_register_all_properties()
+        property_name_arr, _ = ExchangeService.contact_register_all_properties()
 
         list_of_changed_emails = []
         for contact in last_modified_contacts:
@@ -88,7 +88,7 @@ class ExchangeUpdatesService(ExchangeService):
     @staticmethod
     def save_last_modified_contact_and_changed_properties(contact, property_name_arr, ignore_diff_properties: bool = False) -> str:
         str_from_last_modified_time_ewsdatetime = contact.last_modified_time
-        last_modified_time_datetime = SanitazerService.format_ewsdatetime_as_naive_utc_or_sanitize(str_from_last_modified_time_ewsdatetime)
+        last_modified_time_datetime = SanitazerService.format_ewsdatetime_or_str_to_str(str_from_last_modified_time_ewsdatetime)
         last_modified_time_datetime = SanitazerService.datetime_str_to_datetime(last_modified_time_datetime)
 
         try:

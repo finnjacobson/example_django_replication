@@ -1,15 +1,86 @@
 import json
+from decimal import Decimal
 
+from core.services.SanitazerService import SanitazerService
 from exchange.models import Request_To_Exchange, Contacts_Prop
+from exchange.services.ExchangeRequestService import ExchangeRequestService
 from exchange.services.ExchangeService import ExchangeService
 from privser.models import Custom_Fields, Request_To_Privser
 from privser.services.PrivserService import PrivserService
+
 
 
 # Сначала загоняем все поля в Эксчендж
 # Потом из Эксчендж эти поля приходят нам по крону в запрос Привсерв
 # После этого тестируем Привсерв
 class TestAllFieldsService:
+
+    @staticmethod
+    def set_all_identified_fields_to_exchange():
+        contact_email_for_test = "test10@automation.com"
+
+        mobilephone_str = "+18888882233"
+        email_str = "test10@automation.com"
+        datetime_str = "2011-01-11 11:00:00"
+        double_str = "11"
+        string_str = "Test-11"
+        others_str = "Test-11"
+
+        property_name_arr, all_properties_arr  = ExchangeService.contact_register_all_properties()
+
+
+        folder = ExchangeService.get_exchange_folder()
+        contact = folder.get(email_addresses=contact_email_for_test)
+
+        result = {}
+        errors = {}
+        for property_i in all_properties_arr:
+            property_name = property_i.get("property_name")
+            property_type = property_i.get("property_type")
+            old_value_from_exchange = getattr(contact, property_name, None)
+
+
+
+
+            old_value_from_exchange = SanitazerService.normalize_to_str_or_none(old_value_from_exchange)
+            if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+                new_value = datetime_str
+                new_value_sanitized_for_save_to_exchange = SanitazerService.datetime_str_to_ewsdatetime(new_value)
+            elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
+                new_value = double_str
+                new_value_sanitized_for_save_to_exchange = Decimal(new_value)
+            elif property_type == Contacts_Prop.TypeChoices.STRING:
+                new_value = string_str
+                new_value_sanitized_for_save_to_exchange = str(new_value)
+            else:
+                new_value = others_str
+                new_value_sanitized_for_save_to_exchange = new_value
+
+            setattr(contact, property_name, new_value_sanitized_for_save_to_exchange)
+            contact.save(update_fields=[property_name])
+
+            result[f"{property_name}: {property_type}"] = {
+                "from": old_value_from_exchange,
+                "to--": new_value,
+            }
+
+            # print("___")
+            # print(f"{property_name}: {property_type}")
+            # print("old", old_value_from_exchange)
+            # print("new", new_value)
+
+            if old_value_from_exchange != new_value:
+                errors[property_name] = {
+                    f"ERROR: {old_value_from_exchange} != {new_value}"
+                }
+
+        formatted_result = json.dumps(result, indent=4, ensure_ascii=False)
+        formatted_errors = json.dumps(errors, indent=4, ensure_ascii=False)
+
+        print(formatted_result)
+        print(formatted_errors)
+
+        return {"result": result, "errors": errors}
 
     def test_exchange(self, get_changes_without_saving: bool = True):
 
@@ -69,7 +140,7 @@ class TestAllFieldsService:
             id=1
         )
 
-        status_code, errors, body = exchange_service.handle_request_to_exchange(request_to_exchange_db)
+        status_code, errors, body = ExchangeRequestService.handle_request_to_exchange(request_to_exchange_db)
         response_data = {
             "request_to_exchange_id": request_to_exchange_db.id,
             "body": body,

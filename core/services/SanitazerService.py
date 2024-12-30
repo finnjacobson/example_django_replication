@@ -1,4 +1,5 @@
 import re
+from decimal import Decimal
 
 from dateutil.parser import parse
 from datetime import datetime
@@ -9,14 +10,21 @@ from exchangelib import EWSDateTime, EWSTimeZone
 class SanitazerService:
 
     @staticmethod
-    def normalize_to_str_or_none(value, output_format="%Y-%m-%d %H:%M:%S", sanitize: bool = False) -> str or None:
-        value = SanitazerService.format_ewsdatetime_as_naive_utc_or_sanitize(value, sanitize)
-        value = SanitazerService.format_datetime_str_to_str(value, output_format)
+    def normalize_to_str_or_none(value, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+        if isinstance(value, str):
+            return value.strip()
+        if isinstance(value, Decimal):
+            return str(value)
+        value = SanitazerService.format_ewsdatetime_or_str_to_str(value)
+        value = SanitazerService.check_datetime_str_to_str(value, output_format)
         return value
 
 
     @staticmethod
-    def format_ewsdatetime_as_naive_utc_or_sanitize(value, sanitize: bool = False) -> str or None:
+    def format_ewsdatetime_or_str_to_str(value, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+        if value is None or value == "":
+            return None
+
         if isinstance(value, EWSDateTime):
             local_tz = EWSTimeZone.localzone()
             utc_time = EWSDateTime(
@@ -29,23 +37,16 @@ class SanitazerService:
                 tzinfo=EWSTimeZone('UTC')
             )
             localized_time = utc_time.astimezone(local_tz)
-            result = localized_time.strftime("%Y-%m-%d %H:%M:%S")
+            result = localized_time.strftime(output_format)
             if localized_time.year > 3000:
                 return None
             return result
-        else:
-            if value is None or value == "":
-                return None
-            if sanitize:
-                if isinstance(value, str):
-                    return value.strip()
-                return str(value).strip()
-            else:
-                return value
+
+        return value
 
 
     @staticmethod
-    def format_datetime_str_to_str(input_string, output_format):
+    def check_datetime_str_to_str(input_string, output_format):
         if input_string is None or input_string == "":
             return None
         try:
@@ -87,13 +88,13 @@ class SanitazerService:
         input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
         return make_aware(input_string)
 
-    @staticmethod
-    def datetime_to_datetime_str(input_string):
-
-        if input_string is None or input_string == "":
-            return None
-        input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
-        return make_aware(input_string)
+    # @staticmethod
+    # def datetime_to_datetime_str(input_string):
+    #
+    #     if input_string is None or input_string == "":
+    #         return None
+    #     input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
+    #     return make_aware(input_string)
 
 
     @staticmethod
