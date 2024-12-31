@@ -17,17 +17,14 @@ class PrivserAPIService:
             "Content-Type": "application/json"
         }
         return headers
+
     def get_all_contacts(self):
         response = requests.get(f"{privser_url}contacts/", headers=self.get_headers())
 
         if response.status_code == 200:
-            data = response.json()
-
-            formatted_response = json.dumps(data, indent=4, ensure_ascii=False)
-
-            print("Список контактов:", formatted_response)
+            return response.json()
         else:
-            print("Ошибка:", response.status_code, response.text)
+            print("Error:", response.status_code, response.text)
 
     def get_contacts_by_query(self, query):
         if not query:

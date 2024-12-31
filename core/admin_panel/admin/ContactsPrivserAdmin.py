@@ -36,17 +36,16 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     inlines = [ContactsParametersInline]
 
     list_per_page = 100
-    search_fields = ("id", "email", "last_modified_name")
+    search_fields = ("id", "email")
     list_display = (
         "email",
         "changed_properties",
-        "last_modified_name",
-        "last_modified_time",
+        "last_activity",
         "status_code",
         "updated_at",
         "execute_link"
     )
-    ordering = ("-last_modified_time",)
+    ordering = ("-id",)
 
     list_editable = ("status_code",)
 
@@ -55,16 +54,14 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         "contact_id",
         "changed_properties",
         # "properties", -- удалить из системы
-        "last_modified_name",
-        "last_modified_time",
+        "last_activity",
         "status_code",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
         "email",
         "contact_id",
-        "last_modified_name",
-        "last_modified_time",
+        "last_activity",
         "created_at",
         "updated_at"
     )
