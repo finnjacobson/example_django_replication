@@ -21,8 +21,8 @@ class Contacts(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Contact"
-        verbose_name_plural = "Contacts"
+        verbose_name = " Contact"
+        verbose_name_plural = " Contacts"
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
@@ -41,3 +41,15 @@ class Contacts(models.Model):
 
     def __str__(self):
         return self.email if self.email is not None else "None"
+
+# class ContactsExchange(Contacts):
+#     class Meta:
+#         proxy = True
+#         verbose_name = "Contact"
+#         verbose_name_plural = "Contacts"
+
+class ChangesInContacts(Contacts):
+    class Meta:
+        proxy = True
+        verbose_name = "Changes in contacts"
+        verbose_name_plural = "Changes in contacts"
