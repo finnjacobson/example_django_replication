@@ -1,5 +1,6 @@
 from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin
 from .ContactsAdmin import ContactsAdmin
+from .ContactsPrivserAdmin import ContactsPrivserAdmin
 from .ContactsPropAdmin import ContactsPropAdmin
 from .RequestToPrivserAdmin import RequestToPrivserAdmin
 from .CustomFieldsAdmin import CustomFieldsAdmin

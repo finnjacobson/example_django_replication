@@ -21,7 +21,7 @@ class MyViewTest(TestCase):
         try:
 
             response = self.client.post(
-                reverse("api_catch_request"),
+                reverse("handle_requested_data"),
                 data=json.dumps({"email": "test2@automation.com", "customData": {"Last Login LD": "2024-01-02"}}),
                 content_type="application/json"
             )
