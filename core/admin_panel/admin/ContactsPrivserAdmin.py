@@ -41,6 +41,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         "email",
         "changed_properties",
         "last_activity",
+        "date_updated",
         "status_code",
         "updated_at",
         "execute_link"
@@ -55,6 +56,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         "changed_properties",
         # "properties", -- удалить из системы
         "last_activity",
+        "date_updated",
         "status_code",
         ("created_at", "updated_at")
     ]
@@ -62,6 +64,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         "email",
         "contact_id",
         "last_activity",
+        "date_updated",
         "created_at",
         "updated_at"
     )
