@@ -46,7 +46,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         "updated_at",
         "execute_link"
     )
-    ordering = ("-id",)
+    ordering = ("-updated_at",)
 
     list_editable = ("status_code",)
 

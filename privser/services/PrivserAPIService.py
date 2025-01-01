@@ -18,8 +18,11 @@ class PrivserAPIService:
         }
         return headers
 
-    def get_all_contacts(self):
-        response = requests.get(f"{privser_url}contacts/", headers=self.get_headers())
+    def get_all_contacts(self, query: str = None):
+        url = f"{privser_url}contacts/"
+        if query:
+            url = f"{privser_url}contacts/?{query}"
+        response = requests.get(url, headers=self.get_headers())
 
         if response.status_code == 200:
             return response.json()
@@ -70,6 +73,8 @@ class PrivserAPIService:
 
         response_privser = requests.put(f"{privser_url}contacts/{user_id}", json=data, headers=self.get_headers())
 
+
+        # TODO перенести логику в PrivserService
         if response_privser.status_code == 200:
             status = Request_To_Privser.StatusCode.COMPLETED
             updated_contact_response = response_privser.json()
@@ -120,27 +125,27 @@ class PrivserAPIService:
             # If more than one contact is found, throw an exception
             raise ValueError("More than one contact found with this email.")
 
-    def update_contact(self, user_id, properties):
-
-        # properties = {
-        #     "firstName": "test9",
-        #     "last_name": "Doe",
-        #     "email": "john.doe@example.com",
-        #     "phone": "+1234567890"
-        # }
-
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json"
-        }
-
-        response = requests.put(f"{privser_url}contacts/{user_id}", headers=headers, data=json.dumps(properties))
-
-        if response.status_code == 200:
-            return True
-        else:
-            # print(response.status_code, response.text)
-            return False
+    # def update_contact(self, user_id, properties):
+    #
+    #     # properties = {
+    #     #     "firstName": "test9",
+    #     #     "last_name": "Doe",
+    #     #     "email": "john.doe@example.com",
+    #     #     "phone": "+1234567890"
+    #     # }
+    #
+    #     headers = {
+    #         "Authorization": f"Bearer {api_key}",
+    #         "Content-Type": "application/json"
+    #     }
+    #
+    #     response = requests.put(f"{privser_url}contacts/{user_id}", headers=headers, data=json.dumps(properties))
+    #
+    #     if response.status_code == 200:
+    #         return True
+    #     else:
+    #         # print(response.status_code, response.text)
+    #         return False
 
 
 

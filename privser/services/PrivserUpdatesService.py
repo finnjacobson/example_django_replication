@@ -1,0 +1,102 @@
+from urllib.parse import urlparse
+
+from celery import group
+
+from privser.services.PrivserAPIService import PrivserAPIService
+from privser.services.PrivserService import PrivserService
+from privser.models import Contacts as PrivserContacts
+from privser.models import Contacts_Parameters
+from core.tasks import do_update_from_privser_task
+
+
+class PrivserUpdatesService(PrivserService):
+
+    @staticmethod
+    def get_and_update_all_fields_for_all_contacts(query: str = None, ignore_diff_properties: bool = False):
+        privser_api_service = PrivserAPIService()
+
+        result = privser_api_service.get_all_contacts(query)
+
+        group(
+            do_update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
+            for contact in result.get("contacts", [])
+        )().get(timeout=43200)
+
+        # for contact in result.get("contacts", []):
+        #     do_update_from_privser_task.delay(contact=contact, ignore_diff_properties=ignore_diff_properties)
+
+        next_page_url = result.get("meta", {}).get("nextPageUrl")
+        if next_page_url:
+            parsed_url = urlparse(next_page_url)
+            query = parsed_url.query
+            PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=ignore_diff_properties)
+
+    @staticmethod
+    def update_all_fields_from_contact(contact, ignore_diff_properties: bool = False):
+        fields_arr = PrivserService.get_all_fields_from_contact(contact)
+        PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+
+    @staticmethod
+    def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
+        privser_api_service = PrivserAPIService()
+        contact = privser_api_service.get_contacts_by_query(contact_email)
+        contact = contact.get("contacts")[0]
+        fields_arr = PrivserService.get_all_fields_from_contact(contact)
+        PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+        return contact_email
+
+    @staticmethod
+    def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
+        contact_id = fields_arr.pop("id")
+        email = fields_arr.pop("email")
+        last_activity_date = fields_arr.pop("last_activity_date")
+        date_updated = fields_arr.pop("dateUpdated")
+        contacts_obj, created = PrivserContacts.objects.get_or_create(
+            contact_id=contact_id,
+            defaults={
+                "contact_id": contact_id,
+                "email": email,
+            }
+        )
+        contacts_obj.date_updated = date_updated
+        contacts_obj.last_activity = last_activity_date
+        contacts_obj.email = email
+        contacts_obj.save()
+
+        current_properties_in_db_arr = {}
+        new_properties_from_aws_arr = {}
+        for key, value in fields_arr.items():
+            contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
+                name=key,
+                contacts=contacts_obj,
+                defaults={
+                    "name": key,
+                    "value": value,
+                    "contacts": contacts_obj
+                }
+            )
+
+            if created:
+                current_properties_in_db_arr[key] = None
+            else:
+                current_properties_in_db_arr[key] = contacts_parameters_obj.value
+                contacts_parameters_obj.value = value
+                contacts_parameters_obj.save()
+
+            new_properties_from_aws_arr[key] = value
+
+        if not ignore_diff_properties:
+            diff_properties = {}
+            for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
+                if current_properties_in_db_arr[key] != new_properties_from_aws_arr[key]:
+                    diff_properties[key] = new_properties_from_aws_arr[key]
+            changed_properties_new = contacts_obj.changed_properties | diff_properties
+            contacts_obj.changed_properties = changed_properties_new
+            if changed_properties_new and len(changed_properties_new) > 0:
+                contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
+            contacts_obj.test = 3
+        else:
+            contacts_obj.test = 2
+        contacts_obj.save()
+
+        return email

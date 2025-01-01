@@ -129,7 +129,7 @@ class PrivserService:
                 errors.append(f"Custom privser field '{property_name}' does not exist.")
 
         if "contactName" in main_fields_privser:
-            main_fields_privser.pop("contactName", None)
+            main_fields_privser.pop("contactName", None) #just delete as unnecessary
         if "first_name" in main_fields_privser:
             main_fields_privser["firstName"] = main_fields_privser.pop("first_name")
         if "last_name" in main_fields_privser:
@@ -138,3 +138,29 @@ class PrivserService:
             main_fields_privser["dateOfBirth"] = main_fields_privser.pop("date_of_birth")
 
         return main_fields_privser, custom_fields_privser, errors
+
+
+    @staticmethod
+    def get_all_fields_from_contact(contact):
+        fields_arr = {}
+        # contact = contact.get("contacts")[0]
+
+        timestamp_in_seconds = contact.get("lastActivity", 946684800000) / 1000
+        last_activity_date = datetime.fromtimestamp(timestamp_in_seconds).astimezone()
+
+        fields_arr["id"] = contact.pop("id")
+        fields_arr["email"] = contact.pop("email")
+        fields_arr["last_activity_date"] = last_activity_date
+        fields_arr["date_updated"] = contact.get("dateUpdated")
+        contact.pop("contactName") #just delete as unnecessary
+
+        custom_field = contact.pop("customField")
+
+        for key, value in contact.items():
+            fields_arr[key] = value
+
+        for item_cf in custom_field:
+            fields_arr[item_cf.get("id")] = item_cf.get("value")
+
+        return fields_arr
+
