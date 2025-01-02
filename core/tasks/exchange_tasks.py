@@ -1,7 +1,7 @@
 from celery import shared_task
 
 @shared_task(name="update_from_exchange")
-def update_from_exchange_task(datetime_after_str, datetime_before_str=None, ignore_diff_properties=False) -> list[str]:
+def update_from_exchange_task(datetime_after_str, datetime_before_str=None, ignore_diff_properties=False):
     # Не работает. после обновления статуса на SUCCESS имя возвращается на стандартное
     # if ignore_diff_properties:
     #     TaskResult.objects.filter(task_id=update_from_exchange_task.request.id).update(

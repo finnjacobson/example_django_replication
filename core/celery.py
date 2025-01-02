@@ -11,4 +11,4 @@ app = Celery('core')
 app.config_from_object('django.conf:settings', namespace='CELERY')
 
 # Автоматически обнаруживаем задачи в приложениях Django
-app.autodiscover_tasks()
+app.autodiscover_tasks(['core.tasks'])

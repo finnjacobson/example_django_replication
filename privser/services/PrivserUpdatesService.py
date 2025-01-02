@@ -6,7 +6,8 @@ from privser.services.PrivserAPIService import PrivserAPIService
 from privser.services.PrivserService import PrivserService
 from privser.models import Contacts as PrivserContacts
 from privser.models import Contacts_Parameters
-from core.tasks.privser_tasks import do_update_from_privser_task
+from core.tasks.privser_tasks import update_from_privser_task
+from synchronization.services.SyncService import SyncService
 
 
 class PrivserUpdatesService(PrivserService):
@@ -20,19 +21,19 @@ class PrivserUpdatesService(PrivserService):
         print(result)
 
         # group(
-        #     do_update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
+        #     update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
         #     for contact in result.get("contacts", [])
         # )().get(timeout=43200)
 
         group_tasks = group(
-            do_update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
+            update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
             for contact in result.get("contacts", [])
         )
 
         group_tasks.apply_async()
 
         # for contact in result.get("contacts", []):
-        #     do_update_from_privser_task.delay(contact=contact, ignore_diff_properties=ignore_diff_properties)
+        #     update_from_privser_task.delay(contact=contact, ignore_diff_properties=ignore_diff_properties)
 
         next_page_url = result.get("meta", {}).get("nextPageUrl")
         if next_page_url:
@@ -115,7 +116,10 @@ class PrivserUpdatesService(PrivserService):
                     diff_properties[key] = new_properties_from_aws_arr[key]
             changed_properties_new = contacts_obj.changed_properties | diff_properties
             contacts_obj.changed_properties = changed_properties_new
+
+
             if changed_properties_new and len(changed_properties_new) > 0:
+                SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
                 contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
             contacts_obj.test = 3
         else:
