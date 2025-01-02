@@ -4,7 +4,9 @@ from django.core.management.base import BaseCommand
 from privser.services.PrivserUpdatesService import PrivserUpdatesService
 
 
-# python manage.py runUpdateFromPrivserCommand --refresh
+# python manage.py runUpdateFromPrivserCommand --refresh --query="startAfter=1678602334911&startAfterId=7FSfXokcMSYsBjGOqjxc"
+# python manage.py runUpdateFromPrivserCommand --refresh --query="startAfter=1678292609012&startAfterId=joMtDY6nJnBNojT6xK8Y"
+# 'total': 44099,
 class Command(BaseCommand):
     help = "Run UpdateFromPrivserCommand"
 
@@ -15,12 +17,19 @@ class Command(BaseCommand):
             help="Refresh all contacts",
         )
 
+        parser.add_argument(
+            "--query",
+            type=str,
+            help="query",
+        )
+
     def handle(self, *args, **options):
         refresh_all_contacts = options["refresh"]
+        query = options.get("query")
 
         formatted_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(ignore_diff_properties=refresh_all_contacts)
+        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=refresh_all_contacts)
 
         self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
         # self.stdout.write(self.style.NOTICE(str(list_of_changed_emails)))

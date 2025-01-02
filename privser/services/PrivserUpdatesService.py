@@ -6,7 +6,7 @@ from privser.services.PrivserAPIService import PrivserAPIService
 from privser.services.PrivserService import PrivserService
 from privser.models import Contacts as PrivserContacts
 from privser.models import Contacts_Parameters
-from core.tasks import do_update_from_privser_task
+from core.tasks.privser_tasks import do_update_from_privser_task
 
 
 class PrivserUpdatesService(PrivserService):
@@ -17,18 +17,32 @@ class PrivserUpdatesService(PrivserService):
 
         result = privser_api_service.get_all_contacts(query)
 
-        group(
+        print(result)
+
+        # group(
+        #     do_update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
+        #     for contact in result.get("contacts", [])
+        # )().get(timeout=43200)
+
+        group_tasks = group(
             do_update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
             for contact in result.get("contacts", [])
-        )().get(timeout=43200)
+        )
+
+        group_tasks.apply_async()
 
         # for contact in result.get("contacts", []):
         #     do_update_from_privser_task.delay(contact=contact, ignore_diff_properties=ignore_diff_properties)
 
         next_page_url = result.get("meta", {}).get("nextPageUrl")
         if next_page_url:
+            print("total: ", result.get("meta", {}).get("total"))
+            print("nextPageUrl: ", result.get("meta", {}).get("nextPageUrl"))
+            print("currentPage: ", result.get("meta", {}).get("currentPage"))
+            print("prevPage: ", result.get("meta", {}).get("prevPage"))
             parsed_url = urlparse(next_page_url)
             query = parsed_url.query
+            print("query: ", query)
             PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
@@ -58,6 +72,15 @@ class PrivserUpdatesService(PrivserService):
                 "email": email,
             }
         )
+
+        if created:
+            contacts_obj.status_code = PrivserContacts.StatusCode.NEW
+        else:
+            if not ignore_diff_properties:
+                contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
+            else:
+                contacts_obj.status_code = PrivserContacts.StatusCode.NEW
+
         contacts_obj.date_updated = date_updated
         contacts_obj.last_activity = last_activity_date
         contacts_obj.email = email

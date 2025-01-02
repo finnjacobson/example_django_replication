@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "core.admin_panel",
     "exchange",
     "privser",
+    "synchronization",
     # "cells",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -171,3 +172,7 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_RESULT_EXTENDED = True       # Расширяет сохранение данных, включая task_name и task_args
 CELERY_TASK_TRACK_STARTED = True    # Отслеживает статус задачи как STARTED
+# CELERY_TASK_TIME_LIMIT = 43200  # 12 часов
+# # Дополнительно можно установить "мягкое" ограничение времени выполнения
+# # Если задача превышает этот лимит, она получит предупреждение
+# CELERY_TASK_SOFT_TIME_LIMIT = 43000  # Чуть меньше жёсткого лимита

@@ -4,9 +4,7 @@ from django.core.management.base import BaseCommand
 import os, time
 
 from core.models import Cron_Logs
-from exchange.services.ExchangeService import ExchangeService
 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-from privser.services.PrivserService import PrivserService
 
 
 # python manage.py runUpdateFromExchangeCommand --ignore_lock --refresh --from_date="2024-11-21 14:30:00"
@@ -59,11 +57,10 @@ class Command(BaseCommand):
                 f.write(str(os.getpid()) + "\n")
 
         try:
-            exchange_service = ExchangeService()
             # RUN: do_update_from_exchange
-            list_of_changed_emails = exchange_service.do_update_from_exchange(remove_all=remove_all_contacts, from_date = from_date_str)
+            list_of_changed_emails = ExchangeUpdatesService.do_update_from_exchange(refresh=refresh_all_contacts, from_date = from_date_str)
             # RUN: авто проверка на существования юзера и смена статуса
-            ExchangeService.fetch_request_to_exchange_by_status_and_set_not_found()
+            # ExchangeService.fetch_request_to_exchange_by_status_and_set_not_found()
             self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
             self.stdout.write(self.style.NOTICE(str(list_of_changed_emails)))
 

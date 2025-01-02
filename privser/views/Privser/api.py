@@ -1,5 +1,5 @@
 import traceback
-from core.tasks import do_update_from_privser_by_email_task
+from core.tasks.privser_tasks import do_update_from_privser_by_email_task
 from django.http import JsonResponse
 import json
 

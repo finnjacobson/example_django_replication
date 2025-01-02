@@ -7,7 +7,7 @@ from django.utils.timezone import localtime
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts, Contacts_Parameters
 from exchange.services.ExchangeService import ExchangeService
-from core.tasks import do_update_from_exchange_task
+from core.tasks.exchange_tasks import do_update_from_exchange_task
 
 privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
 privser_username = config("PRIVSER_USERNAME", default=None)
@@ -33,20 +33,35 @@ class ExchangeUpdatesService(ExchangeService):
                     )
                 return list_of_changed_emails
             else:
-                list_of_changed_emails = group(
+                # synchronous execution
+                # list_of_changed_emails = group(
+                #     do_update_from_exchange_task.si(
+                #         datetime_after_str=i.get("from"),
+                #         datetime_before_str=i.get("to"),
+                #         ignore_diff_properties=refresh
+                #     )
+                #     for i in monthly_datetime_ranges
+                # )()
+                # try:
+                #     return list_of_changed_emails.get(timeout=43200)
+                # except Exception as e:
+                #     return [str(e)]
+
+                # asynchronous execution
+                group_tasks = group(
                     do_update_from_exchange_task.si(
                         datetime_after_str=i.get("from"),
                         datetime_before_str=i.get("to"),
                         ignore_diff_properties=refresh
                     )
                     for i in monthly_datetime_ranges
-                )()
+                )
+
+                group_tasks.apply_async()
+
                 # for i in monthly_datetime_ranges:
                 #     list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=i.get("from"), datetime_before_str=i.get("to"))
-                try:
-                    return list_of_changed_emails.get(timeout=43200)
-                except Exception as e:
-                    return [str(e)]
+
         else:
             last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
             if env == 'dev':
