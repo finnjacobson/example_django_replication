@@ -45,6 +45,7 @@ class SyncService:
         changed_properties_privser.pop('lastActivity', None)
         changed_properties_privser.pop('date_updated', None)
         changed_properties_privser.pop('contactName', None)
+        changed_properties_exchange.pop('display_name', None)
 
         email = email
 
@@ -68,7 +69,7 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
                         privser_property_not_found=key,
-                        body={"error": "NO values found"},
+                        body={"error": "no values found"},
                         defaults={"privser_value": value}
                     )
                 elif custom_fields_obj.count() > 1:
@@ -87,7 +88,7 @@ class SyncService:
                         )
                         exchange_value_from_db = contacts_parameters_exchange_obj.value
                     except Exception as e:
-                        exchange_value_from_db = [str(e)]
+                        exchange_value_from_db = None
                         
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
@@ -110,7 +111,7 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
                         exchange_property_not_found=key,
-                        body={"error": "NO values found"},
+                        body={"error": "no values found"},
                         defaults={"exchange_value": value}
                     )
                 elif custom_fields_obj.count() > 1:
@@ -129,8 +130,7 @@ class SyncService:
                         )
                         privser_value_from_db = contacts_parameters_privser_obj.value
                     except Exception as e:
-                        privser_value_from_db = [str(e)]
-                        # privser_value_from_db = [str(e), email, key, custom_fields_obj_first.id, custom_fields_obj_first.privser_name, custom_fields_obj_first.privser_id]
+                        privser_value_from_db = None
 
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
@@ -143,6 +143,10 @@ class SyncService:
                     sync_parameters_obj.privser_value = privser_value_from_db
                     sync_parameters_obj.exchange_value = value
                     sync_parameters_obj.save(update_fields=["exchange_value", "privser_value"])
+
+
+                if sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value:
+                    sync_parameters_obj.delete()
 
         if changed_properties_exchange or changed_properties_privser:
             sync_obj.status_code = Sync.StatusCode.IN_PROGRESS
