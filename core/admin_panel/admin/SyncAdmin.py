@@ -45,8 +45,8 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
     )
 
 
-    extra = 0
-    can_delete = True
+    # extra = 0
+    # can_delete = True
     ordering = ["id"]
 
 @admin.register(Sync)

@@ -32,11 +32,4 @@ def handle_requested_data(request):
             request_from_privser.critical = {"traceback": traceback.format_exc()}
             request_from_privser.save()
 
-
-    # TODO background задача обработки запросов из таблицы созданной выше
-
-    # exchange_service = ExchangeService()
-    # exchange_service.handle_request_to_exchange(request_to_exchange)
-
-
     return JsonResponse({'status': 'ok'}, status=200)

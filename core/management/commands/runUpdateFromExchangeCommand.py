@@ -7,7 +7,7 @@ from core.models import Cron_Logs
 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
 
 
-# python manage.py runUpdateFromExchangeCommand --ignore_lock --refresh --from_date="2024-11-21 14:30:00"
+# python manage.py runUpdateFromExchangeCommand --refresh --from_date="2024-11-21 14:30:00"
 class Command(BaseCommand):
     help = "Run UpdateFromExchange"
 
@@ -19,18 +19,20 @@ class Command(BaseCommand):
         )
 
         parser.add_argument(
-            "--ignore_lock",
-            action="store_true",
-            help="Ignore lock file",
-        )
-
-        parser.add_argument(
             "--from_date",
             type=str,
             help="Specify the start date and time in the format YYYY-MM-DD HH:MM:SS",
         )
 
     def handle(self, *args, **options):
+        refresh_all_contacts = options["refresh"]
+        from_date_str = options.get("from_date")
+
+        ExchangeUpdatesService.do_update_from_exchange(refresh=refresh_all_contacts, from_date=from_date_str)
+        self.stdout.write(self.style.SUCCESS("Done") + "\n")
+
+
+    def handle_OLD(self, *args, **options):
         refresh_all_contacts = options["refresh"]
         ignore_lock = options["ignore_lock"]
         from_date_str = options.get("from_date")
@@ -58,7 +60,7 @@ class Command(BaseCommand):
 
         try:
             # RUN: do_update_from_exchange
-            list_of_changed_emails = ExchangeUpdatesService.do_update_from_exchange(refresh=refresh_all_contacts, from_date = from_date_str)
+            list_of_changed_emails = ExchangeUpdatesService.do_update_from_exchange(refresh=refresh_all_contacts, from_date=from_date_str)
             # RUN: авто проверка на существования юзера и смена статуса
             # ExchangeService.fetch_request_to_exchange_by_status_and_set_not_found()
             self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
@@ -75,21 +77,17 @@ class Command(BaseCommand):
             Cron_Logs.objects.create(body={str(e)})
             # return {"status": Contacts_Prop_Logs.StatusCode.CRITICAL, "error": f"{e} + {traceback.format_exc()}"}
 
-
-
-
         # TODO
-        return
         # RUN: Get in_progress fields from contact Exchange and update Privser
-        privser_service = PrivserService()
-        try:
-            privser_service.update_custom_fields_in_db()
-        except Exception as e:
-            self.stdout.write(self.style.ERROR(str(e)))
-            Cron_Logs.objects.create(body={str(e)})
-
-        contacts_in_progres = privser_service.get_contacts_in_progres()
-        privser_service.get_in_progress_fields_from_contacts_and_update_privser_db(contacts_in_progres)
+        # privser_service = PrivserService()
+        # try:
+        #     privser_service.update_custom_fields_in_db()
+        # except Exception as e:
+        #     self.stdout.write(self.style.ERROR(str(e)))
+        #     Cron_Logs.objects.create(body={str(e)})
+        #
+        # contacts_in_progres = privser_service.get_contacts_in_progres()
+        # privser_service.get_in_progress_fields_from_contacts_and_update_privser_db(contacts_in_progres)
 
         self.stdout.write(self.style.NOTICE("Removing lock file."))
         os.remove(lock_file)
