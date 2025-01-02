@@ -8,6 +8,14 @@ from exchange.models import Contacts
 from privser.services.PrivserAPIService import PrivserAPIService
 
 class PrivserService:
+    key_mapping = {
+        "contactName": "contact_name",
+        "firstName": "first_name",
+        "lastName": "last_name",
+        "dateOfBirth": "date_of_birth",
+    }
+    inverted_key_mapping = {value: key for key, value in key_mapping.items()}
+
     privser_api_service = PrivserAPIService()
     sanitazer_service = SanitazerService()
 
@@ -163,4 +171,20 @@ class PrivserService:
             fields_arr[item_cf.get("id")] = item_cf.get("value")
 
         return fields_arr
+
+    @staticmethod
+    def update_keys_by_mapping(data):
+        updated_dict = {}
+        for key, value in data.items():
+            new_key = PrivserService.key_mapping.get(key, key)
+            updated_dict[new_key] = value
+        return updated_dict
+
+    @staticmethod
+    def update_keys_by_mapping_inverted(data):
+        updated_dict = {}
+        for key, value in data.items():
+            new_key = PrivserService.inverted_key_mapping.get(key, key)
+            updated_dict[new_key] = value
+        return updated_dict
 

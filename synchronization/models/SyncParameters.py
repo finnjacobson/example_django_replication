@@ -1,18 +1,27 @@
 from django.db import models
 
-from exchange.models import Contacts_Prop
 from privser.models import Custom_Fields
 from synchronization.models import Sync
 
 
 class Sync_Parameters(models.Model):
+    id = models.AutoField(primary_key=True)
     sync = models.ForeignKey(Sync, on_delete=models.DO_NOTHING, related_name="sync_parameters")
     privser_custom_fields = models.OneToOneField(Custom_Fields, on_delete=models.DO_NOTHING, blank=True, null=True)
     privser_value = models.JSONField(default=dict, blank=True, null=True)
     privser_apply = models.BooleanField(default=False)
-    exchange_property = models.OneToOneField(Contacts_Prop, on_delete=models.DO_NOTHING, blank=True, null=True)
     exchange_value = models.JSONField(default=dict, blank=True, null=True)
     exchange_apply = models.BooleanField(default=False)
+    exchange_property_not_found = models.CharField(max_length=255, blank=True, null=True)
+    privser_property_not_found = models.CharField(max_length=255, blank=True, null=True)
+    body = models.JSONField(default=dict, blank=True, null=True)
+
+
+    # @property
+    # def related_exchange_property(self):
+    #     if self.privser_custom_fields:
+    #         return self.privser_custom_fields.exchange_property
+    #     return None
 
     def __str__(self):
         return ""
