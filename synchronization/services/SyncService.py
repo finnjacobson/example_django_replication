@@ -40,6 +40,9 @@ class SyncService:
         changed_properties_privser = changed_properties_privser or {}
         changed_properties_exchange = changed_properties_exchange or {}
 
+        changed_properties_privser.pop('lastActivity', None)
+        changed_properties_privser.pop('date_updated', None)
+
         email = email
 
         sync_obj, created = Sync.objects.get_or_create(

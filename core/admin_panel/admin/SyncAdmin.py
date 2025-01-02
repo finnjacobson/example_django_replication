@@ -63,7 +63,7 @@ class SyncAdmin(admin.ModelAdmin):
         "updated_at",
         "status_code",
     )
-    ordering = ("updated_at",)
+    ordering = ("-updated_at",)
 
     fields = [
         "email",

@@ -1,5 +1,6 @@
 from django.db import models
 
+# !!!!!!!!!!!!!! удалить эту модель, сделал её клон в Privser
 class Request_To_Exchange(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"

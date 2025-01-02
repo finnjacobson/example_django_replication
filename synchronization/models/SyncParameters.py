@@ -7,7 +7,13 @@ from synchronization.models import Sync
 class Sync_Parameters(models.Model):
     id = models.AutoField(primary_key=True)
     sync = models.ForeignKey(Sync, on_delete=models.DO_NOTHING, related_name="sync_parameters")
-    privser_custom_fields = models.OneToOneField(Custom_Fields, on_delete=models.DO_NOTHING, blank=True, null=True)
+    privser_custom_fields = models.ForeignKey(
+        Custom_Fields,
+        on_delete=models.DO_NOTHING,
+        blank=True,
+        null=True,
+        related_name="sync_parameters"
+    )
     privser_value = models.JSONField(default=dict, blank=True, null=True)
     privser_apply = models.BooleanField(default=False)
     exchange_value = models.JSONField(default=dict, blank=True, null=True)
