@@ -29,7 +29,6 @@ class PrivserUpdatesService(PrivserService):
             update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
             for contact in result.get("contacts", [])
         )
-
         group_tasks.apply_async()
 
         # for contact in result.get("contacts", []):
