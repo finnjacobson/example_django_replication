@@ -69,15 +69,19 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
                         privser_property_not_found=key,
-                        body={"error": "no values found"},
-                        defaults={"privser_value": value}
+                        body={"privser": "no values found"},
+                        defaults={
+                            "privser_value": value,
+                        }
                     )
                 elif custom_fields_obj.count() > 1:
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
                         privser_property_not_found=key,
-                        body={"error": "Many values found"},
-                        defaults={"privser_value": value}
+                        body={"privser": "Many values found"},
+                        defaults={
+                            "privser_value": value,
+                        }
                     )
                 else:
                     custom_fields_obj_first = custom_fields_obj.first()
@@ -111,15 +115,19 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
                         exchange_property_not_found=key,
-                        body={"error": "no values found"},
-                        defaults={"exchange_value": value}
+                        body={"exchange": "no values found"},
+                        defaults={
+                            "exchange_value": value,
+                        }
                     )
                 elif custom_fields_obj.count() > 1:
                     sync_parameters_obj, created = Sync_Parameters.objects.get_or_create(
                         sync=sync_obj,
                         exchange_property_not_found=key,
-                        body={"error": "Many values found"},
-                        defaults={"exchange_value": value}
+                        body={"exchange": "Many values found"},
+                        defaults={
+                            "exchange_value": value,
+                        }
                     )
                 else:
                     custom_fields_obj_first = custom_fields_obj.first()

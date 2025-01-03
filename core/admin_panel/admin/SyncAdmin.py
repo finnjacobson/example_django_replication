@@ -2,6 +2,7 @@ import json
 
 from django.contrib import admin
 from django.utils import formats
+
 from synchronization.models.Sync import Sync
 from synchronization.models.SyncParameters import Sync_Parameters
 
@@ -37,8 +38,10 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
         "id",
         "privser_custom_fields",
         "privser_apply",
+        "privser_datetime",
         "privser_value",
         "exchange_value",
+        "exchange_datetime",
         "exchange_apply",
         "related_exchange_property",
         # "exchange_property_not_found",
@@ -51,6 +54,8 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
         "privser_custom_fields",
         "privser_value",
         "exchange_value",
+        "privser_datetime",
+        "exchange_datetime",
         "related_exchange_property",
         # "exchange_property_not_found",
         # "privser_property_not_found",

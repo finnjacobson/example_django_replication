@@ -99,13 +99,13 @@ class PrivserUpdatesService(PrivserService):
                     "contacts": contacts_obj
                 }
             )
-
             if created:
                 current_properties_in_db_arr[key] = None
             else:
                 current_properties_in_db_arr[key] = contacts_parameters_obj.value
-                contacts_parameters_obj.value = value
-                contacts_parameters_obj.save()
+                if contacts_parameters_obj.value != value:
+                    contacts_parameters_obj.value = value
+                    contacts_parameters_obj.save(update_fields=["value", "updated_at"])
 
             new_properties_from_aws_arr[key] = value
 

@@ -15,8 +15,10 @@ class Sync_Parameters(models.Model):
         related_name="sync_parameters"
     )
     privser_value = models.JSONField(default=dict, blank=True, null=True)
+    privser_datetime = models.DateTimeField(blank=True, null=True)
     privser_apply = models.BooleanField(default=False)
     exchange_value = models.JSONField(default=dict, blank=True, null=True)
+    exchange_datetime = models.DateTimeField(blank=True, null=True)
     exchange_apply = models.BooleanField(default=False)
     exchange_property_not_found = models.CharField(max_length=255, blank=True, null=True)
     privser_property_not_found = models.CharField(max_length=255, blank=True, null=True)

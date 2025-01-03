@@ -23,7 +23,7 @@ def handle_requested_data(request):
                     'contact_email': contact_email,
                     'ignore_diff_properties': False
                 },
-                countdown=60
+                countdown=30
             )
             # PrivserUpdatesService.update_all_fields_from_contact(contact=contact)
         except Exception as e:

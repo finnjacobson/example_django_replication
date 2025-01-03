@@ -7,7 +7,8 @@ from django.utils.timezone import localtime
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts, Contacts_Parameters
 from exchange.services.ExchangeService import ExchangeService
-from core.tasks.exchange_tasks import do_update_from_exchange_task
+from core.tasks.exchange_tasks import update_from_exchange_task
+from synchronization.services.SyncService import SyncService
 
 privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
 privser_username = config("PRIVSER_USERNAME", default=None)
@@ -16,6 +17,7 @@ property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
 folder_path = config("FOLDER_PATH", default=None)
 
 # python manage.py runUpdateFromExchangeCommand --refresh --from_date="2024-12-23 14:30:00"
+# python manage.py runUpdateFromExchangeCommand --refresh этого достаточно, чтобы обновить все контакты без изменённых параметров
 class ExchangeUpdatesService(ExchangeService):
     @staticmethod
     def do_update_from_exchange(refresh = False, from_date: str = None) -> list[str]:
@@ -35,7 +37,7 @@ class ExchangeUpdatesService(ExchangeService):
             else:
                 # synchronous execution
                 # list_of_changed_emails = group(
-                #     do_update_from_exchange_task.si(
+                #     update_from_exchange_task.si(
                 #         datetime_after_str=i.get("from"),
                 #         datetime_before_str=i.get("to"),
                 #         ignore_diff_properties=refresh
@@ -49,7 +51,7 @@ class ExchangeUpdatesService(ExchangeService):
 
                 # asynchronous execution
                 group_tasks = group(
-                    do_update_from_exchange_task.si(
+                    update_from_exchange_task.si(
                         datetime_after_str=i.get("from"),
                         datetime_before_str=i.get("to"),
                         ignore_diff_properties=refresh
@@ -60,7 +62,7 @@ class ExchangeUpdatesService(ExchangeService):
                 group_tasks.apply_async()
 
                 # for i in monthly_datetime_ranges:
-                #     list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=i.get("from"), datetime_before_str=i.get("to"))
+                #     list_of_changed_emails = update_from_exchange_task.delay(datetime_after_str=i.get("from"), datetime_before_str=i.get("to"))
 
         else:
             last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
@@ -197,8 +199,9 @@ class ExchangeUpdatesService(ExchangeService):
                 current_properties_in_db_arr[property_name_str] = None
             else:
                 current_properties_in_db_arr[property_name_str] = contacts_parameters_obj.value
-                contacts_parameters_obj.value = new_value
-                contacts_parameters_obj.save()
+                if contacts_parameters_obj.value != new_value:
+                    contacts_parameters_obj.value = new_value
+                    contacts_parameters_obj.save(update_fields=["value", "updated_at"])
 
             new_properties_from_aws_arr[property_name_str] = new_value
 
@@ -209,6 +212,8 @@ class ExchangeUpdatesService(ExchangeService):
                     diff_properties[key] = new_properties_from_aws_arr[key]
             changed_properties_new = contacts_obj.changed_properties | diff_properties
             contacts_obj.changed_properties = changed_properties_new
+
+
             if changed_properties_new and len(changed_properties_new) > 0:
                 contacts_obj.status_code = Contacts.StatusCode.IN_PROGRESS
             contacts_obj.test = 3

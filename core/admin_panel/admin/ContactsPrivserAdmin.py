@@ -12,10 +12,12 @@ class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
     fields = (
         "name",
         "value",
+        "updated_at",
     )
     readonly_fields = (
         "name",
         "value",
+        "updated_at",
     )
     extra = 0
     can_delete = False
