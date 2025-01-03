@@ -1,3 +1,5 @@
+import json
+
 from django.contrib import admin
 from django.utils import formats
 from synchronization.models.Sync import Sync
@@ -17,8 +19,18 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
                 return "-"
 
         return "-"
-
     related_exchange_property.short_description = "Exchange Property"
+
+    def custom_column(self, obj):
+        values = []
+        if obj.exchange_property_not_found:
+            values.append(f"exchange: {obj.exchange_property_not_found}")
+        if obj.privser_property_not_found:
+            values.append(f"privser: {obj.privser_property_not_found}")
+        if obj.body:
+            values.append(json.dumps(obj.body, ensure_ascii=False))
+        return ", ".join(values)
+    custom_column.short_description = "Errors"
 
     model = Sync_Parameters
     fields = (
@@ -29,9 +41,10 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
         "exchange_value",
         "exchange_apply",
         "related_exchange_property",
-        "exchange_property_not_found",
-        "privser_property_not_found",
-        "body",
+        # "exchange_property_not_found",
+        # "privser_property_not_found",
+        # "body",
+        "custom_column",
     )
     readonly_fields = (
         "id",
@@ -39,9 +52,10 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
         "privser_value",
         "exchange_value",
         "related_exchange_property",
-        "exchange_property_not_found",
-        "privser_property_not_found",
-        "body",
+        # "exchange_property_not_found",
+        # "privser_property_not_found",
+        # "body",
+        "custom_column",
     )
 
 
@@ -76,8 +90,8 @@ class SyncAdmin(admin.ModelAdmin):
         "updated_at"
     )
 
-    # list_filter = ("status_code", "email")
-    # list_filter = ("status_code",)
+    list_editable = ("status_code",)
+    list_filter = ("status_code",)
 
     def formatted_updated_at(self, obj):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")

@@ -6,8 +6,8 @@ class Request_To_Exchange(models.Model):
         NEW = 0, "New"
         IN_PROGRESS = 1, "In Progress"
         COMPLETED = 5, "Completed"
-        IGNORE = 6, "IGNORE"
-        USER_NOT_FOUND = 9, "USER NOT FOUND"
+        Ignore = 6, "Ignore"
+        USER_NOT_FOUND = 9, "No Email in Exchange"
         CANCELED = 19, "Canceled"
         ERROR = 400, "Error"
 

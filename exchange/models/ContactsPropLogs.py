@@ -6,8 +6,8 @@ class Contacts_Prop_Logs(models.Model):
         NEW = 0, "NEW"
         FIELD_WAS_NOT_UPDATED = 1, "FIELD NOT UPDATED"
         SAVE = 5, "SAVE"
-        IGNORE = 6, "IGNORE"
-        USER_NOT_FOUND = 9, "USER NOT FOUND"
+        Ignore = 6, "Ignore"
+        USER_NOT_FOUND = 9, "No Email in Exchange"
         CRITICAL = 50, "CRITICAL"
 
     id = models.AutoField(primary_key=True)

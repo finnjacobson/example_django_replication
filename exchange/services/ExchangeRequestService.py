@@ -107,8 +107,8 @@ class ExchangeRequestService(ExchangeService):
             return Request_To_Exchange.StatusCode.ERROR, {}
         elif Contacts_Prop_Logs.StatusCode.SAVE in status_return_arr:
             return Request_To_Exchange.StatusCode.COMPLETED, {}
-        elif Contacts_Prop_Logs.StatusCode.IGNORE in status_return_arr:
-            return Request_To_Exchange.StatusCode.IGNORE, {}
+        elif Contacts_Prop_Logs.StatusCode.Ignore in status_return_arr:
+            return Request_To_Exchange.StatusCode.Ignore, {}
 
     @staticmethod
     def request_to_exchange_find_and_set_status_user_not_found(self, request_to_exchange: Request_To_Exchange) -> None:
@@ -256,14 +256,14 @@ class ExchangeRequestService(ExchangeService):
                             }
                         },
                         request_to_exchange=request_to_exchange,
-                        status_code=Contacts_Prop_Logs.StatusCode.IGNORE,
+                        status_code=Contacts_Prop_Logs.StatusCode.Ignore,
                     ).save()
                 # self.body[exchange_property__property_name] = {
                 #     "old__": str(old_value_from_exchange_sanitized),
                 #     "new__": str(new_value_sanitized),
-                #     "status": Contacts_Prop_Logs.StatusCode.IGNORE.label,
+                #     "status": Contacts_Prop_Logs.StatusCode.Ignore.label,
                 # }
-                status_return_arr.append(Contacts_Prop_Logs.StatusCode.IGNORE)
+                status_return_arr.append(Contacts_Prop_Logs.StatusCode.Ignore)
         return status_return_arr
 
     @staticmethod
