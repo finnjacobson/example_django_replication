@@ -125,7 +125,9 @@ class PrivserUpdatesService(PrivserService):
 
 
             if changed_properties_new and len(changed_properties_new) > 0:
-                SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
+                # попробую убрать таску и поставить в реал тайм (вроде сработало)
+                # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
+                SyncService.handle_changed_properties(email=email, changed_properties_privser=changed_properties_new)
                 contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
             contacts_obj.test = 3
         else:

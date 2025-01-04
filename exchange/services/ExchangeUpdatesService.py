@@ -220,8 +220,10 @@ class ExchangeUpdatesService(ExchangeService):
 
 
             if changed_properties_new and len(changed_properties_new) > 0:
+                # попробую убрать таску и поставить в реал тайм ()
+                # SyncService.handle_changed_properties_task(contact_email, changed_properties_exchange=changed_properties_new)
+                SyncService.handle_changed_properties(email=contact_email, changed_properties_exchange=changed_properties_new)
                 contacts_obj.status_code = Contacts.StatusCode.IN_PROGRESS
-                SyncService.handle_changed_properties_task(contact_email, changed_properties_exchange=changed_properties_new)
             contacts_obj.test = 3
         else:
             contacts_obj.test = 2
