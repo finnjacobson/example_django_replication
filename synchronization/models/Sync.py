@@ -6,6 +6,7 @@ class Sync(models.Model):
         IN_PROGRESS = 1, "In Progress"
         COMPLETED = 5, "Completed"
         Ignore = 6, "Ignore"
+        NO_CHANGES = 7, "No Changes"
         USER_NOT_FOUND = 9, "No Email in Exchange"
         CANCELED = 19, "Canceled"
         ERROR = 400, "Error"
@@ -23,3 +24,11 @@ class Sync(models.Model):
     class Meta:
         verbose_name = "Sync"
         verbose_name_plural = "Sync"
+
+    def update_status(self):
+        from synchronization.services.SyncService import SyncService
+        self.status_code = SyncService.get_correct_status(self)
+
+    def save(self, *args, **kwargs):
+        self.update_status()
+        super().save(*args, **kwargs)

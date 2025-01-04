@@ -5,9 +5,9 @@ from core.tasks.sync_tasks import add_sync_to_db_task
 from exchange.models.ContactsParameters import Contacts_Parameters as Contacts_Parameters_Exchange
 from exchange.services.ExchangeService import ExchangeService
 from privser.models.ContactsParameters import Contacts_Parameters as Contacts_Parameters_Privser
-from privser.models import Custom_Fields
-from privser.services.PrivserService import PrivserService
-from synchronization.models import Sync, Sync_Parameters
+from privser.models.CustomFields import Custom_Fields
+from synchronization.models.Sync import Sync
+from synchronization.models.SyncParameters import Sync_Parameters
 
 
 class SyncService:
@@ -48,18 +48,13 @@ class SyncService:
         changed_properties_privser.pop('contactName', None)
         changed_properties_exchange.pop('display_name', None)
 
-        _, status = ExchangeService.find_user_by_email_or_id(contact_exc_email=email)
-        sync_status_code = Sync.StatusCode.NEW if status else Sync.StatusCode.USER_NOT_FOUND
-
         sync_obj, created = Sync.objects.get_or_create(
             email=email,
             defaults = {
-                "status_code": sync_status_code
+                "status_code": Sync.StatusCode.NEW
             }
         )
-
-        if not created and sync_obj.status_code != sync_status_code:
-            sync_obj.status_code = sync_status_code
+        if not created:
             sync_obj.save()
 
         if changed_properties_privser:
@@ -221,6 +216,17 @@ class SyncService:
                 if sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value:
                     sync_parameters_obj.delete()
 
-        if changed_properties_exchange or changed_properties_privser:
-            sync_obj.status_code = Sync.StatusCode.IN_PROGRESS
-            sync_obj.save(update_fields=["status_code", "updated_at"])
+
+    @staticmethod
+    def get_correct_status(sync_obj: Sync):
+        if not isinstance(sync_obj, Sync):
+            raise TypeError(f"Invalid object type: {type(sync_obj).__name__}")
+
+        _, status = ExchangeService.find_user_by_email_or_id(contact_exc_email=sync_obj.email)
+        if not status and sync_obj.status_code != Sync.StatusCode.USER_NOT_FOUND:
+            return Sync.StatusCode.USER_NOT_FOUND
+
+        if sync_obj.sync_parameters.exists():
+            return Sync.StatusCode.IN_PROGRESS
+        else:
+            return Sync.StatusCode.NO_CHANGES
