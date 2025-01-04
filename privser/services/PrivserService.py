@@ -93,7 +93,8 @@ class PrivserService:
             request_to_privser.save()
             return request_to_privser.status_code, response_privser, request_to_privser.errors
 
-        status, response_privser, errors = PrivserService.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields_privser, custom_fields=custom_fields_privser)
+        response_privser = PrivserService.privser_api_service.update_contacts_fields(contact_id, main_fields=main_fields_privser, custom_fields=custom_fields_privser)
+        status, response_privser, errors = PrivserService.process_response_privser(response_privser=response_privser, main_fields=main_fields_privser, custom_fields=custom_fields_privser)
 
         # if status == Request_To_Privser.StatusCode.COMPLETED:
         #     request_to_privser.contacts.changed_properties = {}
@@ -108,6 +109,40 @@ class PrivserService:
         request_to_privser.save()
 
         return request_to_privser.status_code, response_privser, request_to_privser.errors
+
+    @staticmethod
+    def process_response_privser(response_privser, main_fields = None, custom_fields = None):
+        status = Request_To_Privser.StatusCode.COMPLETED
+        updated_main_fields = response_privser["contact"]
+        updated_custom_fields = {field["id"]: field["value"] for field in
+                                 response_privser["contact"]["customField"]}
+
+
+        errors = {}
+        for field_id, field_value in custom_fields.items():
+            updated_custom_fields_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str_or_none(updated_custom_fields.get(field_id))
+            field_value_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str_or_none(field_value)
+            if updated_custom_fields_sanitized != field_value_sanitized:
+                errors[field_id] = {"Requested": field_value_sanitized, "Received": updated_custom_fields_sanitized}
+                status = Request_To_Privser.StatusCode.ERROR
+
+        for field_id, field_value in main_fields.items():
+            updated_main_fields_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str_or_none(updated_main_fields.get(field_id))
+            field_value_sanitized = PrivserAPIService.sanitazer_service.normalize_to_str_or_none(field_value)
+
+            error_bool = True
+            if "phone" in field_id:
+                updated_main_fields_sanitized = PrivserAPIService.sanitazer_service.format_phone_sanitize_to_str(updated_main_fields_sanitized)
+                field_value_sanitized = PrivserAPIService.sanitazer_service.format_phone_sanitize_to_str(field_value_sanitized)
+                if field_value_sanitized in updated_main_fields_sanitized:
+                    error_bool = False
+
+            if error_bool and str(updated_main_fields_sanitized) != str(field_value_sanitized):
+                errors[field_id] = {"Requested": field_value_sanitized, "Received": updated_main_fields_sanitized}
+                status = Request_To_Privser.StatusCode.ERROR
+
+        return status, response_privser, errors
+
 
     def get_new_data_for_privser_update_contacts_fields(self, request_to_privser):
         custom_fields_from_db = self.get_custom_fields_from_db()
