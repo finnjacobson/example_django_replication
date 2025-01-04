@@ -69,8 +69,13 @@ class ExchangeUpdatesService(ExchangeService):
             if env == 'dev':
                 return ExchangeUpdatesService.do_update_from_exchange_sub(datetime_after_str=last_modified_time_from_db)
             else:
-                list_of_changed_emails = do_update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
-                return list_of_changed_emails.get(timeout=360)
+                # list_of_changed_emails = update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
+                # return list_of_changed_emails.get(timeout=360)
+                update_from_exchange_task.apply_async(
+                    kwargs={
+                        "datetime_after_str": last_modified_time_from_db,
+                    }
+                )
 
 
     @staticmethod
@@ -216,6 +221,7 @@ class ExchangeUpdatesService(ExchangeService):
 
             if changed_properties_new and len(changed_properties_new) > 0:
                 contacts_obj.status_code = Contacts.StatusCode.IN_PROGRESS
+                SyncService.handle_changed_properties_task(contact_email, changed_properties_exchange=changed_properties_new)
             contacts_obj.test = 3
         else:
             contacts_obj.test = 2

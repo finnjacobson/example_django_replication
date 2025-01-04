@@ -97,15 +97,18 @@ class ExchangeService:
                 Contact.deregister(property_name)
 
     @staticmethod
-    def contact_by_email_or_id(param):
+    def find_user_by_email_or_id(contact_exc_email=None, contact_exc_id=None):
         folder = ExchangeService.get_exchange_folder()
-
-        # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
-        # contact = folder.get(id="AQIARgAAAxpEc5CqZhHNm8gAqgAvxFoJAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAADy7w6A6MWMTKhQqDM7ARKlAAWiKldZAAAALgAAAxpEc5CqZhHNm8gAqgAvxFoDAPLvDoDoxYxMqFCoMzsBEqUAAAHG5kMAAAA=")
-        contact_item = folder.get(email_addresses=param)
-
-        # print(contact.email_addresses)
-        # print(contact.email_addresses[0])
+        contact_exc = None
+        try:
+            if contact_exc_email:
+                contact_exc = folder.get(email_addresses=contact_exc_email)
+            elif contact_exc_id:
+                contact_exc = folder.get(contact_exc_id=contact_exc_id)
+            status = True
+        except Exception as e:
+            status = False
+        return contact_exc, status
 
 
     @staticmethod
