@@ -75,22 +75,32 @@ class SyncAdmin(admin.ModelAdmin):
 
     inlines = [SyncParametersInline]
 
+    def refresh_link(self, obj):
+        return format_html(
+            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/privser/{}">Refresh</a>',
+            obj.email
+        )
+    refresh_link.short_description = "Refresh from Privser"
+
     list_per_page = 500
     search_fields = ("id", "email")
     list_display = (
         "email",
         "updated_at",
         "status_code",
+        "refresh_link",
     )
     ordering = ("-updated_at",)
 
     fields = [
         "email",
+        "refresh_link",
         "status_code",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
         "email",
+        "refresh_link",
         "created_at",
         "updated_at"
     )

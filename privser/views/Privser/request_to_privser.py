@@ -3,6 +3,7 @@ from django.http import JsonResponse, HttpResponseRedirect
 
 from privser.models import Request_To_Privser
 from privser.services.PrivserService import PrivserService
+from privser.services.PrivserUpdatesService import PrivserUpdatesService
 
 
 @staff_member_required
@@ -21,4 +22,16 @@ def request_to_privser(request, request_to_privser_id):
 
 
     referer = request.META.get('HTTP_REFERER', '/admin/privser/request_to_privser/')
+    return HttpResponseRedirect(referer)
+
+
+@staff_member_required
+def update_contact_from_privser_by_email(request, email):
+    if not request.user.is_authenticated:
+        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+
+    PrivserUpdatesService.update_all_fields_from_contact_email(email, ignore_diff_properties=False)
+
+
+    referer = request.META.get('HTTP_REFERER')
     return HttpResponseRedirect(referer)

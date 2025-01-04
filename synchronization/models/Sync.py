@@ -25,10 +25,18 @@ class Sync(models.Model):
         verbose_name = "Sync"
         verbose_name_plural = "Sync"
 
-    def update_status(self):
-        from synchronization.services.SyncService import SyncService
-        self.status_code = SyncService.get_correct_status(self)
+    # def update_status(self):
+    #     from synchronization.services.SyncService import SyncService
+    #     self.status_code = SyncService.get_correct_status(self)
 
-    def save(self, *args, **kwargs):
-        self.update_status()
-        super().save(*args, **kwargs)
+    # def update_remote_contacts(self):
+    #     from synchronization.services.SyncService import SyncService
+    #     SyncService.update_remote_contacts(self)
+
+    # def save(self, *args, **kwargs):
+    #     # additional_actions = kwargs.pop('additional_actions', True)
+    #     self.update_status()
+    #     super().save(*args, **kwargs)
+    #     # if additional_actions:
+    #     #     from synchronization.services.SyncService import SyncService
+    #     #     SyncService.update_remote_contacts(self)
