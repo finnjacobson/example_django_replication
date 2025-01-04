@@ -1,3 +1,4 @@
+from datetime import datetime
 from urllib.parse import urlparse
 
 from celery import group
@@ -18,7 +19,10 @@ class PrivserUpdatesService(PrivserService):
 
         result = privser_api_service.get_all_contacts(query)
 
-        print(result)
+        # print(result)
+
+        # contact = result.get("contacts", [])[0]
+        # PrivserUpdatesService.update_all_fields_from_contact(contact=contact, ignore_diff_properties=ignore_diff_properties)
 
         # group(
         #     update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
@@ -63,8 +67,11 @@ class PrivserUpdatesService(PrivserService):
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         contact_id = fields_arr.pop("id")
         email = fields_arr.pop("email")
-        last_activity = fields_arr.pop("lastActivity")
+
+        last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
+        last_activity = datetime.fromtimestamp(last_activity_seconds).astimezone()
         date_updated = fields_arr.pop("dateUpdated")
+
         contacts_obj, created = PrivserContacts.objects.get_or_create(
             contact_id=contact_id,
             defaults={
