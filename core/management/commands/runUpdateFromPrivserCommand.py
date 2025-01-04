@@ -5,7 +5,7 @@ from privser.services.PrivserUpdatesService import PrivserUpdatesService
 
 
 # python manage.py runUpdateFromPrivserCommand --refresh --query="startAfter=1678602334911&startAfterId=7FSfXokcMSYsBjGOqjxc"
-# python manage.py runUpdateFromPrivserCommand --refresh --query="startAfter=1678292609012&startAfterId=joMtDY6nJnBNojT6xK8Y"
+# python manage.py runUpdateFromPrivserCommand --refresh --query="startAfter=1678922881588&startAfterId=pvrye2Mpm6kv6EWCmqL6" тест последних пару страниц
 # python manage.py runUpdateFromPrivserCommand --refresh - если падает, то смотрим в консоли query и стартуем с него
 # 'total': 44099,
 class Command(BaseCommand):
