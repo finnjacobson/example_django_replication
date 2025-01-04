@@ -63,7 +63,7 @@ class PrivserUpdatesService(PrivserService):
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         contact_id = fields_arr.pop("id")
         email = fields_arr.pop("email")
-        last_activity_date = fields_arr.pop("last_activity_date")
+        last_activity = fields_arr.pop("lastActivity")
         date_updated = fields_arr.pop("dateUpdated")
         contacts_obj, created = PrivserContacts.objects.get_or_create(
             contact_id=contact_id,
@@ -82,7 +82,7 @@ class PrivserUpdatesService(PrivserService):
                 contacts_obj.status_code = PrivserContacts.StatusCode.NEW
 
         contacts_obj.date_updated = date_updated
-        contacts_obj.last_activity = last_activity_date
+        contacts_obj.last_activity = last_activity
         contacts_obj.email = email
         contacts_obj.save()
 

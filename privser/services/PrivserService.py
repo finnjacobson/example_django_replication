@@ -154,12 +154,8 @@ class PrivserService:
         # contact = contact.get("contacts")[0]
 
         timestamp_in_seconds = contact.get("lastActivity", 946684800000) / 1000
-        last_activity_date = datetime.fromtimestamp(timestamp_in_seconds).astimezone()
-
-        fields_arr["id"] = contact.pop("id")
-        fields_arr["email"] = contact.pop("email")
-        fields_arr["last_activity_date"] = last_activity_date
-        fields_arr["date_updated"] = contact.get("dateUpdated")
+        last_activity = datetime.fromtimestamp(timestamp_in_seconds).astimezone()
+        fields_arr["lastActivity"] = last_activity
         contact.pop("contactName") #just delete as unnecessary
 
         custom_field = contact.pop("customField")
