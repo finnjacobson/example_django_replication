@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.utils.html import format_html
+
 from exchange.models import Contacts_Parameters
 from django.utils import formats
 from exchange.models.Contacts import Contacts
@@ -31,16 +33,26 @@ class ContactsAdmin(admin.ModelAdmin):
 
     list_per_page = 500
     search_fields = ("id", "email", "last_modified_name")
+
+    def refresh_link_exc(self, obj):
+        return format_html(
+            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/exchange/{}">Refresh</a>',
+            obj.email
+        )
+    refresh_link_exc.short_description = "Refresh from Exchange"
+
     list_display = (
         "email",
         "last_modified_name",
         "last_modified_time",
         "updated_at",
+        "refresh_link_exc",
     )
     ordering = ("-last_modified_time",)
 
     fields = [
         "email",
+        "refresh_link_exc",
         "contact_id",
         # "properties", -- удалить из системы
         "last_modified_name",
@@ -49,6 +61,7 @@ class ContactsAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "email",
+        "refresh_link_exc",
         "contact_id",
         "last_modified_name",
         "last_modified_time",

@@ -7,7 +7,24 @@ from synchronization.models.Sync import Sync
 from synchronization.models.SyncParameters import Sync_Parameters
 
 
-class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
+class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
+    def get_queryset(self, request):
+        show_all = request.GET.get('show_all', 'false').lower()
+        queryset = super().get_queryset(request)
+        if show_all == 'true':
+            return queryset
+        return queryset.filter(removed=False)
+
+    def get_formset(self, request, obj=None, **kwargs):
+        show_all = request.GET.get('show_all', 'false').lower()
+        if show_all == 'true':
+            self.fields = tuple(list(self.fields) + ['removed'])
+            self.readonly_fields = tuple(list(self.readonly_fields) + ['removed'])
+        return super().get_formset(request, obj, **kwargs)
+
+
+    # class Media:
+    #     js = ('synchronization/admin.js',)  # Указываем путь к admin.js
     def has_add_permission(self, request, obj=None):
         return False
 
@@ -20,6 +37,7 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
                 return "-"
 
         return "-"
+
     related_exchange_property.short_description = "Exchange Property"
 
     def custom_column(self, obj):
@@ -31,6 +49,7 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
         if obj.body:
             values.append(json.dumps(obj.body, ensure_ascii=False))
         return ", ".join(values)
+
     custom_column.short_description = "Errors"
 
     model = Sync_Parameters
@@ -68,6 +87,7 @@ class SyncParametersInline(admin.TabularInline):  #admin.StackedInline
     # can_delete = True
     ordering = ["id"]
 
+
 @admin.register(Sync)
 class SyncAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
@@ -75,12 +95,9 @@ class SyncAdmin(admin.ModelAdmin):
 
     inlines = [SyncParametersInline]
 
-    def refresh_link(self, obj):
-        return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/privser/{}">Refresh</a>',
-            obj.email
-        )
-    refresh_link.short_description = "Refresh from Privser"
+
+
+
 
     list_per_page = 500
     search_fields = ("id", "email")
@@ -88,19 +105,16 @@ class SyncAdmin(admin.ModelAdmin):
         "email",
         "updated_at",
         "status_code",
-        "refresh_link",
     )
     ordering = ("-updated_at",)
 
     fields = [
         "email",
-        "refresh_link",
         "status_code",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
         "email",
-        "refresh_link",
         "created_at",
         "updated_at"
     )

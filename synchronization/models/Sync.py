@@ -25,6 +25,9 @@ class Sync(models.Model):
         verbose_name = "Sync"
         verbose_name_plural = "Sync"
 
+    def get_active_parameters(self):
+        return self.sync_parameters.filter(removed=False)
+
     # def update_status(self):
     #     from synchronization.services.SyncService import SyncService
     #     self.status_code = SyncService.get_correct_status(self)

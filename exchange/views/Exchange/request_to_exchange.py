@@ -3,6 +3,8 @@ from django.http import JsonResponse, HttpResponseRedirect
 
 from exchange.models import Request_To_Exchange
 from exchange.services.ExchangeService import ExchangeService
+from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
+
 
 @staff_member_required
 def request_to_exchange(request, request_to_exchange_id, operation):
@@ -46,3 +48,13 @@ def request_to_exchange_update_statuses_user_not_found(request):
     }
     return JsonResponse(response_data)
 
+@staff_member_required
+def update_contact_from_exchange_by_email(request, email):
+    if not request.user.is_authenticated:
+        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+
+    ExchangeUpdatesService.do_update_from_exchange_by_email(email, ignore_diff_properties=False)
+
+
+    referer = request.META.get('HTTP_REFERER')
+    return HttpResponseRedirect(referer)

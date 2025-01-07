@@ -39,6 +39,15 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("id", "email")
+
+    def refresh_link_privser(self, obj):
+        return format_html(
+            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/privser/{}">Refresh</a>',
+            obj.email
+        )
+    refresh_link_privser.short_description = "Refresh from Privser"
+
+
     list_display = (
         "email",
         "changed_properties",
@@ -46,6 +55,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         "date_updated",
         "status_code",
         "updated_at",
+        "refresh_link_privser",
         "execute_link"
     )
     ordering = ("-updated_at",)
@@ -55,6 +65,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     fields = [
         # "email",
         "contact_id",
+        "refresh_link_privser",
         "changed_properties",
         # "properties", -- удалить из системы
         "last_activity",
@@ -64,6 +75,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "email",
+        "refresh_link_privser",
         "contact_id",
         "last_activity",
         "date_updated",

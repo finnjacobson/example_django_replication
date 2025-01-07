@@ -11,6 +11,7 @@ class Contacts_Prop(models.Model):
     property_type = models.CharField(choices=TypeChoices.choices, max_length=50, blank=True, null=True)
     property_tag = models.CharField(max_length=50, blank=True, null=True)
     property_set_id = models.CharField(max_length=100, blank=True, null=True)
+    datetime_format = models.CharField(max_length=50, blank=True, null=True)
     visibility = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 

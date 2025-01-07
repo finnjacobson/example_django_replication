@@ -26,7 +26,7 @@ class SyncService:
         )
 
     @staticmethod
-    @transaction.atomic
+    # @transaction.atomic
     def handle_changed_properties(
             email: str,
             changed_properties_privser: dict = None,
@@ -50,7 +50,7 @@ class SyncService:
 
         sync_obj, created = Sync.objects.get_or_create(
             email=email,
-            defaults = {
+            defaults={
                 "status_code": Sync.StatusCode.NEW
             }
         )
@@ -126,17 +126,16 @@ class SyncService:
                         }
                     )
 
-
                 if not created:
                     sync_parameters_obj.exchange_value = exchange_value_from_db
                     sync_parameters_obj.exchange_datetime = exchange_datetime_from_db
                     sync_parameters_obj.privser_value = privser_value_from_db
                     sync_parameters_obj.privser_datetime = privser_datetime_from_db
                     sync_parameters_obj.body = error
-                    sync_parameters_obj.save()
 
-                if sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value:
-                    sync_parameters_obj.delete()
+                sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
+                sync_parameters_obj.save()
+
 
         if changed_properties_exchange:
             for key, value in changed_properties_exchange.items():
@@ -204,18 +203,19 @@ class SyncService:
                         }
                     )
 
-
                 if not created:
                     sync_parameters_obj.exchange_value = exchange_value_from_db
                     sync_parameters_obj.exchange_datetime = exchange_datetime_from_db
                     sync_parameters_obj.privser_value = privser_value_from_db
                     sync_parameters_obj.privser_datetime = privser_datetime_from_db
                     sync_parameters_obj.body = error
-                    sync_parameters_obj.save()
 
-                if sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value:
-                    sync_parameters_obj.delete()
+                sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
+                sync_parameters_obj.save()
 
+        status_code = SyncService.get_correct_status(sync_obj)
+        sync_obj.status_code = status_code
+        sync_obj.save()
 
     @staticmethod
     def get_correct_status(sync_obj: Sync):
@@ -223,7 +223,7 @@ class SyncService:
             raise TypeError(f"Invalid object type: {type(sync_obj).__name__}")
 
         _, status = ExchangeService.find_user_by_email_or_id(contact_exc_email=sync_obj.email)
-        if not status and sync_obj.status_code != Sync.StatusCode.USER_NOT_FOUND:
+        if not status:
             return Sync.StatusCode.USER_NOT_FOUND
 
         if sync_obj.sync_parameters.exists():

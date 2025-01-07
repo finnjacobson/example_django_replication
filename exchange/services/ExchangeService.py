@@ -111,11 +111,11 @@ class ExchangeService:
         return contact_exc, status
 
 
-    @staticmethod
-    def get_all_properties_for_contact(contact, property_name_arr):
-        property_name_arr, all_properties_arr = ExchangeService.contact_register_all_properties()
-        for property_name in property_name_arr:
-            old_value_from_exchange = getattr(contact, property_name, None)
+    # @staticmethod
+    # def get_all_properties_for_contact(contact, property_name_arr):
+    #     property_name_arr, all_properties_arr = ExchangeService.contact_register_all_properties()
+    #     for property_name in property_name_arr:
+    #         old_value_from_exchange = getattr(contact, property_name, None)
 
 
 """
