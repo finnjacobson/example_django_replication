@@ -25,7 +25,7 @@ def handle_requested_data(request):
                 },
                 countdown=30
             )
-            # PrivserUpdatesService.update_all_fields_from_contact(contact=contact)
+            # PrivserUpdatesService.update_all_fields_from_contact(contact_response=contact)
         except Exception as e:
             request_from_privser.status = Request_From_Privser.StatusCode.ERROR
             request_from_privser.errors = str(e)

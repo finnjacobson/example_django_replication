@@ -8,14 +8,22 @@ class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
     def has_add_permission(self, request, obj=None):
         return False
 
+    def custom_fields_name_and_privser_name(self, obj):
+        return format_html("{}<br/>({})", obj.custom_fields_privser_name, obj.name)
+    custom_fields_name_and_privser_name.short_description = "Name"
+
     model = Contacts_Parameters
     fields = (
-        "name",
+        # "name",
+        # "custom_fields_privser_name",
+        "custom_fields_name_and_privser_name",
         "value",
         "updated_at",
     )
     readonly_fields = (
-        "name",
+        # "name",
+        # "custom_fields_privser_name",
+        "custom_fields_name_and_privser_name",
         "value",
         "updated_at",
     )

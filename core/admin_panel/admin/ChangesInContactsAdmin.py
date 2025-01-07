@@ -10,18 +10,18 @@ class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
 
     model = Contacts_Parameters
     fields = (
-        "name",
+        "contacts_parameters",
         "value",
         "updated_at",
     )
     readonly_fields = (
-        "name",
+        "contacts_parameters",
         "value",
         "updated_at",
     )
     extra = 0
     can_delete = False
-    ordering = ["name"]
+    ordering = ["-updated_at"]
 
 @admin.register(ChangesInContacts)
 class ChangesInContactsAdmin(admin.ModelAdmin):
