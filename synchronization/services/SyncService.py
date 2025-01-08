@@ -289,31 +289,33 @@ class SyncService:
             response_main_fields = response_privser.get("contact")
             for key, value in sync_main_fields_privser_dict.items():
                 result = response_main_fields.get(key)
-                if result == value:
-                    sync_parameters_object = Sync_Parameters.objects.get(sync=sync_obj, privser_custom_fields__privser_name=key)
+                if str(result) == str(value):
+                    # sync_parameters_object = Sync_Parameters.objects.get(sync=sync_obj, privser_custom_fields__privser_name=key)
+                    sync_parameters_object = Sync_Parameters.objects.get(id=sync_main_fields_privser_id_sync_dict[key])
                     sync_parameters_object.removed = True
                     sync_parameters_object.body = {"removed": "from_privser"}
                     sync_parameters_object.save()
 
                     # print("REMOVE-main: ", key)
-                    sync_parameters_obj = Sync_Parameters.objects.get(id=sync_main_fields_privser_id_sync_dict[key])
-                    sync_parameters_obj.removed = True
-                    sync_parameters_obj.save(update_fields=["removed"])
+                    # sync_parameters_object = Sync_Parameters.objects.get(id=sync_main_fields_privser_id_sync_dict[key])
+                    # sync_parameters_object.removed = True
+                    # sync_parameters_object.save(update_fields=["removed"])
 
 
             response_custom_field = response_privser.get("contact").get("customField")
             for key, value in sync_custom_fields_privser_dict.items():
                 result = next((item["value"] for item in response_custom_field if item["id"] == key), None)
-                if result == value:
-                    sync_parameters_object = Sync_Parameters.objects.get(sync=sync_obj, privser_custom_fields__privser_id=key)
+                if str(result) == str(value):
+                    # sync_parameters_object = Sync_Parameters.objects.get(sync=sync_obj, privser_custom_fields__privser_id=key)
+                    sync_parameters_object = Sync_Parameters.objects.get(id=sync_custom_fields_privser_id_sync_dict[key])
                     sync_parameters_object.removed = True
                     sync_parameters_object.body = {"removed": "from_privser"}
                     sync_parameters_object.save()
 
                     # print("REMOVE-custom: ", key)
-                    sync_parameters_obj = Sync_Parameters.objects.get(id=sync_custom_fields_privser_id_sync_dict[key])
-                    sync_parameters_obj.removed = True
-                    sync_parameters_obj.save(update_fields=["removed"])
+                    # sync_parameters_object = Sync_Parameters.objects.get(id=sync_custom_fields_privser_id_sync_dict[key])
+                    # sync_parameters_object.removed = True
+                    # sync_parameters_object.save(update_fields=["removed"])
 
 
         # print("sync_main_fields_privser_dict:", sync_main_fields_privser_dict)
