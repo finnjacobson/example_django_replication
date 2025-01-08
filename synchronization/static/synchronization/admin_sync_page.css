@@ -1,0 +1,25 @@
+td.field-privser_value,
+td.field-exchange_value{
+    background-color: #e8e8e838;
+}
+
+th.column-privser_value,
+th.column-exchange_value{
+    background-color: gainsboro;
+}
+
+td.delete input[type="checkbox"],
+td.field-privser_apply input[type="checkbox"],
+td.field-exchange_apply input[type="checkbox"]{
+    height: 22px;
+    width: 22px;
+}
+
+td.field-privser_apply {
+    text-align: center;
+    vertical-align: middle;
+}
+
+td.field-privser_apply input[type="checkbox"] {
+    position: relative;
+}

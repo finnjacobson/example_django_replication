@@ -32,6 +32,7 @@ class ExchangeService:
 
     @staticmethod
     def contact_register_all_properties():
+        # Постараться удалить этот метод
         contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
 
         all_properties_arr = []

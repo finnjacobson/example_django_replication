@@ -23,8 +23,12 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
         return super().get_formset(request, obj, **kwargs)
 
 
-    # class Media:
-    #     js = ('synchronization/admin.js',)  # Указываем путь к admin.js
+    class Media:
+        # js = ('synchronization/admin.js',)
+        css = {
+            'all': ('synchronization/admin_sync_page.css',)
+        }
+
     def has_add_permission(self, request, obj=None):
         return False
 

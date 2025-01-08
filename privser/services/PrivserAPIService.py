@@ -2,7 +2,6 @@ import requests, json
 from decouple import config
 
 from core.services.SanitazerService import SanitazerService
-from privser.models import Request_To_Privser
 
 privser_url = config("PRIVSER_URL", default=None)
 api_key = config("PRIVSER_API_KEY", default=None)
