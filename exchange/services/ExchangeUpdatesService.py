@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from django.utils.timezone import localtime
 
 from core.services.SanitazerService import SanitazerService
-from exchange.models import Contacts, Contacts_Parameters
+from exchange.models import Contacts, Contacts_Parameters, Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
 from synchronization.services.SyncService import SyncService
@@ -77,6 +77,12 @@ class ExchangeUpdatesService(ExchangeService):
                     }
                 )
 
+    @staticmethod
+    def do_update_from_exchange_by_email(email_exc: str, ignore_diff_properties: bool = False):
+        ExchangeService.contact_register_and_get_all_properties()
+        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+        ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
+
 
     @staticmethod
     def do_update_from_exchange_sub(datetime_after_str, datetime_before_str=None, ignore_diff_properties: bool = False) -> list[str]:
@@ -87,7 +93,7 @@ class ExchangeUpdatesService(ExchangeService):
         list_of_changed_emails = []
         for contact in last_modified_contacts:
             # RUN:
-            email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact, property_name_arr, ignore_diff_properties)
+            email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties)
             list_of_changed_emails.append(email)
 
         ExchangeService.contact_deregister_properties(property_name_arr)
@@ -121,7 +127,7 @@ class ExchangeUpdatesService(ExchangeService):
         return contacts
 
     @staticmethod
-    def save_last_modified_contact_and_changed_properties(contact, property_name_arr, ignore_diff_properties: bool = False) -> str:
+    def save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties: bool = False) -> str:
         str_from_last_modified_time_ewsdatetime = contact.last_modified_time
         last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(str_from_last_modified_time_ewsdatetime)
 
@@ -148,19 +154,11 @@ class ExchangeUpdatesService(ExchangeService):
             }
         )
 
-        prop_name_arr = property_name_arr.copy()
-
         new_properties_from_aws_arr = {}
         current_properties_in_db_arr = {}
-        prop_name_arr.append("MobilePhone")
-        prop_name_arr.append("Email")
-        prop_name_arr.append("job_title")
-        prop_name_arr.append("given_name")
-        prop_name_arr.append("middle_name")
-        prop_name_arr.append("surname")
-        prop_name_arr.append("display_name")
-        for property_name_str in prop_name_arr:
-
+        contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+        for c_prop_i in contacts_prop_db:
+            property_name_str = c_prop_i.property_name
             if property_name_str == "MobilePhone":
                 new_value = getattr(contact, "phone_numbers", None)
                 if new_value:
@@ -185,17 +183,21 @@ class ExchangeUpdatesService(ExchangeService):
                 new_value = getattr(contact, property_name_str, None)
 
 
-            new_value = SanitazerService.normalize_to_str_or_none(new_value, output_format="%Y-%m-%d %H:%M:%S")
+            output_format = c_prop_i.datetime_format or "%Y-%m-%d"
+            new_value = SanitazerService.normalize_to_str_by_property_type_for_exchange(value=new_value, property_type=c_prop_i.property_type, output_format=output_format)
+            del output_format
 
             if new_value is not None:
                 new_value = str(new_value)
 
 
             contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
-                name=property_name_str,
+                contacts_parameters=c_prop_i,
+                # name=property_name_str,
                 contacts=contacts_obj,
                 defaults = {
-                    "name": property_name_str,
+                    "contacts_parameters": c_prop_i,
+                    # "name": property_name_str,
                     "value": new_value,
                     "contacts": contacts_obj
                 }
@@ -232,7 +234,7 @@ class ExchangeUpdatesService(ExchangeService):
         contacts_obj.last_modified_name = contact.last_modified_name
         contacts_obj.save()
 
-        del prop_name_arr, current_properties_in_db_arr, new_properties_from_aws_arr
+        del current_properties_in_db_arr, new_properties_from_aws_arr
 
         return contact_email
 

@@ -184,19 +184,30 @@ class PrivserService:
 
 
     @staticmethod
-    def get_all_fields_from_contact(contact):
+    def get_all_fields_from_contact_response(contact_response):
         fields_arr = {}
         # contact = contact.get("contacts")[0]
 
-        contact.pop("contactName") #just delete as unnecessary
+        contact_response.pop("contactName", None) #just delete as unnecessary
+        contact_response.pop("emailLowerCase", None) #just delete as unnecessary
+        contact_response.pop("fullNameLowerCase", None) #just delete as unnecessary
+        contact_response.pop("lastNameLowerCase", None) #just delete as unnecessary
+        contact_response.pop("firstNameLowerCase", None) #just delete as unnecessary
 
-        custom_field = contact.pop("customField")
+        custom_field = contact_response.pop("customField")
 
-        for key, value in contact.items():
-            fields_arr[key] = value
+        for key, value in contact_response.items():
+            if isinstance(value, str):
+                fields_arr[key] = ''.join(c if ord(c) <= 0xFFFF else '?' for c in value)
+            else:
+                fields_arr[key] = value
 
         for item_cf in custom_field:
-            fields_arr[item_cf.get("id")] = item_cf.get("value")
+            cf_value = item_cf.get("value")
+            if isinstance(cf_value, str):
+                fields_arr[item_cf.get("id")] = ''.join(c if ord(c) <= 0xFFFF else '?' for c in cf_value)
+            else:
+                fields_arr[item_cf.get("id")] = cf_value
 
         return fields_arr
 

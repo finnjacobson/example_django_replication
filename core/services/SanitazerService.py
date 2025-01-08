@@ -1,15 +1,50 @@
 import re
 from decimal import Decimal
 
+import pytz
 from dateutil.parser import parse
 from datetime import datetime
 
 from django.utils.timezone import make_aware
 from exchangelib import EWSDateTime, EWSTimeZone
 
+from exchange.models import Contacts_Prop
+
+
 class SanitazerService:
 
     @staticmethod
+    def normalize_to_str_by_property_type_for_privser(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+        if property_type == "DATE":
+            value = int(value)
+            value = value/1000
+            # value = datetime.fromtimestamp(value).astimezone().strftime(output_format)
+
+            utc_zone = pytz.utc
+            datetime_in_utc = datetime.fromtimestamp(value, utc_zone)
+            value = datetime_in_utc.strftime(output_format)
+
+
+            # value = datetime.utcfromtimestamp(value).strftime(output_format)
+            print(value)
+            return value
+
+        return value
+
+    @staticmethod
+    def normalize_to_str_by_property_type_for_exchange(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+        if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+            return SanitazerService.format_ewsdatetime_to_str(value, output_format=output_format)
+        elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
+            return str(value)
+        elif property_type == Contacts_Prop.TypeChoices.STRING:
+            if isinstance(value, str):
+                return value.strip()
+
+        return value
+
+    @staticmethod
+
     def normalize_to_str_or_none(value, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
         if isinstance(value, str):
             return value.strip()
