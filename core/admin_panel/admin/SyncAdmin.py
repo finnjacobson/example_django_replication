@@ -22,16 +22,14 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
             self.readonly_fields = tuple(list(self.readonly_fields) + ['removed'])
         return super().get_formset(request, obj, **kwargs)
 
-
     class Media:
-        # js = ('synchronization/admin.js',)
+        js = ('synchronization/admin_sync_page.js',)
         css = {
             'all': ('synchronization/admin_sync_page.css',)
         }
 
     def has_add_permission(self, request, obj=None):
         return False
-
 
     def related_exchange_property(self, obj):
         if obj.privser_custom_fields and hasattr(obj.privser_custom_fields, 'exchange_property'):
@@ -86,7 +84,6 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
         "custom_column",
     )
 
-
     # extra = 0
     # can_delete = True
     ordering = ["id"]
@@ -98,10 +95,6 @@ class SyncAdmin(admin.ModelAdmin):
         return False
 
     inlines = [SyncParametersInline]
-
-
-
-
 
     list_per_page = 500
     search_fields = ("id", "email")
