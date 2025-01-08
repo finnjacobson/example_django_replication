@@ -18,15 +18,10 @@ class SanitazerService:
         if property_type == "DATE":
             value = int(value)
             value = value/1000
-            # value = datetime.fromtimestamp(value).astimezone().strftime(output_format)
 
             utc_zone = pytz.utc
             datetime_in_utc = datetime.fromtimestamp(value, utc_zone)
             value = datetime_in_utc.strftime(output_format)
-
-
-            # value = datetime.utcfromtimestamp(value).strftime(output_format)
-            print(value)
             return value
 
         return value

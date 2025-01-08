@@ -10,17 +10,23 @@ from synchronization.services.SyncService import SyncService
 
 class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
     def get_queryset(self, request):
-        show_all = request.GET.get('show_all', 'false').lower()
+        all = request.GET.get('all', 'false').lower()
         queryset = super().get_queryset(request)
-        if show_all == 'true':
+        if all == 'true':
             return queryset
         return queryset.filter(removed=False)
 
     def get_formset(self, request, obj=None, **kwargs):
-        show_all = request.GET.get('show_all', 'false').lower()
-        if show_all == 'true':
+        all = request.GET.get('all', 'false').lower()
+        if all == 'true':
             self.fields = tuple(list(self.fields) + ['removed'])
             self.readonly_fields = tuple(list(self.readonly_fields) + ['removed'])
+
+            readonly_fields = list(self.readonly_fields)
+            readonly_fields.remove('exchange_value')
+            readonly_fields.remove('privser_value')
+            readonly_fields.remove('removed')
+            self.readonly_fields = tuple(readonly_fields)
         return super().get_formset(request, obj, **kwargs)
 
     class Media:

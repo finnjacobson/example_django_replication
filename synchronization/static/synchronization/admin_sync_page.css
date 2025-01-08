@@ -8,6 +8,14 @@ th.column-exchange_value{
     background-color: gainsboro;
 }
 
+td.field-privser_value textarea,
+td.field-exchange_value textarea{
+    width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    height: 1.5em;
+}
+
 td.delete input[type="checkbox"],
 td.field-privser_apply input[type="checkbox"],
 td.field-exchange_apply input[type="checkbox"]{
