@@ -13,12 +13,12 @@ class RequestFromPrivserAdmin(admin.ModelAdmin):
         "email",
         # "request",
         "errors",
-        "status_code",
+        # "status_code",
         "updated",
     )
     ordering = ("-updated",)
 
-    list_editable = ("status_code",)
+    # list_editable = ("status_code",)
 
     fields = [
         "id",
@@ -26,7 +26,7 @@ class RequestFromPrivserAdmin(admin.ModelAdmin):
         "request",
         "errors",
         "critical",
-        "status_code",
+        # "status_code",
         ("created", "updated")
     ]
     readonly_fields = (
@@ -38,7 +38,7 @@ class RequestFromPrivserAdmin(admin.ModelAdmin):
     )
 
     # list_filter = ("status_code", "email")
-    list_filter = ("status_code",)
+    # list_filter = ("status_code",)
 
     # def formatted_updated_at(self, obj):
     #     return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
