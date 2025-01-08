@@ -32,18 +32,20 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "privser_name",
         "exchange_property",
         "privser_dataType",
+        "no_sync",
         "main_field",
         # "date_time_format",
         "updated_at",
     )
     ordering = ("privser_name",)
 
-    list_editable = ("exchange_property",)
+    list_editable = ("exchange_property", "no_sync")
 
     fields = [
         "privser_id",
         "privser_name",
         "exchange_property",
+        "no_sync",
         "main_field",
         "privser_fieldKey",
         "privser_placeholder",

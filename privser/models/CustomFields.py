@@ -15,6 +15,7 @@ class Custom_Fields(models.Model):
     # date_time_format = models.CharField(max_length=50, blank=True, null=True) # вроде как тут это не нужно
     exchange_property_name = models.CharField(max_length=255, blank=True, null=True)
     exchange_property = models.OneToOneField(Contacts_Prop, on_delete=models.DO_NOTHING, blank=True, null=True)
+    no_sync = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
