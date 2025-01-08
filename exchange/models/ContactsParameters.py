@@ -5,8 +5,12 @@ from exchange.models import Contacts, Contacts_Prop
 
 class Contacts_Parameters(models.Model):
     contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="parameters")
-    contacts_parameters = models.OneToOneField(
-        Contacts_Prop, on_delete=models.SET_NULL, blank=True, null=True, related_name='contacts_exc_parameters'
+    contacts_parameters = models.ForeignKey(
+        Contacts_Prop,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='contacts_exc_parameters'
     )
     # name = models.CharField(max_length=255)
     value = models.TextField(blank=True, null=True)

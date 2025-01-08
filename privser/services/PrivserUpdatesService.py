@@ -21,8 +21,8 @@ class PrivserUpdatesService(PrivserService):
 
         # print(result)
 
-        # contact = result.get("contacts", [])[0]
-        # PrivserUpdatesService.update_all_fields_from_contact(contact=contact, ignore_diff_properties=ignore_diff_properties)
+        # contact_response = result.get("contacts", [])[0]
+        # PrivserUpdatesService.update_all_fields_from_contact(contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
 
         # group(
         #     update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
@@ -30,8 +30,8 @@ class PrivserUpdatesService(PrivserService):
         # )().get(timeout=43200)
 
         group_tasks = group(
-            update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
-            for contact in result.get("contacts", [])
+            update_from_privser_task.si(contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
+            for contact_response in result.get("contacts", [])
         )
         group_tasks.apply_async()
 
@@ -50,16 +50,16 @@ class PrivserUpdatesService(PrivserService):
             PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
-    def update_all_fields_from_contact(contact, ignore_diff_properties: bool = False):
-        fields_arr = PrivserService.get_all_fields_from_contact(contact)
+    def update_all_fields_from_contact(contact_response, ignore_diff_properties: bool = False):
+        fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
         PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     @staticmethod
     def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
         privser_api_service = PrivserAPIService()
-        contact = privser_api_service.get_contacts_by_query(contact_email)
-        contact = contact.get("contacts")[0]
-        fields_arr = PrivserService.get_all_fields_from_contact(contact)
+        contact_response = privser_api_service.get_contacts_by_query(contact_email)
+        contact_response = contact_response.get("contacts")[0]
+        fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
         PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
         return contact_email
 
