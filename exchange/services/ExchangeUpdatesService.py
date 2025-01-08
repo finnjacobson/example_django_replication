@@ -8,7 +8,6 @@ from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts, Contacts_Parameters, Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
-from synchronization.services.SyncService import SyncService
 
 privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
 privser_username = config("PRIVSER_USERNAME", default=None)
@@ -16,14 +15,15 @@ privser_password = config("PRIVSER_PASSWORD", default=None)
 property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
 folder_path = config("FOLDER_PATH", default=None)
 
+
 # python manage.py runUpdateFromExchangeCommand --refresh --from_date="2024-12-23 14:30:00"
 # python manage.py runUpdateFromExchangeCommand --refresh этого достаточно, чтобы обновить все контакты без изменённых параметров
 class ExchangeUpdatesService(ExchangeService):
     @staticmethod
-    def do_update_from_exchange(refresh = False, from_date: str = None) -> list[str]:
+    def do_update_from_exchange(refresh=False, from_date: str = None) -> list[str]:
         env = 'prod'
         if refresh or from_date:
-            monthly_datetime_ranges = ExchangeUpdatesService.generate_monthly_datetime_ranges(start_date_str = from_date)
+            monthly_datetime_ranges = ExchangeUpdatesService.generate_monthly_datetime_ranges(start_date_str=from_date)
 
             if env == 'dev':
                 list_of_changed_emails = []
@@ -79,10 +79,11 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def do_update_from_exchange_by_email(email_exc: str, ignore_diff_properties: bool = False):
-        ExchangeService.contact_register_and_get_all_properties()
+        contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
         contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
         ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
-
+        for contacts_prop in contacts_prop_list:
+            ExchangeService.contact_deregister_properties([contacts_prop.property_name])
 
     @staticmethod
     def do_update_from_exchange_sub(datetime_after_str, datetime_before_str=None, ignore_diff_properties: bool = False) -> list[str]:
@@ -103,14 +104,12 @@ class ExchangeUpdatesService(ExchangeService):
     def get_last_modified_time_from_db():
         return Contacts.objects.latest("last_modified_time").last_modified_time
 
-
     @staticmethod
-    def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str = None):
+    def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str=None):
         # TODO We do this because the Exchange gives us the object without microseconds. And when we ask him to give us everything that is older, he constantly gives us this object.
         datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
         datetime_after_plus_one = datetime_after + timedelta(seconds=1)
         datetime_after_plus_one = SanitazerService.datetime_to_ewsdatetime(datetime_after_plus_one)
-
 
         folder = ExchangeService.get_exchange_folder()
 
@@ -120,9 +119,9 @@ class ExchangeUpdatesService(ExchangeService):
         # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
 
         if datetime_before_str:
-            contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one, last_modified_time__lt=datetime_before).order_by("last_modified_time")
+            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one, last_modified_time__lt=datetime_before).order_by("last_modified_time")
         else:
-            contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time")
+            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one).order_by("last_modified_time")
 
         return contacts
 
@@ -145,9 +144,9 @@ class ExchangeUpdatesService(ExchangeService):
 
         # get_or_create Contacts object
         contacts_obj, created = Contacts.objects.get_or_create(
-            contact_id = contact.id,
-            email = contact_email,
-            defaults = {
+            contact_id=contact.id,
+            email=contact_email,
+            defaults={
                 "contact_id": contact.id,
                 "email": contact_email,
                 "last_modified_time": last_modified_time_datetime
@@ -182,20 +181,16 @@ class ExchangeUpdatesService(ExchangeService):
             else:
                 new_value = getattr(contact, property_name_str, None)
 
-
             output_format = c_prop_i.datetime_format or "%Y-%m-%d"
-            new_value = SanitazerService.normalize_to_str_by_property_type_for_exchange(value=new_value, property_type=c_prop_i.property_type, output_format=output_format)
+            new_value = SanitazerService.normalize_to_str_by_property_type_from_exchange(value=new_value, property_type=c_prop_i.property_type,
+                                                                                        output_format=output_format)
             del output_format
-
-            if new_value is not None:
-                new_value = str(new_value)
-
 
             contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
                 contacts_parameters=c_prop_i,
                 # name=property_name_str,
                 contacts=contacts_obj,
-                defaults = {
+                defaults={
                     "contacts_parameters": c_prop_i,
                     # "name": property_name_str,
                     "value": new_value,
@@ -212,6 +207,7 @@ class ExchangeUpdatesService(ExchangeService):
 
             new_properties_from_aws_arr[property_name_str] = new_value
 
+        from synchronization.services.SyncService import SyncService
         if not ignore_diff_properties:
             diff_properties = {}
             for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
@@ -219,7 +215,6 @@ class ExchangeUpdatesService(ExchangeService):
                     diff_properties[key] = new_properties_from_aws_arr[key]
             changed_properties_new = contacts_obj.changed_properties | diff_properties
             contacts_obj.changed_properties = changed_properties_new
-
 
             if changed_properties_new and len(changed_properties_new) > 0:
                 # попробую убрать таску и поставить в реал тайм ()
@@ -239,7 +234,7 @@ class ExchangeUpdatesService(ExchangeService):
         return contact_email
 
     @staticmethod
-    def generate_monthly_datetime_ranges(start_date_str = "2018-06-01 00:00:00"):
+    def generate_monthly_datetime_ranges(start_date_str="2018-06-01 00:00:00"):
         if start_date_str is None:
             start_date_str = "2018-06-01 00:00:00"
         start_date = datetime.strptime(start_date_str, "%Y-%m-%d %H:%M:%S")
@@ -270,4 +265,3 @@ class ExchangeUpdatesService(ExchangeService):
             start_date = to_date
 
         return date_arr
-

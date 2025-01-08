@@ -32,7 +32,7 @@ class SanitazerService:
         return value
 
     @staticmethod
-    def normalize_to_str_by_property_type_for_exchange(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+    def normalize_to_str_by_property_type_from_exchange(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
         if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
             return SanitazerService.format_ewsdatetime_to_str(value, output_format=output_format)
         elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
@@ -41,10 +41,22 @@ class SanitazerService:
             if isinstance(value, str):
                 return value.strip()
 
+        if value is not None:
+            return str(value)
+        else:
+            return None
+
+    @staticmethod
+    def normalize_to_str_by_property_type_for_exchange(value, property_type) -> str or None:
+        if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+            return SanitazerService.datetime_str_to_ewsdatetime(value)
+        elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
+            return Decimal(value)
+        elif property_type == Contacts_Prop.TypeChoices.STRING:
+            return str(value)
         return value
 
     @staticmethod
-
     def normalize_to_str_or_none(value, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
         if isinstance(value, str):
             return value.strip()

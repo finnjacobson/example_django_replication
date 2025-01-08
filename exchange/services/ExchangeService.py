@@ -8,6 +8,7 @@ privser_password = config("PRIVSER_PASSWORD", default=None)
 property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
 folder_path = config("FOLDER_PATH", default=None)
 
+
 class ExchangeService:
     ignore_register_property_list = [
         "job_title",
@@ -61,10 +62,13 @@ class ExchangeService:
 
         return property_name_arr, all_properties_arr
 
-
     @staticmethod
-    def contact_register_and_get_all_properties():
-        contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+    def contact_register_and_get_all_properties(**kwargs):
+        property_name_list = kwargs.get('property_name_list')
+        if property_name_list:
+            contacts_prop_db = Contacts_Prop.objects.filter(visibility=True, property_name__in=property_name_list)
+        else:
+            contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
 
         contacts_prop_arr = []
         for c_prop_i in contacts_prop_db:
@@ -116,7 +120,6 @@ class ExchangeService:
             folder = folder / i
         return folder
 
-
     @staticmethod
     def contact_deregister_properties(property_name_arr):
         for property_name in property_name_arr:
@@ -136,7 +139,6 @@ class ExchangeService:
         except Exception as e:
             status = False
         return contact_exc, status
-
 
     # @staticmethod
     # def get_all_properties_for_contact(contact, property_name_arr):

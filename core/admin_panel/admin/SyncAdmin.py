@@ -5,6 +5,7 @@ from django.utils import formats
 
 from synchronization.models.Sync import Sync
 from synchronization.models.SyncParameters import Sync_Parameters
+from synchronization.services.SyncService import SyncService
 
 
 class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
@@ -123,3 +124,15 @@ class SyncAdmin(admin.ModelAdmin):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
 
     formatted_updated_at.short_description = "Updated At"
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+
+        sync_obj = form.instance
+
+        SyncService.update_remote_contacts(sync_obj)
+
+        status_code = SyncService.get_correct_status(sync_obj)
+        if status_code == Sync.StatusCode.NO_CHANGES:
+            sync_obj.status_code = status_code
+            sync_obj.save()
