@@ -118,10 +118,17 @@ class PrivserUpdatesService(PrivserService):
         if not ignore_diff_properties:
             diff_properties = {}
             for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
-                if current_properties_in_db_arr[key] != new_properties_from_aws_arr[key]:
+                if str(current_properties_in_db_arr[key]) != str(new_properties_from_aws_arr[key]):
                     diff_properties[key] = new_properties_from_aws_arr[key]
-            changed_properties_new = contacts_obj.changed_properties | diff_properties
-            contacts_obj.changed_properties = changed_properties_new
+
+            # пробую удалить сохранение changed_properties и отдавать только в обработку Sync
+            # changed_properties_new = contacts_obj.changed_properties | diff_properties
+            # contacts_obj.changed_properties = changed_properties_new
+
+            changed_properties_new = diff_properties
+            # contacts_obj.changed_properties = changed_properties_new
+
+            print(changed_properties_new)
 
 
             if changed_properties_new and len(changed_properties_new) > 0:
