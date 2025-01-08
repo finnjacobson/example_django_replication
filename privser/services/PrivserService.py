@@ -1,7 +1,5 @@
 import traceback
 
-from datetime import datetime
-
 from core.services.SanitazerService import SanitazerService
 from privser.models import Custom_Fields, Request_To_Privser
 from exchange.models import Contacts
@@ -25,7 +23,7 @@ class PrivserService:
             "privser_name",
             "exchange_property__property_name",
             "main_field",
-            "date_time_format",
+            # "date_time_format",
             "exchange_property__visibility",
         )
 
@@ -160,9 +158,10 @@ class PrivserService:
             if match:
                 sanitized_value = PrivserService.sanitazer_service.normalize_to_str_or_none(property_value)
                 if sanitized_value is not None:
-                    if match.get("date_time_format") and sanitized_value:
-                        sanitized_value = datetime.strptime(sanitized_value, "%Y-%m-%d %H:%M:%S")
-                        sanitized_value = sanitized_value.strftime(match.get("date_time_format"))
+                    # date_time_format - удалил из таблицы Custom_Fields
+                    # if match.get("date_time_format") and sanitized_value:
+                    #     sanitized_value = datetime.strptime(sanitized_value, "%Y-%m-%d %H:%M:%S")
+                    #     sanitized_value = sanitized_value.strftime(match.get("date_time_format"))
 
                     if match.get("main_field") is True:
                         main_fields_privser[match.get("privser_name")] = sanitized_value

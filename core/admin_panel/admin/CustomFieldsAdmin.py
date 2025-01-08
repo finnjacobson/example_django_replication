@@ -33,7 +33,7 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "exchange_property",
         "privser_dataType",
         "main_field",
-        "date_time_format",
+        # "date_time_format",
         "updated_at",
     )
     ordering = ("privser_name",)
@@ -49,7 +49,7 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "privser_placeholder",
         "privser_dataType",
         "privser_position",
-        "date_time_format",
+        # "date_time_format",
         ("created_at", "updated_at")
     ]
     readonly_fields = (

@@ -36,12 +36,12 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    def execute_link(self, obj):
-        return format_html(
-            '<a class="button" style="background: var(--delete-button-bg);" href="/create/request/to/privser/{}">Create</a>',
-            obj.id
-        )
-    execute_link.short_description = "Create"
+    # def execute_link(self, obj):
+    #     return format_html(
+    #         '<a class="button" style="background: var(--delete-button-bg);" href="/create/request/to/privser/{}">Create</a>',
+    #         obj.id
+    #     )
+    # execute_link.short_description = "Create"
 
     inlines = [ContactsParametersInline]
 
@@ -58,27 +58,27 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
 
     list_display = (
         "email",
-        "changed_properties",
+        # "changed_properties",
         "last_activity",
         "date_updated",
-        "status_code",
+        # "status_code",
         "updated_at",
         "refresh_link_privser",
-        "execute_link"
+        # "execute_link"
     )
     ordering = ("-updated_at",)
 
-    list_editable = ("status_code",)
+    # list_editable = ("status_code",)
 
     fields = [
         # "email",
         "contact_id",
         "refresh_link_privser",
-        "changed_properties",
+        # "changed_properties",
         # "properties", -- удалить из системы
         "last_activity",
         "date_updated",
-        "status_code",
+        # "status_code",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
@@ -92,7 +92,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     )
 
     # list_filter = ("status_code", "email")
-    list_filter = ("status_code",)
+    # list_filter = ("status_code",)
 
     def formatted_updated_at(self, obj):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
