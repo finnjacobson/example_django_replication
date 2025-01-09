@@ -1,6 +1,12 @@
+td.field-privser_value{
+    padding-left: 30px;
+}
+td.field-exchange_value{
+    padding-right: 30px;
+}
 td.field-privser_value,
 td.field-exchange_value{
-    background-color: #e8e8e838;
+    background-color: #dae3e754;
 }
 
 th.column-privser_value,

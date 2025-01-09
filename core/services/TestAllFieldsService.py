@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Request_To_Exchange, Contacts_Prop
+from exchange.services.ExchangeApiService import ExchangeApiService
 from exchange.services.ExchangeRequestService import ExchangeRequestService
 from exchange.services.ExchangeService import ExchangeService
 from privser.models import Custom_Fields, Request_To_Privser
@@ -98,6 +99,53 @@ class TestAllFieldsService:
         print(formatted_errors)
 
         return {"result": result, "errors": errors}
+
+    @staticmethod
+    def set_all_identified_fields_to_exchange_new():
+        contact_email_for_test = "test10@automation.com"
+
+        mobilephone_str = "+18888883333"
+        email_str = "test10@automation.com"
+
+        datetime_str = "2013-03-13 13:00:00"
+        double_str = "13"
+        string_str = "Test-13"
+        others_str = "Test-13"
+
+        # datetime_str = "2012-01-11 12:00:00"
+        # double_str = "12"
+        # string_str = "Test-12"
+        # others_str = "Test-12"
+
+        contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
+
+        sync_parameters_exchange_dict = {}
+        for property_i in contacts_prop_list:
+            property_type = property_i.property_type
+            property_name = property_i.property_name
+
+            if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+                value = SanitazerService.datetime_str_to_ewsdatetime(datetime_str)
+            elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
+                value = Decimal(double_str)
+            elif property_type == Contacts_Prop.TypeChoices.STRING:
+                value = str(string_str)
+            else:
+                value = others_str
+
+
+            value = SanitazerService.normalize_to_str_by_property_type_from_exchange(value, property_type, output_format="%Y-%m-%d %H:%M:%S")
+            if property_name == "MobilePhone":
+                value = mobilephone_str
+            if property_name == "Email":
+                value = email_str
+
+            sync_parameters_exchange_dict[property_name] = value
+            sync_parameters_exchange_dict.pop("Email", None)
+
+        print(sync_parameters_exchange_dict)
+        # exit()
+        ExchangeApiService.update_exc_contact_by_email_with_data(email_exc=contact_email_for_test, data=sync_parameters_exchange_dict)
 
     def test_exchange(self, get_changes_without_saving: bool = True):
 

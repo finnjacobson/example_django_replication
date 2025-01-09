@@ -70,7 +70,7 @@ class ExchangeService:
         else:
             contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
 
-        contacts_prop_arr = []
+        contacts_prop_list = []
         for c_prop_i in contacts_prop_db:
             property_name_str = c_prop_i.property_name
             property_type_str = c_prop_i.property_type
@@ -78,7 +78,7 @@ class ExchangeService:
             # property_set_id_str = c_prop_i.property_set_id #from DB
 
             if property_name_str not in ExchangeService.ignore_register_property_list:
-                contacts_prop_arr.append(c_prop_i)
+                contacts_prop_list.append(c_prop_i)
 
                 if not hasattr(Contact, property_name_str):
                     class CustomExtendedProperty(ExtendedProperty):
@@ -89,7 +89,7 @@ class ExchangeService:
 
                     Contact.register(property_name_str, CustomExtendedProperty)
 
-        return contacts_prop_arr
+        return contacts_prop_list
 
     @staticmethod
     def contact_deregister_all_properties():
