@@ -134,10 +134,20 @@ class SanitazerService:
 
     @staticmethod
     def datetime_str_to_datetime(input_string):
-        if input_string is None or input_string == "":
+        if not input_string:  # Check for empty or None input
             return None
-        input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
-        return make_aware(input_string)
+
+        # Define supported formats
+        formats = ["%Y-%m-%d %H:%M:%S", "%Y-%m-%d"]
+
+        for fmt in formats:
+            try:
+                parsed_datetime = datetime.strptime(input_string, fmt)
+                return make_aware(parsed_datetime)
+            except ValueError:
+                continue  # Try the next format
+
+        return None
 
     # @staticmethod
     # def datetime_to_datetime_str(input_string):
