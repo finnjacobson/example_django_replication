@@ -118,9 +118,9 @@ class TestAllFieldsService:
         # others_str = "Test-12"
 
         contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
-
+        contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
         sync_parameters_exchange_dict = {}
-        for property_i in contacts_prop_list:
+        for property_i in contacts_prop_db:
             property_type = property_i.property_type
             property_name = property_i.property_name
 
@@ -141,7 +141,15 @@ class TestAllFieldsService:
                 value = email_str
 
             sync_parameters_exchange_dict[property_name] = value
-            sync_parameters_exchange_dict.pop("Email", None)
+
+        sync_parameters_exchange_dict["job_title"] = string_str
+        sync_parameters_exchange_dict["given_name"] = string_str
+        sync_parameters_exchange_dict["middle_name"] = string_str
+        sync_parameters_exchange_dict["surname"] = string_str
+        sync_parameters_exchange_dict["MobilePhone"] = mobilephone_str
+        sync_parameters_exchange_dict["Email"] = email_str
+
+        sync_parameters_exchange_dict.pop("Email", None)
 
         print(sync_parameters_exchange_dict)
         # exit()

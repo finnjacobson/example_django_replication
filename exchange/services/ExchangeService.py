@@ -123,8 +123,9 @@ class ExchangeService:
     @staticmethod
     def contact_deregister_properties(property_name_arr):
         for property_name in property_name_arr:
-            if hasattr(Contact, property_name):
-                Contact.deregister(property_name)
+            if property_name not in ExchangeService.ignore_register_property_list:
+                if hasattr(Contact, property_name):
+                    Contact.deregister(property_name)
 
     @staticmethod
     def find_user_by_email_or_id(contact_exc_email=None, contact_exc_id=None):
