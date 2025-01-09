@@ -139,6 +139,5 @@ class SyncAdmin(admin.ModelAdmin):
         SyncService.update_remote_contacts(sync_obj)
 
         status_code = SyncService.get_correct_status(sync_obj)
-        if status_code == Sync.StatusCode.NO_CHANGES:
-            sync_obj.status_code = status_code
-            sync_obj.save()
+        sync_obj.status_code = status_code
+        sync_obj.save()

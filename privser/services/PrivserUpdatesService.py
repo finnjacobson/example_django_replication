@@ -128,9 +128,6 @@ class PrivserUpdatesService(PrivserService):
             changed_properties_new = diff_properties
             # contacts_obj.changed_properties = changed_properties_new
 
-            print(changed_properties_new)
-
-
             if changed_properties_new and len(changed_properties_new) > 0:
                 # попробую убрать таску и поставить в реал тайм (вроде сработало)
                 # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
