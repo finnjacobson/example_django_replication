@@ -1,4 +1,4 @@
-import requests, json
+import requests
 from decouple import config
 
 from core.services.SanitazerService import SanitazerService

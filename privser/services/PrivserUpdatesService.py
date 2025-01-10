@@ -56,6 +56,9 @@ class PrivserUpdatesService(PrivserService):
 
     @staticmethod
     def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
+        if contact_email is None:
+            return contact_email
+
         privser_api_service = PrivserAPIService()
         contact_response = privser_api_service.get_contacts_by_query(contact_email)
         contact_response = contact_response.get("contacts")[0]

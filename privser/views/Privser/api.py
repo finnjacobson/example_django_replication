@@ -9,7 +9,7 @@ from privser.models import Request_From_Privser
 def handle_requested_data(request):
     if request.method == 'POST':
         data = json.loads(request.body)
-        contact_email = data.get("email", "ERROR.NOT.FOUND")
+        contact_email = data.get("email", None)
         request_from_privser = Request_From_Privser.objects.create(
             request=data,
             email=contact_email,
