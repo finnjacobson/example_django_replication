@@ -107,10 +107,10 @@ class TestAllFieldsService:
         mobilephone_str = "+18888883333"
         email_str = "test10@automation.com"
 
-        datetime_str = "2013-03-13 13:00:00"
-        double_str = "13"
-        string_str = "Test-13"
-        others_str = "Test-13"
+        datetime_str = "2014-04-14 14:00:00"
+        double_str = "14"
+        string_str = "Test-14"
+        others_str = "Test-14"
 
         # datetime_str = "2012-01-11 12:00:00"
         # double_str = "12"
@@ -151,7 +151,7 @@ class TestAllFieldsService:
 
         sync_parameters_exchange_dict.pop("Email", None)
 
-        print(sync_parameters_exchange_dict)
+        # print(sync_parameters_exchange_dict)
         # exit()
         ExchangeApiService.update_exc_contact_by_email_with_data(email_exc=contact_email_for_test, data=sync_parameters_exchange_dict)
 

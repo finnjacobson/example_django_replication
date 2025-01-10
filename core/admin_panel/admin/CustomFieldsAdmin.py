@@ -50,8 +50,6 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "privser_fieldKey",
         "privser_placeholder",
         "privser_dataType",
-        "privser_position",
-        # "date_time_format",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
@@ -61,7 +59,6 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "privser_fieldKey",
         "privser_placeholder",
         "privser_dataType",
-        "privser_position",
         "created_at",
         "updated_at",
     )

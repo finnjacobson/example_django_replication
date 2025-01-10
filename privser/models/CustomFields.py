@@ -11,8 +11,6 @@ class Custom_Fields(models.Model):
     privser_fieldKey = models.CharField(max_length=255, blank=True, null=True)
     privser_placeholder = models.CharField(max_length=255, blank=True, null=True)
     privser_dataType = models.CharField(max_length=255, blank=True, null=True)
-    privser_position = models.CharField(max_length=50, blank=True, null=True)
-    # date_time_format = models.CharField(max_length=50, blank=True, null=True) # вроде как тут это не нужно
     exchange_property_name = models.CharField(max_length=255, blank=True, null=True)
     exchange_property = models.OneToOneField(Contacts_Prop, on_delete=models.DO_NOTHING, blank=True, null=True)
     no_sync = models.BooleanField(default=False)

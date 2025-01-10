@@ -1,14 +1,11 @@
 import requests
 from decouple import config
 
-from core.services.SanitazerService import SanitazerService
-
 privser_url = config("PRIVSER_URL", default=None)
 api_key = config("PRIVSER_API_KEY", default=None)
 
 # https://help.gohighlevel.com/support/solutions/articles/48001060529-highlevel-api
 class PrivserAPIService:
-    sanitazer_service = SanitazerService()
 
     def get_headers(self):
         headers = {
@@ -28,6 +25,7 @@ class PrivserAPIService:
         else:
             print("Error:", response.status_code, response.text)
 
+    "Not used anywhere yet"
     def get_contacts_by_query(self, query):
         if not query:
             raise ValueError("The requested search string is empty.")
@@ -44,15 +42,18 @@ class PrivserAPIService:
         #     print("Ошибка:", response.status_code, response.text)
         return response.json()
 
+    "Not used anywhere yet"
     def get_custom_fields(self):
         response = requests.get(f"{privser_url}custom-fields/", headers=self.get_headers())
         return response.json()
 
+    "Not used anywhere yet"
     def get_custom_fields_by_user(self, user_id):
         response = requests.get(f"{privser_url}contacts/{user_id}/customFields", headers=self.get_headers())
 
         return response.json()
 
+    "Not used anywhere yet"
     def update_contacts_fields(self, user_id, main_fields = None, custom_fields = None):
         data = {
             "customField": custom_fields
@@ -61,7 +62,7 @@ class PrivserAPIService:
         response = requests.put(f"{privser_url}contacts/{user_id}", json=data, headers=self.get_headers())
         return response.json()
 
-
+    "Not used anywhere yet"
     def get_contact_id_from_email(self, email):
         data = self.get_contacts_by_query(email)
 
