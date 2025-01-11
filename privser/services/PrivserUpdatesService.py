@@ -156,15 +156,27 @@ class PrivserUpdatesService(PrivserService):
         new_properties_from_aws_arr = {}
         from privser.models import Contacts_Parameters
         for key, value in fields_arr.items():
-            contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
-                name=key,
-                contacts=contacts_obj,
-                defaults={
-                    "name": key,
-                    "value": value,
-                    "contacts": contacts_obj
-                }
-            )
+            try:
+                contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
+                    name=key,
+                    contacts=contacts_obj,
+                    defaults={
+                        "name": key,
+                        "value": value,
+                        "contacts": contacts_obj
+                    }
+                )
+            except Exception as e:
+                contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
+                    name=key,
+                    contacts=contacts_obj,
+                    defaults={
+                        "name": key,
+                        "value": "ERROR_TEXT",
+                        "contacts": contacts_obj
+                    }
+                )
+
             if created:
                 current_properties_in_db_arr[key] = None
             else:
