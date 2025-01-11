@@ -106,7 +106,7 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str=None):
-        # TODO We do this because the Exchange gives us the object without microseconds. And when we ask him to give us everything that is older, he constantly gives us this object.
+        # WARNING We do this because the Exchange gives us the object without microseconds. And when we ask him to give us everything that is older, he constantly gives us this object.
         datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
         datetime_after_plus_one = datetime_after + timedelta(seconds=1)
         datetime_after_plus_one = SanitazerService.datetime_to_ewsdatetime(datetime_after_plus_one)

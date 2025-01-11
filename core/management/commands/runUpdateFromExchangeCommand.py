@@ -77,7 +77,6 @@ class Command(BaseCommand):
             Cron_Logs.objects.create(body={str(e)})
             # return {"status": Contacts_Prop_Logs.StatusCode.CRITICAL, "error": f"{e} + {traceback.format_exc()}"}
 
-        # TODO
         # RUN: Get in_progress fields from contact Exchange and update Privser
         # privser_service = PrivserService()
         # try:
