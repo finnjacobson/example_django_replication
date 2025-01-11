@@ -7,7 +7,7 @@ class Custom_Fields(models.Model):
 
     privser_id = models.CharField(max_length=255, blank=True, null=True, unique=False)
     main_field = models.BooleanField(default=False)
-    privser_name = models.CharField(max_length=255, unique=False)
+    privser_name = models.CharField(max_length=255, unique=True)
     privser_fieldKey = models.CharField(max_length=255, blank=True, null=True)
     privser_placeholder = models.CharField(max_length=255, blank=True, null=True)
     privser_dataType = models.CharField(max_length=255, blank=True, null=True)

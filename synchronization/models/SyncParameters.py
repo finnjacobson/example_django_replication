@@ -36,5 +36,11 @@ class Sync_Parameters(models.Model):
         return ""
 
     class Meta:
-        verbose_name = "Sync Parameter"
-        verbose_name_plural = "Sync Parameters"
+        verbose_name = "Awaiting Review"
+        verbose_name_plural = "Awaiting Review"
+
+class ChangesInParameter(Sync_Parameters):
+    class Meta:
+        proxy = True
+        verbose_name = "Approved Parameters"
+        verbose_name_plural = "Approved Parameters"

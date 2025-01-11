@@ -1,10 +1,11 @@
 import json
 
 from django.contrib import admin
+from django.db.models import Q
 from django.utils import formats
 
 from synchronization.models.Sync import Sync
-from synchronization.models.SyncParameters import Sync_Parameters
+from synchronization.models.SyncParameters import Sync_Parameters, ChangesInParameter
 from synchronization.services.SyncService import SyncService
 
 
@@ -95,13 +96,81 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
     # can_delete = True
     ordering = ["id"]
 
+class SyncParametersChangesInline(admin.TabularInline):
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.filter(removed=True).filter(
+            Q(exchange_apply=True) | Q(privser_apply=True)
+        )
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def related_exchange_property(self, obj):
+        if obj.privser_custom_fields and hasattr(obj.privser_custom_fields, 'exchange_property'):
+            if obj.privser_custom_fields.exchange_property:
+                return obj.privser_custom_fields.exchange_property
+            else:
+                return "-"
+
+        return "-"
+
+    related_exchange_property.short_description = "Exchange Property"
+
+    def custom_column(self, obj):
+        values = []
+        if obj.exchange_property_not_found:
+            values.append(f"exchange: {obj.exchange_property_not_found}")
+        if obj.privser_property_not_found:
+            values.append(f"privser: {obj.privser_property_not_found}")
+        if obj.body:
+            values.append(json.dumps(obj.body, ensure_ascii=False))
+        return ", ".join(values)
+
+    custom_column.short_description = "Errors"
+
+    model = ChangesInParameter
+    fields = (
+        "id",
+        "privser_custom_fields",
+        "privser_apply",
+        "privser_datetime",
+        "privser_value",
+        "exchange_value",
+        "exchange_datetime",
+        "exchange_apply",
+        "related_exchange_property",
+        # "exchange_property_not_found",
+        # "privser_property_not_found",
+        # "body",
+        "custom_column",
+    )
+    readonly_fields = (
+        "id",
+        "privser_custom_fields",
+        "privser_apply",
+        "privser_value",
+        "exchange_apply",
+        "exchange_value",
+        "privser_datetime",
+        "exchange_datetime",
+        "related_exchange_property",
+        # "exchange_property_not_found",
+        # "privser_property_not_found",
+        # "body",
+        "custom_column",
+    )
+
+    # extra = 0
+    can_delete = False
+    ordering = ["id"]
 
 @admin.register(Sync)
 class SyncAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    inlines = [SyncParametersInline]
+    inlines = [SyncParametersInline, SyncParametersChangesInline]
 
     list_per_page = 500
     search_fields = ("id", "email")

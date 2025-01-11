@@ -1,5 +1,4 @@
 import traceback
-from core.tasks.privser_tasks import update_from_privser_by_email_task
 from django.http import JsonResponse
 import json
 
@@ -17,14 +16,14 @@ def handle_requested_data(request):
         )
 
         try:
-
-            update_from_privser_by_email_task.apply_async(
-                kwargs={
-                    'contact_email': contact_email,
-                    'ignore_diff_properties': False
-                },
-                countdown=30
-            )
+            return
+            # update_from_privser_by_email_task.apply_async(
+            #     kwargs={
+            #         'contact_email': contact_email,
+            #         'ignore_diff_properties': False
+            #     },
+            #     countdown=30
+            # )
             # PrivserUpdatesService.update_all_fields_from_contact(contact_response=contact)
         except Exception as e:
             request_from_privser.status = Request_From_Privser.StatusCode.ERROR
