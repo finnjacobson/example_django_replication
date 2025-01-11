@@ -1,25 +1,52 @@
+import time
 from datetime import datetime
-from urllib.parse import urlparse
-
-from celery import group
-
-from privser.services.PrivserAPIService import PrivserAPIService
+from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from privser.services.PrivserService import PrivserService
-from privser.models import Contacts as PrivserContacts
-from privser.models import Contacts_Parameters
-from core.tasks.privser_tasks import update_from_privser_task
-from synchronization.services.SyncService import SyncService
 
 
 class PrivserUpdatesService(PrivserService):
 
+    # python manage.py runUpdateFromPrivserCommand --refresh --param1=1736483338535 --param2=OtWswXHyrpyYuwpe3mzt
     @staticmethod
-    def get_and_update_all_fields_for_all_contacts(query: str = None, ignore_diff_properties: bool = False):
-        privser_api_service = PrivserAPIService()
+    def get_and_update_all_fields_for_all_contacts(param1: str = None, param2: str = None, ignore_diff_properties: bool = False):
+        from core.tasks.privser_tasks import update_from_privser_task
+        privser_api2_service = PrivserAPI2Service()
 
-        result = privser_api_service.get_all_contacts(query)
+        query = None
+        if param1 is not None and param2 is not None:
+            query = {"searchAfter": [param1, param2]}
 
-        # print(result)
+        result = privser_api2_service.search_contacts(query, page_limit=100)
+
+        try:
+            len(result.get("contacts"))
+        except Exception as e:
+            print("except len(contacts), REPEAT")
+            PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
+
+        if len(result.get("contacts")) == 0:
+            print("len(contacts)=0")
+            return
+
+        n=0
+        for i in result.get("contacts"):
+            update_from_privser_task.apply_async(
+                kwargs={
+                    "contact_id": i.get("id"),
+                    "ignore_diff_properties": ignore_diff_properties,
+                },
+                countdown=300 # timeout 5 min
+            )
+
+            # PrivserUpdatesService.update_all_fields_from_contact_id(i.get('id'), ignore_diff_properties)
+            query = i.get("searchAfter")
+            param1 = i.get("searchAfter")[0]
+            param2 = i.get("searchAfter")[1]
+
+        print(n+1, query)
+
+        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
+        return
 
         # contact_response = result.get("contacts", [])[0]
         # PrivserUpdatesService.update_all_fields_from_contact(contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
@@ -29,25 +56,25 @@ class PrivserUpdatesService(PrivserService):
         #     for contact in result.get("contacts", [])
         # )().get(timeout=43200)
 
-        group_tasks = group(
-            update_from_privser_task.si(contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
-            for contact_response in result.get("contacts", [])
-        )
-        group_tasks.apply_async()
-
-        # for contact in result.get("contacts", []):
-        #     update_from_privser_task.delay(contact=contact, ignore_diff_properties=ignore_diff_properties)
-
-        next_page_url = result.get("meta", {}).get("nextPageUrl")
-        if next_page_url:
-            print("total: ", result.get("meta", {}).get("total"))
-            print("nextPageUrl: ", result.get("meta", {}).get("nextPageUrl"))
-            print("currentPage: ", result.get("meta", {}).get("currentPage"))
-            print("prevPage: ", result.get("meta", {}).get("prevPage"))
-            parsed_url = urlparse(next_page_url)
-            query = parsed_url.query
-            print("query: ", query)
-            PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=ignore_diff_properties)
+        # group_tasks = group(
+        #     update_from_privser_task.si(contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
+        #     for contact_response in result.get("contacts", [])
+        # )
+        # group_tasks.apply_async()
+        #
+        # # for contact in result.get("contacts", []):
+        # #     update_from_privser_task.delay(contact=contact, ignore_diff_properties=ignore_diff_properties)
+        #
+        # next_page_url = result.get("meta", {}).get("nextPageUrl")
+        # if next_page_url:
+        #     print("total: ", result.get("meta", {}).get("total"))
+        #     print("nextPageUrl: ", result.get("meta", {}).get("nextPageUrl"))
+        #     print("currentPage: ", result.get("meta", {}).get("currentPage"))
+        #     print("prevPage: ", result.get("meta", {}).get("prevPage"))
+        #     parsed_url = urlparse(next_page_url)
+        #     query = parsed_url.query
+        #     print("query: ", query)
+        #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
     def update_all_fields_from_contact(contact_response, ignore_diff_properties: bool = False):
@@ -55,25 +82,54 @@ class PrivserUpdatesService(PrivserService):
         PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     @staticmethod
+    def update_all_fields_from_contact_id(contact_id, ignore_diff_properties: bool = False, iteration = 0):
+        if contact_id is None:
+            raise ValueError("Contact_ID cannot be None")
+        from privser.services.PrivserAPI2Service import PrivserAPI2Service
+        privser_api2_service = PrivserAPI2Service()
+
+        try:
+            contact_response = privser_api2_service.get_contacts_by_id(contact_id)
+            fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
+            res = PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+        except Exception as e:
+            if iteration < 15:
+                time.sleep(2)
+                res = PrivserUpdatesService.update_all_fields_from_contact_id(
+                    contact_id,
+                    ignore_diff_properties=ignore_diff_properties,
+                    iteration=iteration + 1
+                )
+            else:
+                raise RuntimeError(f"Сan't get ID from Privser: '{contact_id}'") from e
+        return res
+
+    @staticmethod
     def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
         if contact_email is None:
             return contact_email
-
-        privser_api_service = PrivserAPIService()
-        contact_response = privser_api_service.get_contacts_by_query(contact_email)
-        contact_response = contact_response.get("contacts")[0]
+        from privser.services.PrivserAPI2Service import PrivserAPI2Service
+        privser_api2_service = PrivserAPI2Service()
+        contact_response = privser_api2_service.get_contacts_by_email(contact_email)
+        contact_response = privser_api2_service.get_contacts_by_id(contact_response.get("id"))
         fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
-        PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
-        return contact_email
+        return PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     @staticmethod
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
-        contact_id = fields_arr.pop("id")
-        email = fields_arr.pop("email")
+        contact_id = fields_arr.pop("id", None)
+        email = fields_arr.pop("email", None)
+
+        if contact_id is None or email is None:
+            return ""
+
+        fields_arr.pop("searchAfter", None) # just delete as unnecessary
 
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
         last_activity = datetime.fromtimestamp(last_activity_seconds).astimezone()
         date_updated = fields_arr.pop("dateUpdated")
+
+        from privser.models import Contacts as PrivserContacts
 
         contacts_obj, created = PrivserContacts.objects.get_or_create(
             contact_id=contact_id,
@@ -98,6 +154,7 @@ class PrivserUpdatesService(PrivserService):
 
         current_properties_in_db_arr = {}
         new_properties_from_aws_arr = {}
+        from privser.models import Contacts_Parameters
         for key, value in fields_arr.items():
             contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
                 name=key,
@@ -132,6 +189,7 @@ class PrivserUpdatesService(PrivserService):
             # contacts_obj.changed_properties = changed_properties_new
 
             if changed_properties_new and len(changed_properties_new) > 0:
+                from synchronization.services.SyncService import SyncService
                 # попробую убрать таску и поставить в реал тайм (вроде сработало)
                 # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
                 SyncService.handle_changed_properties(email=email, changed_properties_privser=changed_properties_new)

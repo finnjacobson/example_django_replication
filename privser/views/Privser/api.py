@@ -16,15 +16,14 @@ def handle_requested_data(request):
         )
 
         try:
-            return
-            # update_from_privser_by_email_task.apply_async(
-            #     kwargs={
-            #         'contact_email': contact_email,
-            #         'ignore_diff_properties': False
-            #     },
-            #     countdown=30
-            # )
-            # PrivserUpdatesService.update_all_fields_from_contact(contact_response=contact)
+            from core.tasks.privser_tasks import update_from_privser_task
+            update_from_privser_task.apply_async(
+                kwargs={
+                    "contact_id": data.get("contact_id", None),
+                    "ignore_diff_properties": False,
+                },
+                countdown=5 # timeout 5 sec
+            )
         except Exception as e:
             request_from_privser.status = Request_From_Privser.StatusCode.ERROR
             request_from_privser.errors = str(e)

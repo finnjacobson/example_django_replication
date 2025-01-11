@@ -26,6 +26,7 @@ from core.views.Test.test_py import TestView
 from exchange.views.Exchange.create_test_request import create_test_request_to_exchange, create_test_request_to_privser, update_fields_from_privser, \
     set_all_identified_fields_to_exchange
 from exchange.views.Exchange.request_to_exchange import request_to_exchange, request_to_exchange_update_statuses_user_not_found, update_contact_from_exchange_by_email
+from privser.views.Privser.api import handle_requested_data
 from privser.views.Privser.request_to_privser import request_to_privser, update_contact_from_privser_by_email
 from privser.views.Privser.create_request_to_privser_from_contact import create_request_to_privser_from_contact
 
@@ -51,7 +52,7 @@ urlpatterns = [
     # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
-    # path("api/privser/", handle_requested_data, name="api_privser"),
+    path("api/privser/", handle_requested_data, name="api_privser"),
     path("request/to/exchange/<int:request_to_exchange_id>/<str:operation>", request_to_exchange, name="request_to_exchange"),
     path("request/to/privser/<int:request_to_privser_id>", request_to_privser, name="request_to_privser"),
     path("update/statuses/contacts/", request_to_exchange_update_statuses_user_not_found, name="request_to_exchange_update_statuses_user_not_found"),
