@@ -37,7 +37,7 @@ class ContactsAdmin(admin.ModelAdmin):
     def refresh_link_exc(self, obj):
         return format_html(
             '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/exchange/{}">Refresh</a>',
-            obj.email
+            obj.contact_id
         )
     refresh_link_exc.short_description = "Refresh from Exchange"
 
