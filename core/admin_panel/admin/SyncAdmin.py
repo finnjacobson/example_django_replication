@@ -172,7 +172,7 @@ class SyncAdmin(admin.ModelAdmin):
 
     inlines = [SyncParametersInline, SyncParametersChangesInline]
 
-    list_per_page = 500
+    list_per_page = 100
     search_fields = ("id", "email")
     list_display = (
         "email",
@@ -182,12 +182,14 @@ class SyncAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
     fields = [
-        "email",
+        "contact_exchange",
+        "contact_privser",
         "status_code",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
-        "email",
+        "contact_exchange",
+        "contact_privser",
         "created_at",
         "updated_at"
     )
