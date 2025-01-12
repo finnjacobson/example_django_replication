@@ -10,7 +10,7 @@ class Contacts(models.Model):
 
     id = models.AutoField(primary_key=True)
     email = models.EmailField(max_length=100, blank=True, null=True)
-    contact_id = models.CharField(max_length=255, unique=False) #должно было быть unique=True, но в Exchange есть контакты с одинаковыми ID ;(
+    contact_id = models.CharField(max_length=255, unique=True)
     changed_properties = models.JSONField(default=dict, blank=True, null=True)
     properties = models.JSONField(default=dict, blank=True, null=True)
     last_activity = models.DateTimeField(blank=True, null=True)

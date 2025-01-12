@@ -119,10 +119,6 @@ class PrivserUpdatesService(PrivserService):
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         contact_id = fields_arr.pop("id", None)
         email = fields_arr.pop("email", None)
-
-        if contact_id is None or email is None:
-            return ""
-
         fields_arr.pop("searchAfter", None) # just delete as unnecessary
 
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
@@ -139,13 +135,10 @@ class PrivserUpdatesService(PrivserService):
             }
         )
 
-        if created:
+        if created or ignore_diff_properties:
             contacts_obj.status_code = PrivserContacts.StatusCode.NEW
         else:
-            if not ignore_diff_properties:
-                contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
-            else:
-                contacts_obj.status_code = PrivserContacts.StatusCode.NEW
+            contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
 
         contacts_obj.date_updated = date_updated
         contacts_obj.last_activity = last_activity

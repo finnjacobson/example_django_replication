@@ -26,11 +26,11 @@ def request_to_privser(request, request_to_privser_id):
 
 
 @staff_member_required
-def update_contact_from_privser_by_email(request, email):
+def update_contact_from_privser_by_id(request, contact_id):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
-    PrivserUpdatesService.update_all_fields_from_contact_email(email, ignore_diff_properties=False)
+    PrivserUpdatesService.update_all_fields_from_contact_id(contact_id=contact_id, ignore_diff_properties=False)
 
 
     referer = request.META.get('HTTP_REFERER')
