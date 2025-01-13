@@ -1,5 +1,4 @@
 from celery import group
-from decouple import config
 from datetime import datetime, timedelta
 
 from django.utils.timezone import localtime
@@ -8,12 +7,6 @@ from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts, Contacts_Parameters, Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
-
-privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
-privser_username = config("PRIVSER_USERNAME", default=None)
-privser_password = config("PRIVSER_PASSWORD", default=None)
-property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
-folder_path = config("FOLDER_PATH", default=None)
 
 
 # python manage.py runUpdateFromExchangeCommand --refresh --from_date="2024-12-23 14:30:00"
@@ -78,12 +71,20 @@ class ExchangeUpdatesService(ExchangeService):
                 )
 
     @staticmethod
-    def do_update_from_exchange_by_email(email_exc: str, ignore_diff_properties: bool = False):
+    def do_update_from_exchange_by_id(contact_exc_id: str, ignore_diff_properties: bool = False):
         contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
-        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_id=contact_exc_id)
         ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
         for contacts_prop in contacts_prop_list:
             ExchangeService.contact_deregister_properties([contacts_prop.property_name])
+    #
+    # @staticmethod
+    # def do_update_from_exchange_by_email(email_exc: str, ignore_diff_properties: bool = False):
+    #     contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
+    #     contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+    #     ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
+    #     for contacts_prop in contacts_prop_list:
+    #         ExchangeService.contact_deregister_properties([contacts_prop.property_name])
 
     @staticmethod
     def do_update_from_exchange_sub(datetime_after_str, datetime_before_str=None, ignore_diff_properties: bool = False) -> list[str]:
@@ -133,12 +134,13 @@ class ExchangeUpdatesService(ExchangeService):
         try:
             contact_email = contact.email_addresses[0].email
         except Exception as e:
+            contact_email = None
             # str(contact.email_addresses)
             # print("Cant get Email[0].email")
             # print(contact.email_addresses)
             # return f"ERROR: Exchange c.id - {contact.id}, display_name = {contact.display_name}"
             # display_name иногда с ошибкой: AttributeError: 'PostItem' object has no attribute 'display_name'. Did you mean: 'display_cc'?
-            return f"ERROR: Exchange c.id - {contact.id}"
+            # return f"ERROR: Exchange c.id - {contact.id}"
 
         print(contact_email)
 
@@ -224,7 +226,7 @@ class ExchangeUpdatesService(ExchangeService):
             if changed_properties_new and len(changed_properties_new) > 0:
                 # попробую убрать таску и поставить в реал тайм ()
                 # SyncService.handle_changed_properties_task(contact_email, changed_properties_exchange=changed_properties_new)
-                SyncService.handle_changed_properties(email=contact_email, changed_properties_exchange=changed_properties_new)
+                SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=changed_properties_new)
                 contacts_obj.status_code = Contacts.StatusCode.IN_PROGRESS
             contacts_obj.test = 3
         else:

@@ -6,41 +6,63 @@ from privser.models.CustomFields import Custom_Fields
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from synchronization.models.Sync import Sync
 from synchronization.models.SyncParameters import Sync_Parameters
+from privser.models import Contacts as ContactsPrivser
+from exchange.models import Contacts as ContactsExchange
 
 
 class SyncService:
-    @staticmethod
-    def handle_changed_properties_task(
-            email: str,
-            changed_properties_privser: dict = None,
-            changed_properties_exchange: dict = None
-    ):
-        from core.tasks.sync_tasks import add_sync_to_db_task
-        add_sync_to_db_task.apply_async(
-            kwargs={
-                "email": email,
-                "changed_properties_privser": changed_properties_privser,
-                "changed_properties_exchange": changed_properties_exchange
-            }
-        )
+    # @staticmethod
+    # def handle_changed_properties_task(
+    #         contact_exchange_id: str = None,
+    #         contact_privser_id: str = None,
+    #         changed_properties_privser: dict = None,
+    #         changed_properties_exchange: dict = None
+    # ):
+    #     from core.tasks.sync_tasks import add_sync_to_db_task
+    #     add_sync_to_db_task.apply_async(
+    #         kwargs={
+    #             "contact_exchange_id": contact_exchange_id,
+    #             "contact_privser_id": contact_privser_id,
+    #             "changed_properties_privser": changed_properties_privser,
+    #             "changed_properties_exchange": changed_properties_exchange
+    #         }
+    #     )
 
     @staticmethod
     # @transaction.atomic
     def handle_changed_properties(
-            email: str,
+            contact_exchange_id: int = None,
+            contact_privser_id: int = None,
             changed_properties_privser: dict = None,
             changed_properties_exchange: dict = None
     ):
-        """
-        Handles property changes for privser and exchange.
-
-        :param email: User email
-        :param changed_properties_privser: Dictionary of changed privser properties
-        :param changed_properties_exchange: Dictionary of changed exchange properties
-        """
         from core.services.SanitazerService import SanitazerService
         changed_properties_privser = changed_properties_privser or {}
         changed_properties_exchange = changed_properties_exchange or {}
+        email = None
+        contact_exchange_obj = None
+        contact_privser_obj = None
+
+        if contact_exchange_id:
+            contact_exchange_obj = ContactsExchange.objects.get(id=contact_exchange_id)
+            email = contact_exchange_obj.email
+            if not email:
+                email = f"Exchange: {contact_exchange_obj.id}"
+            else:
+                contact_privser_obj = ContactsPrivser.objects.filter(email=email).first()
+
+
+        if contact_privser_id:
+            contact_privser_obj = ContactsPrivser.objects.get(id=contact_privser_id)
+            email = contact_privser_obj.email
+            if not email:
+                email = f"Privser: {contact_privser_obj.id}"
+            else:
+                contact_exchange_obj = ContactsExchange.objects.filter(email=email).first()
+
+        if not email:
+            raise RuntimeError(f"Сan't find email")
+
 
         changed_properties_privser.pop('lastActivity', None)
         changed_properties_privser.pop('date_updated', None)
@@ -53,8 +75,14 @@ class SyncService:
                 "status_code": Sync.StatusCode.NEW
             }
         )
-        if not created:
-            sync_obj.save()
+
+        if contact_exchange_obj and sync_obj.contact_exchange is None:
+            sync_obj.contact_exchange = contact_exchange_obj
+
+        if contact_privser_obj and sync_obj.contact_privser is None:
+            sync_obj.contact_privser = contact_privser_obj
+
+        sync_obj.save()
 
         if changed_properties_privser:
             from django.db.models import Q
@@ -236,10 +264,10 @@ class SyncService:
         if not isinstance(sync_obj, Sync):
             raise TypeError(f"Invalid object type: {type(sync_obj).__name__}")
 
-        from exchange.services.ExchangeService import ExchangeService
-        _, status = ExchangeService.find_user_by_email_or_id(contact_exc_email=sync_obj.email)
+        # from exchange.services.ExchangeService import ExchangeService
+        # _, status = ExchangeService.find_user_by_email_or_id(contact_exc_id=sync_obj.contact_exchange)
 
-        if not status:
+        if not sync_obj.contact_exchange or not sync_obj.contact_privser:
             return Sync.StatusCode.USER_NOT_FOUND
 
         try:
@@ -275,9 +303,9 @@ class SyncService:
                     sync_main_fields_privser_id_sync_dict[sync_parameters_i.privser_custom_fields.privser_name] = sync_parameters_i.id
                 else:
                     sync_custom_fields_privser_dict.append({
-                          "id": sync_parameters_i.privser_custom_fields.privser_id,
-                          "key": sync_parameters_i.privser_custom_fields.privser_name,
-                          "field_value": sync_parameters_i.exchange_value
+                        "id": sync_parameters_i.privser_custom_fields.privser_id,
+                        "key": sync_parameters_i.privser_custom_fields.privser_name,
+                        "field_value": sync_parameters_i.exchange_value
                     })
                     sync_custom_fields_privser_id_sync_dict[sync_parameters_i.privser_custom_fields.privser_id] = sync_parameters_i.id
 
@@ -286,9 +314,9 @@ class SyncService:
                 continue
 
         # UPDATE IN PRIVSER:
-        if sync_main_fields_privser_dict or sync_custom_fields_privser_dict:
+        if (sync_main_fields_privser_dict or sync_custom_fields_privser_dict) and sync_obj.contact_privser:
             privser_api2_service = PrivserAPI2Service()
-            contact_id = privser_api2_service.get_contacts_by_email(sync_obj.email).get("id")
+            # contact_id = privser_api2_service.get_contacts_by_email(sync_obj.email).get("id")
 
             # sync_main_fields_privser_dict = {'dateOfBirth': '2011-01-11 11:00:00', 'firstName': 'Test-8fn'}
             # sync_custom_fields_privser_dict = {'04rXHtJ3rctIgAXu39aM': 'Test-114', 'PQQjv7xlRat4kyGjGZlc': 'Test-8444', '7uSOnJcfst4XQski7gGU': '1'}
@@ -298,7 +326,7 @@ class SyncService:
             #   "field_value": "9039160788"
             # }
             response_privser = privser_api2_service.update_contacts_fields(
-                contact_id,
+                sync_obj.contact_privser.contact_id,
                 main_fields=sync_main_fields_privser_dict,
                 custom_fields_list=sync_custom_fields_privser_dict
             )
@@ -313,10 +341,10 @@ class SyncService:
             #         sync_parameters_object.body = {"removed": "from_privser"}
             #         sync_parameters_object.save()
 
-                    # print("REMOVE-main: ", key)
-                    # sync_parameters_object = Sync_Parameters.objects.get(id=sync_main_fields_privser_id_sync_dict[key])
-                    # sync_parameters_object.removed = True
-                    # sync_parameters_object.save(update_fields=["removed"])
+            # print("REMOVE-main: ", key)
+            # sync_parameters_object = Sync_Parameters.objects.get(id=sync_main_fields_privser_id_sync_dict[key])
+            # sync_parameters_object.removed = True
+            # sync_parameters_object.save(update_fields=["removed"])
 
             # response_custom_field = response_privser.get("contact").get("customFields")
             # for sync_custom_fields_privser in sync_custom_fields_privser_dict:
@@ -328,24 +356,24 @@ class SyncService:
             #         sync_parameters_object.body = {"removed": "from_privser"}
             #         sync_parameters_object.save()
 
-                    # print("REMOVE-custom: ", key)
-                    # sync_parameters_object = Sync_Parameters.objects.get(id=sync_custom_fields_privser_id_sync_dict[key])
-                    # sync_parameters_object.removed = True
-                    # sync_parameters_object.save(update_fields=["removed"])
+            # print("REMOVE-custom: ", key)
+            # sync_parameters_object = Sync_Parameters.objects.get(id=sync_custom_fields_privser_id_sync_dict[key])
+            # sync_parameters_object.removed = True
+            # sync_parameters_object.save(update_fields=["removed"])
 
             # Privser отдает ответ, но сам долго думает и обновляет данные. Если сразу после сохранение в него запросить их обратно для проверки, то они будут старые
             # сделаю этот таймаут для того, чтобы не выполнять проверку выше из отданных наспех данных из Privser
             time.sleep(2)
             from privser.services.PrivserUpdatesService import PrivserUpdatesService
-            PrivserUpdatesService.update_all_fields_from_contact_email(sync_obj.email, ignore_diff_properties=False)
+            PrivserUpdatesService.update_all_fields_from_contact_id(sync_obj.contact_privser.contact_id, ignore_diff_properties=False)
 
         # print("sync_main_fields_privser_dict:", sync_main_fields_privser_dict)
         # print("sync_custom_fields_privser_dict:", sync_custom_fields_privser_dict)
         # print("sync_parameters_exchange_dict:", sync_parameters_exchange_dict)
 
         # UPDATE IN EXCHANGE:
-        if sync_parameters_exchange_dict:
+        if sync_parameters_exchange_dict and sync_obj.contact_exchange:
             from exchange.services.ExchangeApiService import ExchangeApiService
             from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-            ExchangeApiService.update_exc_contact_by_email_with_data(email_exc=sync_obj.email, data=sync_parameters_exchange_dict)
-            ExchangeUpdatesService.do_update_from_exchange_by_email(email_exc=sync_obj.email, ignore_diff_properties=False)
+            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=sync_obj.contact_exchange.contact_id, data=sync_parameters_exchange_dict)
+            ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=sync_obj.contact_exchange.contact_id, ignore_diff_properties=False)

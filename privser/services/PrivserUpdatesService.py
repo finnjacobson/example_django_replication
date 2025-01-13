@@ -28,7 +28,6 @@ class PrivserUpdatesService(PrivserService):
             print("len(contacts)=0")
             return
 
-        n=0
         for i in result.get("contacts"):
             update_from_privser_task.apply_async(
                 kwargs={
@@ -43,7 +42,7 @@ class PrivserUpdatesService(PrivserService):
             param1 = i.get("searchAfter")[0]
             param2 = i.get("searchAfter")[1]
 
-        print(n+1, query)
+        print(query)
 
         PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
         return
@@ -93,7 +92,7 @@ class PrivserUpdatesService(PrivserService):
             fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
             res = PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
         except Exception as e:
-            if iteration < 15:
+            if iteration < 10:
                 time.sleep(2)
                 res = PrivserUpdatesService.update_all_fields_from_contact_id(
                     contact_id,
@@ -101,23 +100,23 @@ class PrivserUpdatesService(PrivserService):
                     iteration=iteration + 1
                 )
             else:
-                raise RuntimeError(f"Сan't get ID from Privser: '{contact_id}'") from e
+                raise RuntimeError(f"Can't get ID from Privser: '{contact_id}'") from e
         return res
 
-    @staticmethod
-    def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
-        if contact_email is None:
-            return contact_email
-        from privser.services.PrivserAPI2Service import PrivserAPI2Service
-        privser_api2_service = PrivserAPI2Service()
-        contact_response = privser_api2_service.get_contacts_by_email(contact_email)
-        contact_response = privser_api2_service.get_contacts_by_id(contact_response.get("id"))
-        fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
-        return PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+    # @staticmethod
+    # def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
+    #     if contact_email is None:
+    #         return contact_email
+    #     from privser.services.PrivserAPI2Service import PrivserAPI2Service
+    #     privser_api2_service = PrivserAPI2Service()
+    #     contact_response = privser_api2_service.get_contacts_by_email(contact_email)
+    #     contact_response = privser_api2_service.get_contacts_by_id(contact_response.get("id"))
+    #     fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
+    #     return PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     @staticmethod
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
-        contact_id = fields_arr.pop("id", None)
+        contact_id = fields_arr.pop("id")
         email = fields_arr.pop("email", None)
         fields_arr.pop("searchAfter", None) # just delete as unnecessary
 
@@ -175,8 +174,12 @@ class PrivserUpdatesService(PrivserService):
             else:
                 current_properties_in_db_arr[key] = contacts_parameters_obj.value
                 if contacts_parameters_obj.value != value:
-                    contacts_parameters_obj.value = value
-                    contacts_parameters_obj.save(update_fields=["value", "updated_at"])
+                    try:
+                        contacts_parameters_obj.value = value
+                        contacts_parameters_obj.save(update_fields=["value", "updated_at"])
+                    except Exception as e:
+                        contacts_parameters_obj.value = "ERROR_TEXT"
+                        contacts_parameters_obj.save(update_fields=["value", "updated_at"])
 
             new_properties_from_aws_arr[key] = value
 
@@ -197,7 +200,7 @@ class PrivserUpdatesService(PrivserService):
                 from synchronization.services.SyncService import SyncService
                 # попробую убрать таску и поставить в реал тайм (вроде сработало)
                 # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
-                SyncService.handle_changed_properties(email=email, changed_properties_privser=changed_properties_new)
+                SyncService.handle_changed_properties(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
                 contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
             contacts_obj.test = 3
         else:

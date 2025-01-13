@@ -135,7 +135,7 @@ class ExchangeService:
             if contact_exc_email:
                 contact_exc = folder.get(email_addresses=contact_exc_email)
             elif contact_exc_id:
-                contact_exc = folder.get(contact_exc_id=contact_exc_id)
+                contact_exc = folder.get(id=contact_exc_id)
             status = True
         except Exception as e:
             status = False

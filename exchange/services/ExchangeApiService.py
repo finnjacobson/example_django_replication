@@ -6,17 +6,30 @@ from exchange.services.ExchangeService import ExchangeService
 
 class ExchangeApiService(ExchangeService):
     @staticmethod
-    def update_exc_contact_by_email_with_data(email_exc: str, data, ignore_diff_properties: bool = False):
+    def update_exc_contact_by_id_with_data(contact_exc_id: str, data, ignore_diff_properties: bool = False):
         if not isinstance(data, dict):
             return
 
         property_name_list = list(data.keys())
         ExchangeService.contact_register_and_get_all_properties(property_name_list=property_name_list)
 
-        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_id=contact_exc_id)
         ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
 
         ExchangeService.contact_deregister_properties(property_name_list)
+
+    # @staticmethod
+    # def update_exc_contact_by_email_with_data(email_exc: str, data, ignore_diff_properties: bool = False):
+    #     if not isinstance(data, dict):
+    #         return
+    #
+    #     property_name_list = list(data.keys())
+    #     ExchangeService.contact_register_and_get_all_properties(property_name_list=property_name_list)
+    #
+    #     contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+    #     ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
+    #
+    #     ExchangeService.contact_deregister_properties(property_name_list)
 
     @staticmethod
     def __update_exc_contact(contact_item, data):

@@ -1,5 +1,9 @@
 from django.db import models
 
+from privser.models import Contacts as ContactsPrivser
+from exchange.models import Contacts as ContactsExchange
+
+
 class Sync(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"
@@ -13,6 +17,20 @@ class Sync(models.Model):
 
     id = models.AutoField(primary_key=True)
     email = models.EmailField(max_length=100, blank=True, null=True)
+    contact_privser = models.ForeignKey(
+        ContactsPrivser,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name="sync"
+    )
+    contact_exchange = models.ForeignKey(
+        ContactsExchange,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name="sync"
+    )
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)

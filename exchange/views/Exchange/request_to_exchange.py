@@ -49,11 +49,11 @@ def request_to_exchange_update_statuses_user_not_found(request):
     return JsonResponse(response_data)
 
 @staff_member_required
-def update_contact_from_exchange_by_email(request, email):
+def update_contact_from_exchange_by_id(request, contact_id):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
-    ExchangeUpdatesService.do_update_from_exchange_by_email(email, ignore_diff_properties=False)
+    ExchangeUpdatesService.do_update_from_exchange_by_id(contact_id, ignore_diff_properties=False)
 
 
     referer = request.META.get('HTTP_REFERER')
