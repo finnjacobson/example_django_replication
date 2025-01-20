@@ -46,7 +46,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     inlines = [ContactsParametersInline]
 
     list_per_page = 100
-    search_fields = ("id", "email")
+    search_fields = ("id", "email", "contact_id")
 
     def refresh_link_privser(self, obj):
         return format_html(
