@@ -1,4 +1,6 @@
 from operator import attrgetter
+
+from exchangelib import HTMLBody
 from exchangelib.indexed_properties import PhoneNumber, EmailAddress
 from core.services.SanitazerService import SanitazerService
 from exchange.services.ExchangeService import ExchangeService
@@ -18,18 +20,28 @@ class ExchangeApiService(ExchangeService):
 
         ExchangeService.contact_deregister_properties(property_name_list)
 
-    # @staticmethod
-    # def update_exc_contact_by_email_with_data(email_exc: str, data, ignore_diff_properties: bool = False):
-    #     if not isinstance(data, dict):
-    #         return
-    #
-    #     property_name_list = list(data.keys())
-    #     ExchangeService.contact_register_and_get_all_properties(property_name_list=property_name_list)
-    #
-    #     contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
-    #     ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
-    #
-    #     ExchangeService.contact_deregister_properties(property_name_list)
+    @staticmethod
+    def update_exc_contact_by_email_with_data(email_exc: str, data):
+        """
+        Только метод для тествов. В коде пользуем ТОЛЬКО ПО ID
+        :param email_exc:
+        :param data:
+        :return:
+        """
+        if not isinstance(data, dict):
+            return
+
+        property_name_list = list(data.keys())
+        ExchangeService.contact_register_and_get_all_properties(property_name_list=property_name_list)
+
+        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+        ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
+
+        print("contact_exc", contact_exc)
+        print("contact_exc_id", contact_exc.id)
+        print("data", data)
+        print("property_name_list", property_name_list)
+        ExchangeService.contact_deregister_properties(property_name_list)
 
     @staticmethod
     def __update_exc_contact(contact_item, data):
@@ -64,6 +76,10 @@ class ExchangeApiService(ExchangeService):
                 else:
                     new_property_value = old_value_exclude_current_email
                     new_property_value.sort(key=attrgetter('label'))
+
+            elif property_name == "text_body":
+                property_name = "body"
+                new_property_value = HTMLBody(f"<html><body><pre>{new_property_value}</pre></body></html>")
 
             # Если в названии поля есть phone, то редактируем значение
             # if "phone" in property_name:

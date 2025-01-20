@@ -35,18 +35,18 @@ def request_to_exchange(request, request_to_exchange_id, operation):
         return HttpResponseRedirect(referer)
     return JsonResponse(response_data)
 
-@staff_member_required
-def request_to_exchange_update_statuses_user_not_found(request):
-
-    if not request.user.is_authenticated:
-        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
-
-    ExchangeService.fetch_request_to_exchange_by_status_and_set_not_found()
-
-    response_data = {
-        "status": "ok"
-    }
-    return JsonResponse(response_data)
+# @staff_member_required
+# def request_to_exchange_update_statuses_user_not_found(request):
+#
+#     if not request.user.is_authenticated:
+#         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+#
+#     ExchangeService.fetch_request_to_exchange_by_status_and_set_not_found()
+#
+#     response_data = {
+#         "status": "ok"
+#     }
+#     return JsonResponse(response_data)
 
 @staff_member_required
 def update_contact_from_exchange_by_id(request, contact_id):

@@ -85,12 +85,21 @@ class PrivserUpdatesService(PrivserService):
         if contact_id is None:
             raise ValueError("Contact_ID cannot be None")
         from privser.services.PrivserAPI2Service import PrivserAPI2Service
+        privser_service = PrivserService()
         privser_api2_service = PrivserAPI2Service()
 
         try:
-            contact_response = privser_api2_service.get_contacts_by_id(contact_id)
-            fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
+            response = privser_api2_service.get_contacts_by_id(contact_id)
+            fields_arr = PrivserService.get_all_fields_from_contact_response(response)
+
+            response = privser_api2_service.get_all_notes(contact_id)
+            note_text = privser_service.all_notes_to_str_from_res(response)
+            fields_arr["Notes"] = note_text
+
+
             res = PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+
+
         except Exception as e:
             if iteration < 10:
                 time.sleep(2)

@@ -1,5 +1,7 @@
 from exchangelib import Credentials, Account, Configuration, ExtendedProperty, DELEGATE, Contact
 from decouple import config
+from exchangelib.errors import UnauthorizedError
+
 from exchange.models import Contacts_Prop
 
 privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
@@ -18,6 +20,7 @@ class ExchangeService:
         "display_name",
         "MobilePhone",
         "Email",
+        "text_body",
     ]
 
     @staticmethod
@@ -101,15 +104,18 @@ class ExchangeService:
     def get_exchange_account():
         credentials = Credentials(username=privser_username, password=privser_password)
         configuration = Configuration(server=privser_primary_smtp_address, credentials=credentials)
-        account = Account(
-            primary_smtp_address=privser_primary_smtp_address,
-            credentials=credentials,
-            config=configuration,
-            autodiscover=True,
-            access_type=DELEGATE
-        )
 
-        return account
+        try:
+            account = Account(
+                primary_smtp_address=privser_primary_smtp_address,
+                credentials=credentials,
+                config=configuration,
+                autodiscover=True,
+                access_type=DELEGATE
+            )
+            return account
+        except UnauthorizedError as e:
+            raise RuntimeError("-== Failed to log in. Check your credentials. ==-") from e
 
     @staticmethod
     def get_exchange_folder():
@@ -140,6 +146,13 @@ class ExchangeService:
         except Exception as e:
             status = False
         return contact_exc, status
+
+    @staticmethod
+    def find_fields_by_user(contact_exc):
+        for field in dir(contact_exc):
+            if not field.startswith('_'):  # Исключаем скрытые методы и атрибуты
+                print("___")
+                print(f"{field}: {getattr(contact_exc, field, None)}")
 
     # @staticmethod
     # def get_all_properties_for_contact(contact, property_name_arr):

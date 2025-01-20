@@ -218,3 +218,21 @@ class PrivserService:
             new_key = PrivserService.inverted_key_mapping.get(key, key)
             updated_dict[new_key] = value
         return updated_dict
+
+    @staticmethod
+    def all_notes_to_str_from_res(api_response):
+        notes = api_response.get("notes", [])
+        note_text = ""
+        for note in notes:
+            body = note.get("body")
+            if body:
+                note_text += body + "\n"
+        return note_text.strip()
+
+    @staticmethod
+    def all_notes_ids_from_res(api_response):
+        notes = api_response.get("notes", [])
+        ids = []
+        for note in notes:
+            ids.append(note.get("id"))
+        return ids

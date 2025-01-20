@@ -39,6 +39,15 @@ class Sync_Parameters(models.Model):
         verbose_name = "Awaiting Review"
         verbose_name_plural = "Awaiting Review"
 
+    def save(self, *args, **kwargs):
+        if self.pk:
+            old_instance = Sync_Parameters.objects.get(pk=self.pk)
+            if old_instance.removed and not self.removed:
+                self.privser_apply = False
+                self.exchange_apply = False
+
+        super().save(*args, **kwargs)
+
 class ChangesInParameter(Sync_Parameters):
     class Meta:
         proxy = True

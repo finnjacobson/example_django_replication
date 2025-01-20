@@ -37,7 +37,7 @@ class SanitazerService:
                 return value.strip()
 
         if value is not None:
-            return str(value)
+            return str(value).strip()
         else:
             return None
 

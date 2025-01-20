@@ -51,7 +51,6 @@ class SyncService:
             else:
                 contact_privser_obj = ContactsPrivser.objects.filter(email=email).first()
 
-
         if contact_privser_id:
             contact_privser_obj = ContactsPrivser.objects.get(id=contact_privser_id)
             email = contact_privser_obj.email
@@ -62,7 +61,6 @@ class SyncService:
 
         if not email:
             raise RuntimeError(f"Сan't find email")
-
 
         changed_properties_privser.pop('lastActivity', None)
         changed_properties_privser.pop('date_updated', None)
@@ -168,8 +166,8 @@ class SyncService:
                     # Privser outputs names with lowercase capitalization (an error on its part)
                     if key in ["firstName", "lastName"]:
                         sync_parameters_obj.removed = (
-                                (sync_parameters_obj.exchange_value.lower() if sync_parameters_obj.exchange_value else "").lower() ==
-                                (sync_parameters_obj.privser_value.lower() if sync_parameters_obj.privser_value else "").lower()
+                                sync_parameters_obj.exchange_value.replace("\r", "").replace("\n", "").lower() ==
+                                sync_parameters_obj.privser_value.replace("\r", "").replace("\n", "").lower()
                         )
                     else:
                         sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
@@ -252,7 +250,10 @@ class SyncService:
                 if no_sync:
                     sync_parameters_obj.removed = True
                 else:
-                    sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
+                    sync_parameters_obj.removed = (
+                            sync_parameters_obj.exchange_value.replace("\r", "").replace("\n", "").lower() ==
+                            sync_parameters_obj.privser_value.replace("\r", "").replace("\n", "").lower()
+                    )
                 sync_parameters_obj.save()
 
         status_code = SyncService.get_correct_status(sync_obj)
@@ -325,6 +326,23 @@ class SyncService:
             #   "key": "my_custom_field",
             #   "field_value": "9039160788"
             # }
+
+            notes = sync_main_fields_privser_dict.pop("Notes", None)
+            if notes:
+                response = privser_api2_service.create_note(
+                    contact_id=sync_obj.contact_privser.contact_id,
+                    body=notes
+                )
+                note_id_new = response.get("note").get("id")
+
+                response = privser_api2_service.get_all_notes(sync_obj.contact_privser.contact_id)
+                from privser.services.PrivserService import PrivserService
+                privser_service = PrivserService()
+                ids = privser_service.all_notes_ids_from_res(response)
+                ids.remove(note_id_new)
+                for note_id in ids:
+                    privser_api2_service.delete_note(contact_id=sync_obj.contact_privser.contact_id, note_id=note_id)
+
             response_privser = privser_api2_service.update_contacts_fields(
                 sync_obj.contact_privser.contact_id,
                 main_fields=sync_main_fields_privser_dict,
