@@ -32,7 +32,7 @@ class ContactsAdmin(admin.ModelAdmin):
     inlines = [ContactsParametersInline]
 
     list_per_page = 500
-    search_fields = ("id", "email", "last_modified_name")
+    search_fields = ("id", "email", "last_modified_name", "contact_id")
 
     def refresh_link_exc(self, obj):
         return format_html(
