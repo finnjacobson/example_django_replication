@@ -102,7 +102,7 @@ class PrivserUpdatesService(PrivserService):
 
         except Exception as e:
             if iteration < 10:
-                time.sleep(2)
+                time.sleep(15)
                 res = PrivserUpdatesService.update_all_fields_from_contact_id(
                     contact_id,
                     ignore_diff_properties=ignore_diff_properties,

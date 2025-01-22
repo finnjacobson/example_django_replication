@@ -104,13 +104,13 @@ class TestAllFieldsService:
     def set_all_identified_fields_to_exchange_new():
         contact_email_for_test = "test10@automation.com"
 
-        mobilephone_str = "+18888883333"
+        mobilephone_str = "+18888885555"
         email_str = "test10@automation.com"
 
-        datetime_str = "2014-04-14 14:00:00"
-        double_str = "14"
-        string_str = "Test-14"
-        others_str = "Test-14"
+        datetime_str = "2018-08-18 18:00:00"
+        double_str = "18"
+        string_str = "Test-18"
+        others_str = "Test-18"
 
         # datetime_str = "2012-01-11 12:00:00"
         # double_str = "12"
