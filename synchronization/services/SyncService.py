@@ -166,8 +166,8 @@ class SyncService:
                     # Privser outputs names with lowercase capitalization (an error on its part)
                     if key in ["firstName", "lastName"]:
                         sync_parameters_obj.removed = (
-                                sync_parameters_obj.exchange_value.replace("\r", "").replace("\n", "").lower() ==
-                                sync_parameters_obj.privser_value.replace("\r", "").replace("\n", "").lower()
+                                (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
+                                (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
                         )
                     else:
                         sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
@@ -251,8 +251,8 @@ class SyncService:
                     sync_parameters_obj.removed = True
                 else:
                     sync_parameters_obj.removed = (
-                            sync_parameters_obj.exchange_value.replace("\r", "").replace("\n", "").lower() ==
-                            sync_parameters_obj.privser_value.replace("\r", "").replace("\n", "").lower()
+                            (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
+                            (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
                     )
                 sync_parameters_obj.save()
 
