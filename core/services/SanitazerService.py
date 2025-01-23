@@ -13,18 +13,18 @@ from exchange.models import Contacts_Prop
 
 class SanitazerService:
 
-    @staticmethod
-    def normalize_to_str_by_property_type_for_privser(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
-        if property_type == "DATE":
-            value = int(value)
-            value = value/1000
-
-            utc_zone = pytz.utc
-            datetime_in_utc = datetime.fromtimestamp(value, utc_zone)
-            value = datetime_in_utc.strftime(output_format)
-            return value
-
-        return value
+    # @staticmethod
+    # def normalize_to_str_by_property_type_for_privser(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
+    #     if property_type == "DATE":
+    #         value = int(value)
+    #         value = value/1000
+    #
+    #         utc_zone = pytz.utc
+    #         datetime_in_utc = datetime.fromtimestamp(value, utc_zone)
+    #         value = datetime_in_utc.strftime(output_format)
+    #         return value
+    #
+    #     return value
 
     @staticmethod
     def normalize_to_str_by_property_type_from_exchange(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:

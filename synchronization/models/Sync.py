@@ -6,7 +6,7 @@ from exchange.models import Contacts as ContactsExchange
 
 class Sync(models.Model):
     class StatusCode(models.IntegerChoices):
-        NEW = 0, "New"
+        NEW = 0, "Not processed"
         IN_PROGRESS = 1, "In Progress"
         COMPLETED = 5, "Completed"
         Ignore = 6, "Ignore"
