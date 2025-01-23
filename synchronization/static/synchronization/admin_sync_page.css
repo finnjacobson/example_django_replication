@@ -6,16 +6,16 @@ td.field-exchange_value{
 }
 td.field-privser_value,
 td.field-exchange_value{
-    background-color: #dae3e754;
+    box-shadow: inset 0 0 0 1000px rgba(218, 227, 231, 0.3);
 }
 td.field-override_value{
-    background-color: #e3b8b854;
+    box-shadow: inset 0 0 0 1000px rgba(227, 184, 184, 0.3);
 }
 
 th.column-override_value,
 th.column-privser_value,
 th.column-exchange_value{
-    background-color: gainsboro;
+    box-shadow: inset 0 0 0 1000px rgba(133, 133, 133, 0.3);
 }
 
 td.field-override_value textarea,
