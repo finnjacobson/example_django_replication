@@ -303,6 +303,14 @@ class SyncService:
             if sync_parameters_i.privser_apply and sync_parameters_i.exchange_apply:
                 continue
 
+            if sync_parameters_i.override_value:
+                sync_parameters_i.privser_apply = True
+                sync_parameters_i.exchange_apply = True
+                sync_parameters_i.exchange_value = sync_parameters_i.override_value
+                sync_parameters_i.privser_value = sync_parameters_i.override_value
+                sync_parameters_i.override_value = None
+                sync_parameters_i.save()
+
             # Skip if both conditions are false
             if not sync_parameters_i.privser_apply and not sync_parameters_i.exchange_apply:
                 continue

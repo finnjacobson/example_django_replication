@@ -8,12 +8,17 @@ td.field-privser_value,
 td.field-exchange_value{
     background-color: #dae3e754;
 }
+td.field-override_value{
+    background-color: #e3b8b854;
+}
 
+th.column-override_value,
 th.column-privser_value,
 th.column-exchange_value{
     background-color: gainsboro;
 }
 
+td.field-override_value textarea,
 td.field-privser_value textarea,
 td.field-exchange_value textarea{
     width: 140px;

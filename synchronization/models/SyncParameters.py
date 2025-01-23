@@ -22,6 +22,7 @@ class Sync_Parameters(models.Model):
     exchange_apply = models.BooleanField(default=False)
     exchange_property_not_found = models.CharField(max_length=255, blank=True, null=True)
     privser_property_not_found = models.CharField(max_length=255, blank=True, null=True)
+    override_value = models.TextField(blank=True, null=True)
     body = models.JSONField(default=dict, blank=True, null=True)
     removed = models.BooleanField(default=False)
 

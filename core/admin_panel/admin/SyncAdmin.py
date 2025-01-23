@@ -3,6 +3,8 @@ import json
 from django.contrib import admin
 from django.db.models import Q
 from django.utils import formats
+from django.utils.html import format_html
+from django.utils.http import urlencode
 
 from synchronization.models.Sync import Sync
 from synchronization.models.SyncParameters import Sync_Parameters, ChangesInParameter
@@ -19,6 +21,7 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
 
     def get_formset(self, request, obj=None, **kwargs):
         all = request.GET.get('all', 'false').lower()
+        extra = request.GET.get('extra', 'false').lower()
         if all == 'true':
             self.fields = tuple(list(self.fields) + ['removed'])
             self.readonly_fields = tuple(list(self.readonly_fields) + ['removed'])
@@ -28,6 +31,13 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
             readonly_fields.remove('privser_value')
             readonly_fields.remove('removed')
             self.readonly_fields = tuple(readonly_fields)
+
+        if extra != 'true':
+            fields_list = list(self.fields)
+            if 'override_value' in fields_list:
+                fields_list.remove('override_value')
+            self.fields = tuple(fields_list)
+
         return super().get_formset(request, obj, **kwargs)
 
     class Media:
@@ -69,6 +79,7 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
         "privser_apply",
         "privser_datetime",
         "privser_value",
+        "override_value",
         "exchange_value",
         "exchange_datetime",
         "exchange_apply",
@@ -172,6 +183,14 @@ class SyncAdmin(admin.ModelAdmin):
 
     inlines = [SyncParametersInline, SyncParametersChangesInline]
 
+    def extra_link(self, request, obj=None):
+        params = {"extra": "true"}
+        return format_html(
+            '<a class="button" style="background: var(--border-color);" href="?{}">Extra</a>',
+            urlencode(params)
+        )
+    extra_link.short_description = "Extra parameter modification"
+
     list_per_page = 100
     search_fields = ("id", "email")
     list_display = (
@@ -182,12 +201,14 @@ class SyncAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
     fields = [
+        "extra_link",
         "contact_exchange",
         "contact_privser",
         "status_code",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
+        "extra_link",
         "contact_exchange",
         "contact_privser",
         "created_at",
