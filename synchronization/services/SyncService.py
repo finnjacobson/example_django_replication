@@ -36,10 +36,10 @@ class SyncService:
             changed_properties_privser: dict = None,
             changed_properties_exchange: dict = None
     ):
-        from core.services.SanitazerService import SanitazerService
         changed_properties_privser = changed_properties_privser or {}
         changed_properties_exchange = changed_properties_exchange or {}
         email = None
+        email_empty = False
         contact_exchange_obj = None
         contact_privser_obj = None
 
@@ -47,7 +47,8 @@ class SyncService:
             contact_exchange_obj = ContactsExchange.objects.get(id=contact_exchange_id)
             email = contact_exchange_obj.email
             if not email:
-                email = f"Exchange: {contact_exchange_obj.id}"
+                email = f"Exchange: {contact_exchange_obj.id}, (email_empty)"
+                email_empty = True
             else:
                 contact_privser_obj = ContactsPrivser.objects.filter(email=email).first()
 
@@ -55,7 +56,8 @@ class SyncService:
             contact_privser_obj = ContactsPrivser.objects.get(id=contact_privser_id)
             email = contact_privser_obj.email
             if not email:
-                email = f"Privser: {contact_privser_obj.id}"
+                email = f"Privser: {contact_privser_obj.id}, (email_empty)"
+                email_empty = True
             else:
                 contact_exchange_obj = ContactsExchange.objects.filter(email=email).first()
 
@@ -96,7 +98,7 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.update_or_create(
                         sync=sync_obj,
                         privser_property_not_found=key,
-                        body={"privser": "no values found"},
+                        body={"error": "Custom fields not matched/linked"},
                         defaults={
                             "privser_value": value,
                         }
@@ -105,7 +107,7 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.update_or_create(
                         sync=sync_obj,
                         privser_property_not_found=key,
-                        body={"privser": "Many values found"},
+                        body={"error": "Custom fields found multiple matches/links"},
                         defaults={
                             "privser_value": value,
                         }
@@ -114,12 +116,16 @@ class SyncService:
                     custom_fields_obj_first = custom_fields_obj.first()
                     no_sync = custom_fields_obj_first.no_sync
                     try:
-                        contacts_parameters_exchange_obj = Contacts_Parameters_Exchange.objects.get(
-                            contacts__email=email,
-                            contacts_parameters=custom_fields_obj_first.exchange_property,
-                        )
-                        exchange_value_from_db = contacts_parameters_exchange_obj.value
-                        exchange_datetime_from_db = contacts_parameters_exchange_obj.updated_at
+                        if not email_empty:
+                            contacts_parameters_exchange_obj = Contacts_Parameters_Exchange.objects.get(
+                                contacts__email=email,
+                                contacts_parameters=custom_fields_obj_first.exchange_property,
+                            )
+                            exchange_value_from_db = contacts_parameters_exchange_obj.value
+                            exchange_datetime_from_db = contacts_parameters_exchange_obj.updated_at
+                        else:
+                            exchange_value_from_db = None
+                            exchange_datetime_from_db = None
                     except Exception as e:
                         error.append(str(e))
                         exchange_value_from_db = None
@@ -127,14 +133,15 @@ class SyncService:
 
                     try:
                         contacts_parameters_privser_obj = Contacts_Parameters_Privser.objects.get(
-                            contacts__email=email,
+                            contacts=contact_privser_obj,
                             name__in=[custom_fields_obj_first.privser_name, custom_fields_obj_first.privser_id],
                         )
-                        privser_value_from_db = SanitazerService.normalize_to_str_by_property_type_for_privser(
-                            value=contacts_parameters_privser_obj.value,
-                            property_type=custom_fields_obj_first.privser_dataType,
-                            output_format="%Y-%m-%d"
-                        )
+                        # privser_value_from_db = SanitazerService.normalize_to_str_by_property_type_for_privser(
+                        #     value=contacts_parameters_privser_obj.value,
+                        #     property_type=custom_fields_obj_first.privser_dataType,
+                        #     output_format="%Y-%m-%d"
+                        # )
+                        privser_value_from_db = contacts_parameters_privser_obj.value
                         privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
                     except Exception as e:
                         error.append(str(e))
@@ -183,7 +190,7 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.update_or_create(
                         sync=sync_obj,
                         exchange_property_not_found=key,
-                        body={"exchange": "no values found"},
+                        body={"error": "Custom fields not matched/linked"},
                         defaults={
                             "exchange_value": value,
                         }
@@ -192,7 +199,7 @@ class SyncService:
                     sync_parameters_obj, created = Sync_Parameters.objects.update_or_create(
                         sync=sync_obj,
                         exchange_property_not_found=key,
-                        body={"exchange": "Many values found"},
+                        body={"error": "Custom fields found multiple matches/links"},
                         defaults={
                             "exchange_value": value,
                         }
@@ -202,7 +209,7 @@ class SyncService:
                     no_sync = custom_fields_obj_first.no_sync
                     try:
                         contacts_parameters_exchange_obj = Contacts_Parameters_Exchange.objects.get(
-                            contacts__email=email,
+                            contacts=contact_exchange_obj,
                             contacts_parameters=custom_fields_obj_first.exchange_property,
                         )
                         exchange_value_from_db = contacts_parameters_exchange_obj.value
@@ -213,16 +220,21 @@ class SyncService:
                         exchange_datetime_from_db = None
 
                     try:
-                        contacts_parameters_privser_obj = Contacts_Parameters_Privser.objects.get(
-                            contacts__email=email,
-                            name__in=[custom_fields_obj_first.privser_name, custom_fields_obj_first.privser_id],
-                        )
-                        privser_value_from_db = SanitazerService.normalize_to_str_by_property_type_for_privser(
-                            value=contacts_parameters_privser_obj.value,
-                            property_type=custom_fields_obj_first.privser_dataType,
-                            output_format="%Y-%m-%d"
-                        )
-                        privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
+                        if not email_empty:
+                            contacts_parameters_privser_obj = Contacts_Parameters_Privser.objects.get(
+                                contacts__email=email,
+                                name__in=[custom_fields_obj_first.privser_name, custom_fields_obj_first.privser_id],
+                            )
+                            # privser_value_from_db = SanitazerService.normalize_to_str_by_property_type_for_privser(
+                            #     value=contacts_parameters_privser_obj.value,
+                            #     property_type=custom_fields_obj_first.privser_dataType,
+                            #     output_format="%Y-%m-%d"
+                            # )
+                            privser_value_from_db = contacts_parameters_privser_obj.value
+                            privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
+                        else:
+                            privser_value_from_db = None
+                            privser_datetime_from_db = None
                     except Exception as e:
                         error.append(str(e))
                         privser_value_from_db = None
@@ -271,13 +283,10 @@ class SyncService:
         if not sync_obj.contact_exchange or not sync_obj.contact_privser:
             return Sync.StatusCode.USER_NOT_FOUND
 
-        try:
-            if sync_obj.sync_parameters.exists():
-                return Sync.StatusCode.IN_PROGRESS
-            else:
-                return Sync.StatusCode.NO_CHANGES
-        except Exception as e:
-            return Sync.StatusCode.ERROR
+        if sync_obj.sync_parameters.filter(removed=False).exists():
+            return Sync.StatusCode.IN_PROGRESS
+        else:
+            return Sync.StatusCode.NO_CHANGES
 
     @staticmethod
     def update_remote_contacts(sync_obj: Sync):
@@ -298,7 +307,7 @@ class SyncService:
             if not sync_parameters_i.privser_apply and not sync_parameters_i.exchange_apply:
                 continue
 
-            if sync_parameters_i.exchange_apply:
+            if sync_parameters_i.exchange_apply and sync_parameters_i.privser_custom_fields:
                 if sync_parameters_i.privser_custom_fields.main_field:
                     sync_main_fields_privser_dict[sync_parameters_i.privser_custom_fields.privser_name] = sync_parameters_i.exchange_value
                     sync_main_fields_privser_id_sync_dict[sync_parameters_i.privser_custom_fields.privser_name] = sync_parameters_i.id
@@ -310,7 +319,7 @@ class SyncService:
                     })
                     sync_custom_fields_privser_id_sync_dict[sync_parameters_i.privser_custom_fields.privser_id] = sync_parameters_i.id
 
-            if sync_parameters_i.privser_apply:
+            if sync_parameters_i.privser_apply and sync_parameters_i.privser_custom_fields:
                 sync_parameters_exchange_dict[sync_parameters_i.privser_custom_fields.exchange_property.property_name] = sync_parameters_i.privser_value
                 continue
 
