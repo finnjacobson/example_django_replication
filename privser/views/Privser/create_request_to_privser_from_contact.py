@@ -6,18 +6,12 @@ from privser.services.PrivserService import PrivserService
 
 
 @staff_member_required
-def create_request_to_privser_from_contact(request, contact_id):
+def create_request_to_privser_from_contact(request, obj_id):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
     privser_service = PrivserService()
-
-    contact_db = Contacts.objects.get(
-        id=contact_id
-    )
-
-    privser_service.create_request_to_privser_from_contact(contact_db)
-
+    privser_service.create_request_to_privser_from_contact(Contacts.objects.get(id=obj_id))
 
     referer = request.META.get('HTTP_REFERER', '/admin/exchange/contacts/')
     return HttpResponseRedirect(referer)

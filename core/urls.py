@@ -56,7 +56,7 @@ urlpatterns = [
     path("request/to/exchange/<int:request_to_exchange_id>/<str:operation>", request_to_exchange, name="request_to_exchange"),
     path("request/to/privser/<int:request_to_privser_id>", request_to_privser, name="request_to_privser"),
     # path("update/statuses/contacts/", request_to_exchange_update_statuses_user_not_found, name="request_to_exchange_update_statuses_user_not_found"),
-    path("create/request/to/privser/<int:contact_id>", create_request_to_privser_from_contact, name="create_request_to_privser_from_contact"),
+    path("create/request/to/privser/<int:obj_id>", create_request_to_privser_from_contact, name="create_request_to_privser_from_contact"),
     # path("api/edit/", api_catch_request, name="api_catch_request"),
     # path("api/edit/", edit_field, name="api_edit_field"),
 ]
