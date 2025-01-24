@@ -3,36 +3,33 @@ import http.client
 import json
 from decouple import config
 
-api_url = config("PRIVSER_API2_URL", default=None)
-api_key = config("PRIVSER_API2_KEY", default=None)
-location_id = config("PRIVSER_LOCATION_ID", default=None)
-
 
 class PrivserAPI2Service:
-    @staticmethod
-    def __get_headers():
+    api_url = config("PRIVSER_API2_URL", default=None)
+    api_key = config("PRIVSER_API2_KEY", default=None)
+    location_id = config("PRIVSER_LOCATION_ID", default=None)
+
+    def _get_headers(self):
         headers = {
-            'Authorization': f"Bearer {api_key}",
+            'Authorization': f"Bearer {self.api_key}",
             'Version': "2021-07-28",
             "Content-Type": "application/json",
             'Accept': "application/json"
         }
         return headers
 
-    @staticmethod
-    def __get_conn():
-        return http.client.HTTPSConnection(api_url)
+    def _get_conn(self):
+        return http.client.HTTPSConnection(self.api_url)
 
-    @staticmethod
-    def __get_data_from_res(res):
+    def _get_data_from_res(self, res):
         data = res.read()
         data = data.decode("utf-8")
         return json.loads(data)
 
     def get_contacts_by_id(self, contact_id):
-        conn = self.__get_conn()
-        conn.request("GET", f"/contacts/{contact_id}", headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn = self._get_conn()
+        conn.request("GET", f"/contacts/{contact_id}", headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def search_contacts(self, query=None, page_limit=1):
         # query = {"searchAfter": [1736471515514, "VU1SPQwBqbfa1z9MyaDl"]}
@@ -46,35 +43,35 @@ class PrivserAPI2Service:
         #     ]
         # }
         query_main = {
-            "locationId": location_id,
+            "locationId": self.location_id,
             "pageLimit": page_limit
         }
         if query is not None:
             query_main.update(query)
 
-        conn = self.__get_conn()
+        conn = self._get_conn()
         payload = json.dumps(query_main)
-        conn.request("POST", "/contacts/search", payload, headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn.request("POST", "/contacts/search", payload, headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def get_locations(self):
-        conn = self.__get_conn()
-        conn.request("GET", "/locations", headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn = self._get_conn()
+        conn.request("GET", "/locations", headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def get_duplicate_contact(self):
-        conn = self.__get_conn()
-        conn.request("GET", f"/contacts/search/duplicate?locationId={location_id}&email=test10@automation.com", headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn = self._get_conn()
+        conn.request("GET", f"/contacts/search/duplicate?locationId={self.location_id}&email=test10@automation.com", headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def get_custom_fields(self):
-        conn = self.__get_conn()
+        conn = self._get_conn()
         model = "contact"  # [all, contact, opportunity]
-        conn.request("GET", f"/locations/{location_id}/customFields?model={model}", headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn.request("GET", f"/locations/{self.location_id}/customFields?model={model}", headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def update_contacts_fields(self, contact_id, main_fields=None, custom_fields_list=None):
-        conn = self.__get_conn()
+        conn = self._get_conn()
         payload = main_fields
         data = {
             "customFields": custom_fields_list
@@ -162,14 +159,8 @@ class PrivserAPI2Service:
         }
         """
 
-        payload_json = json.dumps(payload)
-
-        formatted_result = json.dumps(payload_json, indent=4, ensure_ascii=False)
-        print("__________")
-        print("formatted_result", formatted_result)
-
-        conn.request("PUT", f"/contacts/{contact_id}", payload_json, headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn.request("PUT", f"/contacts/{contact_id}", json.dumps(payload), headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def get_contacts_by_email(self, email):
         query = {
@@ -195,39 +186,37 @@ class PrivserAPI2Service:
             raise ValueError("More than one contact found with this email.")
 
     def get_all_notes(self, contact_id):
-        conn = self.__get_conn()
-        conn.request("GET", f"/contacts/{contact_id}/notes", headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn = self._get_conn()
+        conn.request("GET", f"/contacts/{contact_id}/notes", headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def get_note(self, contact_id, note_id):
-        conn = self.__get_conn()
-        conn.request("GET", f"/contacts/{contact_id}/notes/{note_id}", headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn = self._get_conn()
+        conn.request("GET", f"/contacts/{contact_id}/notes/{note_id}", headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def create_note(self, contact_id, body):
-        conn = self.__get_conn()
+        conn = self._get_conn()
         payload = {
             "userId": contact_id,
             "body": body
         }
-        payload_json = json.dumps(payload)
-        conn.request("POST", f"/contacts/{contact_id}/notes", payload_json, headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn.request("POST", f"/contacts/{contact_id}/notes", json.dumps(payload), headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def update_note(self, contact_id, note_id, body):
-        conn = self.__get_conn()
+        conn = self._get_conn()
         payload = {
             "userId": "GCs5KuzPqTls7vWclkEV",
             "body": body
         }
-        payload_json = json.dumps(payload)
-        conn.request("PUT", f"/contacts/{contact_id}/notes/{note_id}", payload_json, headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn.request("PUT", f"/contacts/{contact_id}/notes/{note_id}", json.dumps(payload), headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
     def delete_note(self, contact_id, note_id):
-        conn = self.__get_conn()
-        conn.request("DELETE", f"/contacts/{contact_id}/notes/{note_id}", headers=self.__get_headers())
-        return self.__get_data_from_res(conn.getresponse())
+        conn = self._get_conn()
+        conn.request("DELETE", f"/contacts/{contact_id}/notes/{note_id}", headers=self._get_headers())
+        return self._get_data_from_res(conn.getresponse())
 
 
 """search_contacts

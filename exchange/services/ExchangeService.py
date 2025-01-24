@@ -4,11 +4,11 @@ from exchangelib.errors import UnauthorizedError
 
 from exchange.models import Contacts_Prop
 
-privser_primary_smtp_address = config("PRIVSER_PRIMARY_SMTP_ADDRESS", default=None)
-privser_username = config("PRIVSER_USERNAME", default=None)
-privser_password = config("PRIVSER_PASSWORD", default=None)
-property_set_id_conf = config("PROPERTY_SET_ID_CONF", default=None)
-folder_path = config("FOLDER_PATH", default=None)
+exchange_primary_smtp_address = config("EXCHANGE_PRIMARY_SMTP_ADDRESS", default=None)
+exchange_username = config("EXCHANGE_USERNAME", default=None)
+exchange_password = config("EXCHANGE_PASSWORD", default=None)
+property_set_id_conf = config("EXCHANGE_PROPERTY_SET_ID_CONF", default=None)
+folder_path = config("EXCHANGE_FOLDER_PATH", default=None)
 
 
 class ExchangeService:
@@ -102,12 +102,12 @@ class ExchangeService:
 
     @staticmethod
     def get_exchange_account():
-        credentials = Credentials(username=privser_username, password=privser_password)
-        configuration = Configuration(server=privser_primary_smtp_address, credentials=credentials)
+        credentials = Credentials(username=exchange_username, password=exchange_password)
+        configuration = Configuration(server=exchange_primary_smtp_address, credentials=credentials)
 
         try:
             account = Account(
-                primary_smtp_address=privser_primary_smtp_address,
+                primary_smtp_address=exchange_primary_smtp_address,
                 credentials=credentials,
                 config=configuration,
                 autodiscover=True,
