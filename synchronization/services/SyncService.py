@@ -118,7 +118,7 @@ class SyncService:
                     try:
                         if not email_empty:
                             contacts_parameters_exchange_obj = Contacts_Parameters_Exchange.objects.get(
-                                contacts__email=email,
+                                contacts=contact_exchange_obj,
                                 contacts_parameters=custom_fields_obj_first.exchange_property,
                             )
                             exchange_value_from_db = contacts_parameters_exchange_obj.value
@@ -222,7 +222,7 @@ class SyncService:
                     try:
                         if not email_empty:
                             contacts_parameters_privser_obj = Contacts_Parameters_Privser.objects.get(
-                                contacts__email=email,
+                                contacts=contact_privser_obj,
                                 name__in=[custom_fields_obj_first.privser_name, custom_fields_obj_first.privser_id],
                             )
                             # privser_value_from_db = SanitazerService.normalize_to_str_by_property_type_for_privser(
