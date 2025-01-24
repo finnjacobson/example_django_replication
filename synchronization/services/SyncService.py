@@ -412,3 +412,24 @@ class SyncService:
             from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
             ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=sync_obj.contact_exchange.contact_id, data=sync_parameters_exchange_dict)
             ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=sync_obj.contact_exchange.contact_id, ignore_diff_properties=False)
+
+    @staticmethod
+    def update_all_sync_by_email(email):
+        contacts_obj = ContactsPrivser.objects.get(email=email)
+        changed_properties_new = {}
+        for prop_i in contacts_obj.parameters.all():
+            # print(prop_i.contacts_parameters.visibility)
+            # print(prop_i.name)
+            # print(prop_i.value)
+            changed_properties_new[prop_i.name] = prop_i.value
+
+        SyncService.handle_changed_properties(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
+
+        contacts_obj = ContactsExchange.objects.get(email=email)
+        changed_properties_new = {}
+        for prop_i in contacts_obj.parameters.all():
+            # print(prop_i.contacts_parameters.property_name)
+            # print(prop_i.value)
+            changed_properties_new[prop_i.contacts_parameters.property_name] = prop_i.value
+
+        SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=changed_properties_new)

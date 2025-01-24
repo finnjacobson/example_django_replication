@@ -183,13 +183,20 @@ class SyncAdmin(admin.ModelAdmin):
 
     inlines = [SyncParametersInline, SyncParametersChangesInline]
 
-    def extra_link(self, request, obj=None):
+    def extra_link(self, obj):
         params = {"extra": "true"}
         return format_html(
             '<a class="button" style="background: var(--border-color);" href="?{}">Extra</a>',
             urlencode(params)
         )
-    extra_link.short_description = "Extra parameter modification"
+    extra_link.short_description = "Extra modification"
+
+    def update_all_sync_by_email(self, obj):
+        return format_html(
+            '<a class="button" style="background: #ba21216b;" href="/admin/sync/update/all/{}">Run</a>',
+            obj.id
+        )
+    update_all_sync_by_email.short_description = "Sync all parameters"
 
     list_per_page = 100
     search_fields = ("id", "email")
@@ -201,13 +208,14 @@ class SyncAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
     fields = [
-        "extra_link",
+        ("update_all_sync_by_email", "extra_link"),
         "contact_exchange",
         "contact_privser",
         "status_code",
         ("created_at", "updated_at")
     ]
     readonly_fields = (
+        "update_all_sync_by_email",
         "extra_link",
         "contact_exchange",
         "contact_privser",
