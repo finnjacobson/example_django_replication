@@ -1,7 +1,7 @@
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse, HttpResponseRedirect
 
-from exchange.models import Request_To_Exchange
+from exchange.models import Request_To_Exchange, Contacts
 from exchange.services.ExchangeService import ExchangeService
 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
 
@@ -49,12 +49,11 @@ def request_to_exchange(request, request_to_exchange_id, operation):
 #     return JsonResponse(response_data)
 
 @staff_member_required
-def update_contact_from_exchange_by_id(request, contact_id):
+def update_contact_from_exchange_by_id(request, obj_id):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
-    ExchangeUpdatesService.do_update_from_exchange_by_id(contact_id, ignore_diff_properties=False)
-
+    ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=Contacts.objects.get(id=obj_id).contact_id, ignore_diff_properties=False)
 
     referer = request.META.get('HTTP_REFERER')
     return HttpResponseRedirect(referer)
