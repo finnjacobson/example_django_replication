@@ -127,7 +127,7 @@ class SyncService:
                             exchange_value_from_db = None
                             exchange_datetime_from_db = None
                     except Exception as e:
-                        error.append(str(e))
+                        # error.append(str(e))
                         exchange_value_from_db = None
                         exchange_datetime_from_db = None
 
@@ -144,7 +144,7 @@ class SyncService:
                         privser_value_from_db = contacts_parameters_privser_obj.value
                         privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
                     except Exception as e:
-                        error.append(str(e))
+                        # error.append(str(e)) #["Contacts_Parameters matching query does not exist."]
                         privser_value_from_db = None
                         privser_datetime_from_db = None
 
@@ -215,7 +215,7 @@ class SyncService:
                         exchange_value_from_db = contacts_parameters_exchange_obj.value
                         exchange_datetime_from_db = contacts_parameters_exchange_obj.updated_at
                     except Exception as e:
-                        error.append(str(e))
+                        # error.append(str(e)) #["Contacts_Parameters matching query does not exist."]
                         exchange_value_from_db = None
                         exchange_datetime_from_db = None
 
@@ -236,7 +236,7 @@ class SyncService:
                             privser_value_from_db = None
                             privser_datetime_from_db = None
                     except Exception as e:
-                        error.append(str(e))
+                        # error.append(str(e))
                         privser_value_from_db = None
                         privser_datetime_from_db = None
 
