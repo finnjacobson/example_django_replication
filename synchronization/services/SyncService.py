@@ -171,13 +171,17 @@ class SyncService:
                     sync_parameters_obj.removed = True
                 else:
                     # Privser outputs names with lowercase capitalization (an error on its part)
-                    if key in ["firstName", "lastName"]:
-                        sync_parameters_obj.removed = (
-                                (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
-                                (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
-                        )
-                    else:
-                        sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
+                    # if key in ["firstName", "lastName"]:
+                    #     sync_parameters_obj.removed = (
+                    #             (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
+                    #             (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
+                    #     )
+                    # else:
+                    #     sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
+                    sync_parameters_obj.removed = (
+                            (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
+                            (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
+                    )
                 sync_parameters_obj.save()
 
         if changed_properties_exchange:
@@ -415,21 +419,21 @@ class SyncService:
 
     @staticmethod
     def update_all_sync_by_email(email):
-        contacts_obj = ContactsPrivser.objects.get(email=email)
+        contacts_obj = ContactsPrivser.objects.filter(email=email).first()
         changed_properties_new = {}
-        for prop_i in contacts_obj.parameters.all():
-            # print(prop_i.contacts_parameters.visibility)
-            # print(prop_i.name)
-            # print(prop_i.value)
-            changed_properties_new[prop_i.name] = prop_i.value
+        if contacts_obj:
+            for prop_i in contacts_obj.parameters.all():
+                # print(prop_i.contacts_parameters.visibility)
+                # print(prop_i.name)
+                # print(prop_i.value)
+                changed_properties_new[prop_i.name] = prop_i.value
+            SyncService.handle_changed_properties(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
 
-        SyncService.handle_changed_properties(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
-
-        contacts_obj = ContactsExchange.objects.get(email=email)
+        contacts_obj = ContactsExchange.objects.filter(email=email).first()
         changed_properties_new = {}
-        for prop_i in contacts_obj.parameters.all():
-            # print(prop_i.contacts_parameters.property_name)
-            # print(prop_i.value)
-            changed_properties_new[prop_i.contacts_parameters.property_name] = prop_i.value
-
-        SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=changed_properties_new)
+        if contacts_obj:
+            for prop_i in contacts_obj.parameters.all():
+                # print(prop_i.contacts_parameters.property_name)
+                # print(prop_i.value)
+                changed_properties_new[prop_i.contacts_parameters.property_name] = prop_i.value
+            SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=changed_properties_new)
