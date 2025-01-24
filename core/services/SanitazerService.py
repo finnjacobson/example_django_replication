@@ -168,4 +168,10 @@ class SanitazerService:
 
     @staticmethod
     def contains_phone(fullphone: str, subphone: str) -> bool:
-        return SanitazerService.format_phone_sanitize_to_str(subphone) in SanitazerService.format_phone_sanitize_to_str(fullphone)
+        subphone = SanitazerService.format_phone_sanitize_to_str(subphone)
+        fullphone = SanitazerService.format_phone_sanitize_to_str(fullphone)
+        if subphone is None and fullphone is None:
+            return True
+        if subphone is None or fullphone is None:
+            return False
+        return subphone in fullphone or fullphone in subphone

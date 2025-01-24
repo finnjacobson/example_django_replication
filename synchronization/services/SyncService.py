@@ -1,5 +1,6 @@
 import time
 
+from core.services.SanitazerService import SanitazerService
 from exchange.models.ContactsParameters import Contacts_Parameters as Contacts_Parameters_Exchange
 from privser.models.ContactsParameters import Contacts_Parameters as Contacts_Parameters_Privser
 from privser.models.CustomFields import Custom_Fields
@@ -178,10 +179,13 @@ class SyncService:
                     #     )
                     # else:
                     #     sync_parameters_obj.removed = sync_parameters_obj.exchange_value == sync_parameters_obj.privser_value
-                    sync_parameters_obj.removed = (
-                            (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
-                            (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
-                    )
+                    if key == "phone":
+                        sync_parameters_obj.removed = SanitazerService.contains_phone(sync_parameters_obj.exchange_value, sync_parameters_obj.privser_value)
+                    else:
+                        sync_parameters_obj.removed = (
+                                (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
+                                (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
+                        )
                 sync_parameters_obj.save()
 
         if changed_properties_exchange:
@@ -266,10 +270,13 @@ class SyncService:
                 if no_sync:
                     sync_parameters_obj.removed = True
                 else:
-                    sync_parameters_obj.removed = (
-                            (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
-                            (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
-                    )
+                    if key == "MobilePhone":
+                        sync_parameters_obj.removed = SanitazerService.contains_phone(sync_parameters_obj.exchange_value, sync_parameters_obj.privser_value)
+                    else:
+                        sync_parameters_obj.removed = (
+                                (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
+                                (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
+                        )
                 sync_parameters_obj.save()
 
         status_code = SyncService.get_correct_status(sync_obj)
