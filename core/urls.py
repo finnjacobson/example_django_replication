@@ -23,8 +23,7 @@ from django.shortcuts import redirect
 from core.admin_panel.views.documentation import documentation_view
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
-from exchange.views.Exchange.create_test_request import create_test_request_to_exchange, create_test_request_to_privser, update_fields_from_privser, \
-    set_all_identified_fields_to_exchange
+from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
 from privser.views.Privser.api import handle_requested_data
 from privser.views.Privser.request_to_privser import update_contact_from_privser_by_id
@@ -46,9 +45,9 @@ urlpatterns = [
     path("test", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
     path("admin/docs/<str:slug>/", documentation_view, name="documentation"),
-    path("admin/set_all_identified_fields_to_exchange/", set_all_identified_fields_to_exchange, name="set_all_identified_fields_to_exchange"),
-    path("admin/create_test_request_to_exchange/", create_test_request_to_exchange, name="create_test_request_to_exchange"),
-    path("admin/create_test_request_to_privser/", create_test_request_to_privser, name="create_test_request_to_privser"),
+    # path("admin/set_all_identified_fields_to_exchange/", set_all_identified_fields_to_exchange, name="set_all_identified_fields_to_exchange"),
+    # path("admin/create_test_request_to_exchange/", create_test_request_to_exchange, name="create_test_request_to_exchange"),
+    # path("admin/create_test_request_to_privser/", create_test_request_to_privser, name="create_test_request_to_privser"),
     path('admin/update_fields_from_privser/', update_fields_from_privser, name='update_fields_from_privser'),
     path("admin/update/contact/from/privser/<str:obj_id>", update_contact_from_privser_by_id, name="update_contact_from_privser_by_id"),
     path("admin/update/contact/from/exchange/<str:obj_id>", update_contact_from_exchange_by_id, name="update_contact_from_exchange_by_id"),
