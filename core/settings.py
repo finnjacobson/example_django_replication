@@ -146,6 +146,24 @@ STATIC_ROOT = BASE_DIR / "static"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-snowflake',
+    }
+}
+
+# CACHES = {
+#     'default': {
+#         'BACKEND': 'django_redis.cache.RedisCache',
+#         'LOCATION': 'redis://localhost:6379/1',  # Используем другое хранилище (DB 1) для кэша
+#         'OPTIONS': {
+#             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+#         },
+#         'TIMEOUT': 300,  # Время хранения данных в секундах (например, 5 минут)
+#     }
+# }
+
 #my
 LOGGING = {
     "version": 1,
@@ -163,14 +181,14 @@ LOGGING = {
     },
 }
 
-CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_BROKER_URL = "redis://localhost:6379/0"
 # Хранилище результатов выполнения задач (опционально)
-# CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+# CELERY_RESULT_BACKEND = "redis://localhost:6379/0"'"
 # Сериализация задач и результатов
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_SERIALIZER = 'json'
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_RESULT_BACKEND = 'django-db'
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_RESULT_BACKEND = "django-db"
 CELERY_RESULT_EXTENDED = True       # Расширяет сохранение данных, включая task_name и task_args
 CELERY_TASK_TRACK_STARTED = True    # Отслеживает статус задачи как STARTED
 # CELERY_TASK_TIME_LIMIT = 43200  # 12 часов
