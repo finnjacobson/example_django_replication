@@ -133,7 +133,7 @@ class PrivserUpdatesService(PrivserService):
         last_activity = datetime.fromtimestamp(last_activity_seconds).astimezone()
         date_updated = fields_arr.pop("dateUpdated")
 
-        from privser.models import Contacts as PrivserContacts
+        from privser.models import Contacts as ContactsPrivser
 
         contacts_obj, created = PrivserContacts.objects.get_or_create(
             contact_id=contact_id,
@@ -210,8 +210,8 @@ class PrivserUpdatesService(PrivserService):
                 # попробую убрать таску и поставить в реал тайм (вроде сработало)
                 # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
                 SyncService.handle_changed_properties(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
-                contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
-            contacts_obj.test = 3
+                contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
+            contacts_obj.test = 13
         else:
             contacts_obj.test = 2
         contacts_obj.save()

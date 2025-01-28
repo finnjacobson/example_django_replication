@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from privser.models import Contacts, Contacts_Parameters
+from privser.models import Contacts as ContactsPrivser, Contacts_Parameters
 from django.utils import formats
 
 class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
@@ -31,7 +31,7 @@ class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
     can_delete = False
     ordering = ["name"]
 
-@admin.register(Contacts)
+@admin.register(ContactsPrivser)
 class ContactsPrivserAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False

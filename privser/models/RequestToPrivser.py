@@ -1,5 +1,5 @@
 from django.db import models
-from exchange.models import Contacts
+from exchange.models import Contacts as ContactsExchange
 
 class Request_To_Privser(models.Model):
     class StatusCode(models.IntegerChoices):
@@ -11,7 +11,7 @@ class Request_To_Privser(models.Model):
         ERROR = 400, "Error"
         CRITICAL = 404, "Critical"
 
-    contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="children", default=1)
+    contacts = models.ForeignKey(ContactsExchange, on_delete=models.CASCADE, related_name="children", default=1)
 
     # contacts_id = models.IntegerField()
     changed_properties = models.JSONField(default=dict, blank=True, null=True)

@@ -1,10 +1,10 @@
 from django.db import models
 
-from exchange.models import Contacts, Contacts_Prop
+from exchange.models import Contacts as ContactsExchange, Contacts_Prop
 
 
 class Contacts_Parameters(models.Model):
-    contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="parameters")
+    contacts = models.ForeignKey(ContactsExchange, on_delete=models.CASCADE, related_name="parameters")
     contacts_parameters = models.ForeignKey(
         Contacts_Prop,
         on_delete=models.SET_NULL,

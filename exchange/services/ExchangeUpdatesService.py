@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from django.utils.timezone import localtime
 
 from core.services.SanitazerService import SanitazerService
-from exchange.models import Contacts, Contacts_Parameters, Contacts_Prop
+from exchange.models import Contacts as ContactsExchange, Contacts_Parameters, Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
 
@@ -103,7 +103,7 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def get_last_modified_time_from_db():
-        return Contacts.objects.latest("last_modified_time").last_modified_time
+        return ContactsExchange.objects.latest("last_modified_time").last_modified_time
 
     @staticmethod
     def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str=None):
