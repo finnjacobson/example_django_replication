@@ -18,7 +18,7 @@ class Request_To_Exchange(models.Model):
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     errors = models.JSONField(default=dict, blank=True, null=True)
     critical = models.JSONField(default=dict, blank=True, null=True)
-    email = models.CharField(max_length=100, blank=True, null=True)
+    email = models.CharField(max_length=255, blank=True, null=True)
     updated = models.DateTimeField(auto_now=True)
     created = models.DateTimeField(auto_now_add=True)
 

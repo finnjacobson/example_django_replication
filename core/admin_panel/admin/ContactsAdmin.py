@@ -31,7 +31,7 @@ class ContactsAdmin(admin.ModelAdmin):
 
     inlines = [ContactsParametersInline]
 
-    list_per_page = 500
+    list_per_page = 100
     search_fields = ("id", "email", "last_modified_name", "contact_id")
 
     def refresh_link_exc(self, obj):
@@ -41,8 +41,14 @@ class ContactsAdmin(admin.ModelAdmin):
         )
     refresh_link_exc.short_description = "Refresh from Exchange"
 
+    def short_email(self, obj):
+        if len(obj.email) > 50:  # Укоротить, если длина больше 20 символов
+            return f"{obj.email[:50]}..."
+        return obj.email
+    short_email.short_description = "Email"
+
     list_display = (
-        "email",
+        "short_email",
         "last_modified_name",
         "last_modified_time",
         "updated_at",

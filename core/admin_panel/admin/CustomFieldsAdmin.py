@@ -26,7 +26,7 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         )
         return super().changelist_view(request, extra_context=extra_context)
 
-    list_per_page = 50
+    list_per_page = 100
     search_fields = ("privser_id", "privser_name")
     list_display = (
         "privser_name",

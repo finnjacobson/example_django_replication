@@ -16,7 +16,7 @@ class Sync(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    email = models.EmailField(max_length=100, blank=True, null=True)
+    email = models.EmailField(max_length=255, unique=True)
     contact_privser = models.ForeignKey(
         ContactsPrivser,
         on_delete=models.CASCADE,

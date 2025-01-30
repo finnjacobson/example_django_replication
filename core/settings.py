@@ -191,6 +191,10 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_RESULT_EXTENDED = True       # Расширяет сохранение данных, включая task_name и task_args
 CELERY_TASK_TRACK_STARTED = True    # Отслеживает статус задачи как STARTED
+CELERY_TASK_ACKS_LATE = True  # Задача будет помечена как выполненная только после завершения
+CELERY_TASK_REJECT_ON_WORKER_LOST = True  # Повтор задач, если воркер потерян
+CELERY_TASK_DEFAULT_RETRY_DELAY = 30  # Задержка перед ретраем
+CELERY_TASK_MAX_RETRIES = 5  # Максимальное количество ретраев
 # CELERY_TASK_TIME_LIMIT = 43200  # 12 часов
 # # Дополнительно можно установить "мягкое" ограничение времени выполнения
 # # Если задача превышает этот лимит, она получит предупреждение

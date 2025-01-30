@@ -9,7 +9,7 @@ class Contacts(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    email = models.EmailField(max_length=100, blank=True, null=True)
+    email = models.EmailField(max_length=255, unique=True)
     contact_id = models.CharField(max_length=255, unique=False) # Should be unique, but Exchange has non-unique IDs: unique=True
     changed_properties = models.JSONField(default=dict, blank=True, null=True)
     properties = models.JSONField(default=dict, blank=True, null=True)
