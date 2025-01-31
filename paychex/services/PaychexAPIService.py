@@ -58,37 +58,37 @@ class PaychexAPI:
     def get_companies(self):
         url = f"{self.base_url}/companies"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company(self, company_id):
         url = f"{self.base_url}/companies/{company_id}"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_calculationbases(self, company_id):
         url = f"{self.base_url}/companies/{company_id}/calculationbases"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_contacttypes(self, company_id):
         url = f"{self.base_url}/companies/{company_id}/contacttypes"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_customfields(self, company_id):
         url = f"{self.base_url}/companies/{company_id}/customfields"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_customfield(self, company_id, custom_field_id):
         url = f"{self.base_url}/companies/{company_id}/customfields/ {custom_field_id}"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_workers(
@@ -134,7 +134,7 @@ class PaychexAPI:
         params = {key: value for key, value in params.items() if value is not None}
         url = f"{self.base_url}/companies/{company_id}/workers"
         response = requests.get(url, headers=self.headers, params=params)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_worker_statuses(self, company_id):
@@ -145,13 +145,13 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/companies/{company_id}/workerstatuses"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_worker_status(self, company_id, status_id):
         url = f"{self.base_url}/companies/{company_id}/workerstatuses/{status_id}"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def add_in_progress_worker(self, company_id, worker_data):
@@ -163,7 +163,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/companies/{company_id}/workers"
         response = requests.post(url, headers=self.headers, json=worker_data)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_jobs(self, company_id, asof = None):
@@ -172,7 +172,7 @@ class PaychexAPI:
         if asof:
             params["asof"] = asof
         response = requests.get(url, headers=self.headers, params=params)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_companies_checks(self, company_id, pay_period_id, offset=0, limit=0, filter_by_user_id=False):
@@ -193,7 +193,7 @@ class PaychexAPI:
             "filterbyuserid": str(filter_by_user_id).lower(),  # API ожидает boolean как строку (true/false)
         }
         response = requests.get(url, headers=self.headers, params=params)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def add_company_check(self, company_id, check_data):
@@ -205,7 +205,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/companies/{company_id}/checks"
         response = requests.post(url, headers=self.headers, json=check_data)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_pay_components(self, company_id, **params):
@@ -221,7 +221,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/companies/{company_id}/paycomponents"
         response = requests.get(url, headers=self.headers, params=params)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def get_company_pay_component(self, company_id, paycomponent_id, **params):
@@ -235,24 +235,33 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/companies/{company_id}/paycomponents/{paycomponent_id}"
         response = requests.get(url, headers=self.headers, params=params)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
-    def get_company_pay_periods(self, company_id, **params):
+
+    def get_company_pay_periods(self, company_id, status=None, from_date=None, to_date=None):
         """
-        Получение списка периодов оплаты компании через Paychex API.
-        :param company_id: ID компании (обязательный параметр).
-        :param params: Дополнительные параметры фильтрации:
-            - status: Список статусов периодов оплаты.
-            - from: Начало диапазона дат (ISO 8601).
-            - to: Конец диапазона дат (ISO 8601).
-        :return: JSON с ответом API.
+        Получить список периодов оплаты для компании.
+
+        :param company_id: str, ID компании
+        :param status: list, список статусов (например, ["INITIAL", "PROCESSED"])
+        :param from_date: str, начало диапазона дат (YYYY-MM-DD)
+        :param to_date: str, конец диапазона дат (YYYY-MM-DD)
+        :return: JSON с данными периодов оплаты
         """
         url = f"{self.base_url}/companies/{company_id}/payperiods"
-        response = requests.get(url, headers=self.headers, params=params)
-        response.raise_for_status()
-        return response.json()
+        params = {}
 
+        if status:
+            params['status'] = status
+        if from_date:
+            params['from'] = from_date
+        if to_date:
+            params['to'] = to_date
+
+        response = requests.get(url, headers=self.headers, params=params)
+        # response.raise_for_status()
+        return response.json()
 
     def get_company_pay_period(self, company_id, payperiod_id):
         """
@@ -263,7 +272,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/companies/{company_id}/payperiods/{payperiod_id}"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
 
@@ -278,7 +287,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/workers/{worker_id}/checks"
         response = requests.get(url, headers=self.headers, params=params)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
     def add_worker_check(self, worker_id, check_data):
@@ -290,7 +299,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/workers/{worker_id}/checks"
         response = requests.post(url, headers=self.headers, json=check_data)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
 
@@ -303,7 +312,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/workers/{worker_id}/checks/{paycheck_id}"
         response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
 
@@ -316,7 +325,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/workers/{worker_id}/checks/{paycheck_id}"
         response = requests.delete(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.status_code
 
 
@@ -330,7 +339,7 @@ class PaychexAPI:
         url = f"{self.base_url}/checks"
         params = {"payperiodid": payperiod_id, "deletebyuserid": deletebyuserid}
         response = requests.delete(url, headers=self.headers, params=params)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.status_code
 
 
@@ -343,7 +352,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/checks/{check_id}/checkcomponents"
         response = requests.post(url, headers=self.headers, json=component_data)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
 
@@ -356,7 +365,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/checks/{check_id}/checkcomponents/{check_component_id}"
         response = requests.delete(url, headers=self.headers)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.status_code
 
 
@@ -370,7 +379,7 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/checks/{check_id}/checkcomponents/{check_component_id}"
         response = requests.patch(url, headers=self.headers, json=component_data)
-        response.raise_for_status()
+        # response.raise_for_status()
         return response.json()
 
 

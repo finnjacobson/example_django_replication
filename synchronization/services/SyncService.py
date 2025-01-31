@@ -183,8 +183,8 @@ class SyncService:
                         sync_parameters_obj.removed = SanitazerService.contains_phone(sync_parameters_obj.exchange_value, sync_parameters_obj.privser_value)
                     else:
                         sync_parameters_obj.removed = (
-                                (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
-                                (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
+                                (str(sync_parameters_obj.exchange_value) or "").replace("\r", "").replace("\n", "").lower() ==
+                                (str(sync_parameters_obj.privser_value) or "").replace("\r", "").replace("\n", "").lower()
                         )
                 sync_parameters_obj.save()
 
@@ -274,8 +274,8 @@ class SyncService:
                         sync_parameters_obj.removed = SanitazerService.contains_phone(sync_parameters_obj.exchange_value, sync_parameters_obj.privser_value)
                     else:
                         sync_parameters_obj.removed = (
-                                (sync_parameters_obj.exchange_value or "").replace("\r", "").replace("\n", "").lower() ==
-                                (sync_parameters_obj.privser_value or "").replace("\r", "").replace("\n", "").lower()
+                                (str(sync_parameters_obj.exchange_value) or "").replace("\r", "").replace("\n", "").lower() ==
+                                (str(sync_parameters_obj.privser_value) or "").replace("\r", "").replace("\n", "").lower()
                         )
                 sync_parameters_obj.save()
 

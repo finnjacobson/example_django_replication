@@ -1,28 +1,34 @@
-import time
 from datetime import datetime
+
+from django.db import IntegrityError
+
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from privser.services.PrivserService import PrivserService
 
 
 class PrivserUpdatesService(PrivserService):
 
-    # python manage.py runUpdateFromPrivserCommand --refresh --param1=1736483338535 --param2=OtWswXHyrpyYuwpe3mzt
+    # python manage.py runUpdateFromPrivserCommand --ignore_diff_properties --param1=1736483338535 --param2=OtWswXHyrpyYuwpe3mzt
     @staticmethod
-    def get_and_update_all_fields_for_all_contacts(param1: str = None, param2: str = None, ignore_diff_properties: bool = False):
+    def get_and_update_all_fields_for_all_contacts(param1: str = None, param2: str = None, query: dict = None, ignore_diff_properties: bool = False):
         from core.tasks.privser_tasks import update_from_privser_task
         privser_api2_service = PrivserAPI2Service()
 
-        query = None
         if param1 is not None and param2 is not None:
-            query = {"searchAfter": [param1, param2]}
+            if query:
+                query.update({"searchAfter": [param1, param2]})
+            else:
+                query = {"searchAfter": [param1, param2]}
+
+        print("query:", query)
 
         result = privser_api2_service.search_contacts(query, page_limit=100)
 
-        try:
-            len(result.get("contacts"))
-        except Exception as e:
-            print("except len(contacts), REPEAT")
-            PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
+        # try:
+        #     len(result.get("contacts"))
+        # except Exception as e:
+        #     print("except len(contacts), REPEAT")
+        #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
 
         if len(result.get("contacts")) == 0:
             print("len(contacts)=0")
@@ -34,17 +40,17 @@ class PrivserUpdatesService(PrivserService):
                     "contact_id": i.get("id"),
                     "ignore_diff_properties": ignore_diff_properties,
                 },
-                countdown=300 # timeout 5 min
+                countdown=360 # timeout 6 min
             )
 
             # PrivserUpdatesService.update_all_fields_from_contact_id(i.get('id'), ignore_diff_properties)
-            query = i.get("searchAfter")
+            # query = i.get("searchAfter")
             param1 = i.get("searchAfter")[0]
             param2 = i.get("searchAfter")[1]
 
-        print(query)
+        # print(query)
 
-        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
+        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, query=query, ignore_diff_properties=ignore_diff_properties)
         return
 
         # contact_response = result.get("contacts", [])[0]
@@ -81,36 +87,19 @@ class PrivserUpdatesService(PrivserService):
         PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     @staticmethod
-    def update_all_fields_from_contact_id(contact_id, ignore_diff_properties: bool = False, iteration = 0):
+    def update_all_fields_from_contact_id(contact_id, ignore_diff_properties: bool = False):
         if contact_id is None:
             raise ValueError("Contact_ID cannot be None")
         from privser.services.PrivserAPI2Service import PrivserAPI2Service
         privser_service = PrivserService()
         privser_api2_service = PrivserAPI2Service()
 
-        try:
-            response = privser_api2_service.get_contacts_by_id(contact_id)
-            fields_arr = PrivserService.get_all_fields_from_contact_response(response)
-
-            response = privser_api2_service.get_all_notes(contact_id)
-            note_text = privser_service.all_notes_to_str_from_res(response)
-            fields_arr["Notes"] = note_text
-
-
-            res = PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
-
-
-        except Exception as e:
-            if iteration < 7:
-                time.sleep(4)
-                res = PrivserUpdatesService.update_all_fields_from_contact_id(
-                    contact_id,
-                    ignore_diff_properties=ignore_diff_properties,
-                    iteration=iteration + 1
-                )
-            else:
-                raise RuntimeError(f"Can't get ID from Privser: '{contact_id}'") from e
-        return res
+        response = privser_api2_service.get_contacts_by_id(contact_id)
+        fields_arr = PrivserService.get_all_fields_from_contact_response(response)
+        response = privser_api2_service.get_all_notes(contact_id)
+        note_text = privser_service.all_notes_to_str_from_res(response)
+        fields_arr["Notes"] = note_text
+        return PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     # @staticmethod
     # def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
@@ -126,7 +115,7 @@ class PrivserUpdatesService(PrivserService):
     @staticmethod
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         contact_id = fields_arr.pop("id")
-        email = fields_arr.pop("email", None)
+        email = fields_arr.pop("email", contact_id)
         fields_arr.pop("searchAfter", None) # just delete as unnecessary
 
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
@@ -135,23 +124,52 @@ class PrivserUpdatesService(PrivserService):
 
         from privser.models import Contacts as ContactsPrivser
 
-        contacts_obj, created = PrivserContacts.objects.get_or_create(
-            contact_id=contact_id,
-            defaults={
-                "contact_id": contact_id,
-                "email": email,
-            }
-        )
+        # contacts_obj, created = ContactsPrivser.objects.get_or_create(
+        #     contact_id=contact_id,
+        #     defaults={
+        #         "email": email,
+        #     }
+        # )
+        #
+        # if created or ignore_diff_properties:
+        #     contacts_obj.status_code = ContactsPrivser.StatusCode.NEW
+        # else:
+        #     contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
+        #
+        # contacts_obj.date_updated = date_updated
+        # contacts_obj.last_activity = last_activity
+        # contacts_obj.email = email
+        # contacts_obj.save()
 
-        if created or ignore_diff_properties:
-            contacts_obj.status_code = PrivserContacts.StatusCode.NEW
+        max_attempts = 4
+        attempt = 0
+        while attempt < max_attempts:
+            try:
+                contacts_obj, created = ContactsPrivser.objects.update_or_create(
+                    contact_id=contact_id,
+                    defaults={
+                        "email": email,
+                        "date_updated": date_updated,
+                        "last_activity": last_activity,
+                        "status_code": (
+                            ContactsPrivser.StatusCode.NEW
+                            if ignore_diff_properties
+                            else ContactsPrivser.StatusCode.IN_PROGRESS
+                        ),
+                    }
+                )
+                break
+            except IntegrityError as e:
+                if "Duplicate entry" in str(e):
+                    attempt += 1
+                    email = email + f"_duplicate_{attempt}"
+                else:
+                    raise
         else:
-            contacts_obj.status_code = PrivserContacts.StatusCode.IN_PROGRESS
+            raise
 
-        contacts_obj.date_updated = date_updated
-        contacts_obj.last_activity = last_activity
-        contacts_obj.email = email
-        contacts_obj.save()
+        if not contacts_obj:
+            raise RuntimeError(f"Can't get ID from Privser: '{contact_id}'")
 
         current_properties_in_db_arr = {}
         new_properties_from_aws_arr = {}
@@ -213,7 +231,7 @@ class PrivserUpdatesService(PrivserService):
                 contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
             contacts_obj.test = 13
         else:
-            contacts_obj.test = 2
+            contacts_obj.test = 12
         contacts_obj.save()
 
         return email
