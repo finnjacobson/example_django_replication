@@ -154,6 +154,11 @@ class ExchangeService:
                 print("___")
                 print(f"{field}: {getattr(contact_exc, field, None)}")
 
+    @staticmethod
+    def get_total_contacts():
+        folder = ExchangeService.get_exchange_folder()
+        return folder.all().count()
+
     # @staticmethod
     # def get_all_properties_for_contact(contact, property_name_arr):
     #     property_name_arr, all_properties_arr = ExchangeService.contact_register_all_properties()
