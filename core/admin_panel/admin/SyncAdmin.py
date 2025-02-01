@@ -198,10 +198,16 @@ class SyncAdmin(admin.ModelAdmin):
         )
     update_all_sync_by_email.short_description = "Sync all parameters"
 
+    def short_email(self, obj):
+        if len(obj.email) > 50:
+            return f"{obj.email[:50]}..."
+        return obj.email
+    short_email.short_description = "Email"
+
     list_per_page = 100
     search_fields = ("id", "email")
     list_display = (
-        "email",
+        "short_email",
         "updated_at",
         "status_code",
     )

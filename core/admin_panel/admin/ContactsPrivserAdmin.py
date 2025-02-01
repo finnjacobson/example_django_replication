@@ -55,9 +55,14 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         )
     refresh_link_privser.short_description = "Refresh from Privser"
 
+    def short_email(self, obj):
+        if len(obj.email) > 50:
+            return f"{obj.email[:50]}..."
+        return obj.email
+    short_email.short_description = "Email"
 
     list_display = (
-        "email",
+        "short_email",
         # "changed_properties",
         "last_activity",
         "date_updated",

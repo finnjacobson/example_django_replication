@@ -42,7 +42,7 @@ class ContactsAdmin(admin.ModelAdmin):
     refresh_link_exc.short_description = "Refresh from Exchange"
 
     def short_email(self, obj):
-        if len(obj.email) > 50:  # Укоротить, если длина больше 20 символов
+        if len(obj.email) > 50:
             return f"{obj.email[:50]}..."
         return obj.email
     short_email.short_description = "Email"
