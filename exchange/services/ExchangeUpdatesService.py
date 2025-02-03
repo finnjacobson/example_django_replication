@@ -10,7 +10,7 @@ from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
 
 
-# python manage.py runUpdateFromExchangeCommand --ignore_diff_properties --from_date="2024-12-23 14:30:00"
+# python manage.py runUpdateFromExchangeCommand --ignore_diff_properties --after_date="2024-12-23 14:30:00"
 # python manage.py runUpdateFromExchangeCommand --ignore_diff_properties этого достаточно, чтобы обновить все контакты без изменённых параметров
 
 # Не забыть, какбы пропал смысл разбивать по интервалам дат, поскольку мы обновили все контакты новой формой и
@@ -18,64 +18,104 @@ from core.tasks.exchange_tasks import update_from_exchange_task
 
 class ExchangeUpdatesService(ExchangeService):
     @staticmethod
-    def do_update_from_exchange(ignore_diff_properties=False, from_date: str = None) -> list[str]:
-        env = 'prod'
-        if ignore_diff_properties or from_date:
-            monthly_datetime_ranges = ExchangeUpdatesService.generate_monthly_datetime_ranges(start_date_str=from_date)
+    def do_update_from_exchange_handle(ignore_diff_properties=False, after_date_str: str = None, update_all=False):
+        print("start")
+        if after_date_str:
+            print("___")
+            print("Do: after_date_str")
+            print("___")
+            update_from_exchange_task.apply_async(
+                kwargs={
+                    "datetime_after_str": after_date_str,
+                    "ignore_diff_properties": ignore_diff_properties
+                }
+            )
 
-            if env == 'dev':
-                list_of_changed_emails = []
-                for i in monthly_datetime_ranges:
-                    list_of_changed_emails = ExchangeUpdatesService.do_update_from_exchange_sub(
-                        datetime_after_str=i.get("from"),
-                        datetime_before_str=i.get("to"),
-                        ignore_diff_properties=ignore_diff_properties
-                    )
-                return list_of_changed_emails
-            else:
-                # synchronous execution
-                # list_of_changed_emails = group(
-                #     update_from_exchange_task.si(
-                #         datetime_after_str=i.get("from"),
-                #         datetime_before_str=i.get("to"),
-                #         ignore_diff_properties=ignore_diff_properties
-                #     )
-                #     for i in monthly_datetime_ranges
-                # )()
-                # try:
-                #     return list_of_changed_emails.get(timeout=43200)
-                # except Exception as e:
-                #     return [str(e)]
+        if update_all:
+            print("___")
+            print("Do: update_all")
+            print("___")
+            total_contacts = ExchangeService.get_total_contacts()
+            batch_size = 100
+            total_pages = (total_contacts + batch_size - 1) // batch_size
 
-                # asynchronous execution
-                group_tasks = group(
-                    update_from_exchange_task.si(
-                        **{
-                            "datetime_after_str": i.get("from"),
-                            "datetime_before_str": i.get("to"),
-                            "ignore_diff_properties": ignore_diff_properties
-                        }
-                    )
-                    for i in monthly_datetime_ranges
-                )
+            print("Total contacts: ", total_contacts)
+            print("Total pages: ", total_pages)
+            print("___")
 
-                group_tasks.apply_async()
-
-                # for i in monthly_datetime_ranges:
-                #     list_of_changed_emails = update_from_exchange_task.delay(datetime_after_str=i.get("from"), datetime_before_str=i.get("to"))
-
-        else:
-            last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
-            if env == 'dev':
-                return ExchangeUpdatesService.do_update_from_exchange_sub(datetime_after_str=last_modified_time_from_db)
-            else:
-                # list_of_changed_emails = update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
-                # return list_of_changed_emails.get(timeout=360)
-                update_from_exchange_task.apply_async(
-                    kwargs={
-                        "datetime_after_str": last_modified_time_from_db,
+            # асинхронно запускать задачи по мере итерации
+            # for page_number in range(total_pages):
+            #     offset = page_number * batch_size
+            #     update_from_exchange_task.apply_async(
+            #         kwargs={
+            #             "offset": offset,
+            #             "batch_size": batch_size,
+            #             "ignore_diff_properties": ignore_diff_properties
+            #         }
+            #     )
+            # Это полезно, когда нужно запустить множество задач параллельно и потенциально обработать результаты в целом
+            # Отработало хорошо. С Retry
+            group_tasks = group(
+                update_from_exchange_task.si(
+                    **{
+                        "offset": page_number * batch_size,
+                        "batch_size": batch_size,
+                        "ignore_diff_properties": ignore_diff_properties
                     }
                 )
+                for page_number in range(total_pages)
+            )
+            group_tasks.apply_async()
+
+            # # не опробовал.Это для очередного выполнение задач
+            # tasks = (
+            #     update_from_exchange_task.s(offset=page_number * batch_size, batch_size=batch_size, ignore_diff_properties=ignore_diff_properties)
+            #     for page_number in range(total_pages)
+            # )
+            #
+            # # Создание цепочки задач
+            # chained_tasks = chain(*tasks).apply_async()
+
+            # очередной подход от gpt
+            # tasks = [
+            #     update_from_exchange_task.si(
+            #         offset=page_number * batch_size,
+            #         batch_size=batch_size,
+            #         ignore_diff_properties=ignore_diff_properties
+            #     )
+            #     for page_number in range(total_pages)
+            # ]
+            # group_tasks = group(tasks)
+            # for i, task in enumerate(group_tasks.tasks):
+            #     task.apply_async(countdown=i * 2)
+
+        # if monthly:
+        #     monthly_datetime_ranges = ExchangeUpdatesService.generate_monthly_datetime_ranges(start_date_str=after_date_str)
+        #     group_tasks = group(
+        #         update_from_exchange_task.si(
+        #             **{
+        #                 "datetime_after_str": i.get("from"),
+        #                 "datetime_before_str": i.get("to"),
+        #                 "ignore_diff_properties": ignore_diff_properties
+        #             }
+        #         )
+        #         for i in monthly_datetime_ranges
+        #     )
+        #     group_tasks.apply_async()
+
+    @staticmethod
+    def do_update_from_exchange_by_last_modified_time_from_db(task=True) -> list[str]:
+        last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
+        if task:
+            # list_of_changed_emails = update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
+            # return list_of_changed_emails.get(timeout=360)
+            update_from_exchange_task.apply_async(
+                kwargs={
+                    "datetime_after_str": last_modified_time_from_db,
+                }
+            )
+        else:
+            return ExchangeUpdatesService.do_update_from_exchange_sub(datetime_after_str=last_modified_time_from_db)
 
     @staticmethod
     def do_update_from_exchange_by_id(contact_exc_id: str, ignore_diff_properties: bool = False):
@@ -84,7 +124,7 @@ class ExchangeUpdatesService(ExchangeService):
         ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
         for contacts_prop in contacts_prop_list:
             ExchangeService.contact_deregister_properties([contacts_prop.property_name])
-    #
+
     # @staticmethod
     # def do_update_from_exchange_by_email(email_exc: str, ignore_diff_properties: bool = False):
     #     contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
@@ -94,18 +134,28 @@ class ExchangeUpdatesService(ExchangeService):
     #         ExchangeService.contact_deregister_properties([contacts_prop.property_name])
 
     @staticmethod
-    def do_update_from_exchange_sub(datetime_after_str, datetime_before_str=None, ignore_diff_properties: bool = False) -> list[str]:
-        last_modified_contacts = ExchangeUpdatesService.get_last_modified_contacts_by_time(datetime_after_str=datetime_after_str,
-                                                                                           datetime_before_str=datetime_before_str)
-        property_name_arr, _ = ExchangeService.contact_register_all_properties()
-
+    def do_update_from_exchange_sub(
+            datetime_after_str=None,
+            datetime_before_str=None,
+            offset=None,
+            batch_size=None,
+            ignore_diff_properties: bool = False
+    ) -> list[str]:
         list_of_changed_emails = []
-        for contact in last_modified_contacts:
-            # RUN:
-            email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties)
-            list_of_changed_emails.append(email)
+        last_modified_contacts = ExchangeUpdatesService.get_last_modified_contacts(
+            datetime_after_str=datetime_after_str,
+            datetime_before_str=datetime_before_str,
+            offset=offset,
+            batch_size=batch_size,
+        )
 
-        ExchangeService.contact_deregister_properties(property_name_arr)
+        if last_modified_contacts:
+            property_name_arr, _ = ExchangeService.contact_register_all_properties()
+            for contact in last_modified_contacts:
+                email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties)
+                list_of_changed_emails.append(email)
+
+            ExchangeService.contact_deregister_properties(property_name_arr)
         return list_of_changed_emails
 
     @staticmethod
@@ -113,25 +163,53 @@ class ExchangeUpdatesService(ExchangeService):
         return ContactsExchange.objects.latest("last_modified_time").last_modified_time
 
     @staticmethod
+    def get_last_modified_contacts(
+            datetime_after_str=None,
+            datetime_before_str=None,
+            offset=None,
+            batch_size=None,
+    ):
+        if datetime_after_str and datetime_before_str:
+            return ExchangeUpdatesService.get_last_modified_contacts_by_time(
+                datetime_after_str=datetime_after_str,
+                datetime_before_str=datetime_before_str
+            )
+        elif offset is not None and batch_size is not None:
+            return ExchangeUpdatesService.get_last_modified_contacts_by_batch(
+                offset=offset,
+                batch_size=batch_size
+            )
+        elif datetime_after_str:
+            return ExchangeUpdatesService.get_last_modified_contacts_by_time(
+                datetime_after_str=datetime_after_str
+            )
+
+        return None
+
+    @staticmethod
     def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str=None):
         # WARNING We do this because the Exchange gives us the object without microseconds. And when we ask him to give us everything that is older, he constantly gives us this object.
         datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
-        datetime_after_plus_one = datetime_after + timedelta(seconds=1)
-        datetime_after_plus_one = SanitazerService.datetime_to_ewsdatetime(datetime_after_plus_one)
+        datetime_after_plus_one_second = datetime_after + timedelta(seconds=1)
+        datetime_after_plus_one_second = SanitazerService.datetime_to_ewsdatetime(datetime_after_plus_one_second)
 
         folder = ExchangeService.get_exchange_folder()
 
-        datetime_before = SanitazerService.datetime_str_to_ewsdatetime(datetime_before_str)
-
         # We will always update here, and we will transfer “Exchange Sync” to sending changes via API
-        # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
+        # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one_second).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
 
         if datetime_before_str:
-            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one, last_modified_time__lt=datetime_before).order_by("last_modified_time")
+            datetime_before = SanitazerService.datetime_str_to_ewsdatetime(datetime_before_str)
+            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one_second, last_modified_time__lt=datetime_before).order_by(
+                "last_modified_time")
         else:
-            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one).order_by("last_modified_time")
+            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one_second).order_by("last_modified_time")
 
         return contacts
+
+    @staticmethod
+    def get_last_modified_contacts_by_batch(offset, batch_size):
+        return ExchangeService.get_exchange_folder().all().order_by("last_modified_time")[offset:offset + batch_size]
 
     @staticmethod
     def save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties: bool = False) -> str:
