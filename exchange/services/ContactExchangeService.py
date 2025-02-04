@@ -8,8 +8,13 @@ class ContactService:
         "MSPA Number",
     ]
     contact_exchange_obj = None
-    _new_params, _updated_params= [], []
+    _new_params, _updated_params, _delete_params = {}, {}, {}
     _prop_obj_by_property_name_dict = {}
+    _contact_parameters = {}
+
+    @classmethod
+    def get_contact(contact_id, email):
+        ContactsExchange.objects.get(contact_id=contact_id, email=email)
 
     def update_or_create_contact(
             self,
@@ -18,12 +23,12 @@ class ContactService:
             last_modified_time,
             last_modified_name,
             status_code=ContactsExchange.StatusCode.NEW,
-            contact_parameters=None
+            # contact_parameters=None
     ):
-        if contact_parameters is None:
-            contact_parameters = {}
-        elif not isinstance(contact_parameters, dict):
-            raise ValueError("contact_parameters must be a dictionary")
+        # if contact_parameters is None:
+        #     contact_parameters = {}
+        # elif not isinstance(contact_parameters, dict):
+        #     raise ValueError("contact_parameters must be a dictionary")
 
         max_attempts = 4
         attempt = 0
@@ -49,60 +54,109 @@ class ContactService:
         else:
             raise
 
-
-        # print("contact_parameters", contact_parameters)
-        relations_fields, parameters_fields = self.extract_relations_and_parameters_fields(contact_parameters)
-
-        # print("relations_fields", relations_fields)
-        # print("parameters_fields", parameters_fields)
-        self._set_prop_obj_by_property_name_dict(contact_parameters)
-
-
-
-        if relations_fields:
-            self._update_or_create_contact_relations(relations_fields)
-        if parameters_fields:
-            self._update_or_create_contact_parameters(parameters_fields)
+        # relations_fields, parameters_fields = self.extract_relations_and_parameters_fields(contact_parameters)
+        # self._set_prop_obj_by_property_name_dict(contact_parameters)
+        #
+        # if relations_fields:
+        #     self._update_or_create_contact_relations(relations_fields)
+        # if parameters_fields:
+        #     self._update_or_create_contact_parameters(parameters_fields)
 
         return self.contact_exchange_obj, created
 
+    def set_contact_parameters(self, contacts_prop: Contacts_Prop, value):
+        self._contact_parameters[contacts_prop] = value
+        return self
+
+    def get_contact_parameters(self):
+        return self._contact_parameters
 
     def _update_or_create_contact_relations(self, relations_fields=None):
         return
 
-    def _update_or_create_contact_parameters(self, parameters_fields=None):
-        new_params = []
-        existing_params = []
+    # def _update_or_create_contact_parameters_OLD(self, parameters_fields=None):
+    #     new_params = []
+    #     existing_params = []
+    #     to_delete_params = []
+    #
+    #     prop_objs = [self._prop_obj_by_property_name_dict.get(key) for key in parameters_fields.keys() if key in self._prop_obj_by_property_name_dict]
+    #
+    #     existing_objs = Contacts_Parameters.objects.filter(
+    #         contacts_parameters__in=prop_objs,
+    #         contacts=self.contact_exchange_obj
+    #     ).select_related("contacts_parameters")
+    #     existing_objs_dict = {obj.contacts_parameters.id: obj for obj in existing_objs}
+    #
+    #     for key, value in parameters_fields.items():
+    #         prop_obj = self._prop_obj_by_property_name_dict.get(key)
+    #         if prop_obj:
+    #             obj = existing_objs_dict.get(prop_obj.id)
+    #             if obj:
+    #                 if value in [None, '', []]:
+    #                     to_delete_params.append(obj)
+    #                 elif obj.value != value:
+    #                     obj.value = value
+    #                     existing_params.append(obj)
+    #             elif value not in [None, '', []]:
+    #                 new_params.append(Contacts_Parameters(
+    #                     contacts_parameters=prop_obj,
+    #                     contacts=self.contact_exchange_obj,
+    #                     value=value
+    #                 ))
+    #
+    #     with transaction.atomic():
+    #         Contacts_Parameters.objects.bulk_create(new_params)
+    #         Contacts_Parameters.objects.bulk_update(existing_params, ["value", "updated_at"])
+    #         Contacts_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params]).delete()
+    #
+    #     self._new_params = new_params
+    #     self._updated_params = existing_params
+    #     self._delete_params = to_delete_params
 
-        prop_objs = [self._prop_obj_by_property_name_dict.get(key) for key in parameters_fields.keys() if key in self._prop_obj_by_property_name_dict]
+    def do_update_or_create_contact_parameters(self):
+        new_params_prop_to_val = {}
+        existing_params_prop_to_val = {}
+        to_delete_params_prop_to_val = {}
+        new_params_obj = []
+        existing_params_obj = []
+        to_delete_params_obj = []
+
+        contact_parameters = self.get_contact_parameters()
+        prop_objs = list(contact_parameters.keys())
 
         existing_objs = Contacts_Parameters.objects.filter(
             contacts_parameters__in=prop_objs,
             contacts=self.contact_exchange_obj
         ).select_related("contacts_parameters")
-        existing_objs_dict = {obj.contacts_parameters.id: obj for obj in existing_objs}
+        existing_objs_dict = {obj.contacts_parameters: obj for obj in existing_objs}
 
-        for key, value in parameters_fields.items():
-            prop_obj = self._prop_obj_by_property_name_dict.get(key)
+        for prop_obj, value in contact_parameters.items():
             if prop_obj:
-                obj = existing_objs_dict.get(prop_obj.id)
+                obj = existing_objs_dict.get(prop_obj)
                 if obj:
-                    if obj.value != value:
+                    if value in [None, '', []]:
+                        to_delete_params_prop_to_val[prop_obj] = None
+                        to_delete_params_obj.append(obj)
+                    elif obj.value != value:
                         obj.value = value
-                        existing_params.append(obj)
-                else:
-                    new_params.append(Contacts_Parameters(
+                        existing_params_prop_to_val[prop_obj] = value
+                        existing_params_obj.append(obj)
+                elif value not in [None, '', []]:
+                    new_params_prop_to_val[prop_obj] = value
+                    new_params_obj.append(Contacts_Parameters(
                         contacts_parameters=prop_obj,
                         contacts=self.contact_exchange_obj,
                         value=value
                     ))
 
         with transaction.atomic():
-            Contacts_Parameters.objects.bulk_create(new_params)
-            Contacts_Parameters.objects.bulk_update(existing_params, ["value", "updated_at"])
+            Contacts_Parameters.objects.bulk_create(new_params_obj)
+            Contacts_Parameters.objects.bulk_update(existing_params_obj, ["value", "updated_at"])
+            Contacts_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params_obj]).delete()
 
-        self._new_params = new_params
-        self._updated_params = existing_params
+        self._new_params = new_params_prop_to_val
+        self._updated_params = existing_params_prop_to_val
+        self._delete_params = to_delete_params_prop_to_val
 
     # def _update_or_create_contact_parameters(self, parameters_fields=None):
     #     for key, value in parameters_fields.items():
@@ -138,30 +192,8 @@ class ContactService:
     def get_updated_parameters_obj(self):
         return self._updated_params
 
-    def ssssssssss(self, contact_exchange_obj, prop_obj):
-        property_name_str = prop_obj.property_name
-        if property_name_str == "MobilePhone":
-            new_value = getattr(contact_exchange_obj, "phone_numbers", None)
-            if new_value:
-                new_value = next(
-                    (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
-                    None
-                )
-            else:
-                new_value = None
+    def get_delete_parameters_obj(self):
+        return self._delete_params
 
-        elif property_name_str == "Email":
-            new_value = getattr(contact_exchange_obj, "email_addresses", None)
-            if new_value:
-                new_value = next(
-                    (email.email for email in new_value if email.label == 'EmailAddress1'),
-                    None
-                )
-            else:
-                new_value = None
-
-        else:
-            new_value = getattr(contact_exchange_obj, property_name_str, None)
-
-
-        return new_value
+    def get_all_changed_parameters_obj(self):
+        return {**self._new_params, **self._updated_params, **self._delete_params}

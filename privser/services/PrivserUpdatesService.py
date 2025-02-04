@@ -227,7 +227,7 @@ class PrivserUpdatesService(PrivserService):
                 from synchronization.services.SyncService import SyncService
                 # попробую убрать таску и поставить в реал тайм (вроде сработало)
                 # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
-                SyncService.handle_changed_properties(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
+                SyncService.handle_changed_properties_privser(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
                 contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
             contacts_obj.test = 13
         else:
