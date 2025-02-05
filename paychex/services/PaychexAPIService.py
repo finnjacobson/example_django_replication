@@ -9,6 +9,7 @@ class PaychexAPI:
     base_url = config("PAYCHEX_BASE_URL", default=None)
     headers = {}
     access_token = None
+    # access_token = "eyJraWQiOiJvaWRjLXByb2QtMTcxODY1MjAyNSIsImFsZyI6IlJTMjU2In0.eyJzdWIiOiI3NjE0MThjMS04ZjczLTRhYTctYmRiNC00MzE3ZGQ1MDk1ZmEiLCJhdWQiOiJhcGkucGF5Y2hleC5jb20iLCJodHRwOi8vcGF5eC5jb20vc3ViIjoicGF5eHw3NjE0MThjMS04ZjczLTRhYTctYmRiNC00MzE3ZGQ1MDk1ZmEiLCJhenAiOiI3NjE0MThjMS04ZjczLTRhYTctYmRiNC00MzE3ZGQ1MDk1ZmEiLCJjb25zdW1lckluZGljYXRvciI6InBhciIsInNjb3BlIjoiYXBpLWRlbGVnYXRpb24gZXh0LWFwaSByZWFkOmNvbXBhbnlfcGVvcGxlIHdyaXRlOmNvbXBhbnlfcGVvcGxlIiwiaXNzIjoiaHR0cHM6Ly9vaWRjLnBheWNoZXguY29tIiwiZGF0YWNlbnRlciI6ImhkYyIsImV4cCI6MTczODExNjQ3OCwiaWF0IjoxNzM4MTEyODc4LCJqdGkiOiIzZjhkYzUzMy1kZTI3LTQxYjEtOGUxMC0zZjY1YjlkNWQwNGMifQ.TTlcKSZAmmDdg8G1A8y-mc4UIGwgJ2GLsjo2wWrhGix_LAGe465cZ_PQlgUFJTBcmo_7pe7via1HLckaEmaIPpriNP_nluxZ9cgJL5EebCH9bXZTlsJ703Z4Q7aaX4OR0y6BO546NUh7GQp5b0rEvCGvDk2RCy4S3dhgTD8CX-QNpdfdvHZ5Cx9Qztw3NZDIDqJkptujeXFX84evbOuw5rcinSKxTpll534w6lMAmXDv0DxVsQmvIBDFSJueufzVpY3ZXpbeFeQeGTeuruwOU7BSPUDN3euJyIJz7AuiOnkwMa_Z_K3ld9_MN4Ae1LA5FyHURBkAqZkswe96nXpmmw"
 
     def authenticate(self):
         """Get an OAuth2 token to access the API."""
@@ -52,6 +53,7 @@ class PaychexAPI:
             raise RuntimeError(f"Failed to authenticate with Paychex API: {e}")
 
     def create_headers(self):
+        # print("token:", self.access_token)
         self.headers['Authorization'] = f"Bearer {self.access_token}"
         self.headers['Content-Type'] = "application/json"
 

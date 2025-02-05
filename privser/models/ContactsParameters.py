@@ -9,7 +9,7 @@ from privser.models.CustomFields import Custom_Fields
 class Contacts_Parameters(models.Model):
     contacts = models.ForeignKey(Contacts, on_delete=models.CASCADE, related_name="parameters")
     contacts_parameters = models.OneToOneField(
-        Custom_Fields, on_delete=models.SET_NULL, blank=True, null=True, related_name='contacts_privser_parameters'
+        Custom_Fields, on_delete=models.CASCADE, blank=True, null=True, related_name='contacts_privser_parameters'
     )
     name = models.CharField(max_length=255, blank=True, null=True) # тут name сложно убрать, апи присылает ключи как строки и каждый искать долго в таблице для поиска id и привязки
     value = models.TextField(blank=True, null=True)
