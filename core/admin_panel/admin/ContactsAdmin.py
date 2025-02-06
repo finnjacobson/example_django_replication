@@ -82,3 +82,9 @@ class ContactsAdmin(admin.ModelAdmin):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
 
     formatted_updated_at.short_description = "Updated At"  # Заголовок колонки
+
+    class Media:
+        css = {
+            "all": ("core/custom_inline.css",)
+        }
+        js = ("core/custom_inline.js",)

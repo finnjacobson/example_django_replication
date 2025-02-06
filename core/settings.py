@@ -43,7 +43,7 @@ INSTALLED_APPS = [
     "privser",
     "synchronization",
     "paychex",
-    "cells",
+    # "cells",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
