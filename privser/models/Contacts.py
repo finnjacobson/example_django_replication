@@ -23,6 +23,7 @@ class Contacts(models.Model):
     class Meta:
         verbose_name = "Contact"
         verbose_name_plural = "Contacts"
+        unique_together = ('email', 'contact_id')
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")

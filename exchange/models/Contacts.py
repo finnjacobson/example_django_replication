@@ -21,8 +21,9 @@ class Contacts(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = " Contact"
-        verbose_name_plural = " Contacts"
+        verbose_name = " Employee"
+        verbose_name_plural = " Employees"
+        unique_together = ('email', 'contact_id')
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
