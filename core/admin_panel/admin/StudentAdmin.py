@@ -1,0 +1,38 @@
+from django.contrib import admin
+from exchange.models.Contacts import Student
+
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    # def has_add_permission(self, request):
+    #     return False
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
+
+    list_per_page = 100
+    search_fields = ("contact__email", "training_class__course__training_class_type")
+    list_display = (
+        "id",
+        "contact",
+        "training_class",
+        # "is_primary",
+        "updated_at",
+        "modified_by",
+    )
+    ordering = ("-training_class",)
+
+    fields = [
+        "contact",
+        "training_class",
+        # "is_primary",
+        "updated_at",
+        "modified_by",
+    ]
+    readonly_fields = (
+        # "contact",
+        # "training_class",
+        # "is_primary",
+        "updated_at",
+        "modified_by",
+    )
+
+    list_filter = ("training_class",)

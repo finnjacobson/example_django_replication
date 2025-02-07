@@ -1,0 +1,56 @@
+from django.contrib import admin
+from exchange.models.Contacts import DispatchingStatus
+
+@admin.register(DispatchingStatus)
+class DispatchingStatusAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    list_per_page = 100
+    search_fields = ("contact__email", "dispatch_status",)
+    list_display = (
+        "id",
+        "contact",
+        "date",
+        "office_personnel",
+        "notes",
+        "positive_interaction",
+        "dispatch_status",
+        "ETA",
+        "location",
+        # "is_primary",
+        "updated_at",
+        "modified_by",
+    )
+    ordering = ("-date",)
+
+    list_editable = ("dispatch_status",)
+
+    fields = [
+        "contact",
+        "date",
+        "office_personnel",
+        "notes",
+        "positive_interaction",
+        "dispatch_status",
+        "ETA",
+        "location",
+        # "is_primary",
+        "updated_at",
+        "modified_by",
+    ]
+    readonly_fields = (
+        "contact",
+        # "date",
+        # "office_personnel",
+        # "notes",
+        # "positive_interaction",
+        # "dispatch_status",
+        # "ETA",
+        # "location",
+        # "is_primary",
+    )
+
+    list_filter = ("dispatch_status",)

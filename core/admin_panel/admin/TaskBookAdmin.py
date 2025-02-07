@@ -1,0 +1,48 @@
+from django.contrib import admin
+from exchange.models.Contacts import TaskBook
+
+@admin.register(TaskBook)
+class TaskBookAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    list_per_page = 100
+    search_fields = ("contact__email", "type_of_taskbook", "initiated_date", "completed_date")
+    list_display = (
+        "id",
+        "contact",
+        "type_of_taskbook",
+        "initiated_date",
+        "completed_date",
+        "final_evaluator",
+        "link_to_document",
+        # "is_primary",
+        "updated_at",
+        "modified_by",
+    )
+    ordering = ("-initiated_date", "-completed_date")
+
+    fields = [
+        "contact",
+        "type_of_taskbook",
+        "initiated_date",
+        "completed_date",
+        "final_evaluator",
+        "link_to_document",
+        # "is_primary",
+        "updated_at",
+        "modified_by",
+    ]
+    readonly_fields = (
+        "contact",
+        # "type_of_taskbook",
+        # "initiated_date",
+        # "completed_date",
+        # "final_evaluator",
+        # "link_to_document",
+        # "is_primary",
+    )
+
+    list_filter = ("type_of_taskbook", )

@@ -10,3 +10,26 @@ from .DocumentationPage import DocumentationPageAdmin
 # from .RequestToExchangeAdmin import RequestToExchangeAdmin
 from .RequestFromPrivserAdmin import RequestFromPrivserAdmin
 from .SyncAdmin import SyncAdmin
+
+from .DispatchingStatusAdmin import DispatchingStatusAdmin
+from .MSPAAdmin import MSPAAdmin
+from .IdentificationDocumentsAdmin import IdentificationDocumentsAdmin
+from .CompanyManifestAdmin import CompanyManifestAdmin
+from .DrugTestAdmin import DrugTestAdmin
+from .NomexCheckOutAdmin import NomexCheckOutAdmin
+from .NomexCheckInAdmin import NomexCheckInAdmin
+from .EmploymentPacketAdmin import EmploymentPacketAdmin
+from .IQCCardAdmin import IQCCardAdmin
+from .InteractionAdmin import InteractionAdmin
+from .TaskBookAdmin import TaskBookAdmin
+from .AvailabilityAdmin import AvailabilityAdmin
+from .CurrentAssignedAdmin import CurrentAssignedAdmin
+from .CourseAdmin import CourseAdmin
+from .TrainingClassAdmin import TrainingClassAdmin
+from .StudentAdmin import StudentAdmin
+from .RateOfPayAdmin import RateOfPayAdmin
+from .FireAdmin import FireAdmin
+from .CrewAdmin import CrewAdmin
+from .FireRunAdmin import FireRunAdmin
+from .DayOnFireAdmin import DayOnFireAdmin
+from .CrewTimeReportAdmin import CrewTimeReportAdmin
