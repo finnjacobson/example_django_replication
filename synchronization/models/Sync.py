@@ -1,7 +1,7 @@
 from django.db import models
 
+from company.models import Employees
 from privser.models import Contacts as ContactsPrivser
-from exchange.models import Contacts as ContactsExchange
 
 
 class Sync(models.Model):
@@ -24,8 +24,8 @@ class Sync(models.Model):
         null=True,
         related_name="sync"
     )
-    contact_exchange = models.ForeignKey(
-        ContactsExchange,
+    employee = models.ForeignKey(
+        Employees,
         on_delete=models.CASCADE,
         blank=True,
         null=True,

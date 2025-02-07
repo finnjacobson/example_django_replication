@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import DayOnFire
+from company.models.Employees import DayOnFire
 
 @admin.register(DayOnFire)
 class DayOnFireAdmin(admin.ModelAdmin):

@@ -11,7 +11,7 @@ class Request_From_Privser(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    contacts = models.ForeignKey("exchange.Contacts", on_delete=models.CASCADE, related_name="request_from_privser", blank=True, null=True)
+    contacts = models.ForeignKey("company.Employees", on_delete=models.CASCADE, related_name="request_from_privser", blank=True, null=True)
 
     request = models.JSONField(default=dict)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)

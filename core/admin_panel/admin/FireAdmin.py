@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import Fire
+from company.models.Employees import Fire
 
 @admin.register(Fire)
 class FireAdmin(admin.ModelAdmin):

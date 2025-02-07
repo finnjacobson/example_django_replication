@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import NomexCheckIn
+from company.models.Employees import NomexCheckIn
 
 @admin.register(NomexCheckIn)
 class NomexCheckInAdmin(admin.ModelAdmin):

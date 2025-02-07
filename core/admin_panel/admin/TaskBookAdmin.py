@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import TaskBook
+from company.models.Employees import TaskBook
 
 @admin.register(TaskBook)
 class TaskBookAdmin(admin.ModelAdmin):

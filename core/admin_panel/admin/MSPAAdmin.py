@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import MSPA
+from company.models.Employees import MSPA
 
 @admin.register(MSPA)
 class MSPAAdmin(admin.ModelAdmin):

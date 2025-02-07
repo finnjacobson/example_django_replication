@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import EmploymentPacket
+from company.models.Employees import EmploymentPacket
 
 @admin.register(EmploymentPacket)
 class EmploymentPacketAdmin(admin.ModelAdmin):

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import DrugTest
+from company.models.Employees import DrugTest
 
 @admin.register(DrugTest)
 class DrugTestAdmin(admin.ModelAdmin):

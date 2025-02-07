@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import Availability
+from company.models.Employees import Availability
 
 @admin.register(Availability)
 class AvailabilityAdmin(admin.ModelAdmin):

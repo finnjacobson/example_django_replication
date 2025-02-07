@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import CurrentAssigned
+from company.models.Employees import CurrentAssigned
 
 @admin.register(CurrentAssigned)
 class CurrentAssignedAdmin(admin.ModelAdmin):

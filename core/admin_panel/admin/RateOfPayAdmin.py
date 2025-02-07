@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import RateOfPay
+from company.models.Employees import RateOfPay
 
 @admin.register(RateOfPay)
 class RateOfPayAdmin(admin.ModelAdmin):

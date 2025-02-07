@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import Interaction
+from company.models.Employees import Interaction
 
 @admin.register(Interaction)
 class InteractionAdmin(admin.ModelAdmin):

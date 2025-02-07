@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import TrainingClass
+from company.models.Employees import TrainingClass
 
 @admin.register(TrainingClass)
 class TrainingClassAdmin(admin.ModelAdmin):

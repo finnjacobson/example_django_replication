@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import DispatchingStatus
+from company.models.Employees import DispatchingStatus
 
 @admin.register(DispatchingStatus)
 class DispatchingStatusAdmin(admin.ModelAdmin):

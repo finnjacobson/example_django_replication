@@ -1,5 +1,6 @@
 from django.db import models
 
+
 # !!!!!!!!!!!!!! удалить эту модель, сделал её клон в Privser
 class Request_To_Exchange(models.Model):
     class StatusCode(models.IntegerChoices):
@@ -12,7 +13,7 @@ class Request_To_Exchange(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    contacts = models.ForeignKey("exchange.Contacts", on_delete=models.CASCADE, related_name="request_to_exchange", blank=True, null=True)
+    contacts = models.ForeignKey("company.Employees", on_delete=models.CASCADE, related_name="request_to_exchange", blank=True, null=True)
 
     request = models.JSONField(default=dict)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
@@ -28,7 +29,6 @@ class Request_To_Exchange(models.Model):
 
     def updated_at_readable(self):
         return self.updated.strftime("%d-%m-%Y %H:%M:%S")
-
 
     def __str__(self):
         # return self.email if self.email else "None"

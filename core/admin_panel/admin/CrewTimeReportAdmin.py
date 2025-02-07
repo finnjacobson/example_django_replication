@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import CrewTimeReport
+from company.models.Employees import CrewTimeReport
 
 @admin.register(CrewTimeReport)
 class CrewTimeReportAdmin(admin.ModelAdmin):

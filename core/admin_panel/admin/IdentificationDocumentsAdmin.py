@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import IdentificationDocuments
+from company.models.Employees import IdentificationDocuments
 
 @admin.register(IdentificationDocuments)
 class IdentificationDocumentsAdmin(admin.ModelAdmin):

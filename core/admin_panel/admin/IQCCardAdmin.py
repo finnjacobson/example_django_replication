@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import IQCCard
+from company.models.Employees import IQCCard
 
 @admin.register(IQCCard)
 class IQCCardAdmin(admin.ModelAdmin):

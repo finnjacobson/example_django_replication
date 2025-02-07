@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import CompanyManifest
+from company.models.Employees import CompanyManifest
 
 @admin.register(CompanyManifest)
 class CompanyManifestAdmin(admin.ModelAdmin):

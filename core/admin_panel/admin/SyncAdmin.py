@@ -215,7 +215,7 @@ class SyncAdmin(admin.ModelAdmin):
 
     fields = [
         ("update_all_sync_by_email", "extra_link"),
-        "contact_exchange",
+        "employee",
         "contact_privser",
         "status_code",
         ("created_at", "updated_at")
@@ -223,7 +223,7 @@ class SyncAdmin(admin.ModelAdmin):
     readonly_fields = (
         "update_all_sync_by_email",
         "extra_link",
-        "contact_exchange",
+        "employee",
         "contact_privser",
         "created_at",
         "updated_at"

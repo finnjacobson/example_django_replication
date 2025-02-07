@@ -1,5 +1,5 @@
 from django.contrib import admin
-from exchange.models.Contacts import FireRun
+from company.models.Employees import FireRun
 
 @admin.register(FireRun)
 class FireRunAdmin(admin.ModelAdmin):

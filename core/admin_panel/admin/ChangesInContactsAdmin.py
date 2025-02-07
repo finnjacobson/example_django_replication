@@ -1,14 +1,15 @@
+"""
 from django.contrib import admin
 from django.utils.html import format_html
-from exchange.models import Contacts_Parameters
+from company.models import Employees_Parameters
 from django.utils import formats
-from exchange.models.Contacts import ChangesInContacts
+# from exchange.models.Contacts import ChangesInContacts
 
 class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
     def has_add_permission(self, request, obj=None):
         return False
 
-    model = Contacts_Parameters
+    model = Employees_Parameters
     fields = (
         "contacts_parameters",
         "value",
@@ -83,3 +84,4 @@ class ChangesInContactsAdmin(admin.ModelAdmin):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
 
     formatted_updated_at.short_description = "Updated At"  # Заголовок колонки
+"""
