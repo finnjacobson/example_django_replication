@@ -14,7 +14,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "id",
         "contact",
         "date",
-        "office_personnel",
+        # "office_personnel",
         "notes",
         "positive_interaction",
         "dispatch_status",
@@ -31,7 +31,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     fields = [
         "contact",
         "date",
-        "office_personnel",
+        # "office_personnel",
         "notes",
         "positive_interaction",
         "dispatch_status",

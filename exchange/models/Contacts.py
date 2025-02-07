@@ -199,7 +199,7 @@ class DispatchingStatus(models.Model):
         related_name="dispatching_status_entries"
     )
     date = models.DateTimeField(blank=True, null=True)
-    office_personnel = models.IntegerField(blank=True, null=True)
+    # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     positive_interaction = models.BooleanField(default=False)
     dispatch_status = models.CharField(
@@ -368,7 +368,7 @@ class Interaction(models.Model):
         null=True
     )
     date = models.DateTimeField(blank=True, null=True)
-    office_personnel = models.IntegerField(blank=True, null=True)
+    # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     positive_interaction = models.BooleanField(default=False)
     # is_primary = models.BooleanField(default=False)
@@ -429,7 +429,7 @@ class Availability(models.Model):
     )
     date_of_change = models.DateTimeField(blank=True, null=True)
     date_of_expected_future_change = models.DateField(blank=True, null=True)
-    office_personnel = models.IntegerField(blank=True, null=True)
+    # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
