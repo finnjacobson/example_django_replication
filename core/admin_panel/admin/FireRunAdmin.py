@@ -12,7 +12,7 @@ class FireRunAdmin(admin.ModelAdmin):
     search_fields = ("crew__fire__incident_name", "job_title")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "crew",
         "rate_of_pay",
         "job_title",
@@ -29,7 +29,7 @@ class FireRunAdmin(admin.ModelAdmin):
     ordering = ("crew",)
 
     fields = [
-        "contact",
+        "employee",
         "crew",
         "rate_of_pay",
         "job_title",
@@ -44,7 +44,7 @@ class FireRunAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        # "contact",
+        # "employee",
         # "crew",
         # "rate_of_pay",
         # "job_title",

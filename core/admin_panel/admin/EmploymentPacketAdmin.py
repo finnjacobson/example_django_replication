@@ -9,10 +9,10 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "packet_name", "date_sent", "date_signed")
+    search_fields = ("employee__email", "packet_name", "date_sent", "date_signed")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "packet_name",
         "date_sent",
         "date_signed",
@@ -24,7 +24,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
     ordering = ("-date_sent",)
 
     fields = [
-        "contact",
+        "employee",
         "packet_name",
         "date_sent",
         "date_signed",
@@ -34,7 +34,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "packet_name",
         # "date_sent",
         # "date_signed",

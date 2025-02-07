@@ -9,10 +9,10 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", )
+    search_fields = ("employee__email", )
     list_display = (
         "id",
-        "contact",
+        "employee",
         "type",
         "issue_date",
         "expiration_date",
@@ -29,7 +29,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     list_editable = ()
 
     fields = [
-        "contact",
+        "employee",
         "type",
         "issue_date",
         "expiration_date",
@@ -42,7 +42,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "type",
         # "issue_date",
         # "expiration_date",

@@ -13,7 +13,7 @@ class Request_To_Privser(models.Model):
         ERROR = 400, "Error"
         CRITICAL = 404, "Critical"
 
-    employees = models.ForeignKey(Employees, on_delete=models.CASCADE, related_name="children", default=1)
+    employee = models.ForeignKey(Employees, on_delete=models.CASCADE, related_name="children", default=1)
 
     # contacts_id = models.IntegerField()
     changed_properties = models.JSONField(default=dict, blank=True, null=True)
@@ -33,5 +33,5 @@ class Request_To_Privser(models.Model):
     updated_at_readable.short_description = "Updated"
 
     def __str__(self):
-        return self.employees.email if self.employees.email else "None"
+        return self.employee.email if self.employee.email else "None"
         # return self.employees.email

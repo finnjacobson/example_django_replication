@@ -9,10 +9,10 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "date")
+    search_fields = ("employee__email", "date")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "date",
         # "is_primary",
         "updated_at",
@@ -21,14 +21,14 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
     ordering = ("-date",)
 
     fields = [
-        "contact",
+        "employee",
         "date",
         # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "date",
         # "is_primary",
     )

@@ -9,10 +9,10 @@ class NomexCheckInAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "date", "pants_serial_number", "shirt_serial_number")
+    search_fields = ("employee__email", "date", "pants_serial_number", "shirt_serial_number")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
@@ -23,7 +23,7 @@ class NomexCheckInAdmin(admin.ModelAdmin):
     ordering = ("-date",)
 
     fields = [
-        "contact",
+        "employee",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
@@ -32,7 +32,7 @@ class NomexCheckInAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "date",
         # "pants_serial_number",
         # "shirt_serial_number",

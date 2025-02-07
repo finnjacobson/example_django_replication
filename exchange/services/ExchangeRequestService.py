@@ -3,7 +3,7 @@ from decimal import Decimal
 from operator import attrgetter
 from exchangelib.indexed_properties import PhoneNumber, EmailAddress
 from core.services.SanitazerService import SanitazerService
-from exchange.models import Contacts_Prop, Contacts_Prop_Logs, Request_To_Exchange
+from exchange.models import Contacts_Prop, Request_To_Exchange
 from exchange.services.ExchangeService import ExchangeService
 from privser.models import Custom_Fields
 

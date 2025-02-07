@@ -9,10 +9,10 @@ class TrainingClassAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "instructor__email", "course__training_class_type", "location")
+    search_fields = ("employee__email", "instructor__email", "course__training_class_type", "location")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "instructor",
         "course",
         "test_score",
@@ -26,7 +26,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
     ordering = ("-inperson_component", "-online_component")
 
     fields = [
-        "contact",
+        "employee",
         "instructor",
         "course",
         "test_score",
@@ -38,7 +38,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        # "contact",
+        # "employee",
         # "instructor",
         # "course",
         # "test_score",

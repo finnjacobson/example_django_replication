@@ -9,11 +9,11 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "link_to_document")
+    search_fields = ("employee__email", "link_to_document")
     list_display = (
         "id",
         "fire_run",
-        "contact",
+        "employee",
         "link_to_document",
         # "is_primary",
         "updated_at",
@@ -23,7 +23,7 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
 
     fields = [
         "fire_run",
-        "contact",
+        "employee",
         "link_to_document",
         # "is_primary",
         "updated_at",
@@ -31,7 +31,7 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         # "fire_run",
-        # "contact",
+        # "employee",
         # "link_to_document",
         # "is_primary",
     )

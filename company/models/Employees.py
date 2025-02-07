@@ -125,7 +125,7 @@ class ContactsExchange(Employees):
 
 class MSPA(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="mspa_entries"
@@ -148,7 +148,7 @@ class MSPA(models.Model):
 
 class IdentificationDocuments(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="identification_documents_entries"
@@ -174,7 +174,7 @@ class IdentificationDocuments(models.Model):
 
 class DispatchingStatus(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="dispatching_status_entries"
@@ -206,7 +206,7 @@ class DispatchingStatus(models.Model):
 
 class CompanyManifest(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="company_manifest_entries"
@@ -226,7 +226,7 @@ class CompanyManifest(models.Model):
 
 class DrugTest(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="drug_test_entries"
@@ -246,7 +246,7 @@ class DrugTest(models.Model):
 
 class NomexCheckOut(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="nomex_checkout_entries"
@@ -268,7 +268,7 @@ class NomexCheckOut(models.Model):
 
 class NomexCheckIn(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="nomex_checkin_entries"
@@ -290,7 +290,7 @@ class NomexCheckIn(models.Model):
 
 class EmploymentPacket(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="employment_packet_entries"
@@ -313,7 +313,7 @@ class EmploymentPacket(models.Model):
 
 class IQCCard(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="IQC_card_entries"
@@ -336,7 +336,7 @@ class IQCCard(models.Model):
 
 class Interaction(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="interaction_entries"
@@ -366,7 +366,7 @@ class Interaction(models.Model):
 
 class TaskBook(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="taskbook_entries"
@@ -396,7 +396,7 @@ class TaskBook(models.Model):
 
 class Availability(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="availability_entries"
@@ -426,7 +426,7 @@ class Availability(models.Model):
 
 class CurrentAssigned(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="current_assigned_entries"
@@ -469,7 +469,7 @@ class Course(models.Model):
 
 class TrainingClass(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="training_class_entries_as_contact"
@@ -502,7 +502,7 @@ class TrainingClass(models.Model):
 
 class Student(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="student_entries"
@@ -564,7 +564,7 @@ class Fire(models.Model):
 
 class Crew(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="crew_entries"
@@ -592,7 +592,7 @@ class Crew(models.Model):
 
 class FireRun(models.Model):
     id = models.AutoField(primary_key=True)
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="fire_run_entries"
@@ -667,7 +667,7 @@ class CrewTimeReport(models.Model):
         on_delete=models.CASCADE,
         related_name="crew_time_report_entries"
     )
-    contact = models.ForeignKey(
+    employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="crew_time_report_entries"

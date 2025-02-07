@@ -9,10 +9,10 @@ class MSPAAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "MSPA_number",)
+    search_fields = ("employee__email", "MSPA_number",)
     list_display = (
         "id",
-        "contact",
+        "employee",
         "issue_date",
         "expiration_date",
         "MSPA_number",
@@ -23,14 +23,14 @@ class MSPAAdmin(admin.ModelAdmin):
     list_editable = ()
 
     fields = [
-        "contact",
+        "employee",
         "issue_date",
         "expiration_date",
         "MSPA_number",
         "link_to_document",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "issue_date",
         # "expiration_date",
         # "MSPA_number",

@@ -9,10 +9,10 @@ class CompanyManifestAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "year",)
+    search_fields = ("employee__email", "year",)
     list_display = (
         "id",
-        "contact",
+        "employee",
         "year",
         # "is_primary",
         "updated_at",
@@ -21,14 +21,14 @@ class CompanyManifestAdmin(admin.ModelAdmin):
     ordering = ("-year",)
 
     fields = [
-        "contact",
+        "employee",
         "year",
         # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "year",
         # "is_primary",
     )

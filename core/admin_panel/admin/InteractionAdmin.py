@@ -9,10 +9,10 @@ class InteractionAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "type_of_interaction", "date", "notes")
+    search_fields = ("employee__email", "type_of_interaction", "date", "notes")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "type_of_interaction",
         "date",
         # "office_personnel",
@@ -25,7 +25,7 @@ class InteractionAdmin(admin.ModelAdmin):
     ordering = ("-date",)
 
     fields = [
-        "contact",
+        "employee",
         "type_of_interaction",
         "date",
         # "office_personnel",
@@ -36,7 +36,7 @@ class InteractionAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "type_of_interaction",
         # "date",
         # "office_personnel",

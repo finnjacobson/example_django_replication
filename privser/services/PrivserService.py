@@ -1,5 +1,5 @@
+from company.models import Employees
 from privser.models import Custom_Fields, Request_To_Privser
-from exchange.models import Contacts as ContactsExchange
 
 
 class PrivserService:
@@ -40,7 +40,7 @@ class PrivserService:
             obj.save()
 
     def get_contacts_in_progres(self):
-        return ContactsExchange.objects.filter(status_code=ContactsExchange.StatusCode.IN_PROGRESS)
+        return Employees.objects.filter(status_code=Employees.StatusCode.IN_PROGRESS)
 
     "Not used anywhere yet"
     # def get_in_progress_fields_from_contacts_and_update_privser_db(self, contacts_in_progres):
@@ -57,7 +57,7 @@ class PrivserService:
         )
 
         contact.changed_properties = {}
-        contact.status_code = ContactsExchange.StatusCode.COMPLETED
+        contact.status_code = Employees.StatusCode.COMPLETED
         contact.save()
 
         return request_to_privser
@@ -92,9 +92,9 @@ class PrivserService:
     #
     #     # if status == Request_To_Privser.StatusCode.COMPLETED:
     #     #     request_to_privser.contacts.changed_properties = {}
-    #     #     request_to_privser.contacts.status_code = ContactsExchange.StatusCode.COMPLETED
+    #     #     request_to_privser.contacts.status_code = Employees.StatusCode.COMPLETED
     #     # else:
-    #     #     request_to_privser.contacts.status_code = ContactsExchange.StatusCode.ERROR
+    #     #     request_to_privser.contacts.status_code = Employees.StatusCode.ERROR
     #     # request_to_privser.contacts.save()
     #
     #     request_to_privser.errors = errors

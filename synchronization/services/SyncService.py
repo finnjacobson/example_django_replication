@@ -2,21 +2,21 @@ import time
 
 from django.core.exceptions import ObjectDoesNotExist
 
+from company.models import Employees
 from core.services.SanitazerService import SanitazerService
-from exchange.models.ContactsParameters import Contacts_Parameters as Contacts_Parameters_Exchange
+from company.models.EmployeesParameters import Employees_Parameters
 from privser.models.ContactsParameters import Contacts_Parameters as Contacts_Parameters_Privser
 from privser.models.CustomFields import Custom_Fields
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from synchronization.models.Sync import Sync
 from synchronization.models.SyncParameters import Sync_Parameters
 from privser.models import Contacts as ContactsPrivser
-from exchange.models import Contacts as ContactsExchange
 
 
 class SyncService:
     # @staticmethod
     # def handle_changed_properties_task(
-    #         contact_exchange_id: str = None,
+    #         employee_id: str = None,
     #         contact_privser_id: str = None,
     #         changed_properties_privser: dict = None,
     #         changed_properties_exchange: dict = None
@@ -24,7 +24,7 @@ class SyncService:
     #     from core.tasks.sync_tasks import add_sync_to_db_task
     #     add_sync_to_db_task.apply_async(
     #         kwargs={
-    #             "contact_exchange_id": contact_exchange_id,
+    #             "employee_id": employee_id,
     #             "contact_privser_id": contact_privser_id,
     #             "changed_properties_privser": changed_properties_privser,
     #             "changed_properties_exchange": changed_properties_exchange
@@ -34,17 +34,17 @@ class SyncService:
     @staticmethod
     # @transaction.atomic
     def handle_changed_properties_exchange(
-            contact_exchange_obj,
+            employee_obj,
             changed_properties_exchange: dict = None
     ):
         """
-        :param contact_exchange_obj:
+        :param employee_obj:
         :param changed_properties_exchange: [key: exchange.Contacts_Prop, value]
         :return:
         """
         if changed_properties_exchange is None:
             changed_properties_exchange = {}
-        email = contact_exchange_obj.email
+        email = employee_obj.email
 
         try:
             contact_privser_obj = ContactsPrivser.objects.get(email=email)
@@ -58,8 +58,8 @@ class SyncService:
             }
         )
 
-        if contact_exchange_obj and sync_obj.contact_exchange is None:
-            sync_obj.contact_exchange = contact_exchange_obj
+        if employee_obj and sync_obj.employee is None:
+            sync_obj.employee = employee_obj
         if contact_privser_obj and sync_obj.contact_privser is None:
             sync_obj.contact_privser = contact_privser_obj
         sync_obj.save()
@@ -92,12 +92,14 @@ class SyncService:
                     custom_fields_obj_first = custom_fields_obj.first()
                     no_sync = custom_fields_obj_first.no_sync
                     try:
-                        contacts_parameters_exchange_obj = Contacts_Parameters_Exchange.objects.get(
-                            contacts=contact_exchange_obj,
-                            contacts_parameters=custom_fields_obj_first.exchange_property,
+                        employees_parameters_obj = Employees_Parameters.objects.get(
+                            employee=employee_obj,
+                            employees_parameters=custom_fields_obj_first.exchange_property,
                         )
-                        exchange_value_from_db = contacts_parameters_exchange_obj.value
-                        exchange_datetime_from_db = contacts_parameters_exchange_obj.updated_at
+                        exchange_value_from_db = employees_parameters_obj.value
+                        exchange_datetime_from_db = employees_parameters_obj.updated_at
+                        # print("employees_parameters_obj.id", employees_parameters_obj.id)
+                        # print("employees_parameters_obj.updated_at", employees_parameters_obj.updated_at)
                     except Exception as e:
                         # error.append(str(e)) #["Contacts_Parameters matching query does not exist."]
                         exchange_value_from_db = None
@@ -170,7 +172,7 @@ class SyncService:
             changed_properties_privser = {}
         email = None
         email_empty = False
-        contact_exchange_obj = None
+        employee_obj = None
         contact_privser_obj = None
 
         if contact_privser_id:
@@ -180,7 +182,7 @@ class SyncService:
                 email = f"Privser: {contact_privser_obj.id}, (email_empty)"
                 email_empty = True
             else:
-                contact_exchange_obj = ContactsExchange.objects.filter(email=email).first()
+                employee_obj = Employees.objects.filter(email=email).first()
 
         if not email:
             raise RuntimeError(f"Сan't find email")
@@ -196,8 +198,8 @@ class SyncService:
             }
         )
 
-        if contact_exchange_obj and sync_obj.contact_exchange is None:
-            sync_obj.contact_exchange = contact_exchange_obj
+        if employee_obj and sync_obj.employee is None:
+            sync_obj.employee = employee_obj
 
         if contact_privser_obj and sync_obj.contact_privser is None:
             sync_obj.contact_privser = contact_privser_obj
@@ -237,12 +239,12 @@ class SyncService:
                     no_sync = custom_fields_obj_first.no_sync
                     try:
                         if not email_empty:
-                            contacts_parameters_exchange_obj = Contacts_Parameters_Exchange.objects.get(
-                                contacts=contact_exchange_obj,
-                                contacts_parameters=custom_fields_obj_first.exchange_property,
+                            employees_parameters_obj = Employees_Parameters.objects.get(
+                                employee=employee_obj,
+                                employees_parameters=custom_fields_obj_first.exchange_property,
                             )
-                            exchange_value_from_db = contacts_parameters_exchange_obj.value
-                            exchange_datetime_from_db = contacts_parameters_exchange_obj.updated_at
+                            exchange_value_from_db = employees_parameters_obj.value
+                            exchange_datetime_from_db = employees_parameters_obj.updated_at
                         else:
                             exchange_value_from_db = None
                             exchange_datetime_from_db = None
@@ -317,9 +319,9 @@ class SyncService:
             raise TypeError(f"Invalid object type: {type(sync_obj).__name__}")
 
         # from exchange.services.ExchangeService import ExchangeService
-        # _, status = ExchangeService.find_user_by_email_or_id(contact_exc_id=sync_obj.contact_exchange)
+        # _, status = ExchangeService.find_user_by_email_or_id(contact_exc_id=sync_obj.employee)
 
-        if not sync_obj.contact_exchange or not sync_obj.contact_privser:
+        if not sync_obj.employee or not sync_obj.contact_privser:
             return Sync.StatusCode.USER_NOT_FOUND
 
         if sync_obj.sync_parameters.filter(removed=False).exists():
@@ -446,11 +448,11 @@ class SyncService:
         # print("sync_parameters_exchange_dict:", sync_parameters_exchange_dict)
 
         # UPDATE IN EXCHANGE:
-        if sync_parameters_exchange_dict and sync_obj.contact_exchange:
+        if sync_parameters_exchange_dict and sync_obj.employee:
             from exchange.services.ExchangeApiService import ExchangeApiService
             from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=sync_obj.contact_exchange.contact_id, data=sync_parameters_exchange_dict)
-            ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=sync_obj.contact_exchange.contact_id, ignore_diff_properties=False)
+            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=sync_obj.employee.contact_id, data=sync_parameters_exchange_dict)
+            ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=sync_obj.employee.contact_id, ignore_diff_properties=False)
 
     @staticmethod
     def update_all_sync_by_email(email):
@@ -464,11 +466,11 @@ class SyncService:
                 changed_properties_new[prop_i.name] = prop_i.value
             SyncService.handle_changed_properties_privser(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
 
-        contacts_obj = ContactsExchange.objects.filter(email=email).first()
+        contacts_obj = Employees.objects.filter(email=email).first()
         changed_properties_new = {}
         if contacts_obj:
             for prop_i in contacts_obj.parameters.all():
                 # print(prop_i.contacts_parameters.property_name)
                 # print(prop_i.value)
                 changed_properties_new[prop_i.contacts_parameters] = prop_i.value
-            SyncService.handle_changed_properties_exchange(contact_exchange_obj=contacts_obj, changed_properties_exchange=changed_properties_new)
+            SyncService.handle_changed_properties_exchange(employee_obj=contacts_obj, changed_properties_exchange=changed_properties_new)

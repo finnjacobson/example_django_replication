@@ -1,3 +1,2 @@
-from .exchange_tasks import *
-from .privser_tasks import *
-# from .sync_tasks import *
+from .exchange_tasks import update_from_exchange_task
+from .privser_tasks import update_from_privser_task

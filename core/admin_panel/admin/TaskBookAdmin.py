@@ -9,10 +9,10 @@ class TaskBookAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "type_of_taskbook", "initiated_date", "completed_date")
+    search_fields = ("employee__email", "type_of_taskbook", "initiated_date", "completed_date")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "type_of_taskbook",
         "initiated_date",
         "completed_date",
@@ -25,7 +25,7 @@ class TaskBookAdmin(admin.ModelAdmin):
     ordering = ("-initiated_date", "-completed_date")
 
     fields = [
-        "contact",
+        "employee",
         "type_of_taskbook",
         "initiated_date",
         "completed_date",
@@ -36,7 +36,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "type_of_taskbook",
         # "initiated_date",
         # "completed_date",

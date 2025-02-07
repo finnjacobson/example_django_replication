@@ -9,10 +9,10 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "dispatch_status",)
+    search_fields = ("employee__email", "dispatch_status",)
     list_display = (
         "id",
-        "contact",
+        "employee",
         "date",
         # "office_personnel",
         "notes",
@@ -29,7 +29,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     list_editable = ("dispatch_status",)
 
     fields = [
-        "contact",
+        "employee",
         "date",
         # "office_personnel",
         "notes",
@@ -42,7 +42,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "date",
         # "office_personnel",
         # "notes",

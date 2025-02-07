@@ -148,14 +148,14 @@ class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline,
     fields = (
         "updated_at_link",
         "modified_by",
-        # "contact",
+        # "employee",
         "year",
         # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
         "modified_by",
-        # "contact",
+        # "employee",
         # "year",
         # "is_primary",
     )
@@ -468,7 +468,7 @@ class CourseInline(admin.TabularInline):
 
 class TrainingClassInline(admin.TabularInline):
     model = TrainingClass
-    fk_name = "contact"
+    fk_name = "employee"
     fields = (
         "updated_at_link",
         "modified_by",
@@ -714,7 +714,7 @@ class CrewTimeReportInline(admin.TabularInline):
         "updated_at_link",
         "modified_by",
         "fire_run",
-        "contact",
+        "employee",
         # "link_to_document",
         # "is_primary",
     )
@@ -722,7 +722,7 @@ class CrewTimeReportInline(admin.TabularInline):
         "updated_at_link",
         "modified_by",
         # "fire_run",
-        # "contact",
+        # "employee",
         # "link_to_document",
         # "is_primary",
     )

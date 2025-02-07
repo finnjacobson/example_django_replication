@@ -9,10 +9,10 @@ class AvailabilityAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "availability_status", "date_of_change")
+    search_fields = ("employee__email", "availability_status", "date_of_change")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "availability_status",
         "date_of_change",
         "date_of_expected_future_change",
@@ -25,7 +25,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
     ordering = ("-date_of_change",)
 
     fields = [
-        "contact",
+        "employee",
         "availability_status",
         "date_of_change",
         "date_of_expected_future_change",
@@ -36,7 +36,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "availability_status",
         # "date_of_change",
         # "date_of_expected_future_change",

@@ -9,10 +9,10 @@ class IQCCardAdmin(admin.ModelAdmin):
         return False
 
     list_per_page = 100
-    search_fields = ("contact__email", "position", "pack_test", "picture", "date")
+    search_fields = ("employee__email", "position", "pack_test", "picture", "date")
     list_display = (
         "id",
-        "contact",
+        "employee",
         "position",
         "pack_test",
         "picture",
@@ -24,7 +24,7 @@ class IQCCardAdmin(admin.ModelAdmin):
     ordering = ("-date",)
 
     fields = [
-        "contact",
+        "employee",
         "position",
         "pack_test",
         "picture",
@@ -34,7 +34,7 @@ class IQCCardAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "contact",
+        "employee",
         # "position",
         # "pack_test",
         # "picture",
