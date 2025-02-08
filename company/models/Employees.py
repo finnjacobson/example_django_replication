@@ -132,6 +132,7 @@ class MSPA(models.Model):
     )
     issue_date = models.DateTimeField(blank=True, null=True)
     expiration_date = models.DateTimeField(blank=True, null=True)
+    expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
     MSPA_number = models.CharField(max_length=255, blank=True, null=True)
     link_to_document = models.URLField(max_length=255, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
@@ -156,7 +157,8 @@ class IdentificationDocuments(models.Model):
     type = models.CharField(max_length=255, blank=True, null=True)
     issue_date = models.DateTimeField(blank=True, null=True)
     expiration_date = models.DateTimeField(blank=True, null=True)
-    number = models.IntegerField(blank=True, null=True)
+    expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
+    number = models.CharField(max_length=255, blank=True, null=True)
     link_to_document = models.URLField(max_length=255, blank=True, null=True)
     endorsement = models.CharField(max_length=255, blank=True, null=True)
     restriction = models.CharField(max_length=255, blank=True, null=True)
@@ -662,13 +664,13 @@ class DayOnFire(models.Model):
 
 class CrewTimeReport(models.Model):
     id = models.AutoField(primary_key=True)
-    fire_run = models.ForeignKey(
-        DayOnFire,
+    employee = models.ForeignKey(
+        Employees,
         on_delete=models.CASCADE,
         related_name="crew_time_report_entries"
     )
-    employee = models.ForeignKey(
-        Employees,
+    fire_run = models.ForeignKey(
+        DayOnFire,
         on_delete=models.CASCADE,
         related_name="crew_time_report_entries"
     )
