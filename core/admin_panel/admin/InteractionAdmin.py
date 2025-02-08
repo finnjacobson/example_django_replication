@@ -37,6 +37,7 @@ class InteractionAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "type_of_interaction",
         # "date",
         # "office_personnel",

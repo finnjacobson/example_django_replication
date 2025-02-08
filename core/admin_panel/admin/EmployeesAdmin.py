@@ -79,6 +79,7 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
         "modified_by",
         "issue_date",
         "expiration_date",
+        "expiration_date_temporary",
         "MSPA_number",
         # "link_to_document",
         # "is_primary",
@@ -88,6 +89,7 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
         "modified_by",
         "issue_date",
         "expiration_date",
+        "expiration_date_temporary",
         # "MSPA_number",
         # "link_to_document",
         # "is_primary",
@@ -776,8 +778,8 @@ class EmployeesAdmin(admin.ModelAdmin):
     refresh_link_exc.short_description = "Refresh from Exchange"
 
     def short_email(self, obj):
-        if len(obj.email) > 50:
-            return f"{obj.email[:50]}..."
+        if len(obj.email) > 36:
+            return f"{obj.email[:36]}..."
         return obj.email
 
     short_email.short_description = "Email"

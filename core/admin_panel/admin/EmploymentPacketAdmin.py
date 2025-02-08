@@ -35,6 +35,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "packet_name",
         # "date_sent",
         # "date_signed",

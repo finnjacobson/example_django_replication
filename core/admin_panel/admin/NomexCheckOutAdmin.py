@@ -33,6 +33,7 @@ class NomexCheckOutAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "date",
         # "pants_serial_number",
         # "shirt_serial_number",

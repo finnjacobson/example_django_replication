@@ -37,6 +37,7 @@ class TaskBookAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "type_of_taskbook",
         # "initiated_date",
         # "completed_date",

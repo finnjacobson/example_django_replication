@@ -29,6 +29,7 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "date",
         # "is_primary",
     )

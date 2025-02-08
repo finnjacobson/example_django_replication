@@ -43,6 +43,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "type",
         # "issue_date",
         # "expiration_date",

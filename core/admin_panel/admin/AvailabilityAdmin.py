@@ -37,6 +37,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "availability_status",
         # "date_of_change",
         # "date_of_expected_future_change",

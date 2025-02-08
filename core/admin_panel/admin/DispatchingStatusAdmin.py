@@ -43,6 +43,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "date",
         # "office_personnel",
         # "notes",

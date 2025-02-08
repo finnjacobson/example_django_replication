@@ -199,8 +199,8 @@ class SyncAdmin(admin.ModelAdmin):
     update_all_sync_by_email.short_description = "Sync all parameters"
 
     def short_email(self, obj):
-        if len(obj.email) > 50:
-            return f"{obj.email[:50]}..."
+        if len(obj.email) > 36:
+            return f"{obj.email[:36]}..."
         return obj.email
     short_email.short_description = "Email"
 

@@ -29,6 +29,7 @@ class CompanyManifestAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "employee",
+        "updated_at",
         # "year",
         # "is_primary",
     )

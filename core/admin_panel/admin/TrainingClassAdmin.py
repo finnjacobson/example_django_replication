@@ -48,4 +48,4 @@ class TrainingClassAdmin(admin.ModelAdmin):
         # "is_primary",
     )
 
-    list_filter = ("course", "instructor")
+    list_filter = ("course",)
