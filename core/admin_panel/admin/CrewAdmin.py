@@ -18,7 +18,6 @@ class CrewAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "fire__incident_name", "c_number")
     list_display = (
-        "id",
         "short_name",
         "fire",
         "c_number",

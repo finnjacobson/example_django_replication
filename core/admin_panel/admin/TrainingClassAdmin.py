@@ -18,7 +18,6 @@ class TrainingClassAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "instructor__email", "course__training_class_type", "location")
     list_display = (
-        "id",
         "short_name",
         "instructor",
         "course",

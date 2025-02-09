@@ -18,7 +18,6 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "date")
     list_display = (
-        "id",
         "short_name",
         "date",
         # "is_primary",

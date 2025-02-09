@@ -519,6 +519,8 @@ class Student(models.Model):
         on_delete=models.CASCADE,
         related_name="student_entries"
     )
+    test_score = models.IntegerField(blank=True, null=True)
+    link_to_document = models.URLField(max_length=255, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -533,6 +535,11 @@ class Student(models.Model):
 
 class RateOfPay(models.Model):
     id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="rate_of_pay_entries"
+    )
     base_rate = models.IntegerField(blank=True, null=True)
     bonus_rate = models.IntegerField(blank=True, null=True)
     office_rate = models.IntegerField(blank=True, null=True)
@@ -609,11 +616,6 @@ class FireRun(models.Model):
     )
     crew = models.ForeignKey(
         Crew,
-        on_delete=models.CASCADE,
-        related_name="fire_run_entries"
-    )
-    rate_of_pay = models.ForeignKey(
-        RateOfPay,
         on_delete=models.CASCADE,
         related_name="fire_run_entries"
     )

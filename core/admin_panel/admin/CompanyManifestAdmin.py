@@ -19,7 +19,6 @@ class CompanyManifestAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "year",)
     list_display = (
-        "id",
         "short_name",
         "year",
         "date_temporary",

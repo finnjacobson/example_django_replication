@@ -18,7 +18,6 @@ class NomexCheckInAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "date", "pants_serial_number", "shirt_serial_number")
     list_display = (
-        "id",
         "short_name",
         "date",
         "pants_serial_number",

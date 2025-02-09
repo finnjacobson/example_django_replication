@@ -18,7 +18,6 @@ class IQCCardAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "position", "pack_test", "picture", "date")
     list_display = (
-        "id",
         "short_name",
         "position",
         "pack_test",

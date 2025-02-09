@@ -18,7 +18,6 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "dispatch_status",)
     list_display = (
-        "id",
         "short_name",
         "date",
         "time_temporary",

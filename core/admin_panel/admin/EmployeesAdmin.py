@@ -514,8 +514,10 @@ class StudentInline(admin.TabularInline):
     model = Student
     fields = (
         "updated_at_link",
-        "modified_by",
+        "test_score",
         "training_class",
+        "link_to_document",
+        "modified_by",
         # "is_primary",
     )
     readonly_fields = (
@@ -640,7 +642,6 @@ class FireRunInline(admin.TabularInline):
         "updated_at_link",
         "modified_by",
         "crew",
-        "rate_of_pay",
         "job_title",
         "CRWB_potential",
         "rating",
@@ -654,7 +655,6 @@ class FireRunInline(admin.TabularInline):
         "updated_at_link",
         "modified_by",
         # "crew",
-        # "rate_of_pay",
         # "job_title",
         # "CRWB_potential",
         # "rating",
@@ -768,6 +768,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         CurrentAssignedInline,
         TrainingClassInline,
         StudentInline,
+        RateOfPayInline,
         CrewInline,
         FireRunInline,
         CrewTimeReportInline,

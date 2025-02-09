@@ -18,9 +18,10 @@ class StudentAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "training_class__course__training_class_type")
     list_display = (
-        "id",
         "short_name",
+        "test_score",
         "training_class",
+        "link_to_document",
         # "is_primary",
         "updated_at",
         "modified_by",
@@ -29,7 +30,9 @@ class StudentAdmin(admin.ModelAdmin):
 
     fields = [
         "employee",
+        "test_score",
         "training_class",
+        "link_to_document",
         # "is_primary",
         "updated_at",
         "modified_by",

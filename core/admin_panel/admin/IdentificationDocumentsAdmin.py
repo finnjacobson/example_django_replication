@@ -18,7 +18,6 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", )
     list_display = (
-        "id",
         "short_name",
         "type",
         "issue_date",

@@ -18,7 +18,6 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "packet_name", "date_sent", "date_signed")
     list_display = (
-        "id",
         "short_name",
         "packet_name",
         "date_sent",

@@ -18,10 +18,8 @@ class FireRunAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew__fire__incident_name", "job_title")
     list_display = (
-        "id",
         "short_name",
         "crew",
-        "rate_of_pay",
         "job_title",
         "CRWB_potential",
         "rating",
@@ -38,7 +36,6 @@ class FireRunAdmin(admin.ModelAdmin):
     fields = [
         "employee",
         "crew",
-        "rate_of_pay",
         "job_title",
         "CRWB_potential",
         "rating",
@@ -54,7 +51,6 @@ class FireRunAdmin(admin.ModelAdmin):
         "employee",
         "updated_at",
         # "crew",
-        # "rate_of_pay",
         # "job_title",
         # "CRWB_potential",
         # "rating",

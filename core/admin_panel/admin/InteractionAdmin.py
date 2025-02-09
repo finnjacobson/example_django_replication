@@ -18,7 +18,6 @@ class InteractionAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "type_of_interaction", "date", "notes")
     list_display = (
-        "id",
         "short_name",
         "type_of_interaction",
         "date",

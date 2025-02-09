@@ -18,7 +18,6 @@ class AvailabilityAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "availability_status", "date_of_change")
     list_display = (
-        "id",
         "short_name",
         "availability_status",
         "date_of_change",
