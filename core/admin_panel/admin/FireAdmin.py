@@ -38,6 +38,7 @@ class FireAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
+        "updated_at",
         # "fire_number",
         # "incident_name",
         # "incident_type",

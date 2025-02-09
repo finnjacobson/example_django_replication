@@ -38,6 +38,7 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
+        "updated_at",
         # "fire_run",
         # "job_title",
         # "date",

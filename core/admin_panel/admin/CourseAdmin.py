@@ -28,6 +28,7 @@ class CourseAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
+        "updated_at",
         # "training_class_type",
         # "inperson_required",
         # "governing_body",

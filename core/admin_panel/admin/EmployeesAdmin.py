@@ -29,46 +29,6 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
     ordering = ["-updated_at"]
 
 
-class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
-    # def has_add_permission(self, request, obj=None):
-    #     return False
-
-    model = DispatchingStatus
-    fields = (
-        "updated_at_link",
-        "modified_by",
-        "date",
-        # "office_personnel",
-        "notes",
-        "positive_interaction",
-        "dispatch_status",
-        "ETA",
-        "location",
-        # "is_primary",
-    )
-    readonly_fields = (
-        "updated_at_link",
-        "modified_by",
-        "date",
-        # "office_personnel",
-        "notes",
-        # "positive_interaction",
-        # "dispatch_status",
-        # "ETA",
-        # "location",
-        # "is_primary",
-    )
-    extra = 0
-    can_delete = True
-    ordering = ["-updated_at"]
-
-    def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
-
-    updated_at_link.short_description = "Updated At"
-
-
 class MSPAInline(admin.TabularInline):  # admin.StackedInline
     # def has_add_permission(self, request, obj=None):
     #     return False
@@ -116,6 +76,7 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
         "type",
         "issue_date",
         "expiration_date",
+        "expiration_date_temporary",
         "number",
         # "link_to_document",
         "endorsement",
@@ -145,6 +106,50 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
     updated_at_link.short_description = "Updated At"
 
 
+class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
+    # def has_add_permission(self, request, obj=None):
+    #     return False
+
+    model = DispatchingStatus
+    fields = (
+        "updated_at_link",
+        "modified_by",
+        "date",
+        "time_temporary",
+        # "office_personnel",
+        "notes",
+        "positive_interaction",
+        "dispatch_status",
+        "dispatch_call_status_temporary",
+        "dispatch_category_temporary",
+        "ETA",
+        "ETA_temporary",
+        "location",
+        # "is_primary",
+    )
+    readonly_fields = (
+        "updated_at_link",
+        "modified_by",
+        "date",
+        # "office_personnel",
+        "notes",
+        # "positive_interaction",
+        # "dispatch_status",
+        # "ETA",
+        # "location",
+        # "is_primary",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def updated_at_link(self, instance):
+        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+
+    updated_at_link.short_description = "Updated At"
+
+
 class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline, если предпочитаешь
     model = CompanyManifest
     fields = (
@@ -152,6 +157,7 @@ class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline,
         "modified_by",
         # "employee",
         "year",
+        "date_temporary",
         # "is_primary",
     )
     readonly_fields = (
@@ -537,6 +543,8 @@ class RateOfPayInline(admin.TabularInline):
         "base_rate",
         "bonus_rate",
         "office_rate",
+        "year_temporary",
+        "val_temporary",
         # "is_primary",
     )
     readonly_fields = (
@@ -745,9 +753,9 @@ class EmployeesAdmin(admin.ModelAdmin):
         return False
 
     inlines = [
-        DispatchingStatusInline,
         MSPAInline,
         IdentificationDocumentsInline,
+        DispatchingStatusInline,
         CompanyManifestInline,
         DrugTestInline,
         NomexCheckOutInline,

@@ -3,16 +3,23 @@ from company.models.Employees import NomexCheckIn
 
 @admin.register(NomexCheckIn)
 class NomexCheckInAdmin(admin.ModelAdmin):
-    def has_add_permission(self, request):
-        return False
-    def has_delete_permission(self, request, obj=None):
-        return False
+    # def has_add_permission(self, request):
+    #     return False
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
+
+    def short_name(self, obj):
+        if len(obj.employee.email) > 36:
+            return f"{obj.employee.email[:36]}..."
+        return obj.employee.email
+
+    short_name.short_description = "Email"
 
     list_per_page = 100
     search_fields = ("employee__email", "date", "pants_serial_number", "shirt_serial_number")
     list_display = (
         "id",
-        "employee",
+        "short_name",
         "date",
         "pants_serial_number",
         "shirt_serial_number",

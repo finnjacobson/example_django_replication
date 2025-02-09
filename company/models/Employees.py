@@ -182,6 +182,7 @@ class DispatchingStatus(models.Model):
         related_name="dispatching_status_entries"
     )
     date = models.DateTimeField(blank=True, null=True)
+    time_temporary = models.CharField(max_length=50, blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     positive_interaction = models.BooleanField(default=False)
@@ -192,7 +193,10 @@ class DispatchingStatus(models.Model):
         blank=True,
         null=True
     )
+    dispatch_call_status_temporary = models.CharField(max_length=50, blank=True, null=True)
+    dispatch_category_temporary = models.CharField(max_length=50, blank=True, null=True)
     ETA = models.DateTimeField(blank=True, null=True)
+    ETA_temporary = models.CharField(max_length=50, blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
@@ -214,6 +218,7 @@ class CompanyManifest(models.Model):
         related_name="company_manifest_entries"
     )
     year = models.IntegerField(blank=True, null=True)
+    date_temporary = models.DateTimeField(blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -531,6 +536,8 @@ class RateOfPay(models.Model):
     base_rate = models.IntegerField(blank=True, null=True)
     bonus_rate = models.IntegerField(blank=True, null=True)
     office_rate = models.IntegerField(blank=True, null=True)
+    year_temporary = models.CharField(max_length=50, blank=True, null=True)
+    val_temporary = models.CharField(max_length=50, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -574,7 +581,8 @@ class Crew(models.Model):
     fire = models.ForeignKey(
         Fire,
         on_delete=models.CASCADE,
-        related_name="crew_entries"
+        related_name="crew_entries",
+        blank=True, null=True
     )
     c_number = models.IntegerField(blank=True, null=True)
     contract = models.CharField(max_length=255, blank=True, null=True)

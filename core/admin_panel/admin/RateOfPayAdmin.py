@@ -15,6 +15,8 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "base_rate",
         "bonus_rate",
         "office_rate",
+        "year_temporary",
+        "val_temporary",
         # "is_primary",
         "updated_at",
         "modified_by",
@@ -25,11 +27,14 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "base_rate",
         "bonus_rate",
         "office_rate",
+        "year_temporary",
+        "val_temporary",
         # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
+        "updated_at",
         # "base_rate",
         # "bonus_rate",
         # "office_rate",
