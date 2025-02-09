@@ -20,6 +20,7 @@ class DrugTestAdmin(admin.ModelAdmin):
     list_display = (
         "short_name",
         "date",
+        "val_temporary",
         # "is_primary",
         "updated_at",
         "modified_by",
@@ -29,6 +30,7 @@ class DrugTestAdmin(admin.ModelAdmin):
     fields = [
         "employee",
         "date",
+        "val_temporary",
         # "is_primary",
         "updated_at",
         "modified_by",

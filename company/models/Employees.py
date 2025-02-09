@@ -32,6 +32,7 @@ class TaskBookType(Enum):
     ICT5 = "ICT5"
     CRWB = "CRWB"
     ENGG = "ENGG"
+    SAWYER = "Sawyer"
 
 
 class AvailabilityStatus(Enum):
@@ -189,7 +190,7 @@ class DispatchingStatus(models.Model):
     dispatch_status = models.CharField(
         max_length=50,
         choices=[(status.name, status.value) for status in DispatchStatus],
-        default=DispatchStatus.AVAILABLE.name,
+        default=None,
         blank=True,
         null=True
     )
@@ -218,14 +219,14 @@ class CompanyManifest(models.Model):
         related_name="company_manifest_entries"
     )
     year = models.IntegerField(blank=True, null=True)
-    date_temporary = models.DateTimeField(blank=True, null=True)
+    date_temporary = models.DateField(blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
-        verbose_name = "Company Manifest"
-        verbose_name_plural = "Company Manifests"
+        verbose_name = "Manifest"
+        verbose_name_plural = "Manifests"
 
     def __str__(self):
         return ""
@@ -239,6 +240,7 @@ class DrugTest(models.Model):
         related_name="drug_test_entries"
     )
     date = models.DateField(blank=True, null=True)
+    val_temporary = models.CharField(max_length=50, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -387,6 +389,7 @@ class TaskBook(models.Model):
     )
     initiated_date = models.DateField(blank=True, null=True)
     completed_date = models.DateField(blank=True, null=True)
+    updated_date = models.DateField(blank=True, null=True)
     final_evaluator = models.CharField(max_length=255, blank=True, null=True)
     link_to_document = models.URLField(max_length=255, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
@@ -540,11 +543,10 @@ class RateOfPay(models.Model):
         on_delete=models.CASCADE,
         related_name="rate_of_pay_entries"
     )
-    base_rate = models.IntegerField(blank=True, null=True)
-    bonus_rate = models.IntegerField(blank=True, null=True)
-    office_rate = models.IntegerField(blank=True, null=True)
+    base_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    bonus_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    office_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     year_temporary = models.CharField(max_length=50, blank=True, null=True)
-    val_temporary = models.CharField(max_length=50, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)

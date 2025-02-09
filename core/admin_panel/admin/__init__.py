@@ -15,7 +15,7 @@ from .SyncAdmin import SyncAdmin
 from .DispatchingStatusAdmin import DispatchingStatusAdmin
 from .MSPAAdmin import MSPAAdmin
 from .IdentificationDocumentsAdmin import IdentificationDocumentsAdmin
-from .CompanyManifestAdmin import CompanyManifestAdmin
+from .ManifestAdmin import ManifestAdmin
 from .DrugTestAdmin import DrugTestAdmin
 from .NomexCheckOutAdmin import NomexCheckOutAdmin
 from .NomexCheckInAdmin import NomexCheckInAdmin

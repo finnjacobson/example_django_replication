@@ -184,6 +184,7 @@ class DrugTestInline(admin.TabularInline):
         "updated_at_link",
         "modified_by",
         "date",
+        "val_temporary",
         # "is_primary",
     )
     readonly_fields = (
@@ -362,6 +363,7 @@ class TaskBookInline(admin.TabularInline):
         "type_of_taskbook",
         "initiated_date",
         "completed_date",
+        "updated_date",
         "final_evaluator",
         # "link_to_document",
         # "is_primary",
@@ -546,7 +548,6 @@ class RateOfPayInline(admin.TabularInline):
         "bonus_rate",
         "office_rate",
         "year_temporary",
-        "val_temporary",
         # "is_primary",
     )
     readonly_fields = (
