@@ -31,6 +31,7 @@ class RateOfPayAdmin(admin.ModelAdmin):
     ordering = ("-base_rate", "-bonus_rate", "-office_rate")
 
     fields = [
+        "employee",
         "base_rate",
         "bonus_rate",
         "office_rate",
@@ -41,6 +42,7 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
+        "employee",
         "updated_at",
         # "base_rate",
         # "bonus_rate",
