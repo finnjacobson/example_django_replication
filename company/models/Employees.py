@@ -627,20 +627,20 @@ class Fire(models.Model):
 
 class Crew(models.Model):
     id = models.AutoField(primary_key=True)
-    employee = models.ForeignKey(
+    crew_boss = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="crew_entries"
+        related_name="crew_boss_entries",
+        blank=True, null=True
     )
     fire = models.ForeignKey(
         Fire,
         on_delete=models.CASCADE,
-        related_name="crew_entries",
+        related_name="fire_entries",
         blank=True, null=True
     )
     c_number = models.IntegerField(blank=True, null=True)
     contract = models.CharField(max_length=255, blank=True, null=True)
-    crew_boss = models.IntegerField(blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)

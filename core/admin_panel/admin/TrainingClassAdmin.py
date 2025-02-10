@@ -37,7 +37,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
         # "instructor",
         # "course",

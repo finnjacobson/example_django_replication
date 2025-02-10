@@ -637,29 +637,30 @@ class FireInline(admin.TabularInline):
     updated_at_link.short_description = "Updated At"
 
 
-class CrewInline(admin.TabularInline):
-    model = Crew
-    fields = (
-        "updated_at_link",
-        "modified_by",
-        "fire",
-        "c_number",
-        "contract",
-        "crew_boss",
-        # "is_primary",
-    )
-    readonly_fields = (
-        "updated_at_link",
-        "modified_by",
-        # "fire",
-        # "c_number",
-        # "contract",
-        # "crew_boss",
-        # "is_primary",
-    )
-    extra = 0
-    can_delete = True
-    ordering = ["-updated_at"]
+# class CrewInline(admin.TabularInline):
+#     model = Crew
+#     fk_name = "crew_boss"
+#     fields = (
+#         "updated_at_link",
+#         "crew_boss",
+#         "fire",
+#         "c_number",
+#         "contract",
+#         "modified_by",
+#         # "is_primary",
+#     )
+#     readonly_fields = (
+#         "updated_at_link",
+#         "modified_by",
+#         # "fire",
+#         # "c_number",
+#         # "contract",
+#         # "crew_boss",
+#         # "is_primary",
+#     )
+#     extra = 0
+#     can_delete = True
+#     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -802,7 +803,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         TrainingClassInline,
         StudentInline,
         RateOfPayInline,
-        CrewInline,
+        # CrewInline,
         FireRunInline,
         CrewTimeReportInline,
         EmployeesParametersInline,

@@ -10,13 +10,12 @@ class CrewAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("employee__email", "fire__incident_name", "c_number")
+    search_fields = ("crew_boss__email", "fire__incident_name", "c_number")
     list_display = (
-        "employee",
+        "crew_boss",
         "fire",
         "c_number",
         "contract",
-        "crew_boss",
         # "is_primary",
         "updated_at",
         "modified_by",
@@ -24,22 +23,20 @@ class CrewAdmin(admin.ModelAdmin):
     ordering = ("fire", "c_number")
 
     fields = [
-        "employee",
+        "crew_boss",
         "fire",
         "c_number",
         "contract",
-        "crew_boss",
         # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "crew_boss",
         "updated_at",
         # "fire",
         # "c_number",
         # "contract",
-        # "crew_boss",
         # "is_primary",
     )
 
