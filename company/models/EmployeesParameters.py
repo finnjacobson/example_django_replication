@@ -8,7 +8,7 @@ class Employees_Parameters(models.Model):
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="employees_entries",
+        related_name="employees_parameters_entries",
         db_index=True,
         db_constraint=False,
         db_column='employees_id'

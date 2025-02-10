@@ -8,17 +8,10 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
-    def short_name(self, obj):
-        if len(obj.employee.email) > 36:
-            return f"{obj.employee.email[:36]}..."
-        return obj.employee.email
-
-    short_name.short_description = "Email"
-
     list_per_page = 100
     search_fields = ("employee__email", "dispatch_status",)
     list_display = (
-        "short_name",
+        "employee",
         "date",
         "time_temporary",
         # "office_personnel",

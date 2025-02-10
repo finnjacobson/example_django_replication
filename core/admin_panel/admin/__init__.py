@@ -13,6 +13,7 @@ from .RequestFromPrivserAdmin import RequestFromPrivserAdmin
 from .SyncAdmin import SyncAdmin
 
 from .DispatchingStatusAdmin import DispatchingStatusAdmin
+from .EmergencyContactAdmin import EmergencyContactAdmin
 from .MSPAAdmin import MSPAAdmin
 from .IdentificationDocumentsAdmin import IdentificationDocumentsAdmin
 from .ManifestAdmin import ManifestAdmin

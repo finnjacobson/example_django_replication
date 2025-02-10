@@ -6,7 +6,7 @@ from company.models.EmployeesParameters import Employees_Parameters
 from django.utils import formats
 from company.models.Employees import Employees, DispatchingStatus, MSPA, IdentificationDocuments, CompanyManifest, DrugTest, NomexCheckOut, NomexCheckIn, \
     EmploymentPacket, IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, Crew, FireRun, DayOnFire, \
-    CrewTimeReport
+    CrewTimeReport, EmergencyContact
 
 
 class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
@@ -27,6 +27,37 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
     extra = 0
     can_delete = False
     ordering = ["-updated_at"]
+
+
+class EmergencyContactInline(admin.TabularInline):  # admin.StackedInline
+    # def has_add_permission(self, request, obj=None):
+    #     return False
+
+    model = EmergencyContact
+    fk_name = "employee"
+    fields = (
+        "updated_at_link",
+        "modified_by",
+        "type",
+        "relation_to_you",
+        "is_primary",
+        "relationship",
+        # "link_to_document",
+        # "is_primary",
+    )
+    readonly_fields = (
+        "updated_at_link",
+        "modified_by",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def updated_at_link(self, instance):
+        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+
+    updated_at_link.short_description = "Updated At"
 
 
 class MSPAInline(admin.TabularInline):  # admin.StackedInline
@@ -754,6 +785,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         return False
 
     inlines = [
+        EmergencyContactInline,
         MSPAInline,
         IdentificationDocumentsInline,
         DispatchingStatusInline,

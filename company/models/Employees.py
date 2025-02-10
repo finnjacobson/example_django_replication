@@ -15,6 +15,17 @@ class DispatchStatus(Enum):
     NOT_AVAILABLE = "NotAvailable"
     AVAILABLE_AT_FUTURE_DATE = "AvailableAtFutureDate"
 
+class EmergencyContactType(Enum):
+    CELL_PHONE = "Cell Phone"
+    PHONE_WORK = "Phone Work"
+    PHONE_HOME = "Phone Home"
+    EMAIL = "Email Address"
+    ADDRESS = "Address"
+    COMPANY_NAME = "Company Name"
+    COMPANY_ADDRESS = "Company Address"
+    CITY_STATE = "City, State"
+    FULL_NAME = "Full Name"
+    RELATIONSHIP = "Relationship"
 
 class InteractionType(Enum):
     SENT_TEXT = "SentText"
@@ -115,7 +126,10 @@ class Employees(models.Model):
     updated_at_readable.short_description = "Updated"
 
     def __str__(self):
-        return self.email if self.email is not None else "None"
+        if len(self.email) > 36:
+            return f"{self.email[:36]}..."
+        return self.email
+        # return self.email if self.email is not None else "None"
 
 class ContactsExchange(Employees):
     class Meta:
@@ -123,6 +137,37 @@ class ContactsExchange(Employees):
         proxy = True
         verbose_name = "Contact"
         verbose_name_plural = "Contacts"
+
+class EmergencyContact(models.Model):
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="emergency_contact_entries"
+    )
+    relationship = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="contact_employee_relationship_entries"
+    )
+    type = models.CharField(
+        max_length=50,
+        choices=[(type.name, type.value) for type in EmergencyContactType],
+        default=None,
+        blank=True,
+        null=True
+    )
+    relation_to_you = models.CharField(max_length=255, blank=True, null=True)
+    is_primary = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Emergency Contact"
+        verbose_name_plural = "Emergency Contacts"
+
+    def __str__(self):
+        return ""
 
 class MSPA(models.Model):
     id = models.AutoField(primary_key=True)

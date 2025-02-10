@@ -12,16 +12,9 @@ class MSPAAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "MSPA_number",)
 
-    def short_name(self, obj):
-        if len(obj.employee.email) > 36:
-            return f"{obj.employee.email[:36]}..."
-        return obj.employee.email
-
-    short_name.short_description = "Email"
-
     list_display = (
         # "id",
-        "short_name",
+        "employee",
         "issue_date",
         "expiration_date",
         "expiration_date_temporary",

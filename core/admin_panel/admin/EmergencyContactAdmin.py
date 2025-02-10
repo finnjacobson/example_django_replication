@@ -1,0 +1,38 @@
+from django.contrib import admin
+from company.models.Employees import EmergencyContact
+
+
+@admin.register(EmergencyContact)
+class EmergencyContactAdmin(admin.ModelAdmin):
+    # def has_add_permission(self, request):
+    #     return False
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
+
+    list_per_page = 100
+    search_fields = ("employee__email",)
+    list_display = (
+        "employee",
+        "type",
+        "relation_to_you",
+        "is_primary",
+        "relationship",
+        "updated_at",
+        "modified_by",
+    )
+    ordering = ("-updated_at",)
+
+    fields = [
+        "type",
+        "relation_to_you",
+        "is_primary",
+        "relationship",
+        "updated_at",
+        "modified_by",
+    ]
+    readonly_fields = (
+        "employee",
+        "updated_at",
+    )
+
+    list_filter = ()
