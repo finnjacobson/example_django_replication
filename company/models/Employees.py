@@ -15,6 +15,18 @@ class DispatchStatus(Enum):
     NOT_AVAILABLE = "NotAvailable"
     AVAILABLE_AT_FUTURE_DATE = "AvailableAtFutureDate"
 
+class Types(Enum):
+    AVAILABLE = "Available"
+    ACCEPTED_DISPATCH = "AcceptedDispatch"
+    DENIED_DISPATCH = "DeniedDispatch"
+    NO_RESPONSE_DISPATCH = "NoResponseDispatch"
+    IN_ROUTE = "InRoute"
+    CHECKED_IN = "CheckedIn"
+    ON_FIRE = "OnFire"
+    NOT_AVAILABLE = "NotAvailable"
+    AVAILABLE_AT_FUTURE_DATE = "AvailableAtFutureDate"
+
+
 class EmergencyContactType(Enum):
     CELL_PHONE = "Cell Phone"
     PHONE_WORK = "Phone Work"
@@ -26,6 +38,7 @@ class EmergencyContactType(Enum):
     CITY_STATE = "City, State"
     FULL_NAME = "Full Name"
     RELATIONSHIP = "Relationship"
+
 
 class InteractionType(Enum):
     SENT_TEXT = "SentText"
@@ -81,6 +94,11 @@ class JobTitle(Enum):
     FFT1 = "FFT1"
     CRWB = "CRWB"
     REP = "REP"
+    CRWBT = "CRWBT"
+    FFT1T = "FFT1T"
+    ENGB = "ENGB"
+    ENGBT = "ENGBT"
+
 
 
 class EmployeeType(Enum):
@@ -131,12 +149,14 @@ class Employees(models.Model):
         return self.email
         # return self.email if self.email is not None else "None"
 
+
 class ContactsExchange(Employees):
     class Meta:
         app_label = "exchange"
         proxy = True
         verbose_name = "Contact"
         verbose_name_plural = "Contacts"
+
 
 class EmergencyContact(models.Model):
     id = models.AutoField(primary_key=True)
@@ -167,7 +187,8 @@ class EmergencyContact(models.Model):
         verbose_name_plural = "Emergency Contacts"
 
     def __str__(self):
-        return ""
+        return f"type: {self.type}, employee: {self.employee}"
+
 
 class MSPA(models.Model):
     id = models.AutoField(primary_key=True)
@@ -190,7 +211,7 @@ class MSPA(models.Model):
         verbose_name_plural = "MSPA"
 
     def __str__(self):
-        return ""
+        return f"number: {self.MSPA_number}, employee: {self.employee}"
 
 
 class IdentificationDocuments(models.Model):
@@ -217,7 +238,7 @@ class IdentificationDocuments(models.Model):
         verbose_name_plural = "Identification Documents"
 
     def __str__(self):
-        return ""
+        return f"type: {self.type}, employee: {self.employee}"
 
 
 class DispatchingStatus(models.Model):
@@ -253,7 +274,7 @@ class DispatchingStatus(models.Model):
         verbose_name_plural = "Dispatching statuses"
 
     def __str__(self):
-        return ""
+        return f"status: {self.dispatch_status}, employee: {self.employee}"
 
 
 class CompanyManifest(models.Model):
@@ -274,7 +295,7 @@ class CompanyManifest(models.Model):
         verbose_name_plural = "Manifests"
 
     def __str__(self):
-        return ""
+        return f"year: {self.year}, date: {self.date_temporary}, employee: {self.employee}"
 
 
 class DrugTest(models.Model):
@@ -295,7 +316,7 @@ class DrugTest(models.Model):
         verbose_name_plural = "Drug Tests"
 
     def __str__(self):
-        return ""
+        return f"date: {self.date}, val: {self.val_temporary}, employee: {self.employee}"
 
 
 class NomexCheckOut(models.Model):
@@ -317,7 +338,7 @@ class NomexCheckOut(models.Model):
         verbose_name_plural = "Nomex CheckOut"
 
     def __str__(self):
-        return ""
+        return f"pants: {self.pants_serial_number}, shirt: {self.shirt_serial_number}, employee: {self.employee}"
 
 
 class NomexCheckIn(models.Model):
@@ -339,7 +360,7 @@ class NomexCheckIn(models.Model):
         verbose_name_plural = "Nomex CheckIn"
 
     def __str__(self):
-        return ""
+        return f"pants: {self.pants_serial_number}, shirt: {self.shirt_serial_number}, employee: {self.employee}"
 
 
 class EmploymentPacket(models.Model):
@@ -362,7 +383,7 @@ class EmploymentPacket(models.Model):
         verbose_name_plural = "Employment Packets"
 
     def __str__(self):
-        return ""
+        return f"name: {self.packet_name}, employee: {self.employee}"
 
 
 class IQCCard(models.Model):
@@ -385,7 +406,7 @@ class IQCCard(models.Model):
         verbose_name_plural = "IQC Cards"
 
     def __str__(self):
-        return ""
+        return f"position: {self.position}, pack: {self.pack_test}, employee: {self.employee}"
 
 
 class Interaction(models.Model):
@@ -405,7 +426,7 @@ class Interaction(models.Model):
     date = models.DateTimeField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
-    positive_interaction = models.BooleanField(default=False)
+    negative_interaction = models.BooleanField(default=False)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -415,7 +436,7 @@ class Interaction(models.Model):
         verbose_name_plural = "Interactions"
 
     def __str__(self):
-        return ""
+        return f"type: {self.type_of_interaction}, employee: {self.employee}"
 
 
 class TaskBook(models.Model):
@@ -446,7 +467,7 @@ class TaskBook(models.Model):
         verbose_name_plural = "TaskBooks"
 
     def __str__(self):
-        return ""
+        return f"type: {self.type_of_taskbook}, employee: {self.employee}"
 
 
 class Availability(models.Model):
@@ -476,7 +497,7 @@ class Availability(models.Model):
         verbose_name_plural = "Availabilities"
 
     def __str__(self):
-        return ""
+        return f"employee: {self.employee}, status: {self.availability_status}"
 
 
 class CurrentAssigned(models.Model):
@@ -496,7 +517,7 @@ class CurrentAssigned(models.Model):
         verbose_name_plural = "Current Assigned"
 
     def __str__(self):
-        return ""
+        return f"employee: {self.employee}"
 
 
 class Course(models.Model):
@@ -515,11 +536,12 @@ class Course(models.Model):
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        app_label = "training"
         verbose_name = "Course"
         verbose_name_plural = "Courses"
 
     def __str__(self):
-        return ""
+        return f"{self.training_class_type}, {self.governing_body}"
 
 
 class TrainingClass(models.Model):
@@ -532,12 +554,14 @@ class TrainingClass(models.Model):
     instructor = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="training_class_entries_as_instructor"
+        related_name="training_class_entries_as_instructor",
+        blank=True, null=True
     )
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE,
-        related_name="training_classes"
+        related_name="training_classes",
+        blank=True, null=True
     )
     test_score = models.IntegerField(blank=True, null=True)
     inperson_component = models.DateField(blank=True, null=True)
@@ -548,11 +572,12 @@ class TrainingClass(models.Model):
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        app_label = "training"
         verbose_name = "Class"
         verbose_name_plural = "Classes"
 
     def __str__(self):
-        return ""
+        return f"{self.course}, {self.instructor}"
 
 
 class Student(models.Model):
@@ -574,11 +599,16 @@ class Student(models.Model):
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        # Этот параметр указывает Django не управлять созданием, удалением и миграциями таблицы.
+        # managed = False
+        # сохранить старую таблицу и просто изменить приложение, в котором модель отображается
+        # db_table = 'old_app_mymodel'
+        app_label = "training"
         verbose_name = "Student"
         verbose_name_plural = "Students"
 
     def __str__(self):
-        return ""
+        return f"Class: {self.training_class}, Student: {self.employee}"
 
 
 class RateOfPay(models.Model):
@@ -601,38 +631,33 @@ class RateOfPay(models.Model):
         verbose_name_plural = "Rate Of Pay"
 
     def __str__(self):
-        return ""
+        return f"employee: {self.employee}, base_rate: {self.base_rate}"
 
 
 class Fire(models.Model):
     id = models.AutoField(primary_key=True)
-    fire_number = models.IntegerField(blank=True, null=True)
+    fire_number = models.CharField(max_length=255, blank=True, null=True)
     incident_name = models.CharField(max_length=255, blank=True, null=True)
-    incident_type = models.CharField(max_length=255, blank=True, null=True)
+    incident_type = models.IntegerField(blank=True, null=True)
     agency = models.CharField(max_length=255, blank=True, null=True)
     state = models.CharField(max_length=255, blank=True, null=True)
-    month_year = models.CharField(max_length=255, blank=True, null=True)
-    hotline_shifts = models.CharField(max_length=255, blank=True, null=True)
+    reliability_leaving = models.IntegerField(blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        app_label = "firecrew"
         verbose_name = "Fire"
         verbose_name_plural = "Fires"
 
     def __str__(self):
-        return ""
+        return f"{self.fire_number}, {self.incident_name}, {self.incident_type}"
 
 
 class Crew(models.Model):
     id = models.AutoField(primary_key=True)
-    crew_boss = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="crew_boss_entries",
-        blank=True, null=True
-    )
+    crew_name = models.CharField(max_length=255, blank=True, null=True)
     fire = models.ForeignKey(
         Fire,
         on_delete=models.CASCADE,
@@ -646,12 +671,13 @@ class Crew(models.Model):
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        app_label = "firecrew"
         verbose_name = "Crew"
         verbose_name_plural = "Crews"
         unique_together = ('fire', 'c_number')
 
     def __str__(self):
-        return ""
+        return f"{self.c_number}, {self.contract}, fire: {self.fire}"
 
 
 class FireRun(models.Model):
@@ -659,19 +685,13 @@ class FireRun(models.Model):
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="fire_run_entries"
+        related_name="fire_run_entries",
+        blank=True, null=True
     )
     crew = models.ForeignKey(
         Crew,
         on_delete=models.CASCADE,
         related_name="fire_run_entries"
-    )
-    job_title = models.CharField(
-        max_length=50,
-        choices=[(status.name, status.value) for status in JobTitle],
-        default=None,
-        blank=True,
-        null=True
     )
     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
     rating = models.CharField(max_length=10, blank=True, null=True)
@@ -679,16 +699,19 @@ class FireRun(models.Model):
     professionalism_rating = models.CharField(max_length=10, blank=True, null=True)
     attitude_rating = models.CharField(max_length=10, blank=True, null=True)
     sawyer_rating = models.CharField(max_length=10, blank=True, null=True)
+    month_year = models.CharField(max_length=255, blank=True, null=True)
+    hotline_shifts = models.CharField(max_length=255, blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        app_label = "firecrew"
         verbose_name = "Fire Run"
         verbose_name_plural = "Fire Run"
 
     def __str__(self):
-        return ""
+        return f"{self.crew}, {self.rating}"
 
 
 class DayOnFire(models.Model):
@@ -698,47 +721,48 @@ class DayOnFire(models.Model):
         on_delete=models.CASCADE,
         related_name="day_on_fire_entries"
     )
-    job_title = models.CharField(max_length=255, blank=True, null=True)
-    date = models.DateField(blank=True, null=True)
+    job_title = models.CharField(
+        max_length=50,
+        choices=[(status.name, status.value) for status in JobTitle],
+        default=None,
+        blank=True,
+        null=True
+    )
     clockin1 = models.DateTimeField(blank=True, null=True)
     clockout1 = models.DateTimeField(blank=True, null=True)
     clockin2 = models.DateTimeField(blank=True, null=True)
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.IntegerField(blank=True, null=True)
     CTR_picture = models.CharField(max_length=255, blank=True, null=True)
-    reliability_leaving = models.IntegerField(blank=True, null=True)
     # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        app_label = "firecrew"
         verbose_name = "Day On Fire"
         verbose_name_plural = "Days On Fire"
 
     def __str__(self):
-        return ""
+        return f"FireRun: {self.fire_run}, {self.job_title}"
 
 
 class CrewTimeReport(models.Model):
     id = models.AutoField(primary_key=True)
-    employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="crew_time_report_entries"
-    )
     fire_run = models.ForeignKey(
         DayOnFire,
         on_delete=models.CASCADE,
         related_name="crew_time_report_entries"
     )
     link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
+    hotline_in_remarks = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
+        app_label = "firecrew"
         verbose_name = "Crew Time Report"
         verbose_name_plural = "Crew Time Reports"
 
     def __str__(self):
-        return ""
+        return f"FireRun: {self.fire_run}"

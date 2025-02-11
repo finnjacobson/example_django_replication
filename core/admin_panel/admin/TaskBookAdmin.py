@@ -11,7 +11,6 @@ class TaskBookAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "type_of_taskbook", "initiated_date", "completed_date")
     list_display = (
-        "id",
         "employee",
         "type_of_taskbook",
         "initiated_date",

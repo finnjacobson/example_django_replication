@@ -10,9 +10,9 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 import os
+
 from dotenv import load_dotenv
 from pathlib import Path
-
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -33,7 +33,6 @@ DEBUG = os.getenv("DEBUG") == "True"
 # ALLOWED_HOSTS = []
 ALLOWED_HOSTS = ["*"]
 
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -44,6 +43,8 @@ INSTALLED_APPS = [
     "privser",
     "synchronization",
     "paychex",
+    "training",
+    "firecrew",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -85,7 +86,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "core.wsgi.application"
 
-
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
@@ -103,8 +103,6 @@ DATABASES = {
     #     "NAME": BASE_DIR / "db.sqlite3",
     # }
 }
-
-
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -124,7 +122,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 
@@ -133,7 +130,6 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "America/Los_Angeles"
 USE_I18N = True
 USE_TZ = True
-
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
@@ -164,7 +160,7 @@ CACHES = {
 #     }
 # }
 
-#my
+# my
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -189,8 +185,8 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_RESULT_BACKEND = "django-db"
-CELERY_RESULT_EXTENDED = True       # Расширяет сохранение данных, включая task_name и task_args
-CELERY_TASK_TRACK_STARTED = True    # Отслеживает статус задачи как STARTED
+CELERY_RESULT_EXTENDED = True  # Расширяет сохранение данных, включая task_name и task_args
+CELERY_TASK_TRACK_STARTED = True  # Отслеживает статус задачи как STARTED
 CELERY_TASK_ACKS_LATE = True  # Задача будет помечена как выполненная только после завершения
 CELERY_TASK_REJECT_ON_WORKER_LOST = True  # Повтор задач, если воркер потерян
 CELERY_TASK_DEFAULT_RETRY_DELAY = 30  # Задержка перед ретраем

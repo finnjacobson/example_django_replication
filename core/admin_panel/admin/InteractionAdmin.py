@@ -14,10 +14,8 @@ class InteractionAdmin(admin.ModelAdmin):
         "employee",
         "type_of_interaction",
         "date",
-        # "office_personnel",
         "notes",
-        "positive_interaction",
-        # "is_primary",
+        "negative_interaction",
         "updated_at",
         "modified_by",
     )
@@ -27,22 +25,14 @@ class InteractionAdmin(admin.ModelAdmin):
         "employee",
         "type_of_interaction",
         "date",
-        # "office_personnel",
         "notes",
-        "positive_interaction",
-        # "is_primary",
+        "negative_interaction",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
         "employee",
         "updated_at",
-        # "type_of_interaction",
-        # "date",
-        # "office_personnel",
-        # "notes",
-        # "positive_interaction",
-        # "is_primary",
     )
 
-    list_filter = ("type_of_interaction", "date", "positive_interaction")
+    list_filter = ("type_of_interaction", "date", "negative_interaction")

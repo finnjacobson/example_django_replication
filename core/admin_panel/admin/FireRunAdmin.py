@@ -1,5 +1,37 @@
 from django.contrib import admin
-from company.models.Employees import FireRun
+from django.urls import reverse
+from django.utils.html import format_html
+
+from company.models.Employees import FireRun, DayOnFire
+
+
+class DayOnFireInline(admin.TabularInline):
+    model = DayOnFire
+    fields = (
+        "updated_at_link",
+        "modified_by",
+        "fire_run",
+        "clockin1",
+        "clockout1",
+        "clockin2",
+        "clockout2",
+        "hours_per_day",
+        "CTR_picture",
+    )
+    readonly_fields = (
+        "updated_at_link",
+        "modified_by",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def updated_at_link(self, instance):
+        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+
+    updated_at_link.short_description = "Updated At"
+
 
 @admin.register(FireRun)
 class FireRunAdmin(admin.ModelAdmin):
@@ -9,49 +41,43 @@ class FireRunAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("crew__fire__incident_name", "job_title")
+    search_fields = ("crew__fire__incident_name",)
     list_display = (
+        "updated_at",
         "employee",
         "crew",
-        "job_title",
         "CRWB_potential",
         "rating",
         "ranking",
         "professionalism_rating",
         "attitude_rating",
         "sawyer_rating",
-        # "is_primary",
-        "updated_at",
+        "month_year",
+        "hotline_shifts",
         "modified_by",
     )
     ordering = ("crew",)
 
     fields = [
+        "updated_at",
         "employee",
         "crew",
-        "job_title",
         "CRWB_potential",
         "rating",
         "ranking",
         "professionalism_rating",
         "attitude_rating",
         "sawyer_rating",
-        # "is_primary",
-        "updated_at",
+        "month_year",
+        "hotline_shifts",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
-        # "crew",
-        # "job_title",
-        # "CRWB_potential",
-        # "rating",
-        # "ranking",
-        # "professionalism_rating",
-        # "attitude_rating",
-        # "sawyer_rating",
-        # "is_primary",
     )
 
-    list_filter = ("crew", "job_title")
+    list_filter = ("crew",)
+
+    inlines = [
+        DayOnFireInline,
+    ]

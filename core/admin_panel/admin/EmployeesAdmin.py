@@ -360,20 +360,14 @@ class InteractionInline(admin.TabularInline):
         "modified_by",
         "type_of_interaction",
         "date",
-        # "office_personnel",
         "notes",
-        "positive_interaction",
-        # "is_primary",
+        "negative_interaction",
     )
     readonly_fields = (
         "updated_at_link",
         "modified_by",
-        # "type_of_interaction",
         "date",
-        # "office_personnel",
         "notes",
-        "positive_interaction",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -608,23 +602,13 @@ class FireInline(admin.TabularInline):
         "fire_number",
         "incident_name",
         "incident_type",
+        "reliability_leaving",
         "agency",
         "state",
-        "month_year",
-        "hotline_shifts",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
         "modified_by",
-        # "fire_number",
-        # "incident_name",
-        # "incident_type",
-        # "agency",
-        # "state",
-        # "month_year",
-        # "hotline_shifts",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -639,10 +623,9 @@ class FireInline(admin.TabularInline):
 
 # class CrewInline(admin.TabularInline):
 #     model = Crew
-#     fk_name = "crew_boss"
 #     fields = (
 #         "updated_at_link",
-#         "crew_boss",
+#         "crew_name",
 #         "fire",
 #         "c_number",
 #         "contract",
@@ -652,21 +635,16 @@ class FireInline(admin.TabularInline):
 #     readonly_fields = (
 #         "updated_at_link",
 #         "modified_by",
-#         # "fire",
-#         # "c_number",
-#         # "contract",
-#         # "crew_boss",
-#         # "is_primary",
 #     )
 #     extra = 0
 #     can_delete = True
 #     ordering = ["-updated_at"]
-
-    def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
-
-    updated_at_link.short_description = "Updated At"
+#
+#     def updated_at_link(self, instance):
+#         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+#         return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+#
+#     updated_at_link.short_description = "Updated At"
 
 
 class FireRunInline(admin.TabularInline):
@@ -675,99 +653,18 @@ class FireRunInline(admin.TabularInline):
         "updated_at_link",
         "modified_by",
         "crew",
-        "job_title",
         "CRWB_potential",
         "rating",
         "ranking",
         "professionalism_rating",
         "attitude_rating",
         "sawyer_rating",
-        # "is_primary",
+        "month_year",
+        "hotline_shifts",
     )
     readonly_fields = (
         "updated_at_link",
         "modified_by",
-        # "crew",
-        # "job_title",
-        # "CRWB_potential",
-        # "rating",
-        # "ranking",
-        # "professionalism_rating",
-        # "attitude_rating",
-        # "sawyer_rating",
-        # "is_primary",
-    )
-    extra = 0
-    can_delete = True
-    ordering = ["-updated_at"]
-
-    def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
-
-    updated_at_link.short_description = "Updated At"
-
-
-class DayOnFireInline(admin.TabularInline):
-    model = DayOnFire
-    fields = (
-        "updated_at_link",
-        "modified_by",
-        "fire_run",
-        "job_title",
-        "date",
-        "clockin1",
-        "clockout1",
-        "clockin2",
-        "clockout2",
-        "hours_per_day",
-        "CTR_picture",
-        "reliability_leaving",
-        # "is_primary",
-    )
-    readonly_fields = (
-        "updated_at_link",
-        "modified_by",
-        # "fire_run",
-        # "job_title",
-        # "date",
-        # "clockin1",
-        # "clockout1",
-        # "clockin2",
-        # "clockout2",
-        # "hours_per_day",
-        # "CTR_picture",
-        # "reliability_leaving",
-        # "is_primary",
-    )
-    extra = 0
-    can_delete = True
-    ordering = ["-updated_at"]
-
-    def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
-
-    updated_at_link.short_description = "Updated At"
-
-
-class CrewTimeReportInline(admin.TabularInline):
-    model = CrewTimeReport
-    fields = (
-        "updated_at_link",
-        "modified_by",
-        "fire_run",
-        "employee",
-        # "link_to_document",
-        # "is_primary",
-    )
-    readonly_fields = (
-        "updated_at_link",
-        "modified_by",
-        # "fire_run",
-        # "employee",
-        # "link_to_document",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -805,7 +702,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         RateOfPayInline,
         # CrewInline,
         FireRunInline,
-        CrewTimeReportInline,
         EmployeesParametersInline,
     ]
 
