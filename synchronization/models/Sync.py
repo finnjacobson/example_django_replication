@@ -22,14 +22,14 @@ class Sync(models.Model):
         on_delete=models.CASCADE,
         blank=True,
         null=True,
-        related_name="sync"
+        related_name="sync_privser"
     )
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         blank=True,
         null=True,
-        related_name="sync"
+        related_name="sync_employees"
     )
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)

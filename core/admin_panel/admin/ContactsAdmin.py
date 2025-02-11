@@ -12,12 +12,12 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 
     model = Employees_Parameters
     fields = (
-        "employees_parameters",
+        "contacts_prop",
         "value",
         "updated_at",
     )
     readonly_fields = (
-        "employees_parameters",
+        "contacts_prop",
         "value",
         "updated_at",
     )

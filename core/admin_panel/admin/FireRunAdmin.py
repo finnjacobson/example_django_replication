@@ -9,8 +9,9 @@ class DayOnFireInline(admin.TabularInline):
     model = DayOnFire
     fields = (
         "updated_at_link",
-        "modified_by",
         "fire_run",
+        "crew_time_report",
+        "job_title",
         "clockin1",
         "clockout1",
         "clockin2",
@@ -20,7 +21,6 @@ class DayOnFireInline(admin.TabularInline):
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
     )
     extra = 0
     can_delete = True
@@ -43,7 +43,6 @@ class FireRunAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew__fire__incident_name",)
     list_display = (
-        "updated_at",
         "employee",
         "crew",
         "CRWB_potential",
@@ -54,7 +53,18 @@ class FireRunAdmin(admin.ModelAdmin):
         "sawyer_rating",
         "month_year",
         "hotline_shifts",
-        "modified_by",
+        # "modified_by",
+    )
+    list_editable = (
+        "crew",
+        "CRWB_potential",
+        "rating",
+        "ranking",
+        "professionalism_rating",
+        "attitude_rating",
+        "sawyer_rating",
+        "month_year",
+        "hotline_shifts",
     )
     ordering = ("crew",)
 
@@ -74,6 +84,7 @@ class FireRunAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "updated_at",
+        "modified_by",
     )
 
     list_filter = ("crew",)

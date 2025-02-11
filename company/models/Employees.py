@@ -15,6 +15,7 @@ class DispatchStatus(Enum):
     NOT_AVAILABLE = "NotAvailable"
     AVAILABLE_AT_FUTURE_DATE = "AvailableAtFutureDate"
 
+
 class Types(Enum):
     AVAILABLE = "Available"
     ACCEPTED_DISPATCH = "AcceptedDispatch"
@@ -100,12 +101,18 @@ class JobTitle(Enum):
     ENGBT = "ENGBT"
 
 
-
 class EmployeeType(Enum):
     NORMAL = "Normal"
     INSTRUCTOR = "Instructor"
     SQUAD_BOSS = "SquadBoss"
     CREW_BOSS = "CrewBoss"
+
+
+class Hotline(Enum):
+    HOTLINE = "Hotline"
+    LINE_CONSTRUCTION = "Line Construction"
+    BLANK = "Blank"
+    NA = "N/A"
 
 
 class Employees(models.Model):
@@ -163,12 +170,12 @@ class EmergencyContact(models.Model):
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="emergency_contact_entries"
+        related_name="emergency_contact_entries_as_employee"
     )
     relationship = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="contact_employee_relationship_entries"
+        related_name="emergency_contact_entries_as_relationship"
     )
     type = models.CharField(
         max_length=50,
@@ -444,7 +451,7 @@ class TaskBook(models.Model):
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="taskbook_entries"
+        related_name="task_book_entries"
     )
     type_of_taskbook = models.CharField(
         max_length=50,
@@ -549,7 +556,7 @@ class TrainingClass(models.Model):
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="training_class_entries_as_contact"
+        related_name="training_class_entries_as_employee"
     )
     instructor = models.ForeignKey(
         Employees,
@@ -560,7 +567,7 @@ class TrainingClass(models.Model):
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE,
-        related_name="training_classes",
+        related_name="training_class_entries",
         blank=True, null=True
     )
     test_score = models.IntegerField(blank=True, null=True)
@@ -661,7 +668,7 @@ class Crew(models.Model):
     fire = models.ForeignKey(
         Fire,
         on_delete=models.CASCADE,
-        related_name="fire_entries",
+        related_name="crew_entries",
         blank=True, null=True
     )
     c_number = models.IntegerField(blank=True, null=True)
@@ -714,10 +721,67 @@ class FireRun(models.Model):
         return f"{self.crew}, {self.rating}"
 
 
+class CrewTimeReport(models.Model):
+    id = models.AutoField(primary_key=True)
+    crew = models.ForeignKey(
+        Crew,
+        on_delete=models.CASCADE,
+        related_name="crew_time_report_entries",
+        blank=True, null=True
+    )
+    link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    hotline_in_remarks = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    class Meta:
+        app_label = "firecrew"
+        verbose_name = "Crew Time Report"
+        verbose_name_plural = "Crew Time Reports"
+
+    def __str__(self):
+        return f"FireRun: {self.crew}"
+
+
+class Evaluation(models.Model):
+    id = models.AutoField(primary_key=True)
+    crew = models.ForeignKey(
+        Crew,
+        on_delete=models.CASCADE,
+        related_name="evaluation_entries",
+        blank=True, null=True
+    )
+    rated_by = models.CharField(max_length=100, blank=True, null=True)
+    date = models.DateTimeField(blank=True, null=True)
+    hotline = models.CharField(
+        max_length=50,
+        choices=[(type.name, type.value) for type in Hotline],
+        default=None,
+        blank=True,
+        null=True
+    )
+    link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    class Meta:
+        app_label = "firecrew"
+        verbose_name = "Evaluation"
+        verbose_name_plural = "Evaluations"
+
+    def __str__(self):
+        return f"FireRun: {self.crew}"
+
+
 class DayOnFire(models.Model):
     id = models.AutoField(primary_key=True)
     fire_run = models.ForeignKey(
         FireRun,
+        on_delete=models.CASCADE,
+        related_name="day_on_fire_entries"
+    )
+    crew_time_report = models.ForeignKey(
+        CrewTimeReport,
         on_delete=models.CASCADE,
         related_name="day_on_fire_entries"
     )
@@ -745,24 +809,3 @@ class DayOnFire(models.Model):
 
     def __str__(self):
         return f"FireRun: {self.fire_run}, {self.job_title}"
-
-
-class CrewTimeReport(models.Model):
-    id = models.AutoField(primary_key=True)
-    fire_run = models.ForeignKey(
-        DayOnFire,
-        on_delete=models.CASCADE,
-        related_name="crew_time_report_entries"
-    )
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    hotline_in_remarks = models.BooleanField(default=False)
-    updated_at = models.DateTimeField(auto_now=True)
-    modified_by = models.CharField(max_length=100, blank=True, null=True)
-
-    class Meta:
-        app_label = "firecrew"
-        verbose_name = "Crew Time Report"
-        verbose_name_plural = "Crew Time Reports"
-
-    def __str__(self):
-        return f"FireRun: {self.fire_run}"

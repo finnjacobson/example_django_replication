@@ -13,24 +13,24 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
     list_display = (
         "employee",
         "date",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "date",
     )
     ordering = ("-date",)
 
     fields = [
         "employee",
         "date",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
-        # "date",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("date",)

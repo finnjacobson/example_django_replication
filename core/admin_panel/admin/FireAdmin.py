@@ -12,11 +12,9 @@ class CrewInline(admin.TabularInline):
         "fire",
         "c_number",
         "contract",
-        "modified_by",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
     )
     extra = 0
     can_delete = True
@@ -38,16 +36,24 @@ class FireAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("incident_name", "agency", "state")
     list_display = (
+        "updated_at",
         "fire_number",
         "incident_name",
         "incident_type",
         "reliability_leaving",
         "agency",
         "state",
-        "updated_at",
-        "modified_by",
+        # "modified_by",
     )
-    ordering = ("-fire_number",)
+    list_editable = (
+        "fire_number",
+        "incident_name",
+        "incident_type",
+        "reliability_leaving",
+        "agency",
+        "state",
+    )
+    ordering = ("-updated_at",)
 
     fields = [
         "fire_number",
@@ -61,9 +67,10 @@ class FireAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "updated_at",
+        "modified_by",
     )
 
-    list_filter = ("agency", "state")
+    list_filter = ("updated_at", "state", "agency")
 
     inlines = [
         CrewInline,

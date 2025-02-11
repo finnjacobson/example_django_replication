@@ -15,9 +15,13 @@ class StudentAdmin(admin.ModelAdmin):
         "test_score",
         "training_class",
         "link_to_document",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "test_score",
+        "training_class",
+        "link_to_document",
     )
     ordering = ("-training_class",)
 
@@ -26,16 +30,12 @@ class StudentAdmin(admin.ModelAdmin):
         "test_score",
         "training_class",
         "link_to_document",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        # "employee",
         "updated_at",
-        # "training_class",
-        # "is_primary",
-        # "modified_by",
+        "modified_by",
     )
 
     list_filter = ("training_class",)

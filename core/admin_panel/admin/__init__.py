@@ -33,5 +33,6 @@ from .RateOfPayAdmin import RateOfPayAdmin
 from .FireAdmin import FireAdmin
 from .CrewAdmin import CrewAdmin
 from .FireRunAdmin import FireRunAdmin
+from .EvaluationAdmin import EvaluationAdmin
 from .DayOnFireAdmin import DayOnFireAdmin
 from .CrewTimeReportAdmin import CrewTimeReportAdmin

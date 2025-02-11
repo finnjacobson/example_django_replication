@@ -2,14 +2,13 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
-from company.models.Employees import Crew, FireRun
+from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
     fields = (
         "updated_at_link",
-        "modified_by",
         "crew",
         "CRWB_potential",
         "rating",
@@ -22,7 +21,50 @@ class FireRunInline(admin.TabularInline):
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def updated_at_link(self, instance):
+        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+
+    updated_at_link.short_description = "Updated At"
+
+class CrewTimeReportInline(admin.TabularInline):
+    model = CrewTimeReport
+    fields = (
+        "updated_at_link",
+        "crew",
+        "hotline_in_remarks",
+        "link_to_document",
+    )
+    readonly_fields = (
+        "updated_at_link",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def updated_at_link(self, instance):
+        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+
+    updated_at_link.short_description = "Updated At"
+
+class EvaluationInline(admin.TabularInline):
+    model = Evaluation
+    fields = (
+        "updated_at_link",
+        "crew",
+        "rated_by",
+        "date",
+        "hotline",
+        "link_to_document",
+    )
+    readonly_fields = (
+        "updated_at_link",
     )
     extra = 0
     can_delete = True
@@ -45,12 +87,18 @@ class CrewAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew_name", "fire__incident_name", "c_number")
     list_display = (
+        "updated_at",
         "crew_name",
         "fire",
         "c_number",
         "contract",
-        "updated_at",
-        "modified_by",
+        # "modified_by",
+    )
+    list_editable = (
+        "crew_name",
+        "fire",
+        "c_number",
+        "contract",
     )
     ordering = ("fire", "c_number")
 
@@ -64,10 +112,13 @@ class CrewAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "updated_at",
+        "modified_by",
     )
 
     list_filter = ("fire",)
 
     inlines = [
         FireRunInline,
+        CrewTimeReportInline,
+        EvaluationInline,
     ]

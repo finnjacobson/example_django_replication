@@ -17,12 +17,18 @@ class EmergencyContactAdmin(admin.ModelAdmin):
         "relation_to_you",
         "is_primary",
         "relationship",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "type",
+        "relation_to_you",
+        "is_primary",
     )
     ordering = ("-updated_at",)
 
     fields = [
+        "employee",
         "type",
         "relation_to_you",
         "is_primary",
@@ -31,8 +37,9 @@ class EmergencyContactAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
+        "modified_by",
     )
 
     list_filter = ()

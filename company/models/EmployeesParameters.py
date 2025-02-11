@@ -11,15 +11,15 @@ class Employees_Parameters(models.Model):
         related_name="employees_parameters_entries",
         db_index=True,
         db_constraint=False,
-        db_column='employees_id'
+        db_column="employees_id"
     )
-    employees_parameters = models.ForeignKey(
+    contacts_prop = models.ForeignKey(
         Contacts_Prop,
         on_delete=models.CASCADE,
-        related_name='employees_parameters_entries',
+        related_name="contacts_prop_entries",
         db_index=True,
         db_constraint=False,
-        db_column='employees_parameters_id'
+        db_column="contacts_prop_id"
     )
     value = models.TextField(blank=True, null=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -33,6 +33,6 @@ class Employees_Parameters(models.Model):
         verbose_name = "Parameters"
         verbose_name_plural = "Parameters"
         indexes = [
-            models.Index(fields=['employee']),
-            models.Index(fields=['employees_parameters']),
+            models.Index(fields=["employee"]),
+            models.Index(fields=["contacts_prop"]),
         ]

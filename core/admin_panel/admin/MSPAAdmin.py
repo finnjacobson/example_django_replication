@@ -13,7 +13,6 @@ class MSPAAdmin(admin.ModelAdmin):
     search_fields = ("employee__email", "MSPA_number",)
 
     list_display = (
-        # "id",
         "employee",
         "issue_date",
         "expiration_date",
@@ -21,9 +20,10 @@ class MSPAAdmin(admin.ModelAdmin):
         "MSPA_number",
         "link_to_document",
     )
+    list_editable = (
+        # "dispatch_status",
+    )
     ordering = ("-expiration_date",)
-
-    list_editable = ()
 
     fields = [
         "employee",
@@ -34,12 +34,8 @@ class MSPAAdmin(admin.ModelAdmin):
         "link_to_document",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
-        # "issue_date",
-        # "expiration_date",
-        # "MSPA_number",
-        # "link_to_document",
+        "modified_by",
     )
 
     list_filter = ()

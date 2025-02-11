@@ -16,9 +16,12 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "bonus_rate",
         "office_rate",
         "year_temporary",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+    )
+    list_editable = (
+        "base_rate",
+        "bonus_rate",
+        "office_rate",
+        "year_temporary",
     )
     ordering = ("-base_rate", "-bonus_rate", "-office_rate")
 
@@ -28,17 +31,12 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "bonus_rate",
         "office_rate",
         "year_temporary",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
-        # "base_rate",
-        # "bonus_rate",
-        # "office_rate",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ()

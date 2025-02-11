@@ -15,9 +15,10 @@ class NomexCheckOutAdmin(admin.ModelAdmin):
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+    )
+    list_editable = (
+        "pants_serial_number",
+        "shirt_serial_number",
     )
     ordering = ("-date",)
 
@@ -26,17 +27,12 @@ class NomexCheckOutAdmin(admin.ModelAdmin):
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
-        # "date",
-        # "pants_serial_number",
-        # "shirt_serial_number",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("date",)

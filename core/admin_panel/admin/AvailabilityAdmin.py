@@ -15,11 +15,12 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "availability_status",
         "date_of_change",
         "date_of_expected_future_change",
-        # "office_personnel",
         "notes",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "availability_status",
     )
     ordering = ("-date_of_change",)
 
@@ -28,21 +29,14 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "availability_status",
         "date_of_change",
         "date_of_expected_future_change",
-        # "office_personnel",
         "notes",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
-        # "availability_status",
-        # "date_of_change",
-        # "date_of_expected_future_change",
-        # "office_personnel",
-        # "notes",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("availability_status", "date_of_change")

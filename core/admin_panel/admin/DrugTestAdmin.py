@@ -14,9 +14,12 @@ class DrugTestAdmin(admin.ModelAdmin):
         "employee",
         "date",
         "val_temporary",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "date",
+        "val_temporary",
     )
     ordering = ("-date",)
 
@@ -24,15 +27,13 @@ class DrugTestAdmin(admin.ModelAdmin):
         "employee",
         "date",
         "val_temporary",
-        # "is_primary",
-        "updated_at",
         "modified_by",
+        "updated_at",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
-        # "date",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("date",)

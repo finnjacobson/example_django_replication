@@ -14,10 +14,12 @@ class InteractionAdmin(admin.ModelAdmin):
         "employee",
         "type_of_interaction",
         "date",
-        "notes",
         "negative_interaction",
-        "updated_at",
-        "modified_by",
+        "notes",
+    )
+    list_editable = (
+        "type_of_interaction",
+        "negative_interaction",
     )
     ordering = ("-date",)
 
@@ -31,8 +33,8 @@ class InteractionAdmin(admin.ModelAdmin):
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
+        "modified_by",
     )
 
     list_filter = ("type_of_interaction", "date", "negative_interaction")

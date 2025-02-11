@@ -18,9 +18,13 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "inperson_component",
         "online_component",
         "location",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "course",
+        "test_score",
+        "location",
     )
     ordering = ("-inperson_component", "-online_component")
 
@@ -32,20 +36,13 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "inperson_component",
         "online_component",
         "location",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
         # "employee",
         "updated_at",
-        # "instructor",
-        # "course",
-        # "test_score",
-        # "inperson_component",
-        # "online_component",
-        # "location",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("course",)

@@ -9,25 +9,17 @@ class TrainingClassInline(admin.TabularInline):
     model = TrainingClass
     fields = (
         "updated_at_link",
-        "modified_by",
         "instructor",
         "course",
         "test_score",
         "inperson_component",
         "online_component",
         "location",
-        # "is_primary",
+        # "modified_by",
     )
     readonly_fields = (
         "updated_at_link",
         "modified_by",
-        "instructor",
-        # "course",
-        # "test_score",
-        # "inperson_component",
-        # "online_component",
-        # "location",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -49,27 +41,28 @@ class CourseAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("training_class_type", "governing_body")
     list_display = (
+        "updated_at",
         "training_class_type",
         "inperson_required",
         "governing_body",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "training_class_type",
+        "inperson_required",
+        "governing_body",
     )
     fields = [
         "training_class_type",
         "inperson_required",
         "governing_body",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
         "updated_at",
-        # "training_class_type",
-        # "inperson_required",
-        # "governing_body",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("training_class_type", "inperson_required")

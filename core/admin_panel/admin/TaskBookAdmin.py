@@ -18,9 +18,13 @@ class TaskBookAdmin(admin.ModelAdmin):
         "updated_date",
         "final_evaluator",
         "link_to_document",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+    )
+    list_editable = (
+        "type_of_taskbook",
+        "initiated_date",
+        "completed_date",
+        "updated_date",
+        "final_evaluator",
     )
     ordering = ("-initiated_date", "-completed_date")
 
@@ -32,19 +36,12 @@ class TaskBookAdmin(admin.ModelAdmin):
         "updated_date",
         "final_evaluator",
         "link_to_document",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
-        # "type_of_taskbook",
-        # "initiated_date",
-        # "completed_date",
-        # "final_evaluator",
-        # "link_to_document",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("type_of_taskbook", )

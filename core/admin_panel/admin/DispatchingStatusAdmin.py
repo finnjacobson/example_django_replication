@@ -14,7 +14,6 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "employee",
         "date",
         "time_temporary",
-        # "office_personnel",
         "notes",
         "positive_interaction",
         "dispatch_status",
@@ -23,19 +22,22 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "ETA",
         "ETA_temporary",
         "location",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
     )
     ordering = ("-date",)
 
-    list_editable = ("dispatch_status",)
+    list_editable = (
+        "dispatch_status",
+        "positive_interaction",
+        "ETA",
+        "location",
+    )
 
     fields = [
         "employee",
         "date",
         "time_temporary",
-        # "office_personnel",
         "notes",
         "positive_interaction",
         "dispatch_status",
@@ -44,21 +46,13 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "ETA",
         "ETA_temporary",
         "location",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
-        # "date",
-        # "office_personnel",
-        # "notes",
-        # "positive_interaction",
-        # "dispatch_status",
-        # "ETA",
-        # "location",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("dispatch_status",)

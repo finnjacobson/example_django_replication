@@ -15,9 +15,11 @@ class ManifestAdmin(admin.ModelAdmin):
         "employee",
         "year",
         "date_temporary",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+
+    )
+    list_editable = (
+        "year",
+        "date_temporary",
     )
     ordering = ("-year",)
 
@@ -25,15 +27,12 @@ class ManifestAdmin(admin.ModelAdmin):
         "employee",
         "year",
         "date_temporary",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
-        # "year",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("year",)

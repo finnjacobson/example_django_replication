@@ -16,9 +16,13 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "date_sent",
         "date_signed",
         "link_to_document",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "packet_name",
+        "date_sent",
+        "date_signed",
     )
     ordering = ("-date_sent",)
 
@@ -28,18 +32,13 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "date_sent",
         "date_signed",
         "link_to_document",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
-        # "packet_name",
-        # "date_sent",
-        # "date_signed",
-        # "link_to_document",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ()

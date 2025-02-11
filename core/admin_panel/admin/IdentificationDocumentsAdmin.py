@@ -20,13 +20,12 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "link_to_document",
         "endorsement",
         "restriction",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
     )
     ordering = ("-expiration_date",)
-
-    list_editable = ()
 
     fields = [
         "employee",
@@ -38,21 +37,13 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "link_to_document",
         "endorsement",
         "restriction",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
+        # "employee",
         "updated_at",
-        # "type",
-        # "issue_date",
-        # "expiration_date",
-        # "number",
-        # "link_to_document",
-        # "endorsement",
-        # "restriction",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("type", )

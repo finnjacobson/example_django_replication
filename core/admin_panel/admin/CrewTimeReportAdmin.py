@@ -1,5 +1,37 @@
 from django.contrib import admin
-from company.models.Employees import CrewTimeReport
+from django.urls import reverse
+from django.utils.html import format_html
+
+from company.models.Employees import CrewTimeReport, DayOnFire
+
+
+class DayOnFireInline(admin.TabularInline):
+    model = DayOnFire
+    fields = (
+        "updated_at_link",
+        "fire_run",
+        "crew_time_report",
+        "job_title",
+        "clockin1",
+        "clockout1",
+        "clockin2",
+        "clockout2",
+        "hours_per_day",
+        "CTR_picture",
+    )
+    readonly_fields = (
+        "updated_at_link",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def updated_at_link(self, instance):
+        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+
+    updated_at_link.short_description = "Updated At"
+
 
 @admin.register(CrewTimeReport)
 class CrewTimeReportAdmin(admin.ModelAdmin):
@@ -11,16 +43,20 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ()
     list_display = (
-        "fire_run",
+        "updated_at",
+        "crew",
         "hotline_in_remarks",
         "link_to_document",
-        "updated_at",
-        "modified_by",
+        # "modified_by",
     )
-    ordering = ("fire_run",)
+    list_editable = (
+        "crew",
+        "hotline_in_remarks",
+    )
+    ordering = ("crew",)
 
     fields = [
-        "fire_run",
+        "crew",
         "hotline_in_remarks",
         "link_to_document",
         "updated_at",
@@ -28,6 +64,10 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
     ]
     readonly_fields = (
         "updated_at",
+        "modified_by",
     )
 
-    list_filter = ("fire_run",)
+    list_filter = ("crew",)
+    inlines = [
+        DayOnFireInline,
+    ]

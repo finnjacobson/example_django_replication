@@ -16,9 +16,14 @@ class IQCCardAdmin(admin.ModelAdmin):
         "pack_test",
         "picture",
         "date",
-        # "is_primary",
-        "updated_at",
-        "modified_by",
+        # "updated_at",
+        # "modified_by",
+    )
+    list_editable = (
+        "position",
+        "pack_test",
+        "picture",
+        "date",
     )
     ordering = ("-date",)
 
@@ -28,18 +33,12 @@ class IQCCardAdmin(admin.ModelAdmin):
         "pack_test",
         "picture",
         "date",
-        # "is_primary",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
-        "employee",
         "updated_at",
-        # "position",
-        # "pack_test",
-        # "picture",
-        # "date",
-        # "is_primary",
+        "modified_by",
     )
 
     list_filter = ("date",)

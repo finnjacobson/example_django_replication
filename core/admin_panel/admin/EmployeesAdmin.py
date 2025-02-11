@@ -5,8 +5,7 @@ from django.utils.html import format_html
 from company.models.EmployeesParameters import Employees_Parameters
 from django.utils import formats
 from company.models.Employees import Employees, DispatchingStatus, MSPA, IdentificationDocuments, CompanyManifest, DrugTest, NomexCheckOut, NomexCheckIn, \
-    EmploymentPacket, IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, Crew, FireRun, DayOnFire, \
-    CrewTimeReport, EmergencyContact
+    EmploymentPacket, IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, FireRun, EmergencyContact
 
 
 class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
@@ -15,14 +14,12 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 
     model = Employees_Parameters
     fields = (
-        "employees_parameters",
+        "contacts_prop",
         "value",
-        "updated_at",
     )
     readonly_fields = (
-        "employees_parameters",
+        "contacts_prop",
         "value",
-        "updated_at",
     )
     extra = 0
     can_delete = False
@@ -37,17 +34,14 @@ class EmergencyContactInline(admin.TabularInline):  # admin.StackedInline
     fk_name = "employee"
     fields = (
         "updated_at_link",
-        "modified_by",
         "type",
         "relation_to_you",
         "is_primary",
         "relationship",
         # "link_to_document",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
     )
     extra = 0
     can_delete = True
@@ -67,23 +61,18 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
     model = MSPA
     fields = (
         "updated_at_link",
-        "modified_by",
         "issue_date",
         "expiration_date",
         "expiration_date_temporary",
         "MSPA_number",
         # "link_to_document",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         "issue_date",
         "expiration_date",
         "expiration_date_temporary",
-        # "MSPA_number",
         # "link_to_document",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -103,7 +92,6 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
     model = IdentificationDocuments
     fields = (
         "updated_at_link",
-        "modified_by",
         "type",
         "issue_date",
         "expiration_date",
@@ -112,19 +100,11 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
         # "link_to_document",
         "endorsement",
         "restriction",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
-        # "type",
         "issue_date",
         "expiration_date",
-        # "number",
-        # "link_to_document",
-        # "endorsement",
-        # "restriction",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -144,10 +124,8 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
     model = DispatchingStatus
     fields = (
         "updated_at_link",
-        "modified_by",
         "date",
         "time_temporary",
-        # "office_personnel",
         "notes",
         "positive_interaction",
         "dispatch_status",
@@ -156,19 +134,11 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
         "ETA",
         "ETA_temporary",
         "location",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         "date",
-        # "office_personnel",
         "notes",
-        # "positive_interaction",
-        # "dispatch_status",
-        # "ETA",
-        # "location",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -185,18 +155,11 @@ class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline,
     model = CompanyManifest
     fields = (
         "updated_at_link",
-        "modified_by",
-        # "employee",
         "year",
         "date_temporary",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
-        # "employee",
-        # "year",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -213,16 +176,11 @@ class DrugTestInline(admin.TabularInline):
     model = DrugTest
     fields = (
         "updated_at_link",
-        "modified_by",
         "date",
         "val_temporary",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
-        # "date",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -239,19 +197,13 @@ class NomexCheckOutInline(admin.TabularInline):
     model = NomexCheckOut
     fields = (
         "updated_at_link",
-        "modified_by",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         "date",
-        # "pants_serial_number",
-        # "shirt_serial_number",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -268,19 +220,13 @@ class NomexCheckInInline(admin.TabularInline):
     model = NomexCheckIn
     fields = (
         "updated_at_link",
-        "modified_by",
-        # "date",
+        "date",
         "pants_serial_number",
         "shirt_serial_number",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
-        # "date",
-        # "pants_serial_number",
-        # "shirt_serial_number",
-        # "is_primary",
+        "date",
     )
     extra = 0
     can_delete = True
@@ -297,19 +243,15 @@ class EmploymentPacketInline(admin.TabularInline):
     model = EmploymentPacket
     fields = (
         "updated_at_link",
-        "modified_by",
         "packet_name",
         "date_sent",
         "date_signed",
-        # "is_primary",
+        "link_to_document",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
-        # "packet_name",
         "date_sent",
         "date_signed",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -326,21 +268,14 @@ class IQCCardInline(admin.TabularInline):
     model = IQCCard
     fields = (
         "updated_at_link",
-        "modified_by",
         "position",
         "pack_test",
         "picture",
         "date",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
-        # "position",
-        # "pack_test",
-        # "picture",
         "date",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -357,7 +292,6 @@ class InteractionInline(admin.TabularInline):
     model = Interaction
     fields = (
         "updated_at_link",
-        "modified_by",
         "type_of_interaction",
         "date",
         "notes",
@@ -365,7 +299,6 @@ class InteractionInline(admin.TabularInline):
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         "date",
         "notes",
     )
@@ -384,24 +317,20 @@ class TaskBookInline(admin.TabularInline):
     model = TaskBook
     fields = (
         "updated_at_link",
-        "modified_by",
         "type_of_taskbook",
         "initiated_date",
         "completed_date",
         "updated_date",
         "final_evaluator",
         # "link_to_document",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         # "type_of_taskbook",
         # "initiated_date",
         # "completed_date",
         # "final_evaluator",
         # "link_to_document",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -418,23 +347,17 @@ class AvailabilityInline(admin.TabularInline):
     model = Availability
     fields = (
         "updated_at_link",
-        "modified_by",
         "availability_status",
         "date_of_change",
         "date_of_expected_future_change",
-        # "office_personnel",
         "notes",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         # "availability_status",
         "date_of_change",
         # "date_of_expected_future_change",
-        # "office_personnel",
         "notes",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -451,15 +374,11 @@ class CurrentAssignedInline(admin.TabularInline):
     model = CurrentAssigned
     fields = (
         "updated_at_link",
-        "modified_by",
         "date",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         # "date",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -476,19 +395,15 @@ class CourseInline(admin.TabularInline):
     model = Course
     fields = (
         "updated_at_link",
-        "modified_by",
         "training_class_type",
         "inperson_required",
         "governing_body",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         # "training_class_type",
         # "inperson_required",
         # "governing_body",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -506,25 +421,21 @@ class TrainingClassInline(admin.TabularInline):
     fk_name = "employee"
     fields = (
         "updated_at_link",
-        "modified_by",
         "instructor",
         "course",
         "test_score",
         "inperson_component",
         "online_component",
         "location",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         "instructor",
         # "course",
         # "test_score",
         # "inperson_component",
         # "online_component",
         # "location",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -544,14 +455,10 @@ class StudentInline(admin.TabularInline):
         "test_score",
         "training_class",
         "link_to_document",
-        "modified_by",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         # "training_class",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -568,20 +475,16 @@ class RateOfPayInline(admin.TabularInline):
     model = RateOfPay
     fields = (
         "updated_at_link",
-        "modified_by",
         "base_rate",
         "bonus_rate",
         "office_rate",
         "year_temporary",
-        # "is_primary",
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
         # "base_rate",
         # "bonus_rate",
         # "office_rate",
-        # "is_primary",
     )
     extra = 0
     can_delete = True
@@ -598,7 +501,6 @@ class FireInline(admin.TabularInline):
     model = Fire
     fields = (
         "updated_at_link",
-        "modified_by",
         "fire_number",
         "incident_name",
         "incident_type",
@@ -608,7 +510,6 @@ class FireInline(admin.TabularInline):
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
     )
     extra = 0
     can_delete = True
@@ -621,37 +522,10 @@ class FireInline(admin.TabularInline):
     updated_at_link.short_description = "Updated At"
 
 
-# class CrewInline(admin.TabularInline):
-#     model = Crew
-#     fields = (
-#         "updated_at_link",
-#         "crew_name",
-#         "fire",
-#         "c_number",
-#         "contract",
-#         "modified_by",
-#         # "is_primary",
-#     )
-#     readonly_fields = (
-#         "updated_at_link",
-#         "modified_by",
-#     )
-#     extra = 0
-#     can_delete = True
-#     ordering = ["-updated_at"]
-#
-#     def updated_at_link(self, instance):
-#         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-#         return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
-#
-#     updated_at_link.short_description = "Updated At"
-
-
 class FireRunInline(admin.TabularInline):
     model = FireRun
     fields = (
         "updated_at_link",
-        "modified_by",
         "crew",
         "CRWB_potential",
         "rating",
@@ -664,7 +538,6 @@ class FireRunInline(admin.TabularInline):
     )
     readonly_fields = (
         "updated_at_link",
-        "modified_by",
     )
     extra = 0
     can_delete = True
@@ -700,7 +573,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         TrainingClassInline,
         StudentInline,
         RateOfPayInline,
-        # CrewInline,
         FireRunInline,
         EmployeesParametersInline,
     ]
