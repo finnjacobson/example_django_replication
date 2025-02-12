@@ -7,3 +7,4 @@ my/
 logs/
 keys/
 db.sqlite3
+/uploaded_documents/
