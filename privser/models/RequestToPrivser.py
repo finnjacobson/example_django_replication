@@ -13,7 +13,7 @@ class Request_To_Privser(models.Model):
         ERROR = 400, "Error"
         CRITICAL = 404, "Critical"
 
-    employee = models.ForeignKey(Employees, on_delete=models.CASCADE, related_name="children", default=1)
+    employee = models.ForeignKey(Employees, on_delete=models.CASCADE, related_name="request_to_privser_entries")
 
     # contacts_id = models.IntegerField()
     changed_properties = models.JSONField(default=dict, blank=True, null=True)

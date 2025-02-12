@@ -48,7 +48,7 @@ class EmergencyContactInline(admin.TabularInline):  # admin.StackedInline
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -78,7 +78,7 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -110,7 +110,7 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -144,7 +144,7 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -165,7 +165,7 @@ class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline,
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -186,7 +186,7 @@ class DrugTestInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -209,7 +209,7 @@ class NomexCheckOutInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -232,7 +232,7 @@ class NomexCheckInInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -257,7 +257,7 @@ class EmploymentPacketInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -281,7 +281,7 @@ class IQCCardInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -306,7 +306,7 @@ class InteractionInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -331,7 +331,7 @@ class TaskBookInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -358,7 +358,7 @@ class AvailabilityInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -379,7 +379,7 @@ class CurrentAssignedInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -404,7 +404,7 @@ class CourseInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -436,7 +436,7 @@ class TrainingClassInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -459,7 +459,7 @@ class StudentInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -485,7 +485,7 @@ class RateOfPayInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -510,7 +510,7 @@ class FireInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -538,7 +538,7 @@ class FireRunInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 

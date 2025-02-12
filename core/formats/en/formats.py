@@ -27,7 +27,7 @@ FIRST_DAY_OF_WEEK = 1
 # Note that these format strings are different from the ones to display dates.
 # Kept ISO formats as they are in first position
 DATE_INPUT_FORMATS = [
-    "%m-%d-%Y",  # '2006-10-25'
+    "%m/%d/%Y",  # '2006-10-25'
     "%m/%d/%Y",  # '10/25/2006'
     "%m/%d/%y",  # '10/25/06'
     "%b %d %Y",  # 'Oct 25 2006'
@@ -40,9 +40,9 @@ DATE_INPUT_FORMATS = [
     "%d %B, %Y",  # '25 October, 2006'
 ]
 DATETIME_INPUT_FORMATS = [
-    "%m-%d-%Y %H:%M:%S",  # '2006-10-25 14:30:59'
-    "%m-%d-%Y %H:%M:%S.%f",  # '2006-10-25 14:30:59.000200'
-    "%m-%d-%Y %H:%M",  # '2006-10-25 14:30'
+    "%m/%d/%Y %H:%M:%S",  # '2006-10-25 14:30:59'
+    "%m/%d/%Y %H:%M:%S.%f",  # '2006-10-25 14:30:59.000200'
+    "%m/%d/%Y %H:%M",  # '2006-10-25 14:30'
     "%m/%d/%Y %H:%M:%S",  # '10/25/2006 14:30:59'
     "%m/%d/%Y %H:%M:%S.%f",  # '10/25/2006 14:30:59.000200'
     "%m/%d/%Y %H:%M",  # '10/25/2006 14:30'
