@@ -4,6 +4,7 @@ from django.utils.html import format_html
 
 from company.models.Employees import Fire, Crew
 
+
 class CrewInline(admin.TabularInline):
     model = Crew
     fields = (
@@ -22,9 +23,10 @@ class CrewInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
+
 
 @admin.register(Fire)
 class FireAdmin(admin.ModelAdmin):
@@ -76,4 +78,7 @@ class FireAdmin(admin.ModelAdmin):
         CrewInline,
     ]
 
-
+    class Media:
+        css = {
+            "all": ("core/custom_styles.css",)
+        }

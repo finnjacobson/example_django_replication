@@ -28,9 +28,10 @@ class FireRunInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
+
 
 class CrewTimeReportInline(admin.TabularInline):
     model = CrewTimeReport
@@ -38,7 +39,7 @@ class CrewTimeReportInline(admin.TabularInline):
         "updated_at_link",
         "crew",
         "hotline_in_remarks",
-        "link_to_document",
+        "document",
     )
     readonly_fields = (
         "updated_at_link",
@@ -49,9 +50,10 @@ class CrewTimeReportInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
+
 
 class EvaluationInline(admin.TabularInline):
     model = Evaluation
@@ -61,7 +63,7 @@ class EvaluationInline(admin.TabularInline):
         "rated_by",
         "date",
         "hotline",
-        "link_to_document",
+        "document",
     )
     readonly_fields = (
         "updated_at_link",
@@ -72,7 +74,7 @@ class EvaluationInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -122,3 +124,8 @@ class CrewAdmin(admin.ModelAdmin):
         CrewTimeReportInline,
         EvaluationInline,
     ]
+
+    class Media:
+        css = {
+            "all": ("core/custom_styles.css",)
+        }

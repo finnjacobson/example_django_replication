@@ -1,6 +1,7 @@
 from django.contrib import admin
 from company.models.Employees import EmploymentPacket
 
+
 @admin.register(EmploymentPacket)
 class EmploymentPacketAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -15,7 +16,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "packet_name",
         "date_sent",
         "date_signed",
-        "link_to_document",
+        "document",
         # "updated_at",
         # "modified_by",
     )
@@ -23,6 +24,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "packet_name",
         "date_sent",
         "date_signed",
+        "document",
     )
     ordering = ("-date_sent",)
 
@@ -31,7 +33,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "packet_name",
         "date_sent",
         "date_signed",
-        "link_to_document",
+        "document",
         "updated_at",
         "modified_by",
     ]

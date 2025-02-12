@@ -28,7 +28,7 @@ class DayOnFireInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%Y-%m-%d %H:%M:%S'))
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m-%d-%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -46,19 +46,20 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
         "updated_at",
         "crew",
         "hotline_in_remarks",
-        "link_to_document",
+        "document",
         # "modified_by",
     )
     list_editable = (
         "crew",
         "hotline_in_remarks",
+        "document",
     )
     ordering = ("crew",)
 
     fields = [
         "crew",
         "hotline_in_remarks",
-        "link_to_document",
+        "document",
         "updated_at",
         "modified_by",
     ]
@@ -71,3 +72,8 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
     inlines = [
         DayOnFireInline,
     ]
+
+    class Media:
+        css = {
+            "all": ("core/custom_styles.css",)
+        }

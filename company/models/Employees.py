@@ -3,6 +3,8 @@ from enum import Enum
 
 from django.db import models
 
+from core.utils import model_directory_path
+
 
 class DispatchStatus(Enum):
     AVAILABLE = "Available"
@@ -208,8 +210,8 @@ class MSPA(models.Model):
     expiration_date = models.DateTimeField(blank=True, null=True)
     expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
     MSPA_number = models.CharField(max_length=255, blank=True, null=True)
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
+    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -233,10 +235,10 @@ class IdentificationDocuments(models.Model):
     expiration_date = models.DateTimeField(blank=True, null=True)
     expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
     number = models.CharField(max_length=255, blank=True, null=True)
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     endorsement = models.CharField(max_length=255, blank=True, null=True)
     restriction = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -272,7 +274,6 @@ class DispatchingStatus(models.Model):
     ETA = models.DateTimeField(blank=True, null=True)
     ETA_temporary = models.CharField(max_length=50, blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -293,7 +294,6 @@ class CompanyManifest(models.Model):
     )
     year = models.IntegerField(blank=True, null=True)
     date_temporary = models.DateField(blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -314,7 +314,6 @@ class DrugTest(models.Model):
     )
     date = models.DateField(blank=True, null=True)
     val_temporary = models.CharField(max_length=50, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -336,7 +335,6 @@ class NomexCheckOut(models.Model):
     date = models.DateTimeField(blank=True, null=True)
     pants_serial_number = models.CharField(max_length=255, blank=True, null=True)
     shirt_serial_number = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -358,7 +356,6 @@ class NomexCheckIn(models.Model):
     date = models.DateTimeField(blank=True, null=True)
     pants_serial_number = models.CharField(max_length=255, blank=True, null=True)
     shirt_serial_number = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -380,8 +377,8 @@ class EmploymentPacket(models.Model):
     packet_name = models.CharField(max_length=255, blank=True, null=True)
     date_sent = models.DateTimeField(blank=True, null=True)
     date_signed = models.DateTimeField(blank=True, null=True)
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
+    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -404,7 +401,6 @@ class IQCCard(models.Model):
     pack_test = models.CharField(max_length=255, blank=True, null=True)
     picture = models.CharField(max_length=255, blank=True, null=True)
     date = models.DateField(blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -434,7 +430,6 @@ class Interaction(models.Model):
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     negative_interaction = models.BooleanField(default=False)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -464,8 +459,8 @@ class TaskBook(models.Model):
     completed_date = models.DateField(blank=True, null=True)
     updated_date = models.DateField(blank=True, null=True)
     final_evaluator = models.CharField(max_length=255, blank=True, null=True)
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
+    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -495,7 +490,6 @@ class Availability(models.Model):
     date_of_expected_future_change = models.DateField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -515,7 +509,6 @@ class CurrentAssigned(models.Model):
         related_name="current_assigned_entries"
     )
     date = models.DateField(blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -538,7 +531,6 @@ class Course(models.Model):
     )
     inperson_required = models.BooleanField(default=False)
     governing_body = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -574,7 +566,6 @@ class TrainingClass(models.Model):
     inperson_component = models.DateField(blank=True, null=True)
     online_component = models.DateField(blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -600,8 +591,8 @@ class Student(models.Model):
         related_name="student_entries"
     )
     test_score = models.IntegerField(blank=True, null=True)
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
+    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -629,7 +620,6 @@ class RateOfPay(models.Model):
     bonus_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     office_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     year_temporary = models.CharField(max_length=50, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -649,7 +639,6 @@ class Fire(models.Model):
     agency = models.CharField(max_length=255, blank=True, null=True)
     state = models.CharField(max_length=255, blank=True, null=True)
     reliability_leaving = models.IntegerField(blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -673,7 +662,6 @@ class Crew(models.Model):
     )
     c_number = models.IntegerField(blank=True, null=True)
     contract = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -708,7 +696,6 @@ class FireRun(models.Model):
     sawyer_rating = models.CharField(max_length=10, blank=True, null=True)
     month_year = models.CharField(max_length=255, blank=True, null=True)
     hotline_shifts = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -729,7 +716,8 @@ class CrewTimeReport(models.Model):
         related_name="crew_time_report_entries",
         blank=True, null=True
     )
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     hotline_in_remarks = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -760,7 +748,8 @@ class Evaluation(models.Model):
         blank=True,
         null=True
     )
-    link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -798,7 +787,6 @@ class DayOnFire(models.Model):
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.IntegerField(blank=True, null=True)
     CTR_picture = models.CharField(max_length=255, blank=True, null=True)
-    # is_primary = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 

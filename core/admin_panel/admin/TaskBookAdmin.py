@@ -1,6 +1,7 @@
 from django.contrib import admin
 from company.models.Employees import TaskBook
 
+
 @admin.register(TaskBook)
 class TaskBookAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -17,7 +18,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "completed_date",
         "updated_date",
         "final_evaluator",
-        "link_to_document",
+        "document",
     )
     list_editable = (
         "type_of_taskbook",
@@ -25,6 +26,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "completed_date",
         "updated_date",
         "final_evaluator",
+        "document",
     )
     ordering = ("-initiated_date", "-completed_date")
 
@@ -35,7 +37,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "completed_date",
         "updated_date",
         "final_evaluator",
-        "link_to_document",
+        "document",
         "updated_at",
         "modified_by",
     ]
@@ -44,4 +46,4 @@ class TaskBookAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("type_of_taskbook", )
+    list_filter = ("type_of_taskbook",)

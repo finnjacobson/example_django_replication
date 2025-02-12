@@ -1,6 +1,7 @@
 from django.contrib import admin
 from company.models.Employees import Student
 
+
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -14,14 +15,14 @@ class StudentAdmin(admin.ModelAdmin):
         "employee",
         "test_score",
         "training_class",
-        "link_to_document",
+        "document",
         # "updated_at",
         # "modified_by",
     )
     list_editable = (
         "test_score",
         "training_class",
-        "link_to_document",
+        "document",
     )
     ordering = ("-training_class",)
 
@@ -29,7 +30,7 @@ class StudentAdmin(admin.ModelAdmin):
         "employee",
         "test_score",
         "training_class",
-        "link_to_document",
+        "document",
         "updated_at",
         "modified_by",
     ]

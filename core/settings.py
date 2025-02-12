@@ -195,3 +195,6 @@ CELERY_TASK_MAX_RETRIES = 5  # Максимальное количество р�
 # # Дополнительно можно установить "мягкое" ограничение времени выполнения
 # # Если задача превышает этот лимит, она получит предупреждение
 # CELERY_TASK_SOFT_TIME_LIMIT = 43000  # Чуть меньше жёсткого лимита
+
+MEDIA_ROOT = os.path.join(BASE_DIR, 'uploaded_documents')
+MEDIA_URL = '/uploaded_documents/'

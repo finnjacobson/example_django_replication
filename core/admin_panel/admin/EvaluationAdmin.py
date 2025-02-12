@@ -13,7 +13,7 @@ class EvaluationAdmin(admin.ModelAdmin):
         "rated_by",
         "date",
         "hotline",
-        "link_to_document",
+        "document",
         # "modified_by",
     )
     list_editable = (
@@ -21,6 +21,7 @@ class EvaluationAdmin(admin.ModelAdmin):
         "rated_by",
         "date",
         "hotline",
+        "document",
     )
     ordering = ("crew",)
 
@@ -29,7 +30,7 @@ class EvaluationAdmin(admin.ModelAdmin):
         "rated_by",
         "date",
         "hotline",
-        "link_to_document",
+        "document",
         "updated_at",
         "modified_by",
     ]

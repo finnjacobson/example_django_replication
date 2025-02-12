@@ -1,6 +1,7 @@
 from django.contrib import admin
 from company.models.Employees import IdentificationDocuments
 
+
 @admin.register(IdentificationDocuments)
 class IdentificationDocumentsAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -9,7 +10,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("employee__email", )
+    search_fields = ("employee__email",)
     list_display = (
         "employee",
         "type",
@@ -17,13 +18,14 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "expiration_date",
         "expiration_date_temporary",
         "number",
-        "link_to_document",
         "endorsement",
         "restriction",
+        "document",
         # "updated_at",
         # "modified_by",
     )
     list_editable = (
+        "document",
     )
     ordering = ("-expiration_date",)
 
@@ -34,9 +36,9 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "expiration_date",
         "expiration_date_temporary",
         "number",
-        "link_to_document",
         "endorsement",
         "restriction",
+        "document",
         "updated_at",
         "modified_by",
     ]
@@ -46,4 +48,4 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("type", )
+    list_filter = ("type",)
