@@ -196,7 +196,21 @@ class EmergencyContact(models.Model):
         verbose_name_plural = "Emergency Contacts"
 
     def __str__(self):
-        return f"type: {self.type}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}",
+            f"Relationship: {self.relationship}"
+        ]
+
+        if self.type:
+            parts.append(f"Type: {self.type}")
+
+        if self.relation_to_you:
+            parts.append(f"Relation: {self.relation_to_you}")
+
+        if self.is_primary:
+            parts.append("Primary: Yes")
+
+        return ", ".join(parts)
 
 
 class MSPA(models.Model):
@@ -220,7 +234,20 @@ class MSPA(models.Model):
         verbose_name_plural = "MSPA"
 
     def __str__(self):
-        return f"number: {self.MSPA_number}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.issue_date:
+            parts.append(f"Issue date: {self.issue_date}")
+
+        if self.expiration_date:
+            parts.append(f"Expiration date: {self.expiration_date}")
+
+        if self.MSPA_number:
+            parts.append(f"MSPA number: {self.MSPA_number}")
+
+        return ", ".join(parts)
 
 
 class IdentificationDocuments(models.Model):
@@ -247,7 +274,29 @@ class IdentificationDocuments(models.Model):
         verbose_name_plural = "Identification Documents"
 
     def __str__(self):
-        return f"type: {self.type}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.type:
+            parts.append(f"Type: {self.type}")
+
+        if self.issue_date:
+            parts.append(f"Issue date: {self.issue_date}")
+
+        if self.expiration_date:
+            parts.append(f"Expiration date: {self.expiration_date}")
+
+        if self.number:
+            parts.append(f"Number: {self.number}")
+
+        if self.endorsement:
+            parts.append(f"Endorsement: {self.endorsement}")
+
+        if self.restriction:
+            parts.append(f"Restriction: {self.restriction}")
+
+        return ", ".join(parts)
 
 
 class DispatchingStatus(models.Model):
@@ -282,7 +331,32 @@ class DispatchingStatus(models.Model):
         verbose_name_plural = "Dispatching statuses"
 
     def __str__(self):
-        return f"status: {self.dispatch_status}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        if self.dispatch_status:
+            parts.append(f"Status: {self.dispatch_status}")
+
+        if self.dispatch_call_status_temporary:
+            parts.append(f"Call status: {self.dispatch_call_status_temporary}")
+
+        if self.dispatch_category_temporary:
+            parts.append(f"Category: {self.dispatch_category_temporary}")
+
+        if self.ETA:
+            parts.append(f"ETA: {self.ETA}")
+
+        if self.location:
+            parts.append(f"Location: {self.location}")
+
+        if self.positive_interaction:
+            parts.append("Positive interaction: Yes")
+
+        return ", ".join(parts)
 
 
 class CompanyManifest(models.Model):
@@ -302,7 +376,17 @@ class CompanyManifest(models.Model):
         verbose_name_plural = "Manifests"
 
     def __str__(self):
-        return f"year: {self.year}, date: {self.date_temporary}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.year:
+            parts.append(f"Year: {self.year}")
+
+        if self.date_temporary:
+            parts.append(f"Date: {self.date_temporary}")
+
+        return ", ".join(parts)
 
 
 class DrugTest(models.Model):
@@ -322,7 +406,17 @@ class DrugTest(models.Model):
         verbose_name_plural = "Drug Tests"
 
     def __str__(self):
-        return f"date: {self.date}, val: {self.val_temporary}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        if self.val_temporary:
+            parts.append(f"Result: {self.val_temporary}")
+
+        return ", ".join(parts)
 
 
 class NomexCheckOut(models.Model):
@@ -343,7 +437,20 @@ class NomexCheckOut(models.Model):
         verbose_name_plural = "Nomex CheckOut"
 
     def __str__(self):
-        return f"pants: {self.pants_serial_number}, shirt: {self.shirt_serial_number}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        if self.pants_serial_number:
+            parts.append(f"Pants serial: {self.pants_serial_number}")
+
+        if self.shirt_serial_number:
+            parts.append(f"Shirt serial: {self.shirt_serial_number}")
+
+        return ", ".join(parts)
 
 
 class NomexCheckIn(models.Model):
@@ -364,7 +471,20 @@ class NomexCheckIn(models.Model):
         verbose_name_plural = "Nomex CheckIn"
 
     def __str__(self):
-        return f"pants: {self.pants_serial_number}, shirt: {self.shirt_serial_number}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        if self.pants_serial_number:
+            parts.append(f"Pants serial: {self.pants_serial_number}")
+
+        if self.shirt_serial_number:
+            parts.append(f"Shirt serial: {self.shirt_serial_number}")
+
+        return ", ".join(parts)
 
 
 class EmploymentPacket(models.Model):
@@ -387,7 +507,20 @@ class EmploymentPacket(models.Model):
         verbose_name_plural = "Employment Packets"
 
     def __str__(self):
-        return f"name: {self.packet_name}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.packet_name:
+            parts.append(f"Packet name: {self.packet_name}")
+
+        if self.date_sent:
+            parts.append(f"Date sent: {self.date_sent}")
+
+        if self.date_signed:
+            parts.append(f"Date signed: {self.date_signed}")
+
+        return ", ".join(parts)
 
 
 class IQCCard(models.Model):
@@ -409,7 +542,20 @@ class IQCCard(models.Model):
         verbose_name_plural = "IQC Cards"
 
     def __str__(self):
-        return f"position: {self.position}, pack: {self.pack_test}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.position:
+            parts.append(f"Position: {self.position}")
+
+        if self.pack_test:
+            parts.append(f"Pack test: {self.pack_test}")
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        return ", ".join(parts)
 
 
 class Interaction(models.Model):
@@ -438,7 +584,20 @@ class Interaction(models.Model):
         verbose_name_plural = "Interactions"
 
     def __str__(self):
-        return f"type: {self.type_of_interaction}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.type_of_interaction:
+            parts.append(f"Type: {self.type_of_interaction}")
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        if self.negative_interaction:
+            parts.append("Negative: Yes")
+
+        return ", ".join(parts)
 
 
 class TaskBook(models.Model):
@@ -469,7 +628,26 @@ class TaskBook(models.Model):
         verbose_name_plural = "TaskBooks"
 
     def __str__(self):
-        return f"type: {self.type_of_taskbook}, employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.type_of_taskbook:
+            parts.append(f"Type: {self.type_of_taskbook}")
+
+        if self.initiated_date:
+            parts.append(f"Initiated: {self.initiated_date}")
+
+        if self.completed_date:
+            parts.append(f"Completed: {self.completed_date}")
+
+        if self.updated_date:
+            parts.append(f"Updated: {self.updated_date}")
+
+        if self.final_evaluator:
+            parts.append(f"Final evaluator: {self.final_evaluator}")
+
+        return ", ".join(parts)
 
 
 class Availability(models.Model):
@@ -498,7 +676,20 @@ class Availability(models.Model):
         verbose_name_plural = "Availabilities"
 
     def __str__(self):
-        return f"employee: {self.employee}, status: {self.availability_status}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.availability_status:
+            parts.append(f"Status: {self.availability_status}")
+
+        if self.date_of_change:
+            parts.append(f"Date of change: {self.date_of_change}")
+
+        if self.date_of_expected_future_change:
+            parts.append(f"Expected change date: {self.date_of_expected_future_change}")
+
+        return ", ".join(parts)
 
 
 class CurrentAssigned(models.Model):
@@ -517,7 +708,14 @@ class CurrentAssigned(models.Model):
         verbose_name_plural = "Current Assigned"
 
     def __str__(self):
-        return f"employee: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        return ", ".join(parts)
 
 
 class Course(models.Model):
@@ -540,7 +738,17 @@ class Course(models.Model):
         verbose_name_plural = "Courses"
 
     def __str__(self):
-        return f"{self.training_class_type}, {self.governing_body}"
+        parts = []
+
+        if self.training_class_type:
+            parts.append(f"Type: {self.training_class_type}")
+
+        parts.append(f"In-person required: {'Yes' if self.inperson_required else 'No'}")
+
+        if self.governing_body:
+            parts.append(f"Governing body: {self.governing_body}")
+
+        return ", ".join(parts)
 
 
 class TrainingClass(models.Model):
@@ -575,7 +783,27 @@ class TrainingClass(models.Model):
         verbose_name_plural = "Classes"
 
     def __str__(self):
-        return f"{self.course}, {self.instructor}"
+        parts = [
+            # f"Employee: {self.employee}",
+            f"Instructor: {self.instructor}" if self.instructor else "Instructor: None"
+        ]
+
+        if self.course:
+            parts.append(f"Course: {self.course}")
+
+        if self.test_score is not None:
+            parts.append(f"Test score: {self.test_score}")
+
+        if self.inperson_component:
+            parts.append(f"In-person component: {self.inperson_component}")
+
+        if self.online_component:
+            parts.append(f"Online component: {self.online_component}")
+
+        if self.location:
+            parts.append(f"Location: {self.location}")
+
+        return ", ".join(parts)
 
 
 class Student(models.Model):
@@ -606,7 +834,15 @@ class Student(models.Model):
         verbose_name_plural = "Students"
 
     def __str__(self):
-        return f"Class: {self.training_class}, Student: {self.employee}"
+        parts = [
+            f"Employee: {self.employee}",
+            f"Training class: {self.training_class}"
+        ]
+
+        if self.test_score is not None:
+            parts.append(f"Test score: {self.test_score}")
+
+        return ", ".join(parts)
 
 
 class RateOfPay(models.Model):
@@ -628,7 +864,23 @@ class RateOfPay(models.Model):
         verbose_name_plural = "Rate Of Pay"
 
     def __str__(self):
-        return f"employee: {self.employee}, base_rate: {self.base_rate}"
+        parts = [
+            f"Employee: {self.employee}"
+        ]
+
+        if self.base_rate is not None:
+            parts.append(f"Base rate: {self.base_rate}")
+
+        if self.bonus_rate is not None:
+            parts.append(f"Bonus rate: {self.bonus_rate}")
+
+        if self.office_rate is not None:
+            parts.append(f"Office rate: {self.office_rate}")
+
+        if self.year_temporary:
+            parts.append(f"Year temporary: {self.year_temporary}")
+
+        return ", ".join(parts)
 
 
 class Fire(models.Model):
@@ -648,7 +900,27 @@ class Fire(models.Model):
         verbose_name_plural = "Fires"
 
     def __str__(self):
-        return f"{self.fire_number}, {self.incident_name}, {self.incident_type}"
+        parts = []
+
+        if self.fire_number:
+            parts.append(f"Fire number: {self.fire_number}")
+
+        if self.incident_name:
+            parts.append(f"Incident name: {self.incident_name}")
+
+        if self.incident_type is not None:
+            parts.append(f"Incident type: {self.incident_type}")
+
+        if self.agency:
+            parts.append(f"Agency: {self.agency}")
+
+        if self.state:
+            parts.append(f"State: {self.state}")
+
+        if self.reliability_leaving is not None:
+            parts.append(f"Reliability leaving: {self.reliability_leaving}")
+
+        return ", ".join(parts) if parts else "Fire"
 
 
 class Crew(models.Model):
@@ -672,7 +944,21 @@ class Crew(models.Model):
         unique_together = ('fire', 'c_number')
 
     def __str__(self):
-        return f"{self.c_number}, {self.contract}, fire: {self.fire}"
+        parts = []
+
+        if self.crew_name:
+            parts.append(f"Crew name: {self.crew_name}")
+
+        if self.fire:
+            parts.append(f"Fire: {self.fire}")
+
+        if self.c_number is not None:
+            parts.append(f"C number: {self.c_number}")
+
+        if self.contract:
+            parts.append(f"Contract: {self.contract}")
+
+        return ", ".join(parts) if parts else "Crew"
 
 
 class FireRun(models.Model):
@@ -705,7 +991,36 @@ class FireRun(models.Model):
         verbose_name_plural = "Fire Run"
 
     def __str__(self):
-        return f"{self.crew}, {self.rating}"
+        parts = [
+            f"Employee: {self.employee}" if self.employee else "Employee: None",
+            f"Crew: {self.crew}"
+        ]
+
+        if self.CRWB_potential:
+            parts.append(f"CRWB potential: {self.CRWB_potential}")
+
+        if self.rating:
+            parts.append(f"Rating: {self.rating}")
+
+        if self.ranking:
+            parts.append(f"Ranking: {self.ranking}")
+
+        if self.professionalism_rating:
+            parts.append(f"Professionalism rating: {self.professionalism_rating}")
+
+        if self.attitude_rating:
+            parts.append(f"Attitude rating: {self.attitude_rating}")
+
+        if self.sawyer_rating:
+            parts.append(f"Sawyer rating: {self.sawyer_rating}")
+
+        if self.month_year:
+            parts.append(f"Month/Year: {self.month_year}")
+
+        if self.hotline_shifts:
+            parts.append(f"Hotline shifts: {self.hotline_shifts}")
+
+        return ", ".join(parts)
 
 
 class CrewTimeReport(models.Model):
@@ -728,7 +1043,14 @@ class CrewTimeReport(models.Model):
         verbose_name_plural = "Crew Time Reports"
 
     def __str__(self):
-        return f"FireRun: {self.crew}"
+        parts = [
+            f"Crew: {self.crew}" if self.crew else "Crew: None"
+        ]
+
+        if self.hotline_in_remarks:
+            parts.append("Hotline in remarks: Yes")
+
+        return ", ".join(parts)
 
 
 class Evaluation(models.Model):
@@ -759,7 +1081,23 @@ class Evaluation(models.Model):
         verbose_name_plural = "Evaluations"
 
     def __str__(self):
-        return f"FireRun: {self.crew}"
+        parts = [
+            f"Crew: {self.crew}" if self.crew else "Crew: None"
+        ]
+
+        if self.rated_by:
+            parts.append(f"Rated by: {self.rated_by}")
+
+        if self.date:
+            parts.append(f"Date: {self.date}")
+
+        if self.hotline:
+            parts.append(f"Hotline: {self.hotline}")
+
+        if self.document:
+            parts.append(f"Document: {self.document}")
+
+        return ", ".join(parts)
 
 
 class DayOnFire(models.Model):
@@ -796,4 +1134,30 @@ class DayOnFire(models.Model):
         verbose_name_plural = "Days On Fire"
 
     def __str__(self):
-        return f"FireRun: {self.fire_run}, {self.job_title}"
+        parts = [
+            f"FireRun: {self.fire_run}",
+            f"CTR: {self.crew_time_report}"
+        ]
+
+        if self.job_title:
+            parts.append(f"job_title: {self.job_title}")
+
+        if self.clockin1:
+            parts.append(f"clockin1: {self.clockin1}")
+
+        if self.clockout1:
+            parts.append(f"clockout1: {self.clockout1}")
+
+        if self.clockin2:
+            parts.append(f"clockin2: {self.clockin2}")
+
+        if self.clockout2:
+            parts.append(f"clockout2: {self.clockout2}")
+
+        if self.hours_per_day:
+            parts.append(f"hours_per_day: {self.hours_per_day}")
+
+        if self.CTR_picture:
+            parts.append(f"CTR_picture: {self.CTR_picture}")
+
+        return ", ".join(parts)
