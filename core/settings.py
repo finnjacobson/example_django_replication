@@ -28,14 +28,27 @@ SECRET_KEY = "django-insecure-*c5#jqyx=sjk=5y*zvl3t28472!fm9lxtjc9tz2b)zy2!rg8ko
 
 # SECURITY WARNING: don"t run with debug turned on in production!
 DEBUG = os.getenv("DEBUG") == "True"
-# DATETIME_FORMAT = "d/m/Y H:i:s"
 
 # ALLOWED_HOSTS = []
 ALLOWED_HOSTS = ["*"]
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "America/Los_Angeles"
+USE_I18N = True
+USE_TZ = True
+# USE_L10N = False
+FORMAT_MODULE_PATH = ['core.formats']
 
 # Application definition
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django_extensions",
+    "django_celery_results",
     "core",
     "core.admin_panel",
     "exchange",
@@ -45,21 +58,14 @@ INSTALLED_APPS = [
     "paychex",
     "training",
     "firecrew",
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "django.contrib.staticfiles",
     "markdownx",
-    "django_extensions",
-    "django_celery_results",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    # 'django.middleware.locale.LocaleMiddleware',
     # "django.middleware.csrf.CsrfViewMiddleware", #TODO I ruled it out myself for Forbidden (CSRF cookie not set.)
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -124,12 +130,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
-
-LANGUAGE_CODE = "en-us"
-
-TIME_ZONE = "America/Los_Angeles"
-USE_I18N = True
-USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
