@@ -411,7 +411,7 @@ class CourseInline(admin.TabularInline):
 
 class TrainingClassInline(admin.TabularInline):
     model = TrainingClass
-    fk_name = "employee"
+    # fk_name = "employee"
     fields = (
         "updated_at_link",
         "instructor",

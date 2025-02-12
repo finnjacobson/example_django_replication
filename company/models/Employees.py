@@ -545,11 +545,11 @@ class Course(models.Model):
 
 class TrainingClass(models.Model):
     id = models.AutoField(primary_key=True)
-    employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="training_class_entries_as_employee"
-    )
+    # employee = models.ForeignKey(
+    #     Employees,
+    #     on_delete=models.CASCADE,
+    #     related_name="training_class_entries_as_employee"
+    # )
     instructor = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
