@@ -1,3 +1,5 @@
+from .TaskResultAdmin import TaskResultAdmin
+
 # from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin
 from .ContactsAdmin import ContactsAdmin
 from .EmployeesAdmin import EmployeesAdmin

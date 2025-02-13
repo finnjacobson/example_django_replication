@@ -2,7 +2,8 @@ from django.core.management.base import BaseCommand
 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
 
 
-# python manage.py runUpdateFromExchangeCommand --ignore_diff_properties --update_all --after_date="2024-11-21 14:30:00"
+# python manage.py runUpdateFromExchangeCommand --ignore_diff_properties этого достаточно, чтобы обновить все контакты без изменённых параметров
+# python manage.py runUpdateFromExchangeCommand --ignore_diff_properties --update_all --after_date="2024-12-23 14:30:00"
 class Command(BaseCommand):
     help = "Run UpdateFromExchange"
 
