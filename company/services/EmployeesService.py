@@ -1017,7 +1017,15 @@ class EmployeesService:
                         # это можно удалить после импорта.
                         if model_class.__name__ == RateOfPay.__name__ and model_class.__module__ == RateOfPay.__module__:
                             if model_field in ["base_rate", "office_rate", "bonus_rate"]:
-                                value = Decimal(value.replace('$', ''))
+                                try:
+                                    value = Decimal(value.replace("$", ""))
+                                except Exception:
+                                    print("================ERROR================")
+                                    print("Decimal id NOT Decimal __ --------------------========")
+                                    print("User_email __ --------------------========", employee.email)
+                                    print("model_field", model_field)
+                                    print("value", value)
+                                    value = Decimal(543.21)
 
                         defaults[model_field] = value
                         lookup[model_field] = value
