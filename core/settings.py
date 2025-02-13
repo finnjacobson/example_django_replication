@@ -35,15 +35,21 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "America/Los_Angeles"
 USE_I18N = True
 USE_TZ = True
-# USE_L10N = False
-FORMAT_MODULE_PATH = ['core.formats']
+FORMAT_MODULE_PATH = ["core.formats"]
 
-# Application definition
+
+GRAPPELLI_INDEX_DASHBOARD = "core.dashboard.CustomIndexDashboard"
+GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
+# GRAPPELLI_AUTOCOMPLETE_LIMIT = 10
+# GRAPPELLI_AUTOCOMPLETE_SEARCH_FIELDS = {}
+# GRAPPELLI_CLEAN_INPUT_TYPES = True
 
 INSTALLED_APPS = [
+    "django.contrib.contenttypes",
+    "grappelli.dashboard",
+    "grappelli",
     "django.contrib.admin",
     "django.contrib.auth",
-    "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
@@ -98,11 +104,11 @@ WSGI_APPLICATION = "core.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": "dbfightfire",
-        "USER": "root",
-        "PASSWORD": "dbfightfire213#__DbF!locK",
-        "HOST": "localhost",
-        "PORT": "3306",
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST"),
+        "PORT": os.getenv("DB_PORT"),
     },
     # "sqlite": {
     #     "ENGINE": "django.db.backends.sqlite3",
@@ -133,9 +139,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
-
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "static"
+STATICFILES_DIRS = [BASE_DIR / "core"]  # Если есть статические файлы в проекте
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
@@ -179,7 +185,7 @@ LOGGING = {
 
 CELERY_BROKER_URL = "redis://localhost:6379/0"
 # Хранилище результатов выполнения задач (опционально)
-# CELERY_RESULT_BACKEND = "redis://localhost:6379/0"'"
+# CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 # Сериализация задач и результатов
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
@@ -196,5 +202,5 @@ CELERY_TASK_MAX_RETRIES = 5  # Максимальное количество р�
 # # Если задача превышает этот лимит, она получит предупреждение
 # CELERY_TASK_SOFT_TIME_LIMIT = 43000  # Чуть меньше жёсткого лимита
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'uploaded_documents')
-MEDIA_URL = '/uploaded_documents/'
+MEDIA_ROOT = BASE_DIR / "uploaded_documents"
+MEDIA_URL = "/uploaded_documents/"

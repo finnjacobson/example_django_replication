@@ -47,6 +47,7 @@ def docs_redirect_view(request):
 urlpatterns = [
     # path("admin/docs_old/", docs_old_redirect_view),
     # path("admin/docs_old/<str:filename>/", docs_view, name="docs_old"),
+    path('grappelli/', include('grappelli.urls')),
     path("test", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
     path("admin/docs/<str:slug>/", documentation_view, name="documentation"),
