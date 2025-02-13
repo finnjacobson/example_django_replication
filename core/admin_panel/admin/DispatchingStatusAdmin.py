@@ -10,6 +10,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "dispatch_status",)
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "date",

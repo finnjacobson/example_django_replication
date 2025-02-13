@@ -20,7 +20,7 @@ class MSPAAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "MSPA_number",)
-
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "issue_date",

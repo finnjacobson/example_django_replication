@@ -11,6 +11,7 @@ class ManifestAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "year",)
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "year",

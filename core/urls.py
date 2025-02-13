@@ -34,6 +34,9 @@ from synchronization.views.Synchronization.request_to_privser import sync_update
 
 # from privser.views.Privser.create_request_to_privser_from_contact import create_request_to_privser_from_contact
 
+admin.site.index_title = None #"Dust Busters Plus LLC"  # Меняем заголовок
+# admin.site.site_header = "Django administration"  # Заголовок вверху
+# admin.site.site_title = "Admin Portal"  # Заголовок вкладки
 
 # def docs_old_redirect_view(request):
 #     return redirect("docs_old", filename="manual")

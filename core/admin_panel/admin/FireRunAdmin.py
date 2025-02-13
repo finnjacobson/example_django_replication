@@ -42,6 +42,7 @@ class FireRunAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("crew__fire__incident_name",)
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "crew",

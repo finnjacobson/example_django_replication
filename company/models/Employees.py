@@ -18,18 +18,6 @@ class DispatchStatus(Enum):
     AVAILABLE_AT_FUTURE_DATE = "AvailableAtFutureDate"
 
 
-class Types(Enum):
-    AVAILABLE = "Available"
-    ACCEPTED_DISPATCH = "AcceptedDispatch"
-    DENIED_DISPATCH = "DeniedDispatch"
-    NO_RESPONSE_DISPATCH = "NoResponseDispatch"
-    IN_ROUTE = "InRoute"
-    CHECKED_IN = "CheckedIn"
-    ON_FIRE = "OnFire"
-    NOT_AVAILABLE = "NotAvailable"
-    AVAILABLE_AT_FUTURE_DATE = "AvailableAtFutureDate"
-
-
 class EmergencyContactType(Enum):
     CELL_PHONE = "Cell Phone"
     PHONE_WORK = "Phone Work"

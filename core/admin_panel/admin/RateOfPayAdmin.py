@@ -10,6 +10,7 @@ class RateOfPayAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("base_rate", "bonus_rate", "office_rate")
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "base_rate",

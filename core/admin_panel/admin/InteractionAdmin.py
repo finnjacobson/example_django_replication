@@ -10,6 +10,7 @@ class InteractionAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "type_of_interaction", "date", "notes")
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "type_of_interaction",

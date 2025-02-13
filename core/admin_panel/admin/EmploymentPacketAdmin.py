@@ -11,6 +11,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "packet_name", "date_sent", "date_signed")
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "packet_name",

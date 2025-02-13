@@ -8,9 +8,9 @@ class StudentAdmin(admin.ModelAdmin):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
-
     list_per_page = 100
     search_fields = ("employee__email", "training_class__course__training_class_type")
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "test_score",

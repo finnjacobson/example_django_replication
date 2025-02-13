@@ -571,7 +571,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     ]
 
     list_per_page = 100
-    search_fields = ("id", "email", "last_modified_name", "contact_id")
+    search_fields = ("email", "id")
 
     def refresh_link_exc(self, obj):
         return format_html(

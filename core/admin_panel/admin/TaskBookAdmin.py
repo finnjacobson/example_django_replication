@@ -11,6 +11,7 @@ class TaskBookAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "type_of_taskbook", "initiated_date", "completed_date")
+    autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "type_of_taskbook",
