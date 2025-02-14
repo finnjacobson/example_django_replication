@@ -13,6 +13,7 @@ class Contacts_Prop(models.Model):
     property_set_id = models.CharField(max_length=100, blank=True, null=True)
     datetime_format = models.CharField(max_length=50, blank=True, null=True)
     visibility = models.BooleanField(default=False)
+    hidden_as_prop = models.BooleanField(default=False) # скрываем, так как он используется как обьект-параметр
     updated_at = models.DateTimeField(auto_now=True)
 
     # def get_property_for_ews(self):

@@ -13,6 +13,10 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
     def has_add_permission(self, request, obj=None):
         return False
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.exclude(contacts_prop__hidden_as_prop=True)
+
     model = Employees_Parameters
     fields = (
         "contacts_prop",
