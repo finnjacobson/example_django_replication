@@ -91,10 +91,12 @@ class SyncService:
                 else:
                     custom_fields_obj_first = custom_fields_obj.first()
                     no_sync = custom_fields_obj_first.no_sync
+                    # Будем брать пока значения из приходящего value, потому что сложно работать с параметрами, которые уже переделали на обьекты
+                    # и да, мы потеряем при этом exchange_datetime_from_db
                     try:
                         employees_parameters_obj = Employees_Parameters.objects.get(
                             employee=employee_obj,
-                            employees_parameters=custom_fields_obj_first.exchange_property,
+                            contacts_prop=custom_fields_obj_first.exchange_property,
                         )
                         exchange_value_from_db = employees_parameters_obj.value
                         exchange_datetime_from_db = employees_parameters_obj.updated_at
@@ -104,6 +106,8 @@ class SyncService:
                         # error.append(str(e)) #["Contacts_Parameters matching query does not exist."]
                         exchange_value_from_db = None
                         exchange_datetime_from_db = None
+                    # exchange_value_from_db = value
+                    # exchange_datetime_from_db = datetime.now().astimezone()
 
                     try:
                         if contact_privser_obj:
@@ -241,7 +245,7 @@ class SyncService:
                         if not email_empty:
                             employees_parameters_obj = Employees_Parameters.objects.get(
                                 employee=employee_obj,
-                                employees_parameters=custom_fields_obj_first.exchange_property,
+                                contacts_prop=custom_fields_obj_first.exchange_property,
                             )
                             exchange_value_from_db = employees_parameters_obj.value
                             exchange_datetime_from_db = employees_parameters_obj.updated_at
@@ -459,18 +463,19 @@ class SyncService:
         contacts_obj = ContactsPrivser.objects.filter(email=email).first()
         changed_properties_new = {}
         if contacts_obj:
-            for prop_i in contacts_obj.parameters.all():
+            for param_i in contacts_obj.parameters.all():
                 # print(prop_i.contacts_parameters.visibility)
                 # print(prop_i.name)
                 # print(prop_i.value)
-                changed_properties_new[prop_i.name] = prop_i.value
+                changed_properties_new[param_i.name] = param_i.value
             SyncService.handle_changed_properties_privser(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
 
         contacts_obj = Employees.objects.filter(email=email).first()
         changed_properties_new = {}
         if contacts_obj:
-            for prop_i in contacts_obj.parameters.all():
+            for employees_parameters_i in contacts_obj.employees_parameters_entries.all():
+                # Исправление для согласования с новой структурой модели
                 # print(prop_i.contacts_parameters.property_name)
                 # print(prop_i.value)
-                changed_properties_new[prop_i.contacts_parameters] = prop_i.value
+                changed_properties_new[employees_parameters_i.contacts_prop] = employees_parameters_i.value
             SyncService.handle_changed_properties_exchange(employee_obj=contacts_obj, changed_properties_exchange=changed_properties_new)
