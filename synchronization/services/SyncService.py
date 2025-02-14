@@ -373,6 +373,8 @@ class SyncService:
                     sync_custom_fields_privser_id_sync_dict[sync_parameters_i.privser_custom_fields.privser_id] = sync_parameters_i.id
 
             if sync_parameters_i.privser_apply and sync_parameters_i.privser_custom_fields:
+                if sync_parameters_i.privser_custom_fields.exchange_property is None:
+                    raise Exception(f"No link to Privser field name: '{sync_parameters_i.privser_custom_fields.privser_name}'")
                 sync_parameters_exchange_dict[sync_parameters_i.privser_custom_fields.exchange_property.property_name] = sync_parameters_i.privser_value
                 continue
 
