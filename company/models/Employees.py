@@ -8,14 +8,14 @@ from core.utils import model_directory_path
 
 class DispatchStatus(Enum):
     AVAILABLE = "Available"
-    ACCEPTED_DISPATCH = "AcceptedDispatch"
-    DENIED_DISPATCH = "DeniedDispatch"
-    NO_RESPONSE_DISPATCH = "NoResponseDispatch"
-    IN_ROUTE = "InRoute"
+    ACCEPTED_DISPATCH = "Accepted Dispatch"
+    DENIED_DISPATCH = "Denied Dispatch"
+    NO_RESPONSE_DISPATCH = "NoResponse Dispatch"
+    IN_ROUTE = "In Route"
     CHECKED_IN = "CheckedIn"
-    ON_FIRE = "OnFire"
-    NOT_AVAILABLE = "NotAvailable"
-    AVAILABLE_AT_FUTURE_DATE = "AvailableAtFutureDate"
+    ON_FIRE = "On Fire"
+    NOT_AVAILABLE = "Not Available"
+    AVAILABLE_AT_FUTURE_DATE = "Available At Future Date"
 
 
 class EmergencyContactType(Enum):
@@ -32,14 +32,14 @@ class EmergencyContactType(Enum):
 
 
 class InteractionType(Enum):
-    SENT_TEXT = "SentText"
-    RECEIVED_TEXT = "ReceivedText"
-    CALLED_NO_ANSWER = "CalledNoAnswer"
-    CALLED_ANSWERED = "CalledAnswered"
-    EMAIL_SENT = "EmailSent"
-    EMAIL_RECEIVED = "EmailReceived"
-    WHATSAPP_SENT = "WhatsAppSent"
-    WHATSAPP_RECEIVED = "WhatsAppReceived"
+    SENT_TEXT = "Sent Text"
+    RECEIVED_TEXT = "Received Text"
+    CALLED_NO_ANSWER = "Called No Answer"
+    CALLED_ANSWERED = "Called Answered"
+    EMAIL_SENT = "Email Sent"
+    EMAIL_RECEIVED = "Email Received"
+    WHATSAPP_SENT = "WhatsApp Sent"
+    WHATSAPP_RECEIVED = "WhatsApp Received"
 
 
 class TaskBookType(Enum):
@@ -51,23 +51,23 @@ class TaskBookType(Enum):
 
 
 class AvailabilityStatus(Enum):
-    DONE_FOR_SEASON = "DoneForSeason"
-    NOT_WORKING_THIS_YEAR = "NotWorkingThisYear"
+    DONE_FOR_SEASON = "Done For Season"
+    NOT_WORKING_THIS_YEAR = "Not Working This Year"
     AVAILABLE = "Available"
-    NO_RESPONSE = "NoResponse"
-    NOT_CURRENTLY_AVAILABLE = "NotCurrentlyAvailable"
-    NOT_INTERESTED = "NotInterested"
-    NOT_ELIGIBLE_TO_WORK = "NotEligibleToWork"
-    LEFT_EARLY = "LeftEarly"
-    NEEDS_REVIEW = "NeedsReview"
+    NO_RESPONSE = "No Response"
+    NOT_CURRENTLY_AVAILABLE = "Not Currently Available"
+    NOT_INTERESTED = "Not Interested"
+    NOT_ELIGIBLE_TO_WORK = "Not Eligible To Work"
+    LEFT_EARLY = "Left Early"
+    NEEDS_REVIEW = "Needs Review"
     TRANSFER = "Transfer"
-    D_RATED = "DRated"
+    D_RATED = "D Rated"
 
 
 class TrainingClassType(Enum):
     S_130 = "S_130"
     S_131 = "S_131"
-    PACK_TEST = "PackTest"
+    PACK_TEST = "Pack Test"
     L_180 = "L_180"
     S_190 = "S_190"
     S_212 = "S_212"
@@ -77,7 +77,7 @@ class TrainingClassType(Enum):
     I_700 = "I_700"
     I_200 = "I_200"
     M_410 = "M_410"
-    DRIVER_TRAINING = "DriverTraining"
+    DRIVER_TRAINING = "Driver Training"
 
 
 class JobTitle(Enum):
@@ -94,8 +94,8 @@ class JobTitle(Enum):
 class EmployeeType(Enum):
     NORMAL = "Normal"
     INSTRUCTOR = "Instructor"
-    SQUAD_BOSS = "SquadBoss"
-    CREW_BOSS = "CrewBoss"
+    SQUAD_BOSS = "Squad Boss"
+    CREW_BOSS = "Crew Boss"
 
 
 class Hotline(Enum):
@@ -131,8 +131,8 @@ class Employees(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = " Employee"
-        verbose_name_plural = " Employees"
+        verbose_name = "Employee"
+        verbose_name_plural = "Employees"
         unique_together = ('email', 'contact_id')
 
     def updated_at_readable(self):
