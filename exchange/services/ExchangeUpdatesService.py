@@ -1,22 +1,20 @@
 from celery import group
 from datetime import datetime, timedelta
 
-from django.db import IntegrityError
+# from django.db import IntegrityError
 from django.utils.timezone import localtime
 
+from company.models import Employees
+from company.services.EmployeesService import EmployeesService
 from core.services.SanitazerService import SanitazerService
-from exchange.models import Contacts as ContactsExchange, Contacts_Parameters, Contacts_Prop
-from exchange.services.ContactExchangeService import ContactService
+from exchange.models import Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
 
 
-# python manage.py runUpdateFromExchangeCommand --ignore_diff_properties --after_date="2024-12-23 14:30:00"
-# python manage.py runUpdateFromExchangeCommand --ignore_diff_properties этого достаточно, чтобы обновить все контакты без изменённых параметров
 
-# Не забыть, какбы пропал смысл разбивать по интервалам дат, поскольку мы обновили все контакты новой формой и
+# Памятка, какбы пропал смысл разбивать по интервалам дат, поскольку мы обновили все контакты новой формой и
 #  теперь у всех контактов last_modified_time примерно в одно время = "2025-01-22 23:59:02.000000"
-
 class ExchangeUpdatesService(ExchangeService):
     @staticmethod
     def do_update_from_exchange_handle(ignore_diff_properties=False, after_date_str: str = None, update_all=False):
@@ -57,26 +55,26 @@ class ExchangeUpdatesService(ExchangeService):
             # Это полезно, когда нужно запустить множество задач параллельно и потенциально обработать результаты в целом
             # Отработало хорошо. С Retry
 
-            # For local
-            # for page_number in range(total_pages):
-            #     ExchangeUpdatesService.do_update_from_exchange_sub(
-            #         offset = page_number * batch_size,
-            #         batch_size = batch_size,
-            #         ignore_diff_properties = ignore_diff_properties
-            #     )
-
-
-            group_tasks = group(
-                update_from_exchange_task.si(
-                    **{
-                        "offset": page_number * batch_size,
-                        "batch_size": batch_size,
-                        "ignore_diff_properties": ignore_diff_properties
-                    }
+            if TEST_ONLY_LOCAL:
+                # For local
+                for page_number in range(total_pages):
+                    ExchangeUpdatesService.do_update_from_exchange_sub(
+                        offset=page_number * batch_size,
+                        batch_size=batch_size,
+                        ignore_diff_properties=ignore_diff_properties
+                    )
+            else:
+                group_tasks = group(
+                    update_from_exchange_task.si(
+                        **{
+                            "offset": page_number * batch_size,
+                            "batch_size": batch_size,
+                            "ignore_diff_properties": ignore_diff_properties
+                        }
+                    )
+                    for page_number in range(total_pages)
                 )
-                for page_number in range(total_pages)
-            )
-            group_tasks.apply_async()
+                group_tasks.apply_async()
 
             # # не опробовал.Это для очередного выполнение задач
             # tasks = (
@@ -171,7 +169,7 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def get_last_modified_time_from_db():
-        return ContactsExchange.objects.latest("last_modified_time").last_modified_time
+        return Employees.objects.latest("last_modified_time").last_modified_time
 
     @staticmethod
     def get_last_modified_contacts(
@@ -242,8 +240,8 @@ class ExchangeUpdatesService(ExchangeService):
             contact_email = contact.id
         print(contact_email)
 
-        contact_service = ContactService()
-        contacts_obj, _ = contact_service.update_or_create_contact(
+        employees_service = EmployeesService()
+        employee_obj, _ = employees_service.update_or_create_contact(
             contact_id=contact.id,
             email=contact_email,
             last_modified_name=contact.last_modified_name,
@@ -283,119 +281,117 @@ class ExchangeUpdatesService(ExchangeService):
                 output_format=output_format
             )
 
-            contact_service.set_contact_parameters(c_prop_i, new_value)
+            employees_service.set_contact_parameters(c_prop_i, new_value)
 
-
-        contact_service.do_update_or_create_contact_parameters()
-
-
+        employees_service.do_update_or_create_contact_parameters()
+        # employees_service.temp_handle(employee=employee_obj)
 
         if not ignore_diff_properties:
-            changed_parameters = contact_service.get_all_changed_parameters_obj()
+            changed_parameters = employees_service.get_all_changed_parameters_obj()
             if changed_parameters and len(changed_parameters) > 0:
                 from synchronization.services.SyncService import SyncService
-                # SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=diff_properties)
-                SyncService.handle_changed_properties_exchange(contact_exchange_obj=contacts_obj, changed_properties_exchange=changed_parameters)
+                # SyncService.handle_changed_properties(employee_obj=employee_obj.id, changed_properties_exchange=diff_properties)
+                SyncService.handle_changed_properties_exchange(employee_obj=employee_obj, changed_properties_exchange=changed_parameters)
 
         return contact_email
 
-# +++++++++++OLD CODE
-#
-#         # get_or_create Contacts object
-#         max_attempts = 4
-#         attempt = 0
-#         while attempt < max_attempts:
-#             try:
-#                 contacts_obj, _ = ContactsExchange.objects.update_or_create(
-#                     contact_id=contact.id,
-#                     email=contact_email,
-#                     defaults={
-#                         "test": 91,
-#                         "contact_id": contact.id,
-#                         "email": contact_email,
-#                         "last_modified_time": last_modified_time_datetime,
-#                         "last_modified_name": contact.last_modified_name
-#                     }
-#                 )
-#                 break
-#             except IntegrityError as e:
-#                 if "Duplicate entry" in str(e):
-#                     attempt += 1
-#                     contact_email = contact_email + f"_duplicate_{attempt}"
-#                 else:
-#                     raise
-#         else:
-#             raise
-#
-#         new_properties_from_aws_arr = {}
-#         current_properties_in_db_arr = {}
-#         contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
-#         for c_prop_i in contacts_prop_db:
-#             property_name_str = c_prop_i.property_name
-#             if property_name_str == "MobilePhone":
-#                 new_value = getattr(contact, "phone_numbers", None)
-#                 if new_value:
-#                     new_value = next(
-#                         (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
-#                         None
-#                     )
-#                 else:
-#                     new_value = None
-#
-#             elif property_name_str == "Email":
-#                 new_value = getattr(contact, "email_addresses", None)
-#                 if new_value:
-#                     new_value = next(
-#                         (email.email for email in new_value if email.label == 'EmailAddress1'),
-#                         None
-#                     )
-#                 else:
-#                     new_value = None
-#
-#             else:
-#                 new_value = getattr(contact, property_name_str, None)
-#
-#             output_format = c_prop_i.datetime_format or "%Y-%m-%d"
-#             new_value = SanitazerService.normalize_to_str_by_property_type_from_exchange(value=new_value, property_type=c_prop_i.property_type,
-#                                                                                         output_format=output_format)
-#             del output_format
-#
-#             contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
-#                 contacts_parameters=c_prop_i,
-#                 # name=property_name_str,
-#                 contacts=contacts_obj,
-#                 defaults={
-#                     "contacts_parameters": c_prop_i,
-#                     # "name": property_name_str,
-#                     "value": new_value,
-#                     "contacts": contacts_obj
-#                 }
-#             )
-#             if created:
-#                 current_properties_in_db_arr[property_name_str] = None
-#             else:
-#                 current_properties_in_db_arr[property_name_str] = contacts_parameters_obj.value
-#                 if contacts_parameters_obj.value != new_value:
-#                     contacts_parameters_obj.value = new_value
-#                     contacts_parameters_obj.save(update_fields=["value", "updated_at"])
-#
-#             new_properties_from_aws_arr[property_name_str] = new_value
-#
-#         if not ignore_diff_properties:
-#             diff_properties = {}
-#             for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
-#                 if current_properties_in_db_arr[key] != new_properties_from_aws_arr[key]:
-#                     diff_properties[key] = new_properties_from_aws_arr[key]
-#
-#             if diff_properties and len(diff_properties) > 0:
-#                 print(diff_properties)
-#
-#                 # from synchronization.services.SyncService import SyncService
-#                 # SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=diff_properties)
-#
-#         del current_properties_in_db_arr, new_properties_from_aws_arr
-#
-#         return contact_email
+    # +++++++++++OLD CODE
+    #
+    #         # get_or_create Contacts object
+    #         max_attempts = 4
+    #         attempt = 0
+    #         while attempt < max_attempts:
+    #             try:
+    #                 contacts_obj, _ = Employees.objects.update_or_create(
+    #                     contact_id=contact.id,
+    #                     email=contact_email,
+    #                     defaults={
+    #                         "test": 91,
+    #                         "contact_id": contact.id,
+    #                         "email": contact_email,
+    #                         "last_modified_time": last_modified_time_datetime,
+    #                         "last_modified_name": contact.last_modified_name
+    #                     }
+    #                 )
+    #                 break
+    #             except IntegrityError as e:
+    #                 if "Duplicate entry" in str(e):
+    #                     attempt += 1
+    #                     contact_email = contact_email + f"_duplicate_{attempt}"
+    #                 else:
+    #                     raise
+    #         else:
+    #             raise
+    #
+    #         new_properties_from_aws_arr = {}
+    #         current_properties_in_db_arr = {}
+    #         contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+    #         for c_prop_i in contacts_prop_db:
+    #             property_name_str = c_prop_i.property_name
+    #             if property_name_str == "MobilePhone":
+    #                 new_value = getattr(contact, "phone_numbers", None)
+    #                 if new_value:
+    #                     new_value = next(
+    #                         (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
+    #                         None
+    #                     )
+    #                 else:
+    #                     new_value = None
+    #
+    #             elif property_name_str == "Email":
+    #                 new_value = getattr(contact, "email_addresses", None)
+    #                 if new_value:
+    #                     new_value = next(
+    #                         (email.email for email in new_value if email.label == 'EmailAddress1'),
+    #                         None
+    #                     )
+    #                 else:
+    #                     new_value = None
+    #
+    #             else:
+    #                 new_value = getattr(contact, property_name_str, None)
+    #
+    #             output_format = c_prop_i.datetime_format or "%Y-%m-%d"
+    #             new_value = SanitazerService.normalize_to_str_by_property_type_from_exchange(value=new_value, property_type=c_prop_i.property_type,
+    #                                                                                         output_format=output_format)
+    #             del output_format
+    #
+    #             contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
+    #                 contacts_parameters=c_prop_i,
+    #                 # name=property_name_str,
+    #                 contacts=contacts_obj,
+    #                 defaults={
+    #                     "contacts_parameters": c_prop_i,
+    #                     # "name": property_name_str,
+    #                     "value": new_value,
+    #                     "contacts": contacts_obj
+    #                 }
+    #             )
+    #             if created:
+    #                 current_properties_in_db_arr[property_name_str] = None
+    #             else:
+    #                 current_properties_in_db_arr[property_name_str] = contacts_parameters_obj.value
+    #                 if contacts_parameters_obj.value != new_value:
+    #                     contacts_parameters_obj.value = new_value
+    #                     contacts_parameters_obj.save(update_fields=["value", "updated_at"])
+    #
+    #             new_properties_from_aws_arr[property_name_str] = new_value
+    #
+    #         if not ignore_diff_properties:
+    #             diff_properties = {}
+    #             for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
+    #                 if current_properties_in_db_arr[key] != new_properties_from_aws_arr[key]:
+    #                     diff_properties[key] = new_properties_from_aws_arr[key]
+    #
+    #             if diff_properties and len(diff_properties) > 0:
+    #                 print(diff_properties)
+    #
+    #                 # from synchronization.services.SyncService import SyncService
+    #                 # SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=diff_properties)
+    #
+    #         del current_properties_in_db_arr, new_properties_from_aws_arr
+    #
+    #         return contact_email
 
     @staticmethod
     def generate_monthly_datetime_ranges(start_date_str="2018-06-01 00:00:00"):

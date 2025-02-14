@@ -1,276 +1,29 @@
 import copy
 from decimal import Decimal
-from typing import Dict, Any, Tuple
+from typing import Dict, Any
 
 from django.db import transaction, IntegrityError
 
-from company.models import Employees
 from company.models.EmployeesParameters import Employees_Parameters
 from exchange.models import Contacts_Prop
-from company.models.Employees import MSPA, IdentificationDocuments, DispatchingStatus, CompanyManifest, DrugTest, NomexCheckOut, NomexCheckIn, EmploymentPacket, \
-    IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, Crew, FireRun, DayOnFire, CrewTimeReport, \
-    TaskBookType, AvailabilityStatus
-# from privser.models import Custom_Fields
+from company.models.Employees import *
 from django.utils.timezone import now
 
 
 class EmployeesService:
-    field_mappings = {
-        "varchar": ("issue_date", "mspa_defaults"),
-        "MSPA Expiration Date": ("expiration_date", "mspa_defaults"),
-        "MSPA Number": ("MSPA_number", "mspa_defaults"),
-        "varchar": ("link_to_document", "mspa_defaults"),
-
-        "Identification Type": ("type", "identification_documents_defaults"),
-        "varchar": ("issue_date", "identification_documents_defaults"),
-        "Driver's License Expiration Date": ("expiration_date", "identification_documents_defaults"),
-        # "Medical Card Expiration Date": ("expiration_date", "identification_documents_defaults"),
-        # "Passport Expiration Date": ("expiration_date", "identification_documents_defaults"),
-        "Driver's License State, Number": ("number", "identification_documents_defaults"),
-        # "Passport Number": ("number", "identification_documents_defaults"),
-        # "Social Security Number": ("number", "identification_documents_defaults"),
-        "varchar": ("link_to_document", "identification_documents_defaults"),
-        "endorsement": ("endorsement", "identification_documents_defaults"),
-        "restriction": ("restriction", "identification_documents_defaults"),
-
-        "datetime": ("date", "dispatching_status_defaults"),
-        "text": ("notes", "dispatching_status_defaults"),
-        "boolean": ("positive_interaction", "dispatching_status_defaults"),
-        "varchar": ("dispatch_status", "dispatching_status_defaults"),
-        "datetime": ("ETA", "dispatching_status_defaults"),
-        "varchar": ("location", "dispatching_status_defaults"),
-
-        "integer": ("year", "company_manifest_defaults"),
-
-        "date": ("date", "drug_test_defaults"),
-
-        "datetime": ("date", "nomex_checkout_defaults"),
-        "varchar": ("pants_serial_number", "nomex_checkout_defaults"),
-        "varchar": ("shirt_serial_number", "nomex_checkout_defaults"),
-
-        "datetime": ("date", "nomex_checkin_defaults"),
-        "varchar": ("pants_serial_number", "nomex_checkin_defaults"),
-        "varchar": ("shirt_serial_number", "nomex_checkin_defaults"),
-
-        "varchar": ("packet_name", "employment_packet_defaults"),
-        "datetime": ("date_sent", "employment_packet_defaults"),
-        "datetime": ("date_signed", "employment_packet_defaults"),
-        "url": ("link_to_document", "employment_packet_defaults"),
-
-        "varchar": ("position", "iqc_card_defaults"),
-        "varchar": ("pack_test", "iqc_card_defaults"),
-        "varchar": ("picture", "iqc_card_defaults"),
-        "date": ("date", "iqc_card_defaults"),
-
-        "varchar": ("type_of_interaction", "interaction_defaults"),
-        "datetime": ("date", "interaction_defaults"),
-        "text": ("notes", "interaction_defaults"),
-        "boolean": ("positive_interaction", "interaction_defaults"),
-
-        "varchar": ("type_of_taskbook", "taskbook_defaults"),
-        "date": ("initiated_date", "taskbook_defaults"),
-        "date": ("completed_date", "taskbook_defaults"),
-        "varchar": ("final_evaluator", "taskbook_defaults"),
-        "url": ("link_to_document", "taskbook_defaults"),
-
-        "varchar": ("availability_status", "availability_defaults"),
-        "datetime": ("date_of_change", "availability_defaults"),
-        "date": ("date_of_expected_future_change", "availability_defaults"),
-        "text": ("notes", "availability_defaults"),
-
-        "date": ("date", "current_assigned_defaults"),
-
-        "varchar": ("training_class_type", "course_defaults"),
-        "boolean": ("inperson_required", "course_defaults"),
-        "varchar": ("governing_body", "course_defaults"),
-
-        "integer": ("test_score", "training_class_defaults"),
-        "date": ("inperson_component", "training_class_defaults"),
-        "date": ("online_component", "training_class_defaults"),
-        "varchar": ("location", "training_class_defaults"),
-
-        "integer": ("base_rate", "rate_of_pay_defaults"),
-        "integer": ("bonus_rate", "rate_of_pay_defaults"),
-        "integer": ("office_rate", "rate_of_pay_defaults"),
-
-        "integer": ("fire_number", "fire_defaults"),
-        "varchar": ("incident_name", "fire_defaults"),
-        "varchar": ("incident_type", "fire_defaults"),
-        "varchar": ("agency", "fire_defaults"),
-        "varchar": ("state", "fire_defaults"),
-        "varchar": ("month_year", "fire_defaults"),
-        "varchar": ("hotline_shifts", "fire_defaults"),
-
-        "integer": ("c_number", "crew_defaults"),
-        "varchar": ("contract", "crew_defaults"),
-        "integer": ("crew_boss", "crew_defaults"),
-
-        "varchar": ("job_title", "fire_run_defaults"),
-        "varchar": ("CRWB_potential", "fire_run_defaults"),
-        "varchar": ("rating", "fire_run_defaults"),
-        "varchar": ("ranking", "fire_run_defaults"),
-        "varchar": ("professionalism_rating", "fire_run_defaults"),
-        "varchar": ("attitude_rating", "fire_run_defaults"),
-        "varchar": ("sawyer_rating", "fire_run_defaults"),
-
-        "varchar": ("job_title", "day_on_fire_defaults"),
-        "date": ("date", "day_on_fire_defaults"),
-        "datetime": ("clockin1", "day_on_fire_defaults"),
-        "datetime": ("clockout1", "day_on_fire_defaults"),
-        "datetime": ("clockin2", "day_on_fire_defaults"),
-        "datetime": ("clockout2", "day_on_fire_defaults"),
-        "integer": ("hours_per_day", "day_on_fire_defaults"),
-        "varchar": ("CTR_picture", "day_on_fire_defaults"),
-        "integer": ("reliability_leaving", "day_on_fire_defaults"),
-
-        "url": ("link_to_document", "crew_time_report_defaults")
-    }
-
-    dictionary = {
-        MSPA: {
-            # "??": "issue_date",
-            # "MSPA Expiration Date": "expiration_date",
-            "MSPA Expiration Date": "expiration_date_temporary",
-            "MSPA Number": "MSPA_number",
-            # "??": "link_to_document",
-        },
-        # Driver's License Expiration Date  --  str _temporary
-        IdentificationDocuments: {
-            "type": "type",
-            "issue_date": "issue_date",
-            "expiration_date": "expiration_date",
-            "number": "number",
-            "link_to_document": "link_to_document",
-            "endorsement": "endorsement",
-            "restriction": "restriction",
-        },
-        # DispatchingStatus: {
-        #     "date": "date",
-        #     "notes": "notes",
-        #     "positive_interaction": "positive_interaction",
-        #     "dispatch_status": "dispatch_status",
-        #     "ETA": "ETA",
-        #     "location": "location",
-        # },
-        # CompanyManifest: {
-        #     "year": "year"
-        # },
-        # DrugTest: {
-        #     "date": "date"
-        # },
-        # NomexCheckOut: {
-        #     "date": "date",
-        #     "pants_serial_number": "pants_serial_number",
-        #     "shirt_serial_number": "shirt_serial_number",
-        # },
-        # NomexCheckIn: {
-        #     "date": "date",
-        #     "pants_serial_number": "pants_serial_number",
-        #     "shirt_serial_number": "shirt_serial_number",
-        # },
-        # EmploymentPacket: {
-        #     "packet_name": "packet_name",
-        #     "date_sent": "date_sent",
-        #     "date_signed": "date_signed",
-        #     "link_to_document": "link_to_document",
-        # },
-        # IQCCard: {
-        #     "position": "position",
-        #     "pack_test": "pack_test",
-        #     "picture": "picture",
-        #     "date": "date",
-        # },
-        # Interaction: {
-        #     "type_of_interaction": "type_of_interaction",
-        #     "date": "date",
-        #     "notes": "notes",
-        #     "positive_interaction": "positive_interaction",
-        # },
-        # TaskBook: {
-        #     "type_of_taskbook": "type_of_taskbook",
-        #     "initiated_date": "initiated_date",
-        #     "completed_date": "completed_date",
-        #     "final_evaluator": "final_evaluator",
-        #     "link_to_document": "link_to_document",
-        # },
-        # Availability: {
-        #     "availability_status": "availability_status",
-        #     "date_of_change": "date_of_change",
-        #     "date_of_expected_future_change": "date_of_expected_future_change",
-        #     "notes": "notes",
-        # },
-        # CurrentAssigned: {
-        #     "date": "date"
-        # },
-        # Course: {
-        #     "training_class_type": "training_class_type",
-        #     "inperson_required": "inperson_required",
-        #     "governing_body": "governing_body",
-        # },
-        # TrainingClass: {
-        #     "instructor": "instructor",
-        #     "course": "course",
-        #     "test_score": "test_score",
-        #     "inperson_component": "inperson_component",
-        #     "online_component": "online_component",
-        #     "location": "location",
-        # },
-        # Student: {
-        #     "training_class": "training_class"
-        # },
-        # RateOfPay: {
-        #     "base_rate": "base_rate",
-        #     "bonus_rate": "bonus_rate",
-        #     "office_rate": "office_rate",
-        # },
-        # Fire: {
-        #     "fire_number": "fire_number",
-        #     "incident_name": "incident_name",
-        #     "incident_type": "incident_type",
-        #     "agency": "agency",
-        #     "state": "state",
-        #     "month_year": "month_year",
-        #     "hotline_shifts": "hotline_shifts",
-        # },
-        # Crew: {
-        #     "fire": "fire",
-        #     "c_number": "c_number",
-        #     "contract": "contract",
-        #     "crew_boss": "crew_boss",
-        # },
-        # FireRun: {
-        #     "crew": "crew",
-        #     "rate_of_pay": "rate_of_pay",
-        #     "job_title": "job_title",
-        #     "CRWB_potential": "CRWB_potential",
-        #     "rating": "rating",
-        #     "ranking": "ranking",
-        #     "professionalism_rating": "professionalism_rating",
-        #     "attitude_rating": "attitude_rating",
-        #     "sawyer_rating": "sawyer_rating",
-        # },
-        # DayOnFire: {
-        #     "fire_run": "fire_run",
-        #     "job_title": "job_title",
-        #     "date": "date",
-        #     "clockin1": "clockin1",
-        #     "clockout1": "clockout1",
-        #     "clockin2": "clockin2",
-        #     "clockout2": "clockout2",
-        #     "hours_per_day": "hours_per_day",
-        #     "CTR_picture": "CTR_picture",
-        #     "reliability_leaving": "reliability_leaving",
-        # },
-        # CrewTimeReport: {
-        #     "fire_run": "fire_run",
-        #     "link_to_document": "link_to_document",
-        # }
-    }
+    # field_mappings = {
+    #     "varchar": ("issue_date", "mspa_defaults"),
+    #     "MSPA Expiration Date": ("expiration_date", "mspa_defaults"),
+    #     "MSPA Number": ("MSPA_number", "mspa_defaults"),
+    #     "varchar": ("link_to_document", "mspa_defaults"),
+    #
+    #     "url": ("link_to_document", "crew_time_report_defaults")
+    # }
 
     dictionary_list = [
         {
             MSPA: {
-                # "??": "issue_date",#TODO
+                # "??": "issue_date",
                 # "MSPA Expiration Date": "expiration_date",
                 "MSPA Expiration Date": "expiration_date_temporary",
                 "MSPA Number": "MSPA_number",
@@ -473,14 +226,14 @@ class EmployeesService:
             "extra": {"date": "2025-01-01"}
         },
         # {
-        #     NomexCheckOut: {#TODO
+        #     NomexCheckOut: {
         #         "??": "date",
         #         "??": "pants_serial_number",
         #         "??": "shirt_serial_number",
         #     }
         # },
         # {
-        #     NomexCheckIn: {#TODO
+        #     NomexCheckIn: {
         #         "??": "date",
         #         "??": "pants_serial_number",
         #         "??": "shirt_serial_number",
@@ -609,7 +362,6 @@ class EmployeesService:
             },
             "extra": {"year_temporary": "2025"}
         },
-        # TODO ... .....
         # {
         #     Course: {
         #         "training_class_type": "training_class_type",
@@ -803,13 +555,8 @@ class EmployeesService:
     #     self._delete_params = to_delete_params
 
     def do_update_or_create_contact_parameters(self):
-        # Повторюсь.Это костыль, чтобы properties попадали и в relations и в обычные properties
-        # merged_dict = dict(parameters_fields)
-        # merged_dict.update(relations_fields)
-        # print("merged_dict", merged_dict)
         self.do_update_or_create_contact_parameters_fields(parameters_fields=self.get_contact_parameters())
         return
-        # Так должно работать. Но мы обьеденим два словаря в один, чтобы properties попадали и в relations и в обычные properties
         # parameters_fields, relations_fields = self.extract_relations_and_parameters_fields()
         # self.do_update_or_create_contact_parameters_fields(parameters_fields=parameters_fields)
         # self.do_update_or_create_contact_relations_fields(relations_fields=relations_fields)
@@ -826,10 +573,10 @@ class EmployeesService:
         contacts_prop_objs = list(parameters_fields.keys())
 
         existing_objs = Employees_Parameters.objects.filter(
-            employees_parameters__in=contacts_prop_objs,
+            contacts_prop__in=contacts_prop_objs,
             employee=self.employee_obj
-        ).select_related("employees_parameters")
-        existing_objs_dict = {obj.employees_parameters: obj for obj in existing_objs}
+        ).select_related("contacts_prop")
+        existing_objs_dict = {obj.contacts_prop: obj for obj in existing_objs}
 
         for contacts_prop_i, value in parameters_fields.items():
             if contacts_prop_i:
@@ -846,7 +593,7 @@ class EmployeesService:
                 elif value not in [None, '', []]:
                     new_params_prop_to_val[contacts_prop_i] = value
                     new_params_obj.append(Employees_Parameters(
-                        employees_parameters=contacts_prop_i,
+                        contacts_prop=contacts_prop_i,
                         employee=self.employee_obj,
                         value=value
                     ))
@@ -864,18 +611,9 @@ class EmployeesService:
         self._updated_params = existing_params_prop_to_val
         self._delete_params = to_delete_params_prop_to_val
 
-        # TODO пока не будем использовать. Это старая задумка
-        self.temp_handle(employee=self.employee_obj)
-        # self.temp_list_handle(incoming_values)
+        self.generate_entities_from_contact_params(employee=self.employee_obj)
 
-    # def temp_list_handle(self, incoming_values: dict[str, str | None]):
-    #     for model_class, keys_map in self.dictionary.items():
-    #         defaults = self.get_defaults_from_incoming_values(keys_map, incoming_values)
-    #         model_class.objects.update_or_create(
-    #             employee=self.employee_obj,
-    #             defaults=defaults
-    #         )
-    #
+
     # @staticmethod
     # def get_defaults_from_incoming_values(keys_map: dict, incoming_values: dict) -> dict:
     #     defaults = {}
@@ -885,28 +623,48 @@ class EmployeesService:
     #             defaults[model_field] = value
     #         else:
     #             defaults[
-    #                 model_field] = None  # TODO или вообще тут значения брать из таблицы Employees_Parameters Или другое значение по умолчанию, если необходимо
+    #                 model_field] = None  # или вообще тут значения брать из таблицы Employees_Parameters Или другое значение по умолчанию, если необходимо
     #
     #     return defaults
 
-    def do_update_or_create_contact_relations_fields(self, relations_fields: Dict[Contacts_Prop, Any]):
-        mspa_defaults = {}
-        identification_documents_defaults = {}
+    # def do_update_or_create_contact_relations_fields(self, relations_fields: Dict[Contacts_Prop, Any]):
+    #     # This is an old idea and method in its infancy
+    #     mspa_defaults = {}
+    #     identification_documents_defaults = {}
+    #
+    #     for contacts_prop_i, value in relations_fields.items():
+    #         field_name, defaults_key = self.field_mappings[contacts_prop_i.property_name]
+    #         self._updated_params[contacts_prop_i] = value
+    #         if defaults_key == "mspa_defaults":
+    #             mspa_defaults[field_name] = value
+    #         elif defaults_key == "identification_documents_defaults":
+    #             identification_documents_defaults[field_name] = value
+    #
+    #     if mspa_defaults:
+    #         MSPA.objects.update_or_create(
+    #             contact=self.employee_obj,
+    #             # is_primary=True,
+    #             defaults=mspa_defaults
+    #         )
+    #
+    #     if identification_documents_defaults:
+    #         IdentificationDocuments.objects.update_or_create(
+    #             contact=self.employee_obj,
+    #             # is_primary=True,
+    #             defaults=identification_documents_defaults
+    #         )
 
-        for contacts_prop_i, value in relations_fields.items():
-            field_name, defaults_key = self.field_mappings[contacts_prop_i.property_name]
-            self._updated_params[contacts_prop_i] = value
-            if defaults_key == "mspa_defaults":
-                mspa_defaults[field_name] = value
-            elif defaults_key == "identification_documents_defaults":
-                identification_documents_defaults[field_name] = value
-
-        if mspa_defaults:
-            MSPA.objects.update_or_create(
-                contact=self.employee_obj,
-                # is_primary=True,
-                defaults=mspa_defaults
-            )
+    # рабочий метод, но скою за ненадобностю
+    # def extract_relations_and_parameters_fields(self) -> Tuple[Dict[Contacts_Prop, Any], Dict[Contacts_Prop, Any]]:
+    #     contact_parameters = self.get_contact_parameters()
+    #     relations_fields = {}
+    #     parameters_fields = {}
+    #     for contacts_prop_i, value in contact_parameters.items():
+    #         if contacts_prop_i.property_name in self.field_mappings:
+    #             relations_fields[contacts_prop_i] = value
+    #         else:
+    #             parameters_fields[contacts_prop_i] = value
+    #     return parameters_fields, relations_fields
 
         if identification_documents_defaults:
             IdentificationDocuments.objects.update_or_create(
@@ -930,6 +688,11 @@ class EmployeesService:
         parameters_keys_list = list(contact_parameters.keys())
         contacts_prop_obj = Contacts_Prop.objects.filter(visibility=True, property_name__in=parameters_keys_list)
         self._prop_obj_by_property_name_dict = {obj.property_name: obj for obj in contacts_prop_obj}
+    # рабочий метод, но скою за ненадобностю
+    # def _set_prop_obj_by_property_name_dict(self, contact_parameters):
+    #     parameters_keys_list = list(contact_parameters.keys())
+    #     contacts_prop_obj = Contacts_Prop.objects.filter(visibility=True, property_name__in=parameters_keys_list)
+    #     self._prop_obj_by_property_name_dict = {obj.property_name: obj for obj in contacts_prop_obj}
 
     def get_new_parameters_obj(self):
         return self._new_params
@@ -960,34 +723,7 @@ class EmployeesService:
     #     for idoc in contact.identification_documents_entries.all():
     #         print(f"Restriction: {idoc.restriction}")
 
-    # def temp_handle_OLD(self, employee: Employees):
-    #     with transaction.atomic():
-    #         for model_class, keys_map in self.dictionary.items():
-    #             keys_list = keys_map.keys()
-    #             employees_parameters = Employees_Parameters.objects.filter(
-    #                 employee=employee,
-    #                 employees_parameters__property_name__in=keys_list
-    #             ).select_related('employees_parameters')
-    #
-    #             defaults = {}
-    #             lookup = {'employee': employee}
-    #
-    #             for parameter in employees_parameters:
-    #                 model_field = keys_map[parameter.employees_parameters.property_name]
-    #                 value = parameter.value
-    #                 defaults[model_field] = value
-    #                 lookup[model_field] = value
-    #
-    #             if defaults:
-    #                 print("model_class", str(model_class))
-    #                 print("defaults", defaults)
-    #
-    #                 model_class.objects.update_or_create(
-    #                     **lookup,
-    #                     defaults=defaults
-    #                 )
-
-    def temp_handle(self, employee: Employees):
+    def generate_entities_from_contact_params(self, employee: Employees):
         with transaction.atomic():
             for dictionary in self.dictionary_list:
                 dictionary = copy.deepcopy(dictionary)
@@ -1004,14 +740,14 @@ class EmployeesService:
                     # if isinstance(model_field, list):
                     employees_parameters = Employees_Parameters.objects.filter(
                         employee=employee,
-                        employees_parameters__property_name__in=keys_list
-                    ).select_related('employees_parameters')
+                        contacts_prop__property_name__in=keys_list
+                    ).select_related('contacts_prop')
 
                     defaults = {}
                     lookup = {'employee': employee}
 
                     for parameter in employees_parameters:
-                        model_field = keys_map[parameter.employees_parameters.property_name]
+                        model_field = keys_map[parameter.contacts_prop.property_name]
                         value = parameter.value
 
                         # это можно удалить после импорта.

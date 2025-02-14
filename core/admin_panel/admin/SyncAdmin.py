@@ -193,7 +193,7 @@ class SyncAdmin(admin.ModelAdmin):
 
     def update_all_sync_by_email(self, obj):
         return format_html(
-            '<a class="button" style="background: #ba21216b;" href="/admin/sync/update/all/{}">Run</a>',
+            '<a class="button" href="/admin/sync/update/all/{}">Run</a>',
             obj.id
         )
     update_all_sync_by_email.short_description = "Sync all parameters"
