@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -543,6 +544,20 @@ class FireRunInline(admin.TabularInline):
     updated_at_link.short_description = "Updated At"
 
 
+class EmployeesStateFilter(admin.SimpleListFilter):
+    title = "Type"
+    parameter_name = "type"
+
+    def lookups(self, request, model_admin):
+        types = Employees.objects.values("type").annotate(count=Count("type"))
+        return [(employee_type["type"], f"{employee_type["type"]} ({employee_type["count"]})") for employee_type in types]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(type=self.value())
+        return queryset
+
+
 @admin.register(Employees)
 class EmployeesAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
@@ -590,10 +605,14 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     list_display = (
         "short_email",
+        "type",
         "last_modified_name",
         "last_modified_time",
         "updated_at",
         "refresh_link_exc",
+    )
+    list_editable = (
+        "type",
     )
     ordering = ("-last_modified_time",)
 
@@ -602,6 +621,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         "refresh_link_exc",
         "contact_id",
         # "properties", -- удалить из системы
+        "type",
         "last_modified_name",
         "last_modified_time",
         ("created_at", "updated_at"),
@@ -617,7 +637,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     )
 
     # list_filter = ("status_code", "email")
-    # list_filter = ("status_code",)
+    list_filter = (EmployeesStateFilter,)
 
     def formatted_updated_at(self, obj):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
