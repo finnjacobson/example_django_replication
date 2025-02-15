@@ -1,9 +1,12 @@
 from datetime import datetime
 
 from django.db import IntegrityError
+from django.utils.timezone import localtime
 
+from privser.models import Contacts
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from privser.services.PrivserService import PrivserService
+from core.tasks.privser_tasks import update_from_privser_task
 
 
 class PrivserUpdatesService(PrivserService):
@@ -11,7 +14,6 @@ class PrivserUpdatesService(PrivserService):
     # python manage.py runUpdateFromPrivserCommand --ignore_diff_properties --param1=1736483338535 --param2=OtWswXHyrpyYuwpe3mzt
     @staticmethod
     def get_and_update_all_fields_for_all_contacts(param1: str = None, param2: str = None, query: dict = None, ignore_diff_properties: bool = False):
-        from core.tasks.privser_tasks import update_from_privser_task
         privser_api2_service = PrivserAPI2Service()
 
         if param1 is not None and param2 is not None:
@@ -22,25 +24,25 @@ class PrivserUpdatesService(PrivserService):
 
         print("query:", query)
 
-        result = privser_api2_service.search_contacts(query, page_limit=100)
+        response = privser_api2_service.search_contacts(query, page_limit=100)
 
         # try:
-        #     len(result.get("contacts"))
+        #     len(response.get("contacts"))
         # except Exception as e:
         #     print("except len(contacts), REPEAT")
         #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
 
-        if len(result.get("contacts")) == 0:
+        if len(response.get("contacts")) == 0:
             print("len(contacts)=0")
             return
 
-        for i in result.get("contacts"):
+        for i in response.get("contacts"):
             update_from_privser_task.apply_async(
                 kwargs={
                     "contact_id": i.get("id"),
                     "ignore_diff_properties": ignore_diff_properties,
                 },
-                countdown=360 # timeout 6 min
+                countdown=360  # timeout 6 min
             )
 
             # PrivserUpdatesService.update_all_fields_from_contact_id(i.get('id'), ignore_diff_properties)
@@ -50,7 +52,12 @@ class PrivserUpdatesService(PrivserService):
 
         # print(query)
 
-        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, query=query, ignore_diff_properties=ignore_diff_properties)
+        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(
+            param1=param1,
+            param2=param2,
+            query=query,
+            ignore_diff_properties=ignore_diff_properties
+        )
         return
 
         # contact_response = result.get("contacts", [])[0]
@@ -116,7 +123,7 @@ class PrivserUpdatesService(PrivserService):
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         contact_id = fields_arr.pop("id")
         email = fields_arr.pop("email", contact_id)
-        fields_arr.pop("searchAfter", None) # just delete as unnecessary
+        fields_arr.pop("searchAfter", None)  # just delete as unnecessary
 
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
         last_activity = datetime.fromtimestamp(last_activity_seconds).astimezone()

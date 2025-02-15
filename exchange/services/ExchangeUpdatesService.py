@@ -11,6 +11,7 @@ from exchange.models import Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
 
+TEST_ONLY_LOCAL = False
 
 
 # Памятка, какбы пропал смысл разбивать по интервалам дат, поскольку мы обновили все контакты новой формой и
@@ -113,7 +114,7 @@ class ExchangeUpdatesService(ExchangeService):
         #     group_tasks.apply_async()
 
     @staticmethod
-    def do_update_from_exchange_by_last_modified_time_from_db(task=True) -> list[str]:
+    def do_update_from_exchange_by_last_modified_time_from_db(task=True) -> list[str] | None:
         last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
         if task:
             # list_of_changed_emails = update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
@@ -123,6 +124,7 @@ class ExchangeUpdatesService(ExchangeService):
                     "datetime_after_str": last_modified_time_from_db,
                 }
             )
+            return None
         else:
             return ExchangeUpdatesService.do_update_from_exchange_sub(datetime_after_str=last_modified_time_from_db)
 

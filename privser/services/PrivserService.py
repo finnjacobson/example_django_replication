@@ -178,6 +178,7 @@ class PrivserService:
     @staticmethod
     def get_all_fields_from_contact_response(contact_response):
         fields_arr = {}
+        response = contact_response
         try:
             contact_response = contact_response.get("contact")
             contact_response.pop("contactName", None)  # just delete as unnecessary
@@ -185,9 +186,10 @@ class PrivserService:
             contact_response.pop("fullNameLowerCase", None)  # just delete as unnecessary
             contact_response.pop("lastNameLowerCase", None)  # just delete as unnecessary
             contact_response.pop("firstNameLowerCase", None)  # just delete as unnecessary
+            custom_field = contact_response.pop("customFields")
         except Exception as e:
-            raise Exception(contact_response) from e
-        custom_field = contact_response.pop("customFields")
+            print("response", response)
+            raise Exception(response) from e
 
         for key, value in contact_response.items():
             if isinstance(value, str):
