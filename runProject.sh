@@ -13,8 +13,10 @@ source /home/ubuntu/Project/venv/bin/activate
 cd /home/ubuntu/Project/app
 /home/ubuntu/Project/venv/bin/pip install -r /home/ubuntu/Project/app/requirements.txt
 #/home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py makemigrations
-echo "y" | /home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py migrate
-echo "yes" | /home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py collectstatic
+#echo "y" | /home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py migrate
+/home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py migrate --noinput
+#echo "yes" | /home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py collectstatic
+/home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py collectstatic --noinput
 nohup gunicorn --workers 3 core.wsgi:application  > /home/ubuntu/Project/app/logs/gunicorn.log 2>&1 &
 echo "Gunicorn started."
 

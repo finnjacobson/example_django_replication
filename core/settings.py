@@ -46,8 +46,8 @@ GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
-    "grappelli.dashboard",
     "grappelli",
+    "grappelli.dashboard",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.sessions",
@@ -141,7 +141,6 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "static"
-STATICFILES_DIRS = [BASE_DIR / "core"]  # Если есть статические файлы в проекте
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
