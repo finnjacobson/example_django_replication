@@ -71,6 +71,18 @@ class PrivserAPI2Service:
         #         }
         #     ]
         # }
+        # query = {
+        #     "filters": [
+        #         {
+        #             "field": "dateUpdated",
+        #             "operator": "range",
+        #             "value": {
+        #                 "gt": "2025-02-21T00:00:00.000Z",
+        #                 # "lt": "2025-02-21T00:00:00.000Z"
+        #             }
+        #         }
+        #     ]
+        # }
         query_main = {
             "locationId": self.location_id,
             "pageLimit": page_limit

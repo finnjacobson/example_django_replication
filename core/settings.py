@@ -46,8 +46,8 @@ GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
-    "grappelli",
     "grappelli.dashboard",
+    "grappelli",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.sessions",
