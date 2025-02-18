@@ -7,7 +7,7 @@ from celery import shared_task
     retry_kwargs={'max_retries': 5, 'countdown': 60},  # До 5 повторов, с задержкой 60 сек
     retry_backoff=True,  # Экспоненциальное увеличение задержки между ретраями
     retry_jitter=True,  # Добавляет случайную задержку для предотвращения одновременных повторов
-    rate_limit="100/10s" # жёсткое ограничение на 100 запросов в 10 секунд для всех воркеров
+    rate_limit="10/s"
 )
 def update_from_privser_task(**kwargs):
     from privser.services.PrivserUpdatesService import PrivserUpdatesService

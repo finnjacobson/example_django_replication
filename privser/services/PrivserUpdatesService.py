@@ -1,9 +1,9 @@
 from datetime import datetime
 
 from django.db import IntegrityError
-from django.utils.timezone import localtime
 
-from privser.models import Contacts
+from company.services.EmployeesService import EmployeesService
+from core.models.EmployeeLastUpdates import ApiType
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from privser.services.PrivserService import PrivserService
 from core.tasks.privser_tasks import update_from_privser_task
@@ -89,6 +89,68 @@ class PrivserUpdatesService(PrivserService):
         #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
+    def do_update_from_privser_by_last_modified_time(task=True, ignore_diff_properties: bool = False) -> list[str]:
+
+        # task = False
+
+        list_of_changed_emails = []
+        date_updated_str = EmployeesService.get_employee_last_updates(type_api=ApiType.PRIVSER).date_updated_str
+
+        last_modified_contacts = PrivserUpdatesService.get_last_modified_contacts_by_time(
+            datetime_str_after=date_updated_str
+        )
+
+        for contact_i in last_modified_contacts:
+            if task:
+                update_from_privser_task.apply_async(
+                    kwargs={
+                        "contact_id": contact_i.get("id"),
+                        "ignore_diff_properties": ignore_diff_properties,
+                    }
+                )
+            else:
+                email = PrivserUpdatesService.update_all_fields_from_contact_id(contact_i.get('id'), ignore_diff_properties)
+                list_of_changed_emails.append(email)
+
+        PrivserUpdatesService.set_last_modified_date_from_contacts(last_modified_contacts)
+        return list_of_changed_emails
+
+    # @staticmethod
+    # def get_last_modified_time_from_db():
+    #     return Contacts.objects.latest("date_updated").date_updated
+
+    @staticmethod
+    def get_last_modified_contacts_by_time(datetime_str_after, datetime_before_str=None):
+        privser_api2_service = PrivserAPI2Service()
+        query = {
+            "filters": [
+                {
+                    "field": "dateUpdated",
+                    "operator": "range",
+                    "value": {
+                        "gt": datetime_str_after,
+                        # "lt": "2025-02-21T00:00:00.000Z"
+                    }
+                }
+            ]
+        }
+
+        response = privser_api2_service.search_contacts(query, page_limit=100)
+
+        return response.get("contacts", [])
+
+    @staticmethod
+    def set_last_modified_date_from_contacts(contacts):
+        if not contacts:
+            return
+        latest_contact = max(contacts, key=lambda x: datetime.fromisoformat(x["dateUpdated"].rstrip("Z")))
+        EmployeesService.save_or_update_employee_last_updates(
+            contact_id=latest_contact["id"],
+            type_api=ApiType.PRIVSER,
+            date_updated_str=latest_contact['dateUpdated']
+        )
+
+    @staticmethod
     def update_all_fields_from_contact(contact_response, ignore_diff_properties: bool = False):
         fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
         PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
@@ -97,7 +159,6 @@ class PrivserUpdatesService(PrivserService):
     def update_all_fields_from_contact_id(contact_id, ignore_diff_properties: bool = False):
         if contact_id is None:
             raise ValueError("Contact_ID cannot be None")
-        from privser.services.PrivserAPI2Service import PrivserAPI2Service
         privser_service = PrivserService()
         privser_api2_service = PrivserAPI2Service()
 
@@ -130,23 +191,6 @@ class PrivserUpdatesService(PrivserService):
         date_updated = fields_arr.pop("dateUpdated")
 
         from privser.models import Contacts as ContactsPrivser
-
-        # contacts_obj, created = ContactsPrivser.objects.get_or_create(
-        #     contact_id=contact_id,
-        #     defaults={
-        #         "email": email,
-        #     }
-        # )
-        #
-        # if created or ignore_diff_properties:
-        #     contacts_obj.status_code = ContactsPrivser.StatusCode.NEW
-        # else:
-        #     contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
-        #
-        # contacts_obj.date_updated = date_updated
-        # contacts_obj.last_activity = last_activity
-        # contacts_obj.email = email
-        # contacts_obj.save()
 
         max_attempts = 4
         attempt = 0

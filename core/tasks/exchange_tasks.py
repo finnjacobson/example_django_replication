@@ -8,12 +8,26 @@ from celery import shared_task
     retry_backoff=True,  # Экспоненциальное увеличение задержки между ретраями
     retry_jitter=True  # Добавляет случайную задержку для предотвращения одновременных повторов
 )
-def update_from_exchange_task(**kwargs):  # Теперь метод принимает любые kwargs
+def update_from_exchange_task(**kwargs):
     from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
     return ExchangeUpdatesService.do_update_from_exchange_sub(
         offset=kwargs.get('offset'),
         batch_size=kwargs.get('batch_size'),
+        datetime_after=kwargs.get('datetime_after'),
         datetime_after_str=kwargs.get('datetime_after_str'),
         datetime_before_str=kwargs.get('datetime_before_str'),
+        ignore_diff_properties=kwargs.get('ignore_diff_properties', False)
+    )
+
+@shared_task(
+    name="update_unprocessed_from_exchange",
+    autoretry_for=(Exception,),
+    retry_kwargs={'max_retries': 5, 'countdown': 60},
+    retry_backoff=True,
+    retry_jitter=True
+)
+def update_unprocessed_from_exchange_task(**kwargs):
+    from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
+    return ExchangeUpdatesService.do_update_unprocessed_from_exchange(
         ignore_diff_properties=kwargs.get('ignore_diff_properties', False)
     )

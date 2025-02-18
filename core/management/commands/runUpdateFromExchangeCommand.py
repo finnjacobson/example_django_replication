@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
+from core.tasks.exchange_tasks import update_unprocessed_from_exchange_task
 
 
 # python manage.py runUpdateFromExchangeCommand --ignore_diff_properties этого достаточно, чтобы обновить все контакты без изменённых параметров
@@ -37,7 +38,8 @@ class Command(BaseCommand):
         elif update_all:
             ExchangeUpdatesService.do_update_from_exchange_handle(ignore_diff_properties=ignore_diff_properties, update_all=update_all)
         else:
-            ExchangeUpdatesService.do_update_from_exchange_by_last_modified_time_from_db()
+            # ExchangeUpdatesService.do_update_unprocessed_from_exchange(ignore_diff_properties=ignore_diff_properties)
+            update_unprocessed_from_exchange_task.apply_async(ignore_diff_properties=ignore_diff_properties)
         self.stdout.write(self.style.SUCCESS("Done") + "\n")
 
     # def handle_OLD(self, *args, **options):

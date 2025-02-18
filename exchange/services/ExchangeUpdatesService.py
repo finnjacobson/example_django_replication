@@ -4,8 +4,8 @@ from datetime import datetime, timedelta
 # from django.db import IntegrityError
 from django.utils.timezone import localtime
 
-from company.models import Employees
 from company.services.EmployeesService import EmployeesService
+from core.models.EmployeeLastUpdates import ApiType
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
@@ -114,19 +114,16 @@ class ExchangeUpdatesService(ExchangeService):
         #     group_tasks.apply_async()
 
     @staticmethod
-    def do_update_from_exchange_by_last_modified_time_from_db(task=True) -> list[str] | None:
-        last_modified_time_from_db = localtime(ExchangeUpdatesService.get_last_modified_time_from_db()).strftime("%Y-%m-%d %H:%M:%S")
-        if task:
-            # list_of_changed_emails = update_from_exchange_task.delay(datetime_after_str=last_modified_time_from_db)
-            # return list_of_changed_emails.get(timeout=360)
-            update_from_exchange_task.apply_async(
-                kwargs={
-                    "datetime_after_str": last_modified_time_from_db,
-                }
-            )
-            return None
-        else:
-            return ExchangeUpdatesService.do_update_from_exchange_sub(datetime_after_str=last_modified_time_from_db)
+    def do_update_unprocessed_from_exchange(ignore_diff_properties: bool = False) -> list[str] | None:
+        employee_lu_obj = EmployeesService.get_employee_last_updates(type_api=ApiType.EXCHANGE)
+        last_modified_time = localtime(employee_lu_obj.date_updated)
+        # contact_exc_id = employee_lu_obj.contact_id
+
+        last_modified_time_ews = SanitazerService.datetime_to_ewsdatetime(last_modified_time)
+        folder = ExchangeService.get_exchange_folder()
+        exc_contacts = folder.filter(last_modified_time__gte=last_modified_time_ews).order_by("last_modified_time")
+        # filtered_contacts = [c for c in exc_contacts if c.id != contact_exc_id]
+        return ExchangeUpdatesService.do_update_from_exchange(exc_contacts=exc_contacts, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
     def do_update_from_exchange_by_id(contact_exc_id: str, ignore_diff_properties: bool = False):
@@ -146,49 +143,75 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def do_update_from_exchange_sub(
+            datetime_after=None,
             datetime_after_str=None,
             datetime_before_str=None,
             offset=None,
             batch_size=None,
             ignore_diff_properties: bool = False
     ) -> list[str]:
-        list_of_changed_emails = []
         last_modified_contacts = ExchangeUpdatesService.get_last_modified_contacts(
+            datetime_after=datetime_after,
             datetime_after_str=datetime_after_str,
             datetime_before_str=datetime_before_str,
             offset=offset,
             batch_size=batch_size,
         )
+        return ExchangeUpdatesService.do_update_from_exchange(exc_contacts=last_modified_contacts, ignore_diff_properties=ignore_diff_properties)
 
-        if last_modified_contacts:
+    @staticmethod
+    def do_update_from_exchange(exc_contacts, ignore_diff_properties: bool = False) -> list[str]:
+        list_of_changed_emails = []
+        if exc_contacts:
             property_name_arr, _ = ExchangeService.contact_register_all_properties()
-            for contact in last_modified_contacts:
+            for contact in exc_contacts:
                 email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties)
                 list_of_changed_emails.append(email)
 
             ExchangeService.contact_deregister_properties(property_name_arr)
+            ExchangeUpdatesService.set_last_modified_date_from_contacts(exc_contacts)
         return list_of_changed_emails
 
     @staticmethod
-    def get_last_modified_time_from_db():
-        return Employees.objects.latest("last_modified_time").last_modified_time
+    def set_last_modified_date_from_contacts(contacts):
+        if not contacts.exists():
+            return
+        latest_contact = max(contacts, key=lambda x: x.last_modified_time)
+        last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(latest_contact.last_modified_time)
+
+        last_modified_time_datetime_plus_one_second = last_modified_time_datetime + timedelta(seconds=1)
+
+        EmployeesService.save_or_update_employee_last_updates(
+            contact_id=latest_contact.id,
+            type_api=ApiType.EXCHANGE,
+            date_updated=last_modified_time_datetime_plus_one_second
+        )
+
+    # @staticmethod
+    # def get_last_modified_time_from_db():
+    #     return Employees.objects.latest("last_modified_time").last_modified_time
 
     @staticmethod
     def get_last_modified_contacts(
+            datetime_after=None,
             datetime_after_str=None,
             datetime_before_str=None,
             offset=None,
             batch_size=None,
     ):
-        if datetime_after_str and datetime_before_str:
+        if datetime_after and datetime_before_str:
             return ExchangeUpdatesService.get_last_modified_contacts_by_time(
-                datetime_after_str=datetime_after_str,
+                datetime_after=datetime_after,
                 datetime_before_str=datetime_before_str
             )
         elif offset is not None and batch_size is not None:
             return ExchangeUpdatesService.get_last_modified_contacts_by_batch(
                 offset=offset,
                 batch_size=batch_size
+            )
+        elif datetime_after:
+            return ExchangeUpdatesService.get_last_modified_contacts_by_time(
+                datetime_after=datetime_after
             )
         elif datetime_after_str:
             return ExchangeUpdatesService.get_last_modified_contacts_by_time(
@@ -198,29 +221,45 @@ class ExchangeUpdatesService(ExchangeService):
         return None
 
     @staticmethod
-    def get_last_modified_contacts_by_time(datetime_after_str, datetime_before_str=None):
+    def get_last_modified_contacts_by_time(
+            datetime_after = None,
+            datetime_after_str = None,
+            datetime_before_str=None
+    ):
         # WARNING We do this because the Exchange gives us the object without microseconds. And when we ask him to give us everything that is older, he constantly gives us this object.
-        datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
-        datetime_after_plus_one_second = datetime_after + timedelta(seconds=1)
-        datetime_after_plus_one_second = SanitazerService.datetime_to_ewsdatetime(datetime_after_plus_one_second)
+        # datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
+        # datetime_after_plus_one_second = datetime_after + timedelta(seconds=1)
 
+        if datetime_after_str:
+            datetime_after = datetime.strptime(datetime_after_str, "%Y-%m-%d %H:%M:%S")
+
+        datetime_after_ews = SanitazerService.datetime_to_ewsdatetime(datetime_after)
         folder = ExchangeService.get_exchange_folder()
 
         # We will always update here, and we will transfer “Exchange Sync” to sending changes via API
         # contacts = folder.filter(last_modified_time__gt = datetime_after_plus_one_second).order_by("last_modified_time").exclude(last_modified_name="Exchange Sync")
 
-        if datetime_before_str:
-            datetime_before = SanitazerService.datetime_str_to_ewsdatetime(datetime_before_str)
-            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one_second, last_modified_time__lt=datetime_before).order_by(
-                "last_modified_time")
-        else:
-            contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one_second).order_by("last_modified_time")
+        # if datetime_before_str:
+        #     datetime_before = SanitazerService.datetime_str_to_ewsdatetime(datetime_before_str)
+        #     contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one_second, last_modified_time__lt=datetime_before).order_by(
+        #         "last_modified_time")
+        # else:
+        #     contacts = folder.filter(last_modified_time__gt=datetime_after_plus_one_second).order_by("last_modified_time")
 
-        return contacts
+        contacts = folder.filter(last_modified_time__gte=datetime_after_ews).order_by("last_modified_time")
+
+        if contacts.exists():
+            return contacts
+        else:
+            return None
 
     @staticmethod
     def get_last_modified_contacts_by_batch(offset, batch_size):
-        return ExchangeService.get_exchange_folder().all().order_by("last_modified_time")[offset:offset + batch_size]
+        contacts = ExchangeService.get_exchange_folder().all().order_by("last_modified_time")[offset:offset + batch_size]
+        if contacts.exists():
+            return contacts
+        else:
+            return None
 
     @staticmethod
     def save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties: bool = False) -> str:

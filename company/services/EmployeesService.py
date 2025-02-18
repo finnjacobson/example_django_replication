@@ -785,3 +785,26 @@ class EmployeesService:
                             print("defaults", defaults)
                             error_message = str(e)
                             raise Exception(error_message) from None
+
+    @staticmethod
+    def save_or_update_employee_last_updates(
+            contact_id: str,
+            type_api: ApiType,
+            date_updated = None,
+            date_updated_str: str = None
+    ):
+        with transaction.atomic():
+            obj, created = Employee_Last_Updates.objects.update_or_create(
+                type=type_api.name,
+                defaults={
+                    "contact_id": contact_id,
+                    "date_updated": date_updated,
+                    "date_updated_str": str(date_updated_str),
+                    "updated_at": now(),
+                }
+            )
+        return obj
+
+    @staticmethod
+    def get_employee_last_updates(type_api: ApiType):
+        return Employee_Last_Updates.objects.get(type=type_api.name)
