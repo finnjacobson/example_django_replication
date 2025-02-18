@@ -114,7 +114,7 @@ class ExchangeUpdatesService(ExchangeService):
         #     group_tasks.apply_async()
 
     @staticmethod
-    def do_update_unprocessed_from_exchange(ignore_diff_properties: bool = False) -> list[str] | None:
+    def do_update_unprocessed_from_exchange(ignore_diff_properties: bool = False) -> list[str]:
         employee_lu_obj = EmployeesService.get_employee_last_updates(type_api=ApiType.EXCHANGE)
         last_modified_time = localtime(employee_lu_obj.date_updated)
         # contact_exc_id = employee_lu_obj.contact_id

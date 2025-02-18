@@ -9,7 +9,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("employee__email", "instructor__email", "course__training_class_type", "location")
+    search_fields = ("instructor__email", "course__training_class_type", "location")
     list_display = (
         # "employee",
         "instructor",

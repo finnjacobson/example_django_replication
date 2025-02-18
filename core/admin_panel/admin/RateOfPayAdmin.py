@@ -9,7 +9,7 @@ class RateOfPayAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("base_rate", "bonus_rate", "office_rate")
+    search_fields = ("employee__email", "base_rate", "bonus_rate", "office_rate")
     autocomplete_fields = ["employee"]
     list_display = (
         "employee",

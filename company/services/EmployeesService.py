@@ -1,10 +1,12 @@
 import copy
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Any
 
 from django.db import transaction, IntegrityError
 
 from company.models.EmployeesParameters import Employees_Parameters
+from core.models import Employee_Last_Updates
+from core.models.EmployeeLastUpdates import ApiType
 from exchange.models import Contacts_Prop
 from company.models.Employees import *
 from django.utils.timezone import now
@@ -754,14 +756,14 @@ class EmployeesService:
                         if model_class.__name__ == RateOfPay.__name__ and model_class.__module__ == RateOfPay.__module__:
                             if model_field in ["base_rate", "office_rate", "bonus_rate"]:
                                 try:
-                                    value = Decimal(value.replace("$", ""))
+                                    value = Decimal(value.replace("$", "")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
                                 except Exception:
                                     print("================ERROR================")
                                     print("Decimal id NOT Decimal __ --------------------========")
                                     print("User_email __ --------------------========", employee.email)
                                     print("model_field", model_field)
                                     print("value", value)
-                                    value = Decimal(543.21)
+                                    value = Decimal(543.21).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
                         defaults[model_field] = value
                         lookup[model_field] = value
