@@ -22,7 +22,7 @@ class DrugTestAdmin(admin.ModelAdmin):
         "date",
         "val_temporary",
     )
-    ordering = ("-date",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

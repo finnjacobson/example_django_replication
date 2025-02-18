@@ -26,7 +26,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "test_score",
         "location",
     )
-    ordering = ("-inperson_component", "-online_component")
+    ordering = ("-updated_at", )
 
     fields = [
         # "employee",

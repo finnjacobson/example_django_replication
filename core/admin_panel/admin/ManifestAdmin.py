@@ -22,7 +22,7 @@ class ManifestAdmin(admin.ModelAdmin):
         "year",
         "date_temporary",
     )
-    ordering = ("-year",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

@@ -26,7 +26,7 @@ class IQCCardAdmin(admin.ModelAdmin):
         "picture",
         "date",
     )
-    ordering = ("-date",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

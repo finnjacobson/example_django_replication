@@ -27,7 +27,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "date_signed",
         "document",
     )
-    ordering = ("-date_sent",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

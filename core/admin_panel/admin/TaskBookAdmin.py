@@ -29,7 +29,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "final_evaluator",
         "document",
     )
-    ordering = ("-initiated_date", "-completed_date")
+    ordering = ("-updated_at", )
 
     fields = [
         "employee",

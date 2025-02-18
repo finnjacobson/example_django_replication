@@ -22,7 +22,7 @@ class InteractionAdmin(admin.ModelAdmin):
         "type_of_interaction",
         "negative_interaction",
     )
-    ordering = ("-date",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

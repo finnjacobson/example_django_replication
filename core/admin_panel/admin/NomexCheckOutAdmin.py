@@ -21,7 +21,7 @@ class NomexCheckOutAdmin(admin.ModelAdmin):
         "pants_serial_number",
         "shirt_serial_number",
     )
-    ordering = ("-date",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

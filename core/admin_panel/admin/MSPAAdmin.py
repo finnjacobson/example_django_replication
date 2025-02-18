@@ -34,7 +34,7 @@ class MSPAAdmin(admin.ModelAdmin):
         "document",
         # "dispatch_status",
     )
-    ordering = ("-expiration_date",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

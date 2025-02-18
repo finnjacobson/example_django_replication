@@ -20,7 +20,7 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
     list_editable = (
         "date",
     )
-    ordering = ("-date",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

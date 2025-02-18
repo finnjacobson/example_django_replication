@@ -24,7 +24,7 @@ class StudentAdmin(admin.ModelAdmin):
         "training_class",
         "document",
     )
-    ordering = ("-training_class",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

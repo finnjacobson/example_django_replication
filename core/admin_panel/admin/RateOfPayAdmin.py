@@ -24,7 +24,7 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "office_rate",
         "year_temporary",
     )
-    ordering = ("-base_rate", "-bonus_rate", "-office_rate")
+    ordering = ("-updated_at", )
 
     fields = [
         "employee",

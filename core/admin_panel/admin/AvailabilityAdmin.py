@@ -23,7 +23,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
     list_editable = (
         "availability_status",
     )
-    ordering = ("-date_of_change",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",
@@ -40,4 +40,4 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("availability_status", "date_of_change")
+    list_filter = ("availability_status", "date_of_change", "date_of_expected_future_change")

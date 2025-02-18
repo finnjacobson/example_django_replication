@@ -28,7 +28,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     list_editable = (
         "document",
     )
-    ordering = ("-expiration_date",)
+    ordering = ("-updated_at",)
 
     fields = [
         "employee",

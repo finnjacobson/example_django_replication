@@ -24,7 +24,7 @@ class FireRunInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ["-id"]
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -46,7 +46,7 @@ class CrewTimeReportInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ["-id"]
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -70,7 +70,7 @@ class EvaluationInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ["-id"]
 
     def updated_at_link(self, instance):
         url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])

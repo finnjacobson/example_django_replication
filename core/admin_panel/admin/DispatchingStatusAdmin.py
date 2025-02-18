@@ -26,7 +26,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         # "updated_at",
         # "modified_by",
     )
-    ordering = ("-date",)
+    ordering = ("-updated_at",)
 
     list_editable = (
         "dispatch_status",
