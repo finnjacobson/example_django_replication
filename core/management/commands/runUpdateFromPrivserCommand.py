@@ -57,4 +57,4 @@ class Command(BaseCommand):
         self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
         # self.stdout.write(self.style.NOTICE(str(list_of_changed_emails)))
 
-        self.stdout.write(self.style.SUCCESS("Done") + "\n")
+        self.stdout.write(self.style.SUCCESS("UpdateFromPrivser done.") + "\n")

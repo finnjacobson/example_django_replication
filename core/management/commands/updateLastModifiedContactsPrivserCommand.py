@@ -17,4 +17,4 @@ class Command(BaseCommand):
         ignore_diff_properties = options["ignore_diff_properties"]
         list_of_changed_emails = PrivserUpdatesService.do_update_from_privser_by_last_modified_time(task=True, ignore_diff_properties=ignore_diff_properties)
         self.stdout.write(self.style.SUCCESS(str(list_of_changed_emails)) + "\n")
-        self.stdout.write(self.style.SUCCESS("Done") + "\n")
+        self.stdout.write(self.style.SUCCESS("updateLastModifiedContactsPrivser done.") + "\n")

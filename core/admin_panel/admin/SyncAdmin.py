@@ -1,7 +1,7 @@
 import json
 
 from django.contrib import admin
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.utils import formats
 from django.utils.html import format_html
 from django.utils.http import urlencode
@@ -107,6 +107,7 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
     # can_delete = True
     ordering = ["id"]
 
+
 class SyncParametersChangesInline(admin.TabularInline):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -176,6 +177,24 @@ class SyncParametersChangesInline(admin.TabularInline):
     can_delete = False
     ordering = ["id"]
 
+
+class StatusCodeFilter(admin.SimpleListFilter):
+    title = "Status"
+    parameter_name = "status_code"
+
+    def lookups(self, request, model_admin):
+        statuses = Sync.objects.values("status_code").annotate(count=Count("status_code"))
+        return [
+            (status["status_code"], f"{Sync.StatusCode(status['status_code']).label} ({status['count']})")
+            for status in statuses
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value() is not None:
+            return queryset.filter(status_code=self.value())
+        return queryset
+
+
 @admin.register(Sync)
 class SyncAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
@@ -189,6 +208,7 @@ class SyncAdmin(admin.ModelAdmin):
             '<a class="button" style="background: var(--border-color);" href="?{}">Extra</a>',
             urlencode(params)
         )
+
     extra_link.short_description = "Extra modification"
 
     def update_all_sync_by_email(self, obj):
@@ -196,12 +216,14 @@ class SyncAdmin(admin.ModelAdmin):
             '<a class="button" href="/admin/sync/update/all/{}">Run</a>',
             obj.id
         )
+
     update_all_sync_by_email.short_description = "Sync all parameters"
 
     def short_email(self, obj):
         if len(obj.email) > 36:
             return f"{obj.email[:36]}..."
         return obj.email
+
     short_email.short_description = "Email"
 
     list_per_page = 100
@@ -230,7 +252,7 @@ class SyncAdmin(admin.ModelAdmin):
     )
 
     list_editable = ("status_code",)
-    list_filter = ("status_code",)
+    list_filter = (StatusCodeFilter,)
 
     def formatted_updated_at(self, obj):
         return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
