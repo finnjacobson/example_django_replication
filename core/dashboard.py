@@ -240,3 +240,21 @@ class CustomIndexDashboard(Dashboard):
             css_classes=("collapse closed grp-closed",),
             models=("core.models.DocumentationPage.*",),
         ))
+
+        # append another link list module for "support".
+        self.children.append(modules.LinkList(
+            _('Sorting management'),
+            column=3,
+            children=[
+                {
+                    'title': _('Drag and drop'),
+                    'url': '/admin/drag-and-drop/',
+                    'external': False,
+                },
+                {
+                    'title': _('Ajax employees'),
+                    'url': '/admin/employees-table/',
+                    'external': False,
+                },
+            ]
+        ))
