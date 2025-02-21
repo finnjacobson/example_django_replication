@@ -45,14 +45,14 @@ class EmployeesTableData(View):
                 row = {
                     "employee_id": employee.id,
                     "email": employee.email,
-                    "status_code": employee.get_status_code_display(),
-                    "updated_at": employee.updated_at.strftime("%Y-%m-%d %H:%M:%S"),
-                    "created_at": employee.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                    # "status_code": employee.get_status_code_display(),
+                    # "updated_at": employee.updated_at.strftime("%Y-%m-%d %H:%M:%S"),
+                    # "created_at": employee.created_at.strftime("%Y-%m-%d %H:%M:%S"),
                 }
 
                 param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
                 for param in all_params:
-                    row[re.sub(r"[.,\s]", "", param)] = param_dict.get(param, "-") #TODO придумать ключи правильно!!
+                    row[re.sub(r"[.,\s]", "", param)] = param_dict.get(param, "") #TODO придумать ключи правильно!!
 
                 data.append(row)
 
@@ -60,7 +60,8 @@ class EmployeesTableData(View):
                 "draw": draw,
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
-                "data": data
+                "data": data,
+                "not_editable_fields": ["employee_id", "email"]
             }
 
             return JsonResponse(response)

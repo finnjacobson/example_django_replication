@@ -19,6 +19,8 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 from django.shortcuts import redirect
+from django.urls import re_path
+from django.views.generic import RedirectView
 
 # from core.admin_panel.views.logs import logs_view
 # from core.admin_panel.views.docs_old import docs_view
@@ -49,6 +51,7 @@ def docs_redirect_view(request):
 urlpatterns = [
     # path("admin/docs_old/", docs_old_redirect_view),
     # path("admin/docs_old/<str:filename>/", docs_view, name="docs_old"),
+    re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico', permanent=True)),
     path('grappelli/', include('grappelli.urls')),
     path("test", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),

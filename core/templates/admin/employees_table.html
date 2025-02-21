@@ -3,57 +3,49 @@
 
 {% block extrahead %}
     {{ block.super }}
+    {#    <script type="text/javascript" src="{% static 'ajax_datatable/js/utils.js' %}"></script>#}
+    {#    <link href="//cdn.datatables.net/1.10.22/css/jquery.dataTables.min.css"/>#}
+    {#    <link rel='stylesheet' href="{% static 'datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">#}
+    {#    <link rel='stylesheet' href="{% static 'datatables.net-buttons-bs/css/buttons.bootstrap.min.css' %}">#}
 
-    <link href="{% static 'ajax_datatable/css/style.css' %}" rel="stylesheet"/>
-    <script type="text/javascript" src="{% static 'ajax_datatable/js/utils.js' %}"></script>
-    <link href="//cdn.datatables.net/1.10.22/css/jquery.dataTables.min.css"/>
+    {#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
+    <script type="text/javascript" src="{% static 'jquery/js/jquery-3.6.0.min.js' %}"></script>
 
-    <link rel='stylesheet' href="{% static 'datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
-    <link rel='stylesheet' href="{% static 'datatables.net-buttons-bs/css/buttons.bootstrap.min.css' %}">
+    {#    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>#}
+    <script type="text/javascript" src="{% static 'dataTables/js/jquery.dataTables.min.js' %}"></script>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-
-
-
-
-
-
-
-
-
-
-    {% comment %}{% endcomment %}
     <!-- Bootstrap 4 -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    {#    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">#}
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet"/>
 
     <!-- DataTables + Bootstrap 4 -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap4.min.css">
-
-
+    {#    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap4.min.css">#}
+    <link href="{% static 'dataTables/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet"/>
 
     <!-- DataTables Bootstrap 4 -->
-    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap4.min.js"></script>
+    {#    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap4.min.js"></script>#}
+    <script type="text/javascript" src="{% static 'dataTables/js/dataTables.bootstrap4.min.js' %}"></script>
 
 
-    {% comment %}{% endcomment %}
-
-
-
-
-
+    <link href="{% static 'employees_table/css/style.css' %}" rel="stylesheet"/>
 
     <meta name="csrf-token" content="{{ csrf_token }}"> <!-- CSRF-токен -->
 
     <script>
         $(document).ready(function () {
             $.get("{% url 'employees_table_data' %}", function (json) {
-                var columns = Object.keys(json.data[0]).map(function (key) {
+                var excludedKeys = ["employee_id"];
+                var notEditableFields = json.not_editable_fields;
+                var columns = Object.keys(json.data[0]).filter(key => !excludedKeys.includes(key)).map(function (key) {
                     return {
                         "data": key,
                         "title": key,
                         "render": function (data, type, row, meta) {
-                            return `<span class="editable" data-param="${key}" data-employee="${row.employee_id}">${data}</span>`;
+                            if (notEditableFields.includes(key) && !excludedKeys.includes(key)) {
+                                return `<span class="param_field">${data}</span>`;
+                            } else {
+                                return `<span class="param_field editable" data-param="${key}" data-employee="${row.employee_id}">${data}</span>`;
+                            }
                         }
                     };
                 });
@@ -76,7 +68,13 @@
                             d.csrfmiddlewaretoken = $("meta[name='csrf-token']").attr("content");  // Передаем CSRF-токен
                         }
                     },
-                    "columns": columns
+                    "columns": columns,
+                    "pagingType": "full_numbers",
+                    "pageLength": 25,
+                    "order": [[0, "desc"]], // Сортировка по первой колонке
+                    "dom": '<"top"lf>rt<"bottom"ip><"clear">', // Улучшенная структура DOM
+                    "responsive": true,
+                    "autoWidth": false
                 });
 
                 $("#employees_table tbody").on("click", ".editable", function () {
@@ -135,23 +133,12 @@
             });
         });
     </script>
-    <style>
-        td {
-            white-space: nowrap;
-        }
-
-        .edit-input {
-            width: 100%;
-            box-sizing: border-box;
-        }
-    </style>
 {% endblock %}
 
 {% block content %}
-    <h2>Таблица сотрудников с параметрами в ряд</h2>
-
+    {#    <h2>Таблица сотрудников с параметрами в ряд</h2>#}
     <table id="employees_table" class="display">
         <thead></thead>
-        <tbody></tbody>  <!-- Важно -->
+        <tbody></tbody>
     </table>
 {% endblock %}
