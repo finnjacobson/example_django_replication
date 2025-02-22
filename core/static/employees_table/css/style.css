@@ -1,10 +1,14 @@
-html, body {
-    width: 100%;
-    overflow: hidden;
+table.dataTable > thead .sorting:before, table.dataTable > thead .sorting:after, table.dataTable > thead .sorting_asc:before, table.dataTable > thead .sorting_asc:after, table.dataTable > thead .sorting_desc:before, table.dataTable > thead .sorting_desc:after, table.dataTable > thead .sorting_asc_disabled:before, table.dataTable > thead .sorting_asc_disabled:after, table.dataTable > thead .sorting_desc_disabled:before, table.dataTable > thead .sorting_desc_disabled:after {
+    opacity: 0.5;
 }
 
-#employees_table td {
-    white-space: nowrap;
+#employees_table_wrapper {
+    position: relative;
+}
+#employees_table_wrapper div.dataTables_processing {
+    /*box-shadow: 0 0 10px 0 #eee;*/
+    top: 0;
+    margin-top: 70px;
 }
 
 #employees_table .edit-input {
@@ -39,10 +43,12 @@ html, body {
 #employees_table {
     display: block;
     overflow-x: auto;
-    white-space: nowrap;
     width: 100%;
     max-width: 100%;
     padding-bottom: 10px;
+}
+#employees_table *{
+    white-space: nowrap !important;
 }
 
 /*#employees_table tbody tr {*/
@@ -84,22 +90,11 @@ html, body {
 }
 
 #employees_table thead tr th {
-    background: #000000c4;
+    background-image: linear-gradient(#2e2e2e, #3a3a3a);
     font-weight: bold;
     padding: 10px 30px 10px 20px;
     line-height: 0.5;
     color: #e5e5e5;
-}
-
-table.dataTable > thead .sorting:before, table.dataTable > thead .sorting:after, table.dataTable > thead .sorting_asc:before, table.dataTable > thead .sorting_asc:after, table.dataTable > thead .sorting_desc:before, table.dataTable > thead .sorting_desc:after, table.dataTable > thead .sorting_asc_disabled:before, table.dataTable > thead .sorting_asc_disabled:after, table.dataTable > thead .sorting_desc_disabled:before, table.dataTable > thead .sorting_desc_disabled:after {
-    opacity: 0.5;
-}
-
-div.dataTables_wrapper div.dataTables_processing {
-    /*display: block !important;*/
-    /*box-shadow: 0 0 10px 0 #eee;*/
-    top: 0;
-    margin-top: 70px;
 }
 
 #employees_table td {

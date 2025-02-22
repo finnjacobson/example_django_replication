@@ -89,9 +89,21 @@ class CustomIndexDashboard(Dashboard):
 🔹 firecrew.models.Employees.CrewTimeReport
         """
 
+        # append another link list module for "support".
+        self.children.append(modules.LinkList(
+            _('Company'),
+            column=1,
+            children=[
+                {
+                    'title': 'Employees (Ajax)',
+                    'url': '/admin/employees-table/',
+                    'external': False,
+                },
+            ]
+        ))
 
         self.children.append(modules.ModelList(
-            _("Company"),
+            _("Company original"),
             column=1,
             collapsible=False,
             models=(
@@ -249,11 +261,6 @@ class CustomIndexDashboard(Dashboard):
                 {
                     'title': _('Drag and drop'),
                     'url': '/admin/drag-and-drop/',
-                    'external': False,
-                },
-                {
-                    'title': _('Ajax employees'),
-                    'url': '/admin/employees-table/',
                     'external': False,
                 },
             ]

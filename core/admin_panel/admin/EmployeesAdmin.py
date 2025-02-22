@@ -1,34 +1,36 @@
 from django.contrib import admin
 from django.db.models import Count
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.http import urlencode
 
-from company.models.EmployeesParameters import Employees_Parameters
+# from company.models.EmployeesParameters import Employees_Parameters
 from django.utils import formats
 from company.models.Employees import Employees, DispatchingStatus, MSPA, IdentificationDocuments, CompanyManifest, DrugTest, NomexCheckOut, NomexCheckIn, \
     EmploymentPacket, IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, FireRun, EmergencyContact
 
 
-class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
-    def has_add_permission(self, request, obj=None):
-        return False
-
-    def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        return qs.exclude(contacts_prop__hidden_as_prop=True)
-
-    model = Employees_Parameters
-    fields = (
-        "contacts_prop",
-        "value",
-    )
-    readonly_fields = (
-        "contacts_prop",
-        "value",
-    )
-    extra = 0
-    can_delete = False
-    ordering = ["-updated_at"]
+# class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
+#     def has_add_permission(self, request, obj=None):
+#         return False
+#
+#     def get_queryset(self, request):
+#         qs = super().get_queryset(request)
+#         return qs.exclude(contacts_prop__param_mirror=True)
+#
+#     model = Employees_Parameters
+#     fields = (
+#         "contacts_prop",
+#         "value",
+#     )
+#     readonly_fields = (
+#         "contacts_prop",
+#         "value",
+#     )
+#     extra = 0
+#     can_delete = False
+#     ordering = ["-updated_at"]
 
 
 class EmergencyContactInline(admin.TabularInline):  # admin.StackedInline
@@ -567,6 +569,12 @@ class EmployeesAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def get_object(self, request, object_id, from_field=None):
+        obj = super().get_object(request, object_id, from_field)
+        if obj:
+            self.model._meta.verbose_name = obj.email
+        return obj
+
     inlines = [
         EmergencyContactInline,
         MSPAInline,
@@ -586,7 +594,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         StudentInline,
         RateOfPayInline,
         FireRunInline,
-        EmployeesParametersInline,
+        # EmployeesParametersInline,
     ]
 
     list_per_page = 100
@@ -620,24 +628,67 @@ class EmployeesAdmin(admin.ModelAdmin):
     )
     ordering = ("-last_modified_time",)
 
-    fields = [
-        "email",
-        "refresh_link_exc",
-        "contact_id",
-        # "properties", -- удалить из системы
-        "type",
-        "last_modified_name",
-        "last_modified_time",
-        ("created_at", "updated_at"),
-    ]
+    # fields = [
+    #     "email",
+    #     "refresh_link_exc",
+    #     "contact_id",
+    #     # "properties", -- удалить из системы
+    #     "type",
+    #     "last_modified_name",
+    #     "last_modified_time",
+    #     ("created_at", "updated_at"),
+    #     "employees_parameters_view",
+    # ]
+
+    def employees_parameters_view(self, obj):
+        base_url = reverse("employees_table_data")
+        query_params = urlencode({"obj_id": obj.id})
+        base_url_full = f"{base_url}?{query_params}"
+        url_columns = reverse("employees_table_columns")
+        url_columns_full = f"{url_columns}?{query_params}"
+        return render_to_string(
+            "admin/employees_table/employees_table_for_insertion_to_admin.html",
+            {"url": base_url_full, "url_columns": url_columns_full}
+        )
+
+    # employees_parameters_view.short_description = "Employees Parameters"
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = [
+            (None, {
+                "fields": (
+                    ("type", "refresh_link_exc",),
+                    # "contact_id",
+                    # "properties", -- удалить из системы
+                    (
+                        # "created_at",
+                        "updated_at",
+                        "last_modified_name",
+                        "last_modified_time",
+                    ),
+                )
+            }),
+        ]
+
+        if obj:
+            fieldsets.append((
+                None, {
+                    "fields": (),
+                    "description": self.employees_parameters_view(obj)
+                }
+            ))
+
+        return fieldsets
+
     readonly_fields = (
-        "email",
+        # "email",
         "refresh_link_exc",
         "contact_id",
         "last_modified_name",
         "last_modified_time",
         "created_at",
-        "updated_at"
+        "updated_at",
+        # "employees_parameters_view",
     )
 
     # list_filter = ("status_code", "email")

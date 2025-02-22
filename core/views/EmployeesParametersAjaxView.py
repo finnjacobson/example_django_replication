@@ -1,7 +1,7 @@
-import re
-
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.urls import reverse
+from django.utils.html import format_html
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Prefetch
@@ -12,47 +12,83 @@ from exchange.models import Contacts_Prop
 
 class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
-        return render(request, "admin/employees_table.html")
+        url = reverse("employees_table_data")
+        url_columns = reverse("employees_table_columns")
+        return render(request, "admin/employees_table/employees_table_all_page.html", {"url": url, "url_columns": url_columns})
+
+class EmployeesTableColumnsView(View):
+    def dispatch(self, request, *args, **kwargs):
+        obj_id = request.GET.get("obj_id", None)
+        try:
+            if obj_id:
+                main_columns = []
+            else:
+                main_columns = ["email"]
+            response = {
+                "data": main_columns + list(
+                    Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True)
+                ),
+                "not_editable_fields": ["employee_id", "email"],
+            }
+            return JsonResponse(response)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
 
 class EmployeesTableData(View):
     def dispatch(self, request, *args, **kwargs):
+        obj_id = request.GET.get("obj_id", None)
         try:
             draw = int(request.POST.get("draw", 1))
             start = int(request.POST.get("start", 0))  # Сдвиг для пагинации
             length = int(request.POST.get("length", 10))  # Кол-во записей на странице
             search_value = request.POST.get("search[value]", "").strip()
 
-            employees_qs = Employees.objects.prefetch_related(
-                Prefetch(
-                    "employees_parameters_entries",
-                    queryset=Employees_Parameters.objects.select_related("contacts_prop"),
-                    to_attr="parameters"
+            if obj_id:
+                employees_qs = [Employees.objects.prefetch_related(
+                    Prefetch(
+                        "employees_parameters_entries",
+                        queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                        to_attr="parameters"
+                    )
+                ).get(id=obj_id)]
+                total_records = 1
+                filtered_records = 1
+            else:
+                employees_qs = Employees.objects.prefetch_related(
+                    Prefetch(
+                        "employees_parameters_entries",
+                        queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                        to_attr="parameters"
+                    )
                 )
-            )
+                if search_value:
+                    employees_qs = employees_qs.filter(email__icontains=search_value)
+                total_records = Employees.objects.count()
+                filtered_records = employees_qs.count()
+                employees_qs = employees_qs[start:start + length]
 
-            if search_value:
-                employees_qs = employees_qs.filter(email__icontains=search_value)
 
-            total_records = Employees.objects.count()
-            filtered_records = employees_qs.count()
-
-            employees_qs = employees_qs[start:start + length]
-
-            all_params = list(Contacts_Prop.objects.values_list("property_name", flat=True).filter(visibility=True))
+            all_params = list(Contacts_Prop.objects.values_list("property_name", flat=True).filter(visibility=True, param_mirror=False))
 
             data = []
             for employee in employees_qs:
+                url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
+                link_edit = format_html("<a href='{}'>{}</a>", url_edit, employee.email)
                 row = {
                     "employee_id": employee.id,
-                    "email": employee.email,
+                    "email": link_edit,
+                    # "email": reverse('admin:%s_%s_change' % (employee.email, Employees._meta.model_name), args=[employee.id]),
                     # "status_code": employee.get_status_code_display(),
                     # "updated_at": employee.updated_at.strftime("%Y-%m-%d %H:%M:%S"),
                     # "created_at": employee.created_at.strftime("%Y-%m-%d %H:%M:%S"),
                 }
 
+                if obj_id:
+                    del row["email"]
                 param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
                 for param in all_params:
-                    row[re.sub(r"[.,\s]", "", param)] = param_dict.get(param, "") #TODO придумать ключи правильно!!
+                    row[param] = param_dict.get(param, "")
+                    # row[re.sub(r"[.,\s]", "", param)] = param_dict.get(param, "") #TODO придумать ключи правильно!!
 
                 data.append(row)
 
@@ -80,16 +116,23 @@ def update_employee_parameter(request):
     param_value = request.POST.get("param_value")
 
     try:
-        param = Employees_Parameters.objects.select_related("contacts_prop").filter(
-            employee_id=employee_id, contacts_prop__property_name=param_name
-        ).first()
+        contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
+        param, created = Employees_Parameters.objects.get_or_create(
+            employee_id=employee_id,
+            contacts_prop=contacts_prop_obj,
+            # contacts_prop__property_name=param_name,
+            defaults={
+                # "contacts_prop__property_name": param_name,
+                "contacts_prop": contacts_prop_obj,
+                "value": param_value
+            }
+        )
 
-        if param:
+        if not created:
             param.value = param_value
             param.save()
-            return JsonResponse({"status": "success", "message": "Параметр обновлен!"})
 
-        return JsonResponse({"status": "error", "message": "Параметр не найден!"})
+        return JsonResponse({"status": "success", "message": "Параметр обновлен!" if not created else "Параметр создан!"})
 
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})

@@ -25,7 +25,7 @@ from django.views.generic import RedirectView
 # from core.admin_panel.views.logs import logs_view
 # from core.admin_panel.views.docs_old import docs_view
 from core.admin_panel.views.documentation import documentation_view
-from core.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableData, update_employee_parameter
+from core.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableColumnsView, EmployeesTableData, update_employee_parameter
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
 from core.views.drag_and_drop import drag_and_drop, save_employee_assignment
@@ -56,6 +56,7 @@ urlpatterns = [
     path("test", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
     path("admin/employees-table/", EmployeesTableView.as_view(), name="employees_table"),
+    path("admin/employees-table/columns/", EmployeesTableColumnsView.as_view(), name="employees_table_columns"),
     path("admin/employees-table/data/", EmployeesTableData.as_view(), name="employees_table_data"),
     path("admin/employees-table/update/", update_employee_parameter, name="update_employee_parameter"),
     path("admin/drag-and-drop/", drag_and_drop, name="drag_and_drop"),

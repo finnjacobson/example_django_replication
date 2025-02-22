@@ -22,163 +22,11 @@
 <script>
     $(document).ready(function () {
         let url = "{{ url }}";
-        $.get(url, function (json) {
-            var excludedKeys = [
-                "employee_id",
-                "surname",
-                "Email",
-                "display_name",
-                "middle_name",
-                "given_name",
-                "MSPA Expiration Date",
-                "MSPA Number",
-                "Driver's License Issue Date",
-                "Driver's License Expiration Date",
-                "Driver's License State, Number",
-                "Driver's License Endorsements",
-                "Driver's License Restrictions",
-                "Medical Card Expiration Date",
-                "Passport Expiration Date",
-                "Passport Number",
-                "Social Security Number",
-                "Dispatch Status Update Date",
-                "Dispatch Status Update Time",
-                "Dispatch Call Status",
-                "Dispatch Category",
-                "ETA, Late, Dispatch",
-                "Manifest Date, 2015",
-                "Manifest Date, 2016",
-                "Manifest Date, 2017",
-                "Manifest Date, 2018",
-                "Manifest Date, 2019",
-                "Manifest Date, 2020",
-                "Manifest Date, 2021",
-                "Manifest Date, 2022",
-                "Manifest Date, 2023",
-                "Manifest Date, 2024",
-                "Manifest Date, 2025",
-                "Drug Test, 2023, Preseason",
-                "Drug Test, 2024, Preseason",
-                "Drug Test, 2025, Preseason",
-                "2024 Employee Packet",
-                "Pack Test Date",
-                "2025 Employee Packet",
-                "Pack Test Date",
-                "IQC Provider",
-                "2024 IQC",
-                "2025 IQC",
-                "IQC Issue date",
-                "Last Communication with DB",
-                "Last Attempted Communication",
-                "Available for Dispatch",
-                "Rate of Pay",
-                "Rate of Pay, 2019",
-                "Rate of Pay, 2020",
-                "Rate of Pay, 2021",
-                "Rate of Pay, 2022",
-                "Rate of Pay, 2023",
-                "Rate of Pay, 2024",
-                "Rate of Pay, 2025",
-                "Crew",
-                "Crew 2023",
-                "Crew 2024",
-                "Pre-Season Crew",
-                "Crew Pre Season 2024",
-                "Crew 2025",
-                "Crew Pre Season 2025",
-
-
-                {#"ICS Certification Date",#}
-                {#"Dispatch Center",#}
-                {#"Ready",#}
-                {#"Rating",#}
-                {#"ICA Number",#}
-                {#"EXPERIENCE AND LSA",#}
-                {#"EMT",#}
-                {#"First Aid/CPR",#}
-                {#"DOB",#}
-                {#"Currency Exp. Date",#}
-                {#"Ranking 1 to 10",#}
-                {#"Sawyer",#}
-                {#"Male (For Company Manifest)",#}
-                {#"Female (Company Manifest)",#}
-                {#"Refresher 2025",#}
-                {#"RT-130 Webinar 2025",#}
-                {#"Pack Test 2024",#}
-                {#"Pack Test 2025",#}
-                {#"Availbility Date",#}
-                {#"Bonus Rate, 2024",#}
-                {#"Current State Dispatching From",#}
-                {#"Date of Last Fire",#}
-                {#"E-Verify",#}
-                {#"Emergency Contact",#}
-                {#"Emergency Contact 1: Cell Phone",#}
-                {#"Emergency Contact 1: Full Name",#}
-                {#"Emergency Contact 1: Relationshi",#}
-                {#"Emergency Contact 2: Cell Phone",#}
-                {#"Emergency Contact 2: Full Name",#}
-                {#"Emergency Contact 2: Relationshi",#}
-                {#"End of Season Call",#}
-                {#"Field Training",#}
-                {#"Finger Print Experation",#}
-                {#"First Aid (Instructor)",#}
-                {#"First Aid Online",#}
-                {#"First Aid Skills Session",#}
-                {#"I700",#}
-                {#"I9",#}
-                {#"ICS100",#}
-                {#"Identification Type",#}
-                {#"Instructor 1",#}
-                {#"IS-200.b",#}
-                {#"L-180 Webinar",#}
-                {#"L180",#}
-                {#"Last Fire",#}
-                {#"Last Login LD",#}
-                {#"Packtest Results",#}
-                {#"Payroll ID",#}
-                {#"Records CRWB(T) Fire Days",#}
-                {#"Records CRWB(T) Hotline Fires",#}
-                {#"Records F1 Fire Days",#}
-                {#"Records F1 Hotline Fires",#}
-                {#"Records F1(T) Fire Days",#}
-                {#"Records F1(T) Hotline Fires",#}
-                {#"Records F2 Fire Days",#}
-                {#"Records F2 Hotline Fires",#}
-                {#"Refresher 2024",#}
-                {#"RT-130 Webinar 2024",#}
-                {#"S-131",#}
-                {#"S-190 Webinar",#}
-                {#"S-212",#}
-                {#"S-230/290",#}
-                {#"S130",#}
-                {#"S130 Online Component",#}
-                {#"S190",#}
-                {#"TB, CRWB, Completed",#}
-                {#"TB, CRWB, Initiated",#}
-                {#"TB, CRWB, Updated",#}
-                {#"TB, FFT1, Completed",#}
-                {#"TB, FFT1, Initiated",#}
-                {#"TB, FFT1, Updated",#}
-                {#"TB, Sawyer, Completed",#}
-                {#"TB, Sawyer, Initiated",#}
-                {#"TB, Sawyer, Updated",#}
-                {#"Unvailable Date",#}
-                {#"WFTG Profile",#}
-                {#"Bonus Rate, 2025",#}
-                {#"S-230",#}
-                {#"S-290",#}
-                {#"Current Pack Test Date",#}
-                {#"Current Refresher Date",#}
-                {#"job_title",#}
-                {#"MSPA Application Status",#}
-                {#"RT-130 Webinar 2023",#}
-                {#"MobilePhone",#}
-                {#"text_body",#}
-            ];
-
-
+        let url_columns = "{{ url_columns }}";
+        $.get(url_columns, function (json) {
             var notEditableFields = json.not_editable_fields;
-            var columns = Object.keys(json.data[0]).filter(key => !excludedKeys.includes(key)).map(function (key) {
+            {% comment %}
+            var columns = json.data.filter(key => !excludedKeys.includes(key)).map(function (key) {
                 return {
                     "data": key,
                     "title": key,
@@ -192,6 +40,20 @@
                     }
                 };
             });
+            {% endcomment %}
+
+            var columns = json.data
+                .map(key => ({
+                    "data": key,
+                    "title": key,
+                    "render": (data, type, row) => {
+                        let value = row[key] ?? "";
+                        return notEditableFields.includes(key)
+                            ? `<span class="param_field">${value}</span>`
+                            : `<span class="param_field editable" data-param="${key}" data-employee="${row.employee_id}">${value}</span>`;
+                    }
+                }));
+
 
             $("#employees_table thead").empty();
             let theadHTML = "<tr>";
