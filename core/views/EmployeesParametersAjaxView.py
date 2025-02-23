@@ -1,10 +1,12 @@
+# import traceback
+
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.html import format_html
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch
+from django.db.models import Prefetch, OuterRef, Subquery, Q
 
 from company.models import Employees_Parameters, Employees
 from exchange.models import Contacts_Prop
@@ -15,6 +17,7 @@ class EmployeesTableView(View):
         url = reverse("employees_table_data")
         url_columns = reverse("employees_table_columns")
         return render(request, "admin/employees_table/employees_table_all_page.html", {"url": url, "url_columns": url_columns})
+
 
 class EmployeesTableColumnsView(View):
     def dispatch(self, request, *args, **kwargs):
@@ -28,11 +31,12 @@ class EmployeesTableColumnsView(View):
                 "data": main_columns + list(
                     Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True)
                 ),
-                "not_editable_fields": ["employee_id", "email"],
+                "not_editable_fields": ["id", "email"],
             }
             return JsonResponse(response)
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
+
 
 class EmployeesTableData(View):
     def dispatch(self, request, *args, **kwargs):
@@ -42,6 +46,10 @@ class EmployeesTableData(View):
             start = int(request.POST.get("start", 0))  # Сдвиг для пагинации
             length = int(request.POST.get("length", 10))  # Кол-во записей на странице
             search_value = request.POST.get("search[value]", "").strip()
+            order_column_index = int(request.POST.get("order[0][column]", 0))
+            order_dir = request.POST.get("order[0][dir]", None)
+
+            all_params = list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True))
 
             if obj_id:
                 employees_qs = [Employees.objects.prefetch_related(
@@ -54,33 +62,77 @@ class EmployeesTableData(View):
                 total_records = 1
                 filtered_records = 1
             else:
-                employees_qs = Employees.objects.prefetch_related(
-                    Prefetch(
-                        "employees_parameters_entries",
-                        queryset=Employees_Parameters.objects.select_related("contacts_prop"),
-                        to_attr="parameters"
+                if order_column_index is not None and order_dir is not None and order_column_index != 0:
+                    all_columns = ["email"] + all_params
+                    order_column_name = all_columns[order_column_index]
+
+                    # sorted_param_subquery = Employees_Parameters.objects.filter(
+                    #     employee=OuterRef("pk"),
+                    #     contacts_prop__property_name=order_column_name  # Динамический выбор параметра
+                    # ).order_by("-value").values("value")[:1]  # Сортируем и берём 1 значение
+                    # employees_qs = Employees.objects.annotate(
+                    #     sorted_param=Subquery(sorted_param_subquery)  # Аннотируем поле для сортировки
+                    # ).order_by("-sorted_param" if order_dir == "desc" else "sorted_param").prefetch_related(
+                    #     Prefetch(
+                    #         "employees_parameters_entries",
+                    #         queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                    #         to_attr="parameters"
+                    #     )
+                    # )
+                    # так будет быстрее, чем вариант выше
+                    employees_qs = Employees.objects.annotate(
+                        sorted_param=Subquery(
+                            Employees_Parameters.objects.filter(
+                                employee=OuterRef("pk"),
+                                contacts_prop__property_name=order_column_name
+                            ).values("value")[:1]
+                        )
+                    ).prefetch_related(
+                        Prefetch(
+                            "employees_parameters_entries",
+                            queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                            to_attr="parameters"
+                        )
+                    ).order_by("-sorted_param" if order_dir == "desc" else "sorted_param")
+                elif order_column_index is not None and order_dir is not None and order_column_index == 0:
+                    employees_qs = Employees.objects.prefetch_related(
+                        Prefetch(
+                            "employees_parameters_entries",
+                            queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                            to_attr="parameters"
+                        )
                     )
-                )
+                    if order_dir == "desc":
+                        employees_qs = employees_qs.order_by("-email")
+                    else:
+                        employees_qs = employees_qs.order_by("email")
+                else:
+                    employees_qs = Employees.objects.prefetch_related(
+                        Prefetch(
+                            "employees_parameters_entries",
+                            queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                            to_attr="parameters"
+                        )
+                    )
+
                 if search_value:
-                    employees_qs = employees_qs.filter(email__icontains=search_value)
+                    # employees_qs = employees_qs.filter(email__icontains=search_value) # только для поиска по емеилу
+                    # это новый код для поиска по всем параметрам
+                    search_filters = Q(email__icontains=search_value)
+                    search_filters |= Q(employees_parameters_entries__value__icontains=search_value)
+                    employees_qs = employees_qs.filter(search_filters).distinct()
+
                 total_records = Employees.objects.count()
                 filtered_records = employees_qs.count()
                 employees_qs = employees_qs[start:start + length]
-
-
-            all_params = list(Contacts_Prop.objects.values_list("property_name", flat=True).filter(visibility=True, param_mirror=False))
 
             data = []
             for employee in employees_qs:
                 url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
                 link_edit = format_html("<a href='{}'>{}</a>", url_edit, employee.email)
                 row = {
-                    "employee_id": employee.id,
+                    "id": employee.id,
                     "email": link_edit,
-                    # "email": reverse('admin:%s_%s_change' % (employee.email, Employees._meta.model_name), args=[employee.id]),
-                    # "status_code": employee.get_status_code_display(),
-                    # "updated_at": employee.updated_at.strftime("%Y-%m-%d %H:%M:%S"),
-                    # "created_at": employee.created_at.strftime("%Y-%m-%d %H:%M:%S"),
                 }
 
                 if obj_id:
@@ -96,12 +148,14 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["employee_id", "email"]
+                "not_editable_fields": ["id", "email"]
             }
 
             return JsonResponse(response)
 
         except Exception as e:
+            # print(str(e))
+            # print(traceback.format_exc())
             return JsonResponse({"error": str(e)}, status=500)
 
 
@@ -110,7 +164,7 @@ def update_employee_parameter(request):
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": "Метод не разрешен"}, status=405)
 
-    employee_id = request.POST.get("employee_id")
+    employee_id = request.POST.get("id")
     param_name = request.POST.get("param_name")
     param_value = request.POST.get("param_value")
 

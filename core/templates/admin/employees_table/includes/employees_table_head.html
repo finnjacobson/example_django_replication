@@ -35,7 +35,7 @@
                         if (notEditableFields.includes(key) && !excludedKeys.includes(key)) {
                             return `<span class="param_field">${value}</span>`;
                         } else {
-                            return `<span class="param_field editable" data-param="${key}" data-employee="${row.employee_id}">${value}</span>`;
+                            return `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
                         }
                     }
                 };
@@ -50,7 +50,7 @@
                         let value = row[key] ?? "";
                         return notEditableFields.includes(key)
                             ? `<span class="param_field">${value}</span>`
-                            : `<span class="param_field editable" data-param="${key}" data-employee="${row.employee_id}">${value}</span>`;
+                            : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
                     }
                 }));
 
@@ -76,7 +76,8 @@
                 "columns": columns,
                 "pagingType": "full_numbers",
                 "pageLength": 25,
-                "order": [[0, "desc"]], // Сортировка по первой колонке
+                {#"order": [[0, "desc"]],#}
+                "order": [],
                 "dom": '<"top"lf>rt<"bottom"ip><"clear">', // Улучшенная структура DOM
                 "responsive": true,
                 "autoWidth": false
@@ -115,7 +116,7 @@
                     url: "{% url 'update_employee_parameter' %}",
                     type: "POST",
                     data: {
-                        employee_id: employeeId,
+                        id: employeeId,
                         param_name: paramName,
                         param_value: newValue,
                         csrfmiddlewaretoken: csrfToken
