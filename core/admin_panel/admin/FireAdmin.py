@@ -22,8 +22,9 @@ class CrewInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 

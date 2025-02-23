@@ -211,6 +211,7 @@ class SyncAdmin(admin.ModelAdmin):
 
     extra_link.short_description = "Extra modification"
 
+
     def update_all_sync_by_email(self, obj):
         return format_html(
             '<a class="button" href="/admin/sync/update/all/{}">Run</a>',
@@ -219,6 +220,7 @@ class SyncAdmin(admin.ModelAdmin):
 
     update_all_sync_by_email.short_description = "Sync all parameters"
 
+    @admin.display(description="Email")
     def short_email(self, obj):
         if len(obj.email) > 36:
             return f"{obj.email[:36]}..."

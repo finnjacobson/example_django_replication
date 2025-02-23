@@ -88,7 +88,6 @@ class EmployeesTableData(View):
                 param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
                 for param in all_params:
                     row[param] = param_dict.get(param, "")
-                    # row[re.sub(r"[.,\s]", "", param)] = param_dict.get(param, "") #TODO придумать ключи правильно!!
 
                 data.append(row)
 

@@ -37,6 +37,7 @@ class ContactsAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("id", "email", "last_modified_name", "contact_id")
 
+    @admin.display(description="Refresh from Exchange")
     def refresh_link_exc(self, obj):
         return format_html(
             '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/exchange/{}">Refresh</a>',
@@ -45,6 +46,7 @@ class ContactsAdmin(admin.ModelAdmin):
 
     refresh_link_exc.short_description = "Refresh from Exchange"
 
+    @admin.display(description="Email")
     def short_email(self, obj):
         if len(obj.email) > 36:
             return f"{obj.email[:36]}..."

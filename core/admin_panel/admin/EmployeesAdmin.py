@@ -7,6 +7,8 @@ from django.utils.http import urlencode
 
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils import formats
+from django.utils.safestring import mark_safe
+
 from company.models.Employees import Employees, DispatchingStatus, MSPA, IdentificationDocuments, CompanyManifest, DrugTest, NomexCheckOut, NomexCheckIn, \
     EmploymentPacket, IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, FireRun, EmergencyContact
 
@@ -54,8 +56,9 @@ class EmergencyContactInline(admin.TabularInline):  # admin.StackedInline
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -84,8 +87,9 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -116,8 +120,9 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -150,8 +155,9 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -171,8 +177,9 @@ class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline,
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -192,8 +199,9 @@ class DrugTestInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -215,8 +223,9 @@ class NomexCheckOutInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -238,8 +247,9 @@ class NomexCheckInInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -263,8 +273,9 @@ class EmploymentPacketInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -287,8 +298,9 @@ class IQCCardInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -312,8 +324,9 @@ class InteractionInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -337,8 +350,9 @@ class TaskBookInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -364,8 +378,9 @@ class AvailabilityInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -385,8 +400,9 @@ class CurrentAssignedInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -410,8 +426,9 @@ class CourseInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -442,8 +459,9 @@ class TrainingClassInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -465,8 +483,9 @@ class StudentInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -491,8 +510,9 @@ class RateOfPayInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -516,8 +536,9 @@ class FireInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -544,8 +565,9 @@ class FireRunInline(admin.TabularInline):
     ordering = ["-updated_at"]
 
     def updated_at_link(self, instance):
-        url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        if not hasattr(self, "_admin_url"):
+            self._admin_url = reverse('admin:%s_%s_change' % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', self._admin_url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 
@@ -568,6 +590,28 @@ class EmployeesStateFilter(admin.SimpleListFilter):
 class EmployeesAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related(
+            "emergency_contact_entries_as_employee",
+            "mspa_entries",
+            "identification_documents_entries",
+            "dispatching_status_entries",
+            "company_manifest_entries",
+            "drug_test_entries",
+            "nomex_checkout_entries",
+            "nomex_checkin_entries",
+            "employment_packet_entries",
+            "IQC_card_entries",
+            "interaction_entries",
+            "task_book_entries",
+            "availability_entries",
+            "current_assigned_entries",
+            "training_class_entries_as_instructor",
+            "student_entries",
+            "rate_of_pay_entries",
+            "fire_run_entries",
+        )
 
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
@@ -600,6 +644,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("email", "id")
 
+    @admin.display(description="Refresh from Exchange")
     def refresh_link_exc(self, obj):
         return format_html(
             '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/exchange/{}">Refresh</a>',
@@ -608,6 +653,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     refresh_link_exc.short_description = "Refresh from Exchange"
 
+    @admin.display(description="Email")
     def short_email(self, obj):
         if len(obj.email) > 36:
             return f"{obj.email[:36]}..."
@@ -646,10 +692,12 @@ class EmployeesAdmin(admin.ModelAdmin):
         base_url_full = f"{base_url}?{query_params}"
         url_columns = reverse("employees_table_columns")
         url_columns_full = f"{url_columns}?{query_params}"
-        return render_to_string(
+
+        html_content = render_to_string(
             "admin/employees_table/employees_table_for_insertion_to_admin.html",
             {"url": base_url_full, "url_columns": url_columns_full}
         )
+        return mark_safe(html_content)
 
     # employees_parameters_view.short_description = "Employees Parameters"
 

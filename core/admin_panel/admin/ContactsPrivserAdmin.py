@@ -55,6 +55,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         )
     refresh_link_privser.short_description = "Refresh from Privser"
 
+    @admin.display(description="Email")
     def short_email(self, obj):
         if len(obj.email) > 36:
             return f"{obj.email[:36]}..."
