@@ -9,6 +9,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Prefetch, OuterRef, Subquery, Q
 
 from company.models import Employees_Parameters, Employees
+from company.services.EmployeesService import EmployeesService
 from exchange.models import Contacts_Prop
 
 
@@ -28,9 +29,7 @@ class EmployeesTableColumnsView(View):
             else:
                 main_columns = ["email"]
             response = {
-                "data": main_columns + list(
-                    Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True)
-                ),
+                "data": main_columns + EmployeesService.get_available_params_for_employee(user = request.user, get_list=True),
                 "not_editable_fields": ["id", "email"],
             }
             return JsonResponse(response)
@@ -49,7 +48,7 @@ class EmployeesTableData(View):
             order_column_index = int(request.POST.get("order[0][column]", 0))
             order_dir = request.POST.get("order[0][dir]", None)
 
-            all_params = list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True))
+            all_params = EmployeesService.get_available_params_for_employee(user = request.user, get_list=True)
 
             if obj_id:
                 employees_qs = [Employees.objects.prefetch_related(

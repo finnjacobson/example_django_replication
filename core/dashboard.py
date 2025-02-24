@@ -102,14 +102,14 @@ class CustomIndexDashboard(Dashboard):
             ]
         ))
 
-        self.children.append(modules.ModelList(
-            _("Company original"),
-            column=1,
-            collapsible=False,
-            models=(
-                "company.models.Employees.Employees",
-            )
-        ))
+        # self.children.append(modules.ModelList(
+        #     _("Company original"),
+        #     column=1,
+        #     collapsible=False,
+        #     models=(
+        #         "company.models.Employees.Employees",
+        #     )
+        # ))
 
         self.children.append(modules.ModelList(
             _("Properties"),

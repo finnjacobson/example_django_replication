@@ -686,7 +686,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     #     "employees_parameters_view",
     # ]
 
-    def employees_parameters_view(self, obj):
+    def employees_parameters_view(self, obj, request):
         base_url = reverse("employees_table_data")
         query_params = urlencode({"obj_id": obj.id})
         base_url_full = f"{base_url}?{query_params}"
@@ -695,7 +695,8 @@ class EmployeesAdmin(admin.ModelAdmin):
 
         html_content = render_to_string(
             "admin/employees_table/employees_table_for_insertion_to_admin.html",
-            {"url": base_url_full, "url_columns": url_columns_full}
+            {"url": base_url_full, "url_columns": url_columns_full},
+            request=request
         )
         return mark_safe(html_content)
 
@@ -722,7 +723,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             fieldsets.append((
                 None, {
                     "fields": (),
-                    "description": self.employees_parameters_view(obj)
+                    "description": self.employees_parameters_view(obj, request)
                 }
             ))
 

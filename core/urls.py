@@ -25,9 +25,10 @@ from django.views.generic import RedirectView
 # from core.admin_panel.views.logs import logs_view
 # from core.admin_panel.views.docs_old import docs_view
 from core.admin_panel.views.documentation import documentation_view
-from core.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableColumnsView, EmployeesTableData, update_employee_parameter
+from company.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableColumnsView, EmployeesTableData, update_employee_parameter
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
+from core.views.UserSettingsView import user_settings_view_json, update_user_settings
 from core.views.drag_and_drop import drag_and_drop, save_employee_assignment
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
@@ -55,6 +56,9 @@ urlpatterns = [
     path('grappelli/', include('grappelli.urls')),
     path("test", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
+    # path("admin/user-settings/", user_settings_view, name="user_settings"),
+    path("admin/user-settings/json/", user_settings_view_json, name="user_settings_json"),
+    path("admin/update-user-settings/", update_user_settings, name="update_user_settings"),
     path("admin/employees-table/", EmployeesTableView.as_view(), name="employees_table"),
     path("admin/employees-table/columns/", EmployeesTableColumnsView.as_view(), name="employees_table_columns"),
     path("admin/employees-table/data/", EmployeesTableData.as_view(), name="employees_table_data"),

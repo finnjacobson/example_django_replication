@@ -1,0 +1,104 @@
+<div id="open-settings">View settings..</div>
+
+<table id="employees_table" class="display">
+    <thead></thead>
+    <tbody></tbody>
+</table>
+
+<div id="settings-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h2>Columns..</h2>
+        <ul id="contacts-list"></ul>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let modal = document.getElementById("settings-modal");
+        let openModalBtn = document.getElementById("open-settings");
+        let closeModalBtn = document.querySelector(".close-modal");
+        let list = document.getElementById("contacts-list");
+        let settingsChanged = false;
+
+        openModalBtn.addEventListener("click", function () {
+            fetch("{% url "user_settings_json" %}")
+                .then(response => {
+                    if (!response.ok) throw new Error("Error loading settings");
+                    return response.json();
+                })
+                .then(data => {
+                    list.innerHTML = "";
+                    data.forEach(setting => {
+                        let li = document.createElement("li");
+                        li.classList.add("contact-item");
+                        li.setAttribute("data-id", setting.id);
+                        li.innerHTML = `
+                        <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
+                        ${setting.property_name}
+                    `;
+                        list.appendChild(li);
+                    });
+
+                    new Sortable(list, {
+                        animation: 150,
+                        onEnd: saveSettings
+                    });
+
+                    document.querySelectorAll(".visibility-toggle").forEach(input => {
+                        input.addEventListener("change", function (event) {
+                            event.preventDefault();
+                            settingsChanged = true;
+                            saveSettings();
+                        });
+                    });
+
+                    modal.classList.add("open");
+                })
+                .catch(error => console.error("Loading error:", error));
+        });
+
+        closeModalBtn.addEventListener("click", closeModal);
+
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) closeModal();
+        });
+
+        function saveSettings() {
+            let settings = [];
+            document.querySelectorAll(".contact-item").forEach((item, index) => {
+                let isChecked = item.querySelector(".visibility-toggle").checked;
+                settings.push({
+                    id: item.getAttribute("data-id"),
+                    order: index,
+                    visible: isChecked
+                });
+
+                if (isChecked) settingsChanged = true;
+            });
+
+            fetch("{% url "update_user_settings" %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify({settings: settings})
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error("Error updating settings");
+                    return response.json();
+                })
+                .then(data => console.log("Settings updated"))
+                .catch(error => console.error("Saving error:", error));
+        }
+
+        function closeModal() {
+            modal.classList.remove("open");
+            if (settingsChanged) {
+                location.reload();
+            }
+        }
+    });
+</script>
