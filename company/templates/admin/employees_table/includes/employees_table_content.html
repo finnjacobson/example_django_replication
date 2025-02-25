@@ -8,7 +8,7 @@
 <div id="settings-modal" class="modal">
     <div class="modal-content">
         <span class="close-modal">&times;</span>
-        <h2>Columns..</h2>
+        <h5>Columns..</h5>
         <ul id="contacts-list"></ul>
     </div>
 </div>
@@ -100,5 +100,26 @@
                 location.reload();
             }
         }
+
+        // Добавляем иконку сортировки рядом с кнопкой закрытия
+        let sortIcon = document.createElement("span");
+        sortIcon.innerHTML = "⇞abc..";
+        sortIcon.classList.add("sort-icon");
+
+        sortIcon.addEventListener("click", function () {
+            let itemsArray = Array.from(document.querySelectorAll(".contact-item"));
+            itemsArray.sort((a, b) => {
+                let nameA = a.textContent.trim().toLowerCase();
+                let nameB = b.textContent.trim().toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+
+            list.innerHTML = "";
+            itemsArray.forEach(item => list.appendChild(item));
+            saveSettings();
+        });
+
+        closeModalBtn.parentNode.insertBefore(sortIcon, closeModalBtn);
     });
+
 </script>

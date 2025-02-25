@@ -176,10 +176,30 @@ a {
 
 .close-modal {
     position: absolute;
-    top: 10px;
+    top: 8px;
     right: 15px;
-    font-size: 22px;
+    font-size: 34px;
     cursor: pointer;
+    line-height: 24px;
+    color: gray;
+}
+
+.close-modal:hover {
+    color: black;
+}
+
+.sort-icon {
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    font-size: 12px;
+    color: lightgrey;
+    cursor: pointer;
+    line-height: 10px;
+}
+
+.sort-icon:hover {
+    color: gray;
 }
 
 #contacts-list {
