@@ -72,7 +72,7 @@
                     "url": url,
                     "type": "POST",
                     "data": function (d) {
-                        d.csrfmiddlewaretoken = $("meta[name='csrf-token']").attr("content");  // Передаем CSRF-токен
+                        d.csrfmiddlewaretoken = $("meta[name='csrf-token']").attr("content");
                     }
                 },
                 "columns": columns,
@@ -80,7 +80,7 @@
                 "pageLength": 25,
                 {#"order": [[0, "desc"]],#}
                 "order": [],
-                "dom": '<"top"lf>rt<"bottom"ip><"clear">', // Улучшенная структура DOM
+                "dom": '<"top"lf>rt<"bottom"ip><"clear">',
                 "responsive": true,
                 "autoWidth": false
             });

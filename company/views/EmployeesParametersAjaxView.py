@@ -1,4 +1,6 @@
-# import traceback
+import traceback
+from datetime import datetime
+from urllib.parse import urlencode
 
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -15,9 +17,29 @@ from exchange.models import Contacts_Prop
 
 class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
+        query_string = urlencode(request.GET)
         url = reverse("employees_table_data")
         url_columns = reverse("employees_table_columns")
-        return render(request, "admin/employees_table/employees_table_all_page.html", {"url": url, "url_columns": url_columns})
+
+        title = None
+        if request.GET.get("manifested_in_2024", None) is not None:
+            title = "Only Contacts that manifested in 2024"
+        if request.GET.get("manifested_in_2025", None) is not None:
+            title = "Only Contacts that manifested in 2025"
+        if request.GET.get("updated_in_2025", None) is not None:
+            title = "Contacts that are refreshed in 2025"
+        if request.GET.get("last_login_ld_12m", None) is not None:
+            title = "Contacts that have a LD last login in the last 12 months"
+
+        if query_string:
+            url = f"{url}?{query_string}"
+            url_columns = f"{url_columns}?{query_string}"
+
+        return render(
+            request,
+            "admin/employees_table/employees_table_all_page.html",
+            {"url": url, "url_columns": url_columns, "title": title}
+        )
 
 
 class EmployeesTableColumnsView(View):
@@ -40,6 +62,10 @@ class EmployeesTableColumnsView(View):
 class EmployeesTableData(View):
     def dispatch(self, request, *args, **kwargs):
         obj_id = request.GET.get("obj_id", None)
+        manifested_in_2024 = request.GET.get("manifested_in_2024", None)
+        manifested_in_2025 = request.GET.get("manifested_in_2025", None)
+        updated_in_2025 = request.GET.get("updated_in_2025", None)
+        last_login_ld_12m = request.GET.get("last_login_ld_12m", None)
         try:
             draw = int(request.POST.get("draw", 1))
             start = int(request.POST.get("start", 0))  # Сдвиг для пагинации
@@ -121,6 +147,27 @@ class EmployeesTableData(View):
                     search_filters |= Q(employees_parameters_entries__value__icontains=search_value)
                     employees_qs = employees_qs.filter(search_filters).distinct()
 
+                if manifested_in_2024 is not None:
+                    search_filters = Q(company_manifest_entries__year="2024")
+                    employees_qs = employees_qs.filter(search_filters).distinct()
+
+                if manifested_in_2025 is not None:
+                    search_filters = Q(company_manifest_entries__year="2025")
+                    employees_qs = employees_qs.filter(search_filters).distinct()
+
+                if updated_in_2025 is not None:
+                    search_filters = Q(updated_at__gte=datetime(2025, 1, 1), updated_at__lt=datetime(2026, 1, 1))
+                    # search_filters = Q(last_modified_time__gte=datetime(2025, 1, 1), last_modified_time__lt=datetime(2026, 1, 1))
+                    employees_qs = employees_qs.filter(search_filters).distinct()
+
+                if last_login_ld_12m is not None:
+                    search_filters = Q(
+                        employees_parameters_entries__value__gte="2025-01-01",
+                        employees_parameters_entries__value__lt="2026-01-01",
+                        employees_parameters_entries__contacts_prop_id=73
+                    )
+                    employees_qs = employees_qs.filter(search_filters).distinct()
+
                 total_records = Employees.objects.count()
                 filtered_records = employees_qs.count()
                 employees_qs = employees_qs[start:start + length]
@@ -154,7 +201,7 @@ class EmployeesTableData(View):
 
         except Exception as e:
             # print(str(e))
-            # print(traceback.format_exc())
+            print(traceback.format_exc())
             return JsonResponse({"error": str(e)}, status=500)
 
 
