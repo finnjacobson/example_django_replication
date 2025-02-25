@@ -79,7 +79,3 @@ class FireAdmin(admin.ModelAdmin):
         CrewInline,
     ]
 
-    class Media:
-        css = {
-            "all": ("core/custom_styles.css",)
-        }

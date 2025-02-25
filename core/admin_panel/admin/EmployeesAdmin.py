@@ -759,7 +759,8 @@ class EmployeesAdmin(admin.ModelAdmin):
         css = {
             "all": (
                 "core/custom_styles.css",
+                "grappelli/css/admin_breadcrumbs.css",
                 # "core/custom_inline.css",
             )
         }
-        # js = ("core/custom_inline.js",)
+        js = ("grappelli/js/admin_breadcrumbs.js",)

@@ -38,3 +38,23 @@ from .FireRunAdmin import FireRunAdmin
 from .EvaluationAdmin import EvaluationAdmin
 from .DayOnFireAdmin import DayOnFireAdmin
 from .CrewTimeReportAdmin import CrewTimeReportAdmin
+
+
+from django.contrib import admin
+
+class GlobalMediaMixin:
+    class Media:
+        css = {
+            "all": (
+                "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+        js = ("grappelli/js/admin_breadcrumbs.js",)
+
+for model, model_admin in admin.site._registry.items():
+    if not hasattr(model_admin, "Media"):
+        model_admin.__class__ = type(
+            model_admin.__class__.__name__,
+            (model_admin.__class__, GlobalMediaMixin),
+            {}
+        )

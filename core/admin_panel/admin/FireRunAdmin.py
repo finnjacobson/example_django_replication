@@ -95,7 +95,3 @@ class FireRunAdmin(admin.ModelAdmin):
         DayOnFireInline,
     ]
 
-    class Media:
-        css = {
-            "all": ("core/custom_styles.css",)
-        }

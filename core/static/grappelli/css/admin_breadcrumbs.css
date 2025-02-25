@@ -1,0 +1,7 @@
+#grp-breadcrumbs ul{
+    color: #444;
+}
+#grp-breadcrumbs>ul li{
+    color: #444;
+    line-height: 16px;
+}

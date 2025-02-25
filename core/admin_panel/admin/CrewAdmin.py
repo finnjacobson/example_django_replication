@@ -128,7 +128,3 @@ class CrewAdmin(admin.ModelAdmin):
         EvaluationInline,
     ]
 
-    class Media:
-        css = {
-            "all": ("core/custom_styles.css",)
-        }

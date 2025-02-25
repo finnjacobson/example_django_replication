@@ -7,6 +7,7 @@ from django.db import transaction, IntegrityError
 from company.models.EmployeesParameters import Employees_Parameters
 from core.models import Employee_Last_Updates
 from core.models.EmployeeLastUpdates import ApiType
+from core.models.UserSettings import User_Settings
 from exchange.models import Contacts_Prop
 from company.models.Employees import *
 from django.utils.timezone import now

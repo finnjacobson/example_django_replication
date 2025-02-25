@@ -21,7 +21,7 @@ class EmployeesTableView(View):
         url = reverse("employees_table_data")
         url_columns = reverse("employees_table_columns")
 
-        title = None
+        title = "Employees"
         if request.GET.get("manifested_in_2024", None) is not None:
             title = "Only Contacts that manifested in 2024"
         if request.GET.get("manifested_in_2025", None) is not None:

@@ -74,7 +74,3 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
         DayOnFireInline,
     ]
 
-    class Media:
-        css = {
-            "all": ("core/custom_styles.css",)
-        }

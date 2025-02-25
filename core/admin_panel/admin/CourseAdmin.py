@@ -72,8 +72,3 @@ class CourseAdmin(admin.ModelAdmin):
     inlines = [
         TrainingClassInline,
     ]
-
-    class Media:
-        css = {
-            "all": ("core/custom_styles.css",)
-        }
