@@ -1,3 +1,4 @@
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 # from django.urls import reverse
 
@@ -8,9 +9,10 @@ from grappelli.dashboard import modules, Dashboard
 
 
 class CustomIndexDashboard(Dashboard):
-    """
-    Custom index dashboard for www.
-    """
+    class Media:
+        css = {
+            "all": ("grappelli/css/custom_dashboard.css",)
+        }
 
     def init_with_context(self, context):
         # site_name = get_admin_site_name(context)
@@ -230,26 +232,27 @@ class CustomIndexDashboard(Dashboard):
             limit=5,
             collapsible=False,
             column=3,
+            css_classes=["g-d-8"]
         ))
         self.children.append(modules.ModelList(
             _("Celery"),
             column=3,
             collapsible=True,
-            css_classes=("collapse closed grp-closed",),
+            css_classes=("collapse closed grp-closed g-d-8",),
             models=("django_celery_results.*",),
         ))
         self.children.append(modules.ModelList(
             _("Administration"),
             column=3,
             collapsible=True,
-            css_classes=("collapse closed grp-closed",),
+            css_classes=("collapse closed grp-closed g-d-8",),
             models=("django.*",),
         ))
         self.children.append(modules.ModelList(
             _("Documentation"),
             column=3,
             collapsible=True,
-            css_classes=("collapse closed grp-closed",),
+            css_classes=("collapse closed grp-closed g-d-8",),
             models=("core.models.DocumentationPage.*",),
         ))
 
@@ -257,6 +260,7 @@ class CustomIndexDashboard(Dashboard):
         self.children.append(modules.LinkList(
             _('Sorting management'),
             column=3,
+            css_classes=["g-d-8"],
             children=[
                 {
                     'title': _('Drag and drop'),

@@ -615,7 +615,6 @@ class EmployeesService:
 
         self.generate_entities_from_contact_params(employee=self.employee_obj)
 
-
     # @staticmethod
     # def get_defaults_from_incoming_values(keys_map: dict, incoming_values: dict) -> dict:
     #     defaults = {}
@@ -792,7 +791,7 @@ class EmployeesService:
     def save_or_update_employee_last_updates(
             contact_id: str,
             type_api: ApiType,
-            date_updated = None,
+            date_updated=None,
             date_updated_str: str = None
     ):
         with transaction.atomic():
@@ -821,49 +820,21 @@ class EmployeesService:
         if not force_visible:
             settings_query = settings_query.filter(visible=True)
 
-        settings = settings_query.order_by("order")
+        settings = list(settings_query.order_by("order"))
+
+        if not settings:
+            available_props = Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
+            settings = [User_Settings(contact_prop=prop, order=0, visible=True) for prop in available_props]
 
         if force_visible:
-            available_props = Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
             existing_ids = {s.contact_prop.id for s in settings}
-
             missing_props = [
-                (0, prop) for prop in available_props if prop.id not in existing_ids
+                prop for prop in Contacts_Prop.objects.filter(visibility=True, param_mirror=False) if prop.id not in existing_ids
             ]
-
-            settings = list(settings) + [User_Settings(contact_prop=prop, order=0, visible=True) for _, prop in missing_props]
+            settings.extend([User_Settings(contact_prop=prop, order=0, visible=True) for prop in missing_props])
             settings.sort(key=lambda s: s.order)
+
         if get_list:
-            return list(settings.values_list("contact_prop__property_name", flat=True))
-            # return [s.contact_prop.property_name for s in settings]
+            return [s.contact_prop.property_name for s in settings]
         else:
             return [s.contact_prop for s in settings]
-
-    @staticmethod
-    def get_available_params_for_employee_list(user):
-        return list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True))
-
-    @staticmethod
-    def get_available_params_for_employee2(user=None, force_visible=False):
-        available_props = Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
-        if not user:
-            return available_props
-
-        settings = {s.contact_prop.id: s for s in User_Settings.objects.filter(user=user)}
-
-        sorted_props = []
-        for prop in available_props:
-            setting = settings.get(prop.id)
-            if setting:
-                if setting.visible or force_visible == True:
-                    sorted_props.append((setting.order, prop))
-            else:
-                sorted_props.append((0, prop))  # По умолчанию без настроек
-
-        sorted_props.sort(key=lambda x: x[0])  # Сортируем по order
-        return [prop for _, prop in sorted_props]
-
-    @staticmethod
-    def get_available_params_for_employee_list(user=None):
-        sorted_props = EmployeesService.get_available_params_for_employee(user)
-        return [name for _, name in sorted_props]  # Оставляем только property_name

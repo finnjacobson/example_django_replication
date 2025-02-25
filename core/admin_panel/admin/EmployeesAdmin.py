@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.db.models import Count
+from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import format_html
@@ -590,6 +591,12 @@ class EmployeesStateFilter(admin.SimpleListFilter):
 class EmployeesAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
+
+    def get_model_perms(self, request):
+        return {}
+
+    def changelist_view(self, request, extra_context=None):
+        return redirect(reverse("employees_table"))
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related(

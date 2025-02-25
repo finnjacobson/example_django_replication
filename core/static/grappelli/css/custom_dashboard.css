@@ -1,0 +1,6 @@
+.grp-module .grp-row,
+.grp-module .grp-row > *{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
