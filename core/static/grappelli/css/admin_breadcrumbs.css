@@ -5,3 +5,9 @@
     color: #444;
     line-height: 16px;
 }
+
+#grp-content-title h1 {
+    font-style: italic;
+    padding: 0 0 5px;
+    font-size: medium;
+}
