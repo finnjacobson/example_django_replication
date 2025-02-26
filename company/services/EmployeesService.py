@@ -467,6 +467,7 @@ class EmployeesService:
             email,
             last_modified_time,
             last_modified_name,
+            datetime_created,
             status_code=Employees.StatusCode.NEW,
             # contact_parameters=None
     ):
