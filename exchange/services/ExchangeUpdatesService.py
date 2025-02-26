@@ -324,11 +324,10 @@ class ExchangeUpdatesService(ExchangeService):
             else:
                 new_value = getattr(contact, property_name_str, None)
 
-            output_format = c_prop_i.datetime_format or "%Y-%m-%d"
             new_value = SanitazerService.normalize_to_str_by_property_type_from_exchange(
                 value=new_value,
                 property_type=c_prop_i.property_type,
-                output_format=output_format
+                output_format=c_prop_i.datetime_format
             )
 
             employees_service.set_contact_parameters(c_prop_i, new_value)

@@ -122,6 +122,12 @@ class SyncService:
                             # )
                             privser_value_from_db = contacts_parameters_privser_obj.value
                             privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
+
+                            privser_value_from_db = SanitazerService.convert_date_format_str(
+                                value=privser_value_from_db,
+                                from_format="%Y-%m-%d",
+                                output_format=custom_fields_obj_first.exchange_property.datetime_format
+                            )
                         else:
                             privser_value_from_db = None
                             privser_datetime_from_db = None
@@ -268,6 +274,11 @@ class SyncService:
                         #     output_format="%Y-%m-%d"
                         # )
                         privser_value_from_db = contacts_parameters_privser_obj.value
+                        privser_value_from_db = SanitazerService.convert_date_format_str(
+                            value=privser_value_from_db,
+                            from_format="%Y-%m-%d",
+                            output_format=custom_fields_obj_first.exchange_property.datetime_format
+                        )
                         privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
                     except Exception as e:
                         # error.append(str(e)) #["Contacts_Parameters matching query does not exist."]
@@ -361,14 +372,19 @@ class SyncService:
                 continue
 
             if sync_parameters_i.exchange_apply and sync_parameters_i.privser_custom_fields:
+                exchange_value = SanitazerService.convert_date_format_str(
+                    value=sync_parameters_i.exchange_value,
+                    from_format=sync_parameters_i.privser_custom_fields.exchange_property.datetime_format,
+                    output_format="%Y-%m-%d"
+                )
                 if sync_parameters_i.privser_custom_fields.main_field:
-                    sync_main_fields_privser_dict[sync_parameters_i.privser_custom_fields.privser_name] = sync_parameters_i.exchange_value
+                    sync_main_fields_privser_dict[sync_parameters_i.privser_custom_fields.privser_name] = exchange_value
                     sync_main_fields_privser_id_sync_dict[sync_parameters_i.privser_custom_fields.privser_name] = sync_parameters_i.id
                 else:
                     sync_custom_fields_privser_dict.append({
                         "id": sync_parameters_i.privser_custom_fields.privser_id,
                         "key": sync_parameters_i.privser_custom_fields.privser_name,
-                        "field_value": sync_parameters_i.exchange_value
+                        "field_value": exchange_value
                     })
                     sync_custom_fields_privser_id_sync_dict[sync_parameters_i.privser_custom_fields.privser_id] = sync_parameters_i.id
 

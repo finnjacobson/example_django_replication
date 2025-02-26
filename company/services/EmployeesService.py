@@ -8,6 +8,7 @@ from company.models.EmployeesParameters import Employees_Parameters
 from core.models import Employee_Last_Updates
 from core.models.EmployeeLastUpdates import ApiType
 from core.models.UserSettings import User_Settings
+from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts_Prop
 from company.models.Employees import *
 from django.utils.timezone import now
@@ -668,29 +669,7 @@ class EmployeesService:
     #             parameters_fields[contacts_prop_i] = value
     #     return parameters_fields, relations_fields
 
-        if identification_documents_defaults:
-            IdentificationDocuments.objects.update_or_create(
-                contact=self.employee_obj,
-                # is_primary=True,
-                defaults=identification_documents_defaults
-            )
-
-    def extract_relations_and_parameters_fields(self) -> Tuple[Dict[Contacts_Prop, Any], Dict[Contacts_Prop, Any]]:
-        contact_parameters = self.get_contact_parameters()
-        relations_fields = {}
-        parameters_fields = {}
-        for contacts_prop_i, value in contact_parameters.items():
-            if contacts_prop_i.property_name in self.field_mappings:
-                relations_fields[contacts_prop_i] = value
-            else:
-                parameters_fields[contacts_prop_i] = value
-        return parameters_fields, relations_fields
-
-    def _set_prop_obj_by_property_name_dict(self, contact_parameters):
-        parameters_keys_list = list(contact_parameters.keys())
-        contacts_prop_obj = Contacts_Prop.objects.filter(visibility=True, property_name__in=parameters_keys_list)
-        self._prop_obj_by_property_name_dict = {obj.property_name: obj for obj in contacts_prop_obj}
-    # рабочий метод, но скою за ненадобностю
+    # рабочий метод, но скрою за ненадобностю
     # def _set_prop_obj_by_property_name_dict(self, contact_parameters):
     #     parameters_keys_list = list(contact_parameters.keys())
     #     contacts_prop_obj = Contacts_Prop.objects.filter(visibility=True, property_name__in=parameters_keys_list)
@@ -752,6 +731,11 @@ class EmployeesService:
                     for parameter in employees_parameters:
                         model_field = keys_map[parameter.contacts_prop.property_name]
                         value = parameter.value
+                        value = SanitazerService.normalize_from_str_by_property_type(
+                            value=value,
+                            property_type=parameter.contacts_prop.property_type,
+                            output_format=parameter.contacts_prop.datetime_format
+                        )
 
                         # это можно удалить после импорта.
                         if model_class.__name__ == RateOfPay.__name__ and model_class.__module__ == RateOfPay.__module__:

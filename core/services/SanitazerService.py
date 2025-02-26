@@ -1,7 +1,6 @@
 import re
 from decimal import Decimal
 
-import pytz
 from dateutil.parser import parse
 from datetime import datetime
 
@@ -29,6 +28,8 @@ class SanitazerService:
     @staticmethod
     def normalize_to_str_by_property_type_from_exchange(value, property_type, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
         if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+            if output_format is None:
+                output_format = "%Y-%m-%d %H:%M:%S"
             return SanitazerService.format_ewsdatetime_to_str(value, output_format=output_format)
         elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
             return str(value)
@@ -40,6 +41,24 @@ class SanitazerService:
             return str(value).strip()
         else:
             return None
+
+    @staticmethod
+    def normalize_from_str_by_property_type(value, property_type=None, output_format="%Y-%m-%d %H:%M:%S"):
+        if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+            if output_format is None:
+                output_format = "%Y-%m-%d %H:%M:%S"
+            return datetime.strptime(value, output_format).date()
+
+        if value is not None:
+            return str(value).strip()
+        else:
+            return None
+
+    @staticmethod
+    def convert_date_format_str(value, from_format=None, output_format=None) -> str:
+        if from_format and output_format:
+            return datetime.strptime(value, from_format).strftime(output_format)
+        return value
 
     @staticmethod
     def normalize_to_str_by_property_type_for_exchange(value, property_type) -> str or None:
@@ -138,7 +157,12 @@ class SanitazerService:
             return None
 
         # Define supported formats
-        formats = ["%Y-%m-%d %H:%M:%S", "%Y-%m-%d"]
+        formats = [
+            "%Y-%m-%d %H:%M:%S",
+            "%Y-%m-%d",
+            "%m-%d-%Y %H:%M:%S",
+            "%m-%d-%Y",
+        ]
 
         for fmt in formats:
             try:
