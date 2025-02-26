@@ -58,6 +58,7 @@ class ContactsAdmin(admin.ModelAdmin):
         "short_email",
         "last_modified_name",
         "last_modified_time",
+        "datetime_created",
         "updated_at",
         "refresh_link_exc",
     )
@@ -69,7 +70,7 @@ class ContactsAdmin(admin.ModelAdmin):
         "contact_id",
         # "properties", -- удалить из системы
         "last_modified_name",
-        "last_modified_time",
+        ("datetime_created", "last_modified_time"),
         ("created_at", "updated_at"),
     ]
     readonly_fields = (
@@ -78,6 +79,7 @@ class ContactsAdmin(admin.ModelAdmin):
         "contact_id",
         "last_modified_name",
         "last_modified_time",
+        "datetime_created",
         "created_at",
         "updated_at"
     )

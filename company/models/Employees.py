@@ -125,6 +125,7 @@ class Employees(models.Model):
     contact_id = models.CharField(max_length=255, unique=False)  # Should be unique, but Exchange has non-unique IDs: unique=True
     last_modified_name = models.CharField(max_length=255, blank=True, null=True)
     last_modified_time = models.DateTimeField()
+    datetime_created = models.DateTimeField(blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)

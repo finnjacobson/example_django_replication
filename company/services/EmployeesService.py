@@ -470,6 +470,57 @@ class EmployeesService:
             status_code=Employees.StatusCode.NEW,
             # contact_parameters=None
     ):
+        max_attempts = 4
+        attempt = 0
+
+        while attempt < max_attempts:
+            try:
+                existing_employee = Employees.objects.filter(contact_id=contact_id, email=email).first()
+
+                if existing_employee:
+                    self.employee_obj = existing_employee
+                    self.employee_obj.last_modified_time = last_modified_time
+                    self.employee_obj.last_modified_name = last_modified_name
+                    self.employee_obj.datetime_created = datetime_created
+                    self.employee_obj.status_code = status_code
+                    self.employee_obj.test = 0
+                    self.employee_obj.save()
+                    created = False
+                else:
+                    self.employee_obj, created = Employees.objects.get_or_create(
+                        contact_id=contact_id,
+                        email=email,
+                        defaults={
+                            "last_modified_time": last_modified_time,
+                            "last_modified_name": last_modified_name,
+                            "datetime_created": datetime_created,
+                            "status_code": status_code,
+                            "test": 0,
+                        }
+                    )
+                break
+
+            except IntegrityError as e:
+                if "Duplicate entry" in str(e):
+                    attempt += 1
+                    email = f"{email}_duplicate_{attempt}"
+                else:
+                    raise
+        else:
+            raise Exception("Failed to create or update employee after multiple attempts.")
+
+        return self.employee_obj, created
+
+
+    def update_or_create_contact_OLD(
+            self,
+            contact_id,
+            email,
+            last_modified_time,
+            last_modified_name,
+            status_code=Employees.StatusCode.NEW,
+            # contact_parameters=None
+    ):
         # if contact_parameters is None:
         #     contact_parameters = {}
         # elif not isinstance(contact_parameters, dict):

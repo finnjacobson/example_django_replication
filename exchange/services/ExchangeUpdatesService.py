@@ -272,8 +272,8 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties: bool = False) -> str:
-        str_from_last_modified_time_ewsdatetime = contact.last_modified_time
-        last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(str_from_last_modified_time_ewsdatetime)
+        last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(contact.last_modified_time)
+        datetime_created_datetime = SanitazerService.format_ewsdatetime_to_datetime(contact.datetime_created)
 
         try:
             contact_email = contact.email_addresses[0].email
@@ -296,6 +296,7 @@ class ExchangeUpdatesService(ExchangeService):
             email=contact_email,
             last_modified_name=contact.last_modified_name,
             last_modified_time=last_modified_time_datetime,
+            datetime_created=datetime_created_datetime,
         )
 
         contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
@@ -345,66 +346,6 @@ class ExchangeUpdatesService(ExchangeService):
         return contact_email
 
     # +++++++++++OLD CODE
-    #
-    #         # get_or_create Contacts object
-    #         max_attempts = 4
-    #         attempt = 0
-    #         while attempt < max_attempts:
-    #             try:
-    #                 contacts_obj, _ = Employees.objects.update_or_create(
-    #                     contact_id=contact.id,
-    #                     email=contact_email,
-    #                     defaults={
-    #                         "test": 91,
-    #                         "contact_id": contact.id,
-    #                         "email": contact_email,
-    #                         "last_modified_time": last_modified_time_datetime,
-    #                         "last_modified_name": contact.last_modified_name
-    #                     }
-    #                 )
-    #                 break
-    #             except IntegrityError as e:
-    #                 if "Duplicate entry" in str(e):
-    #                     attempt += 1
-    #                     contact_email = contact_email + f"_duplicate_{attempt}"
-    #                 else:
-    #                     raise
-    #         else:
-    #             raise
-    #
-    #         new_properties_from_aws_arr = {}
-    #         current_properties_in_db_arr = {}
-    #         contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
-    #         for c_prop_i in contacts_prop_db:
-    #             property_name_str = c_prop_i.property_name
-    #             if property_name_str == "MobilePhone":
-    #                 new_value = getattr(contact, "phone_numbers", None)
-    #                 if new_value:
-    #                     new_value = next(
-    #                         (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
-    #                         None
-    #                     )
-    #                 else:
-    #                     new_value = None
-    #
-    #             elif property_name_str == "Email":
-    #                 new_value = getattr(contact, "email_addresses", None)
-    #                 if new_value:
-    #                     new_value = next(
-    #                         (email.email for email in new_value if email.label == 'EmailAddress1'),
-    #                         None
-    #                     )
-    #                 else:
-    #                     new_value = None
-    #
-    #             else:
-    #                 new_value = getattr(contact, property_name_str, None)
-    #
-    #             output_format = c_prop_i.datetime_format or "%Y-%m-%d"
-    #             new_value = SanitazerService.normalize_to_str_by_property_type_from_exchange(value=new_value, property_type=c_prop_i.property_type,
-    #                                                                                         output_format=output_format)
-    #             del output_format
-    #
     #             contacts_parameters_obj, created = Contacts_Parameters.objects.get_or_create(
     #                 contacts_parameters=c_prop_i,
     #                 # name=property_name_str,
@@ -439,8 +380,6 @@ class ExchangeUpdatesService(ExchangeService):
     #                 # SyncService.handle_changed_properties(contact_exchange_id=contacts_obj.id, changed_properties_exchange=diff_properties)
     #
     #         del current_properties_in_db_arr, new_properties_from_aws_arr
-    #
-    #         return contact_email
 
     @staticmethod
     def generate_monthly_datetime_ranges(start_date_str="2018-06-01 00:00:00"):

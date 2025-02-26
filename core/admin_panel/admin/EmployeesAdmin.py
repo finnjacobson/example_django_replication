@@ -721,6 +721,7 @@ class EmployeesAdmin(admin.ModelAdmin):
                         "updated_at",
                         "last_modified_name",
                         "last_modified_time",
+                        "datetime_created",
                     ),
                 )
             }),
@@ -742,6 +743,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         "contact_id",
         "last_modified_name",
         "last_modified_time",
+        "datetime_created",
         "created_at",
         "updated_at",
         # "employees_parameters_view",
