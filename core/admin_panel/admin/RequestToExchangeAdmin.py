@@ -80,8 +80,3 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
 
     # list_filter = ("status_code", "email")
     list_filter = ("status_code",)
-
-    # def formatted_updated_at(self, obj):
-    #     return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
-    #
-    # formatted_updated_at.short_description = "Updated At"  # Заголовок колонки

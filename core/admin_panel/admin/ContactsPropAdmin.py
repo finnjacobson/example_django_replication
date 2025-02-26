@@ -1,6 +1,5 @@
 from django.contrib import admin
 from exchange.models import Contacts_Prop
-from django.utils import formats
 
 @admin.register(Contacts_Prop)
 class ContactsPropAdmin(admin.ModelAdmin):
@@ -9,6 +8,7 @@ class ContactsPropAdmin(admin.ModelAdmin):
     list_display = (
         "property_name",
         "property_type",
+        "datetime_format",
         # "property_tag",
         # "property_set_id",
         "visibility",
@@ -20,6 +20,7 @@ class ContactsPropAdmin(admin.ModelAdmin):
     fields = [
         "property_name",
         "property_type",
+        "datetime_format",
         # "property_tag",
         # "property_set_id",
         "visibility",
@@ -31,8 +32,3 @@ class ContactsPropAdmin(admin.ModelAdmin):
 
     # list_filter = ("status_code", "email")
     list_filter = ("visibility","property_type")
-
-    def formatted_updated_at(self, obj):
-        return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
-
-    formatted_updated_at.short_description = "Updated At"  # Заголовок колонки

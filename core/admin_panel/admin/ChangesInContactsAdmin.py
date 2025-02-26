@@ -2,7 +2,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from company.models import Employees_Parameters
-from django.utils import formats
 # from exchange.models.Contacts import ChangesInContacts
 
 class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
@@ -79,9 +78,4 @@ class ChangesInContactsAdmin(admin.ModelAdmin):
 
     # list_filter = ("status_code", "email")
     list_filter = ("status_code",)
-
-    def formatted_updated_at(self, obj):
-        return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
-
-    formatted_updated_at.short_description = "Updated At"  # Заголовок колонки
 """

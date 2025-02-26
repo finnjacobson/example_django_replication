@@ -2,7 +2,6 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from privser.models import Request_To_Privser
-from django.utils import formats
 
 @admin.register(Request_To_Privser)
 class RequestToPrivserAdmin(admin.ModelAdmin):
@@ -46,8 +45,3 @@ class RequestToPrivserAdmin(admin.ModelAdmin):
     )
 
     list_filter = ("status_code",)
-
-    def formatted_updated_at(self, obj):
-        return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
-
-    formatted_updated_at.short_description = "Updated At"

@@ -2,7 +2,6 @@ import json
 
 from django.contrib import admin
 from django.db.models import Q, Count
-from django.utils import formats
 from django.utils.html import format_html
 from django.utils.http import urlencode
 
@@ -255,11 +254,6 @@ class SyncAdmin(admin.ModelAdmin):
 
     list_editable = ("status_code",)
     list_filter = (StatusCodeFilter,)
-
-    def formatted_updated_at(self, obj):
-        return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
-
-    formatted_updated_at.short_description = "Updated At"
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)

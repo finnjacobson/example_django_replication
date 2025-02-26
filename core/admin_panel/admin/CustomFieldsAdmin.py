@@ -2,7 +2,6 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.contrib import admin
 from privser.models import Custom_Fields
-from django.utils import formats
 
 @admin.register(Custom_Fields)
 class CustomFieldsAdmin(admin.ModelAdmin):
@@ -62,11 +61,6 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
-
-    def formatted_updated_at(self, obj):
-        return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
-
-    formatted_updated_at.short_description = "Updated At"
 
 
 

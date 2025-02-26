@@ -1,6 +1,5 @@
 from django.contrib import admin
 from core.models import Cron_Logs
-from django.utils import formats
 
 @admin.register(Cron_Logs)
 class CronLogsAdmin(admin.ModelAdmin):
@@ -21,8 +20,3 @@ class CronLogsAdmin(admin.ModelAdmin):
     )
 
     # list_filter = ("status_code", "email")
-
-    def formatted_updated_at(self, obj):
-        return formats.date_format(obj.updated_at, format="SHORT_DATETIME_FORMAT")
-
-    formatted_updated_at.short_description = "Updated At"
