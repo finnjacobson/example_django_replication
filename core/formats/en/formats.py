@@ -4,13 +4,13 @@
 # see https://docs.djangoproject.com/en/dev/ref/templates/builtins/#date
 
 # Formatting for date objects.
-DATE_FORMAT = "m-d-Y"
+DATE_FORMAT = "m/d/Y"
 # Formatting for time objects.
 # TIME_FORMAT = "P"
 TIME_FORMAT = "H:i"
 # Formatting for datetime objects.
 # DATETIME_FORMAT = "N j, Y, P"
-DATETIME_FORMAT = "m-d-Y H:i"
+DATETIME_FORMAT = "m/d/Y H:i"
 # Formatting for date objects when only the year and month are relevant.
 YEAR_MONTH_FORMAT = "F Y"
 # Formatting for date objects when only the month and day are relevant.
@@ -19,7 +19,7 @@ MONTH_DAY_FORMAT = "F j"
 SHORT_DATE_FORMAT = "m/d/Y"
 # Short formatting for datetime objects.
 # SHORT_DATETIME_FORMAT = "m-d-Y P"
-SHORT_DATETIME_FORMAT = "m-d-Y H:i"
+SHORT_DATETIME_FORMAT = "m/d/Y H:i"
 # First day of week, to be used on calendars.
 # 0 means Sunday, 1 means Monday...
 FIRST_DAY_OF_WEEK = 1
@@ -30,18 +30,18 @@ FIRST_DAY_OF_WEEK = 1
 # Note that these format strings are different from the ones to display dates.
 # Kept ISO formats as they are in first position
 DATE_INPUT_FORMATS = [
-    "%m-%d-%Y",
+    # "%m-%d-%Y",
     "%m/%d/%Y",
-    "%m-%d-%Y %H:%M",
-    "%m-%d-%Y %H:%M:%S",
+    # "%m-%d-%Y %H:%M",
+    # "%m-%d-%Y %H:%M:%S",
     "%m/%d/%Y %H:%M",
     "%m/%d/%Y %H:%M:%S",
 ]
 DATETIME_INPUT_FORMATS = [
-    "%m-%d-%Y",
+    # "%m-%d-%Y",
     "%m/%d/%Y",
-    "%m-%d-%Y %H:%M",
-    "%m-%d-%Y %H:%M:%S",
+    # "%m-%d-%Y %H:%M",
+    # "%m-%d-%Y %H:%M:%S",
     "%m/%d/%Y %H:%M",
     "%m/%d/%Y %H:%M:%S",
 ]
