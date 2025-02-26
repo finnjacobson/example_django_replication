@@ -4,11 +4,13 @@
 # see https://docs.djangoproject.com/en/dev/ref/templates/builtins/#date
 
 # Formatting for date objects.
-DATE_FORMAT = "N j, Y"
+DATE_FORMAT = "m-d-Y"
 # Formatting for time objects.
-TIME_FORMAT = "P"
+# TIME_FORMAT = "P"
+TIME_FORMAT = "H:i"
 # Formatting for datetime objects.
-DATETIME_FORMAT = "N j, Y, P"
+# DATETIME_FORMAT = "N j, Y, P"
+DATETIME_FORMAT = "m-d-Y H:i"
 # Formatting for date objects when only the year and month are relevant.
 YEAR_MONTH_FORMAT = "F Y"
 # Formatting for date objects when only the month and day are relevant.
@@ -16,7 +18,8 @@ MONTH_DAY_FORMAT = "F j"
 # Short formatting for date objects.
 SHORT_DATE_FORMAT = "m/d/Y"
 # Short formatting for datetime objects.
-SHORT_DATETIME_FORMAT = "m/d/Y P"
+# SHORT_DATETIME_FORMAT = "m-d-Y P"
+SHORT_DATETIME_FORMAT = "m-d-Y H:i"
 # First day of week, to be used on calendars.
 # 0 means Sunday, 1 means Monday...
 FIRST_DAY_OF_WEEK = 1
@@ -27,28 +30,20 @@ FIRST_DAY_OF_WEEK = 1
 # Note that these format strings are different from the ones to display dates.
 # Kept ISO formats as they are in first position
 DATE_INPUT_FORMATS = [
-    "%m/%d/%Y",  # '2006-10-25'
-    "%m/%d/%Y",  # '10/25/2006'
-    "%m/%d/%y",  # '10/25/06'
-    "%b %d %Y",  # 'Oct 25 2006'
-    "%b %d, %Y",  # 'Oct 25, 2006'
-    "%d %b %Y",  # '25 Oct 2006'
-    "%d %b, %Y",  # '25 Oct, 2006'
-    "%B %d %Y",  # 'October 25 2006'
-    "%B %d, %Y",  # 'October 25, 2006'
-    "%d %B %Y",  # '25 October 2006'
-    "%d %B, %Y",  # '25 October, 2006'
+    "%m-%d-%Y",
+    "%m/%d/%Y",
+    "%m-%d-%Y %H:%M",
+    "%m-%d-%Y %H:%M:%S",
+    "%m/%d/%Y %H:%M",
+    "%m/%d/%Y %H:%M:%S",
 ]
 DATETIME_INPUT_FORMATS = [
-    "%m/%d/%Y %H:%M:%S",  # '2006-10-25 14:30:59'
-    "%m/%d/%Y %H:%M:%S.%f",  # '2006-10-25 14:30:59.000200'
-    "%m/%d/%Y %H:%M",  # '2006-10-25 14:30'
-    "%m/%d/%Y %H:%M:%S",  # '10/25/2006 14:30:59'
-    "%m/%d/%Y %H:%M:%S.%f",  # '10/25/2006 14:30:59.000200'
-    "%m/%d/%Y %H:%M",  # '10/25/2006 14:30'
-    "%m/%d/%y %H:%M:%S",  # '10/25/06 14:30:59'
-    "%m/%d/%y %H:%M:%S.%f",  # '10/25/06 14:30:59.000200'
-    "%m/%d/%y %H:%M",  # '10/25/06 14:30'
+    "%m-%d-%Y",
+    "%m/%d/%Y",
+    "%m-%d-%Y %H:%M",
+    "%m-%d-%Y %H:%M:%S",
+    "%m/%d/%Y %H:%M",
+    "%m/%d/%Y %H:%M:%S",
 ]
 TIME_INPUT_FORMATS = [
     "%H:%M:%S",  # '14:30:59'

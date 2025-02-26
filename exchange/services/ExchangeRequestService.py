@@ -131,6 +131,7 @@ class ExchangeRequestService(ExchangeService):
 
 
     def handle_lookup(self, contact_item, lookup, request_to_exchange, email):
+    # Вроде как не используем этот метод уже
         status_return_arr = []
         for data_key, val in lookup.items():
             force_ignore = False

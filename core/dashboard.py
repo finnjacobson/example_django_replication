@@ -283,7 +283,12 @@ class CustomIndexDashboard(Dashboard):
             children=[
                 {
                     'title': _('Drag and drop'),
-                    'url': '/admin/drag-and-drop/',
+                    'url': reverse('drag_and_drop'),
+                    'external': False,
+                },
+                {
+                    'title': _('Update fields from Privser'),
+                    'url': reverse('update_fields_from_privser'),
                     'external': False,
                 },
             ]
