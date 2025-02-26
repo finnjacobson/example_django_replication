@@ -165,7 +165,7 @@ class ExchangeUpdatesService(ExchangeService):
         if exc_contacts:
             property_name_arr, _ = ExchangeService.contact_register_all_properties()
             for contact in exc_contacts:
-                email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties)
+                email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact, ignore_diff_properties=ignore_diff_properties)
                 list_of_changed_emails.append(email)
 
             ExchangeService.contact_deregister_properties(property_name_arr)
@@ -174,18 +174,25 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def set_last_modified_date_from_contacts(contacts):
-        if not contacts.exists():
+        # if not contacts.exists():
+        #     return
+        # latest_contact = max(contacts, key=lambda x: x.last_modified_time)
+
+        try:
+            latest_contact = max(contacts, key=lambda x: x.last_modified_time, default=None)
+            if latest_contact:
+                last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(latest_contact.last_modified_time)
+
+                last_modified_time_datetime_plus_one_second = last_modified_time_datetime + timedelta(seconds=1)
+
+                EmployeesService.save_or_update_employee_last_updates(
+                    contact_id=latest_contact.id,
+                    type_api=ApiType.EXCHANGE,
+                    date_updated=last_modified_time_datetime_plus_one_second
+                )
+        except ValueError:
             return
-        latest_contact = max(contacts, key=lambda x: x.last_modified_time)
-        last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(latest_contact.last_modified_time)
 
-        last_modified_time_datetime_plus_one_second = last_modified_time_datetime + timedelta(seconds=1)
-
-        EmployeesService.save_or_update_employee_last_updates(
-            contact_id=latest_contact.id,
-            type_api=ApiType.EXCHANGE,
-            date_updated=last_modified_time_datetime_plus_one_second
-        )
 
     # @staticmethod
     # def get_last_modified_time_from_db():
@@ -255,11 +262,13 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def get_last_modified_contacts_by_batch(offset, batch_size):
+        # test_emails = ["2dmytro.svietnoi@gmail.com", "2test10@automation.com", "2test11@automation.com"]  # Список email-адресов, которые тебе нужны
+        # contacts = ExchangeService.get_exchange_folder().filter(email_addresses__in=test_emails).order_by("last_modified_time")[offset:offset + batch_size]
         contacts = ExchangeService.get_exchange_folder().all().order_by("last_modified_time")[offset:offset + batch_size]
-        if contacts.exists():
+        if contacts:
             return contacts
         else:
-            return None
+            return []
 
     @staticmethod
     def save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties: bool = False) -> str:
