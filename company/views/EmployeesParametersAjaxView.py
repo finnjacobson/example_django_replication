@@ -138,7 +138,7 @@ class EmployeesTableData(View):
                             queryset=Employees_Parameters.objects.select_related("contacts_prop"),
                             to_attr="parameters"
                         )
-                    )
+                    ).order_by("-updated_at")
 
                 if search_value:
                     # employees_qs = employees_qs.filter(email__icontains=search_value) # только для поиска по емеилу

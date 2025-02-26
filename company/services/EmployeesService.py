@@ -738,6 +738,7 @@ class EmployeesService:
                         continue
                     keys_list = keys_map.keys()
                     # print("keys_map", keys_map)
+                    # print("model_class", model_class)
                     # print("keys_list", keys_list)
                     # if isinstance(model_field, list):
                     employees_parameters = Employees_Parameters.objects.filter(
