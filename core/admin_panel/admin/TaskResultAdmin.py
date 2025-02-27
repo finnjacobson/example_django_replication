@@ -28,5 +28,4 @@ class TaskResultAdmin(admin.ModelAdmin):
 
     date_hierarchy = 'date_done'
     readonly_fields = ('date_created', 'date_done', 'result', 'meta')
-    search_fields = ('task_name', 'task_id', 'status', 'task_args',
-                     'task_kwargs')
+    search_fields = ('task_name', 'task_id', 'status', 'task_args', 'task_kwargs', 'result')
