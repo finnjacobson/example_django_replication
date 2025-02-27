@@ -231,6 +231,11 @@ def update_employee_parameter(request):
             param.value = param_value
             param.save()
 
+        employee = Employees.objects.get(id=employee_id)
+        # employee.last_modified_time = datetime.now().astimezone()
+        employee.last_modified_name = request.user.username
+        employee.save()
+
         return JsonResponse({"status": "success", "message": "Параметр обновлен!" if not created else "Параметр создан!"})
 
     except Exception as e:

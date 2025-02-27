@@ -27,23 +27,6 @@
         let url_columns = "{{ url_columns }}";
         $.get(url_columns, function (json) {
             var notEditableFields = json.not_editable_fields;
-            {% comment %}
-            var columns = json.data.filter(key => !excludedKeys.includes(key)).map(function (key) {
-                return {
-                    "data": key,
-                    "title": key,
-                    "render": function (data, type, row, meta) {
-                        let value = row[key] !== undefined ? row[key] : "";
-                        if (notEditableFields.includes(key) && !excludedKeys.includes(key)) {
-                            return `<span class="param_field">${value}</span>`;
-                        } else {
-                            return `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
-                        }
-                    }
-                };
-            });
-            {% endcomment %}
-
             var columns = json.data
                 .map(key => ({
                     "data": key,

@@ -3,6 +3,7 @@ from enum import Enum
 
 from django.db import models
 
+from core.middleware import get_current_user
 from core.utils import model_directory_path
 
 
@@ -180,6 +181,12 @@ class EmergencyContact(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Emergency Contact"
         verbose_name_plural = "Emergency Contacts"
@@ -217,6 +224,12 @@ class MSPA(models.Model):
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "MSPA"
@@ -257,6 +270,12 @@ class IdentificationDocuments(models.Model):
     restriction = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Identification Document"
@@ -315,6 +334,12 @@ class DispatchingStatus(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Dispatching status"
         verbose_name_plural = "Dispatching statuses"
@@ -360,6 +385,12 @@ class CompanyManifest(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Manifest"
         verbose_name_plural = "Manifests"
@@ -389,6 +420,12 @@ class DrugTest(models.Model):
     val_temporary = models.CharField(max_length=50, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Drug Test"
@@ -420,6 +457,12 @@ class NomexCheckOut(models.Model):
     shirt_serial_number = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Nomex CheckOut"
@@ -454,6 +497,12 @@ class NomexCheckIn(models.Model):
     shirt_serial_number = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Nomex CheckIn"
@@ -491,6 +540,12 @@ class EmploymentPacket(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Employment Packet"
         verbose_name_plural = "Employment Packets"
@@ -525,6 +580,12 @@ class IQCCard(models.Model):
     date = models.DateField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "IQC Card"
@@ -567,6 +628,12 @@ class Interaction(models.Model):
     negative_interaction = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Interaction"
@@ -611,6 +678,12 @@ class TaskBook(models.Model):
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "TaskBook"
@@ -660,6 +733,12 @@ class Availability(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Availability"
         verbose_name_plural = "Availabilities"
@@ -692,6 +771,12 @@ class CurrentAssigned(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Current Assigned"
         verbose_name_plural = "Current Assigned"
@@ -720,6 +805,12 @@ class Course(models.Model):
     governing_body = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         app_label = "training"
@@ -765,6 +856,12 @@ class TrainingClass(models.Model):
     location = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         app_label = "training"
@@ -813,6 +910,12 @@ class Student(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         # Этот параметр указывает Django не управлять созданием, удалением и миграциями таблицы.
         # managed = False
@@ -848,6 +951,12 @@ class RateOfPay(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Rate Of Pay"
         verbose_name_plural = "Rate Of Pay"
@@ -882,6 +991,12 @@ class Fire(models.Model):
     reliability_leaving = models.IntegerField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         app_label = "firecrew"
@@ -925,6 +1040,12 @@ class Crew(models.Model):
     contract = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         app_label = "firecrew"
@@ -973,6 +1094,12 @@ class FireRun(models.Model):
     hotline_shifts = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         app_label = "firecrew"
@@ -1026,6 +1153,12 @@ class CrewTimeReport(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
     class Meta:
         app_label = "firecrew"
         verbose_name = "Crew Time Report"
@@ -1063,6 +1196,12 @@ class Evaluation(models.Model):
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         app_label = "firecrew"
@@ -1116,6 +1255,12 @@ class DayOnFire(models.Model):
     CTR_picture = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
 
     class Meta:
         app_label = "firecrew"
