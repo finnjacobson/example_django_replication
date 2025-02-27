@@ -30,6 +30,7 @@ from company.views.EmployeesParametersAjaxView import EmployeesTableView, Employ
 from core.views.Test.test_py import TestView
 from core.views.UserSettingsView import user_settings_view_json, update_user_settings
 from core.views.drag_and_drop import drag_and_drop, save_employee_assignment
+from core.views.metrics_charts import metrics_charts, chart_data
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
 from privser.views.Privser.api import handle_requested_data
@@ -64,6 +65,8 @@ urlpatterns = [
     path("admin/employees-table/data/", EmployeesTableData.as_view(), name="employees_table_data"),
     path("admin/employees-table/update/", update_employee_parameter, name="update_employee_parameter"),
     path("admin/drag-and-drop/", drag_and_drop, name="drag_and_drop"),
+    path("admin/metrics-charts/", metrics_charts, name="metrics_charts"),
+    path("admin/metrics-charts-data/", chart_data, name="chart_data"),
     path("admin/save-employee-assignment/", save_employee_assignment, name="save_employee_assignment"),
     path("admin/docs/<str:slug>/", documentation_view, name="documentation"),
     # path("admin/set_all_identified_fields_to_exchange/", set_all_identified_fields_to_exchange, name="set_all_identified_fields_to_exchange"),

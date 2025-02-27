@@ -2,13 +2,28 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from grappelli.dashboard import modules, Dashboard
-
+from grappelli.dashboard.modules import DashboardModule
 
 # from grappelli.dashboard.utils import get_admin_site_name
 
+class RT130ChartModule(DashboardModule):
+    template = "admin/charts/rt130_chart.html"
+    def __init__(self, **kwargs):
+        super().__init__(title="rt130_chart", column=3, **kwargs)
+
+class S190ChartModule(DashboardModule):
+    template = "admin/charts/s190_chart.html"
+    def __init__(self, **kwargs):
+        super().__init__(title="l180_chart", column=3, **kwargs)
+
+class L180ChartModule(DashboardModule):
+    template = "admin/charts/l180_chart.html"
+    def __init__(self, **kwargs):
+        super().__init__(title="l180_chart", column=3, **kwargs)
 
 class CustomIndexDashboard(Dashboard):
     class Media:
+        js = ("jquery/js/jquery-3.6.0.min.js", "npm/chart.js")
         css = {
             "all": ("grappelli/css/custom_dashboard.css",)
         }
@@ -16,81 +31,6 @@ class CustomIndexDashboard(Dashboard):
     def init_with_context(self, context):
         # site_name = get_admin_site_name(context)
 
-        """
-    (<class 'django_celery_results.models.TaskResult'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'django_celery_results.models.GroupResult'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.ContactsExchange'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.Employees'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-    (<class 'exchange.models.ContactsProp.Contacts_Prop'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'privser.models.Contacts.Contacts'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-    (<class 'privser.models.CustomFields.Custom_Fields'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'privser.models.RequestFromPrivser.Request_From_Privser'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-    (<class 'core.models.DocumentationPage.Documentation_Page'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'synchronization.models.Sync.Sync'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.DispatchingStatus'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.EmergencyContact'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.MSPA'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.IdentificationDocuments'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.CompanyManifest'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.DrugTest'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.NomexCheckOut'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.NomexCheckIn'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.EmploymentPacket'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.IQCCard'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.Interaction'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.TaskBook'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.Availability'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.CurrentAssigned'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.RateOfPay'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.Course'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.TrainingClass'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.Student'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.Fire'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.Crew'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.FireRun'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.DayOnFire'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-    (<class 'company.models.Employees.CrewTimeReport'>, {'add': True, 'change': True, 'delete': True, 'view': True})
-    (<class 'company.models.Employees.Evaluation'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-
-🔹 auth.models.models.Group
-🔹 auth.models.models.User
-🔹 django_celery_results.models.models.TaskResult
-🔹 django_celery_results.models.models.GroupResult
-🔹 exchange.models.Employees.ContactsExchange
-🔹 company.models.Employees.Employees
-🔹 privser.models.Contacts.Contacts
-🔹 exchange.models.ContactsProp.Contacts_Prop
-🔹 privser.models.CustomFields.Custom_Fields
-🔹 core.models.DocumentationPage.Documentation_Page
-🔹 privser.models.RequestFromPrivser.Request_From_Privser
-🔹 synchronization.models.Sync.Sync
-🔹 company.models.Employees.DispatchingStatus
-🔹 company.models.Employees.EmergencyContact
-🔹 company.models.Employees.MSPA
-🔹 company.models.Employees.IdentificationDocuments
-🔹 company.models.Employees.CompanyManifest
-🔹 company.models.Employees.DrugTest
-🔹 company.models.Employees.NomexCheckOut
-🔹 company.models.Employees.NomexCheckIn
-🔹 company.models.Employees.EmploymentPacket
-🔹 company.models.Employees.IQCCard
-🔹 company.models.Employees.Interaction
-🔹 company.models.Employees.TaskBook
-🔹 company.models.Employees.Availability
-🔹 company.models.Employees.CurrentAssigned
-🔹 company.models.Employees.RateOfPay
-🔹 training.models.Employees.Course
-🔹 training.models.Employees.TrainingClass
-🔹 training.models.Employees.Student
-🔹 firecrew.models.Employees.Fire
-🔹 firecrew.models.Employees.Crew
-🔹 firecrew.models.Employees.FireRun
-🔹 firecrew.models.Employees.Evaluation
-🔹 firecrew.models.Employees.DayOnFire
-🔹 firecrew.models.Employees.CrewTimeReport
-        """
-
-        # append another link list module for "support".
         self.children.append(modules.LinkList(
             _('Company'),
             column=1,
@@ -253,27 +193,27 @@ class CustomIndexDashboard(Dashboard):
             column=3,
             # include_list=("django_celery_results.TaskResult",),
             exclude_list=("django_celery_results.TaskResult", "django_celery_results.GroupResult",),
-            css_classes=["g-d-8"]
+            css_classes=["g-d-12"]
         ))
         self.children.append(modules.ModelList(
             _("Celery"),
             column=3,
             collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-8",),
+            css_classes=("collapse closed grp-closed g-d-12",),
             models=("django_celery_results.*",),
         ))
         self.children.append(modules.ModelList(
             _("Administration"),
             column=3,
             collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-8",),
+            css_classes=("collapse closed grp-closed g-d-12",),
             models=("django.*",),
         ))
         self.children.append(modules.ModelList(
             _("Documentation"),
             column=3,
             collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-8",),
+            css_classes=("collapse closed grp-closed g-d-12",),
             models=("core.models.DocumentationPage.*",),
         ))
 
@@ -281,11 +221,16 @@ class CustomIndexDashboard(Dashboard):
         self.children.append(modules.LinkList(
             _('Sorting management'),
             column=3,
-            css_classes=["g-d-8"],
+            css_classes=["g-d-12"],
             children=[
                 {
                     'title': _('Drag and drop'),
                     'url': reverse('drag_and_drop'),
+                    'external': False,
+                },
+                {
+                    'title': _('Metrics and charts'),
+                    'url': reverse('metrics_charts'),
                     'external': False,
                 },
                 {
@@ -295,3 +240,82 @@ class CustomIndexDashboard(Dashboard):
                 },
             ]
         ))
+
+        self.children.append(RT130ChartModule())
+        self.children.append(S190ChartModule())
+        self.children.append(L180ChartModule())
+
+
+
+# (<class 'django_celery_results.models.TaskResult'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'django_celery_results.models.GroupResult'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.ContactsExchange'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.Employees'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
+# (<class 'exchange.models.ContactsProp.Contacts_Prop'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'privser.models.Contacts.Contacts'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
+# (<class 'privser.models.CustomFields.Custom_Fields'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'privser.models.RequestFromPrivser.Request_From_Privser'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
+# (<class 'core.models.DocumentationPage.Documentation_Page'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'synchronization.models.Sync.Sync'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.DispatchingStatus'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.EmergencyContact'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.MSPA'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.IdentificationDocuments'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.CompanyManifest'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.DrugTest'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.NomexCheckOut'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.NomexCheckIn'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.EmploymentPacket'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.IQCCard'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.Interaction'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.TaskBook'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.Availability'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.CurrentAssigned'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.RateOfPay'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.Course'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.TrainingClass'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.Student'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.Fire'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.Crew'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.FireRun'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.DayOnFire'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# (<class 'company.models.Employees.CrewTimeReport'>, {'add': True, 'change': True, 'delete': True, 'view': True})
+# (<class 'company.models.Employees.Evaluation'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+
+# 🔹 auth.models.models.Group
+# 🔹 auth.models.models.User
+# 🔹 django_celery_results.models.models.TaskResult
+# 🔹 django_celery_results.models.models.GroupResult
+# 🔹 exchange.models.Employees.ContactsExchange
+# 🔹 company.models.Employees.Employees
+# 🔹 privser.models.Contacts.Contacts
+# 🔹 exchange.models.ContactsProp.Contacts_Prop
+# 🔹 privser.models.CustomFields.Custom_Fields
+# 🔹 core.models.DocumentationPage.Documentation_Page
+# 🔹 privser.models.RequestFromPrivser.Request_From_Privser
+# 🔹 synchronization.models.Sync.Sync
+# 🔹 company.models.Employees.DispatchingStatus
+# 🔹 company.models.Employees.EmergencyContact
+# 🔹 company.models.Employees.MSPA
+# 🔹 company.models.Employees.IdentificationDocuments
+# 🔹 company.models.Employees.CompanyManifest
+# 🔹 company.models.Employees.DrugTest
+# 🔹 company.models.Employees.NomexCheckOut
+# 🔹 company.models.Employees.NomexCheckIn
+# 🔹 company.models.Employees.EmploymentPacket
+# 🔹 company.models.Employees.IQCCard
+# 🔹 company.models.Employees.Interaction
+# 🔹 company.models.Employees.TaskBook
+# 🔹 company.models.Employees.Availability
+# 🔹 company.models.Employees.CurrentAssigned
+# 🔹 company.models.Employees.RateOfPay
+# 🔹 training.models.Employees.Course
+# 🔹 training.models.Employees.TrainingClass
+# 🔹 training.models.Employees.Student
+# 🔹 firecrew.models.Employees.Fire
+# 🔹 firecrew.models.Employees.Crew
+# 🔹 firecrew.models.Employees.FireRun
+# 🔹 firecrew.models.Employees.Evaluation
+# 🔹 firecrew.models.Employees.DayOnFire
+# 🔹 firecrew.models.Employees.CrewTimeReport
+
