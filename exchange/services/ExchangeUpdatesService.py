@@ -334,7 +334,6 @@ class ExchangeUpdatesService(ExchangeService):
             employees_service.set_contact_parameters(c_prop_i, new_value)
 
         employees_service.do_update_or_create_contact_parameters()
-        # employees_service.temp_handle(employee=employee_obj)
 
         if not ignore_diff_properties:
             changed_parameters = employees_service.get_all_changed_parameters_obj()

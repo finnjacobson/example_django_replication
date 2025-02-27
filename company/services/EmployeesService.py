@@ -815,10 +815,14 @@ class EmployeesService:
                         # print("lookup", lookup)
                         # print("defaults", defaults)
                         try:
-                            model_class.objects.update_or_create(
-                                **lookup,
-                                defaults=defaults
-                            )
+                            obj, created = model_class.objects.get_or_create(**lookup, defaults=defaults)
+                            if created:
+                                obj.modified_by = employee.last_modified_name
+                                obj.save(update_fields=["modified_by"])
+                            # model_class.objects.update_or_create(
+                            #     **lookup,
+                            #     defaults=defaults
+                            # )
                         except Exception as e:
                             print("model_class", model_class)
                             print("defaults", defaults)
