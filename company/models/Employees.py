@@ -149,6 +149,35 @@ class Employees(models.Model):
         # return self.email if self.email is not None else "None"
 
 
+class FireCrew(models.Model):
+    id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=255, blank=True, null=True)
+    employees = models.ManyToManyField(
+        Employees,
+        related_name="fire_crews_entries"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = "FireCrew"
+        verbose_name_plural = "FireCrews"
+
+    def __str__(self):
+        parts = []
+
+        if self.name:
+            parts.append(f"Crew name: {self.name}")
+
+        return ", ".join(parts) if parts else "FireCrew"
+
+
 class ContactsExchange(Employees):
     class Meta:
         app_label = "exchange"
@@ -854,6 +883,7 @@ class TrainingClass(models.Model):
     inperson_component = models.DateField(blank=True, null=True)
     online_component = models.DateField(blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1030,6 +1060,12 @@ class Fire(models.Model):
 class Crew(models.Model):
     id = models.AutoField(primary_key=True)
     crew_name = models.CharField(max_length=255, blank=True, null=True)
+    # crew_boss = models.ForeignKey(
+    #     Employees,
+    #     on_delete=models.CASCADE,
+    #     related_name="crew_boss_entries",
+    #     blank=True, null=True
+    # )
     fire = models.ForeignKey(
         Fire,
         on_delete=models.CASCADE,

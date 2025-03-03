@@ -77,6 +77,7 @@ class CustomIndexDashboard(Dashboard):
             column=1,
             collapsible=False,
             models=(
+                "company.models.Employees.FireCrew",
                 "company.models.Employees.DispatchingStatus",
                 "company.models.Employees.EmergencyContact",
                 "company.models.Employees.MSPA",
@@ -129,7 +130,7 @@ class CustomIndexDashboard(Dashboard):
         ))
 
         self.children.append(modules.ModelList(
-            _("Fire Crew"),
+            _("Fire History"),
             column=2,
             collapsible=False,
             # css_classes=("collapse closed",),

@@ -429,6 +429,7 @@ class TrainingClassInline(admin.TabularInline):
         "inperson_component",
         "online_component",
         "location",
+        "document",
     )
     readonly_fields = (
         "updated_at_link",
@@ -650,6 +651,8 @@ class EmployeesAdmin(admin.ModelAdmin):
     list_display = (
         "short_email",
         "type",
+        "crew_list",
+        "crew_count",
         "last_modified_name",
         "last_modified_time",
         "updated_at",
@@ -671,6 +674,19 @@ class EmployeesAdmin(admin.ModelAdmin):
     #     ("created_at", "updated_at"),
     #     "employees_parameters_view",
     # ]
+
+    def crew_list(self, obj):
+        crews = obj.fire_crews_entries.all()
+        if not crews:
+            return "-"
+        return ", ".join(crew.name for crew in crews if crew.name)
+
+    crew_list.short_description = "Crews"
+
+    def crew_count(self, obj):
+        return obj.fire_crews_entries.count()
+
+    crew_count.short_description = "Crew Count"
 
     def employees_parameters_view(self, obj, request):
         base_url = reverse("employees_table_data")
@@ -729,7 +745,8 @@ class EmployeesAdmin(admin.ModelAdmin):
     )
 
     # list_filter = ("status_code", "email")
-    list_filter = (EmployeesStateFilter,)
+    list_filter = (EmployeesStateFilter, ("fire_crews_entries", admin.RelatedOnlyFieldListFilter),)
+
 
     class Media:
         css = {

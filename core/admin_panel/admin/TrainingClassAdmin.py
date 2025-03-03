@@ -18,6 +18,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "inperson_component",
         "online_component",
         "location",
+        "document",
         # "updated_at",
         # "modified_by",
     )
@@ -25,6 +26,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "course",
         "test_score",
         "location",
+        "document",
     )
     ordering = ("-updated_at", )
 
@@ -36,6 +38,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "inperson_component",
         "online_component",
         "location",
+        "document",
         "updated_at",
         "modified_by",
     ]
