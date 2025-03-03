@@ -70,8 +70,13 @@
 
             $("#employees_table tbody").on("click", ".editable", function () {
                 var cell = $(this);
+
+                if (cell.find("textarea").length > 0) {
+                    return;
+                }
+
                 var originalValue = cell.text();
-                var input = $("<input type='text' class='edit-input'>").val(originalValue);
+                var input = $("<textarea class='edit-input'></textarea>").val(originalValue);
                 cell.html(input);
                 input.focus();
 
@@ -86,7 +91,7 @@
                 });
 
                 input.on("keypress", function (e) {
-                    if (e.which === 13) {  // Enter
+                    if (e.which === 13) {
                         input.blur();
                     }
                 });
@@ -112,7 +117,7 @@
                         } else {
                             let row = table.row(cell.closest("tr"));
                             let rowData = row.data();
-                            rowData[paramName] = newValue;  // Обновляем только измененное поле
+                            rowData[paramName] = newValue;
                             row.data(rowData).draw(false);
                         }
                     },

@@ -566,6 +566,17 @@ class EmployeesStateFilter(admin.SimpleListFilter):
             return queryset.filter(type=self.value())
         return queryset
 
+def crew_list_display(obj):
+    crews = obj.fire_crews_entries.all()
+    if not crews:
+        return "-"
+
+    crew_links = []
+    for crew in crews:
+        url = reverse("admin:company_firecrew_change", args=[crew.id])
+        crew_links.append(f'<a href="{url}">{crew.name}</a>')
+
+    return format_html(", ".join(crew_links))
 
 @admin.register(Employees)
 class EmployeesAdmin(admin.ModelAdmin):
@@ -727,6 +738,13 @@ class EmployeesAdmin(admin.ModelAdmin):
                 None, {
                     "fields": (),
                     "description": self.employees_parameters_view(obj, request)
+                }
+            ))
+
+            fieldsets.append((
+                "Fire Crews", {
+                    "fields": (),
+                    "description": crew_list_display(obj)  # сюда вставляется HTML со списком команд
                 }
             ))
 

@@ -225,8 +225,8 @@ class CustomIndexDashboard(Dashboard):
             css_classes=["g-d-12"],
             children=[
                 {
-                    'title': _('Drag and drop'),
-                    'url': reverse('drag_and_drop'),
+                    'title': _('Fire crews'),
+                    'url': reverse('fire_crews_drop'),
                     'external': False,
                 },
                 {

@@ -19,15 +19,14 @@ a {
 #employees_table .edit-input {
     width: 100%;
     box-sizing: border-box;
-    line-height: 2;
+    font-weight: 500;
+    line-height: 2.3;
     font-size: inherit;
-    height: auto;
-    /*padding: 2px 5px 0 2px;*/
-    padding-top: 2px;
-    padding-right: 5px;
-    padding-left: 2px;
+    height: 30px;
+    padding: 0 5px 0 0;
     /*margin: 0;*/
     display: block;
+    resize: both;
     /*margin-right: 55px;*/
 }
 

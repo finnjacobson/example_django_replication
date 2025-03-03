@@ -10,18 +10,18 @@
     {#    <script src="{% static 'grappelli/js/grappelli.min.js' %}"></script>#}
 
 
-{#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
-{#    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
+    {#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
+    {#    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
 
-    <link rel="stylesheet" href="{% static 'drag_and_drop/drag_and_drop.css' %}">
-    <script src="{% static 'drag_and_drop/drag_and_drop.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'fire_crews_drop/fire_crews_drop.css' %}">
+    <script src="{% static 'fire_crews_drop/fire_crews_drop.js' %}"></script>
 
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
     <style>
-    #grp-content{
-        padding-bottom: 0;
-    }
+        #grp-content {
+            padding-bottom: 0;
+        }
     </style>
 {% endblock %}
 
@@ -29,50 +29,54 @@
 
 
 
-<div class="main-container">
-    <div class="employees-section">
-        <div class="employees-filters">
-            <input type="text" id="search-all" placeholder="Search employees...">
-        </div>
+    <div class="main-container">
+        <div class="employees-section">
+            <div class="employees-filters">
+                <input type="text" id="search-all" placeholder="Search employees...">
+            </div>
 
-        <table class="grp-table">
-            <thead>
+            <table class="grp-table">
+                <thead>
                 <tr>
                     <th>ID</th>
                     <th>Email</th>
-                    <th>Name</th>
-                    <th>Position</th>
+                    <th></th>
+                    <th></th>
                 </tr>
-            </thead>
-            <tbody id="employee-list" class="draggable-list">
+                </thead>
+                <tbody id="employee-list">
                 {% for employee in employees %}
-{#                    <tr id="emp-{{ employee.id }}" class="draggable">#}
                     <tr id="{{ employee.id }}" class="draggable">
                         <td>{{ employee.id }}</td>
                         <td>{{ employee.email }}</td>
-                        <td>{{ employee.name }}</td>
-                        <td>{{ employee.position }}</td>
+                        <td></td>
+                        <td></td>
                     </tr>
                 {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                </tbody>
+            </table>
+        </div>
 
-    <div class="zones-wrapper" data-preloaded-employees='{{ preloaded_employees|safe }}'>
-        <div class="zones-section">
-            {% for zone_id, zone_name in zones %}
-{#                <div class="dropzone" id="zone-{{ zone_id }}">#}
-                <div class="dropzone" id="{{ zone_id }}">
-                    <div class="zone-header">
-                        <span class="zone-title">{{ zone_name }}</span>
-                        <span class="toggle-icon">▼</span>
+        <div class="zones-wrapper" data-preloaded-employees='{{ preloaded_employees|safe }}'>
+            <div class="zones-section">
+                {% for zone_id, zone_name in zones %}
+                    <div class="dropzone" id="{{ zone_id }}">
+                        <div class="zone-header">
+                            <span class="zone-title">{{ zone_name }}</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <ul class="drop-list"></ul>
                     </div>
-                    <ul class="drop-list"></ul>
-                </div>
-            {% endfor %}
+                {% endfor %}
+            </div>
         </div>
     </div>
-</div>
+
+
+
+
+
+
 
 
 
