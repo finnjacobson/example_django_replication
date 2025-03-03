@@ -1,0 +1,105 @@
+{% extends "admin/base_site.html" %}
+
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {#    <link rel="stylesheet" href="{% static 'grappelli/css/ui/jquery-ui.min.css' %}">#}
+    {#    <script src="{% static 'grappelli/js/jquery/jquery.min.js' %}"></script>#}
+    {#    <script src="{% static 'grappelli/js/jquery/jquery-ui.min.js' %}"></script>#}
+    {#    <script src="{% static 'grappelli/js/grappelli.min.js' %}"></script>#}
+
+
+{#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
+{#    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
+
+    <link rel="stylesheet" href="{% static 'drag_and_drop/drag_and_drop.css' %}">
+    <script src="{% static 'drag_and_drop/drag_and_drop.js' %}"></script>
+
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+    <style>
+    #grp-content{
+        padding-bottom: 0;
+    }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+
+
+<div class="main-container">
+    <div class="employees-section">
+        <div class="employees-filters">
+            <input type="text" id="search-all" placeholder="Search employees...">
+        </div>
+
+        <table class="grp-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>Name</th>
+                    <th>Position</th>
+                </tr>
+            </thead>
+            <tbody id="employee-list" class="draggable-list">
+                {% for employee in employees %}
+{#                    <tr id="emp-{{ employee.id }}" class="draggable">#}
+                    <tr id="{{ employee.id }}" class="draggable">
+                        <td>{{ employee.id }}</td>
+                        <td>{{ employee.email }}</td>
+                        <td>{{ employee.name }}</td>
+                        <td>{{ employee.position }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="zones-wrapper" data-preloaded-employees='{{ preloaded_employees|safe }}'>
+        <div class="zones-section">
+            {% for zone_id, zone_name in zones %}
+{#                <div class="dropzone" id="zone-{{ zone_id }}">#}
+                <div class="dropzone" id="{{ zone_id }}">
+                    <div class="zone-header">
+                        <span class="zone-title">{{ zone_name }}</span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <ul class="drop-list"></ul>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+{% endblock %}
+
+
+
+{#{% block content %}#}
+{#  <div class="grp-module">#}
+{#    <h2>Моя кастомная страница</h2>#}
+{#    <form method="post">#}
+{#      {% csrf_token %}#}
+{#      <div class="grp-field">#}
+{#        <label for="name">Имя:</label>#}
+{#        <input type="text" id="name" name="name">#}
+{#      </div>#}
+{#      <div class="grp-field">#}
+{#        <label for="email">Email:</label>#}
+{#        <input type="email" id="email" name="email">#}
+{#      </div>#}
+{#      <button type="submit" class="grp-button">Отправить</button>#}
+{#    </form>#}
+{#  </div>#}
+{#{% endblock %}#}
