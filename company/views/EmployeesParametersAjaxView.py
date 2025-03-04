@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch, OuterRef, Subquery, Q
+from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, Value, CharField, DateField, F
 
 from company.models import Employees_Parameters, Employees
 from company.services.EmployeesService import EmployeesService
@@ -105,12 +105,47 @@ class EmployeesTableData(View):
                     #     )
                     # )
                     # так будет быстрее, чем вариант выше
+
+                    # Это хороший и рабочий вариант. Но ниже мы сделали под value_date
+                    # employees_qs = Employees.objects.annotate(
+                    #     sorted_param=Subquery(
+                    #         Employees_Parameters.objects.filter(
+                    #             employee=OuterRef("pk"),
+                    #             contacts_prop__property_name=order_column_name
+                    #         ).values("value")[:1]
+                    #     )
+                    # ).prefetch_related(
+                    #     Prefetch(
+                    #         "employees_parameters_entries",
+                    #         queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                    #         to_attr="parameters"
+                    #     )
+                    # ).order_by("-sorted_param" if order_dir == "desc" else "sorted_param")
+
+                    # Получаем тип параметра напрямую
+                    param_type_subquery = Contacts_Prop.objects.filter(
+                        property_name=order_column_name
+                    ).values("property_type")[:1]
+
+                    # Подзапрос для получения значения
+                    value_subquery = Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name=order_column_name
+                    ).values("value")[:1]
+
+                    # Подзапрос для получения даты
+                    value_date_subquery = Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name=order_column_name
+                    ).values("value_date")[:1]
+
+                    # Выбираем, по чему сортировать — по строке или по дате
                     employees_qs = Employees.objects.annotate(
-                        sorted_param=Subquery(
-                            Employees_Parameters.objects.filter(
-                                employee=OuterRef("pk"),
-                                contacts_prop__property_name=order_column_name
-                            ).values("value")[:1]
+                        param_type=Subquery(param_type_subquery),
+                        sorted_param=Case(
+                            When(param_type="SystemTime", then=Subquery(value_date_subquery)),
+                            default=Subquery(value_subquery),
+                            output_field=CharField()  # для строк, можно заменить на DateField для дат, если надо
                         )
                     ).prefetch_related(
                         Prefetch(
