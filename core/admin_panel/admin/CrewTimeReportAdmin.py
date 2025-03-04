@@ -47,6 +47,7 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
         "crew",
         "hotline_in_remarks",
         "document",
+        "document_preview",
         # "modified_by",
     )
     list_editable = (
@@ -60,12 +61,14 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
         "crew",
         "hotline_in_remarks",
         "document",
+        "document_preview",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
         "updated_at",
         "modified_by",
+        "document_preview",
     )
 
     list_filter = ("crew",)

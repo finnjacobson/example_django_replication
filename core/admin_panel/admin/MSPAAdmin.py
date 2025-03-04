@@ -29,6 +29,7 @@ class MSPAAdmin(admin.ModelAdmin):
         "MSPA_number",
         # "file_link",
         "document",
+        "document_preview",
     )
     list_editable = (
         "document",
@@ -43,10 +44,12 @@ class MSPAAdmin(admin.ModelAdmin):
         "expiration_date_temporary",
         "MSPA_number",
         "document",
+        "document_preview",
     ]
     readonly_fields = (
         "updated_at",
         "modified_by",
+        "document_preview",
     )
 
     list_filter = ()

@@ -16,6 +16,7 @@ class StudentAdmin(admin.ModelAdmin):
         "test_score",
         "training_class",
         "document",
+        "document_preview",
         # "updated_at",
         # "modified_by",
     )
@@ -31,12 +32,14 @@ class StudentAdmin(admin.ModelAdmin):
         "test_score",
         "training_class",
         "document",
+        "document_preview",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
         "updated_at",
         "modified_by",
+        "document_preview",
     )
 
     list_filter = ("training_class",)

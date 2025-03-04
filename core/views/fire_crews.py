@@ -11,7 +11,7 @@ from company.models import Employees, FireCrew
 @staff_member_required
 def fire_crews_drop(request):
     title = "Fire Crews"
-    employees = Employees.objects.order_by("-id")[:100]
+    employees = Employees.objects.filter(fire_crew__isnull=True).order_by("-id")[:100]
     crews = FireCrew.objects.order_by("-id")
 
     crews_list = [(crew.id, crew.name) for crew in crews]
@@ -24,7 +24,7 @@ def fire_crews_drop(request):
                 "email": emp.email,
                 "name": "",
                 "position": ""
-            } for emp in crew.employees.all()
+            } for emp in Employees.objects.filter(fire_crew=crew)
         ]
 
     return render(request, "admin/fire_crews.html", {
@@ -41,7 +41,7 @@ def search_employees(request):
     if len(query) < 2:
         return JsonResponse({"employees": []})
 
-    employees = Employees.objects.filter(email__icontains=query).order_by("-id")[:100]
+    employees = Employees.objects.filter(email__icontains=query, fire_crew__isnull=True).order_by("-id")[:100]
     data = [{
         "id": emp.id,
         "email": emp.email,
@@ -63,7 +63,8 @@ def save_employee_assignment(request):
         crew = FireCrew.objects.get(pk=zone_id)
         employee = Employees.objects.get(pk=employee_id)
 
-        crew.employees.add(employee)
+        employee.fire_crew = crew
+        employee.save(update_fields=["fire_crew"])
 
         return JsonResponse({"status": "ok", "employee_id": employee_id, "zone_id": zone_id})
     except (Employees.DoesNotExist, FireCrew.DoesNotExist):
@@ -75,14 +76,12 @@ def save_employee_assignment(request):
 @require_POST
 def remove_employee_assignment(request):
     employee_id = request.POST.get("employee_id")
-    zone_id = request.POST.get("zone_id")
-
     try:
-        crew = FireCrew.objects.get(pk=zone_id)
         employee = Employees.objects.get(pk=employee_id)
 
-        crew.employees.remove(employee)
+        employee.fire_crew = None
+        employee.save(update_fields=["fire_crew"])
 
-        return JsonResponse({"status": "ok", "employee_id": employee_id, "zone_id": zone_id})
-    except (Employees.DoesNotExist, FireCrew.DoesNotExist):
-        return JsonResponse({"status": "error", "message": "Employee or FireCrew not found"}, status=404)
+        return JsonResponse({"status": "ok", "employee_id": employee_id})
+    except Employees.DoesNotExist:
+        return JsonResponse({"status": "error", "message": "Employee not found"}, status=404)

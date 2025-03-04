@@ -74,12 +74,14 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
         "expiration_date_temporary",
         "MSPA_number",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
         "issue_date",
         "expiration_date",
         "expiration_date_temporary",
+        "document_preview",
     )
     extra = 0
     can_delete = True
@@ -107,11 +109,13 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
         "endorsement",
         "restriction",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
         "issue_date",
         "expiration_date",
+        "document_preview",
     )
     extra = 0
     can_delete = True
@@ -254,11 +258,13 @@ class EmploymentPacketInline(admin.TabularInline):
         "date_sent",
         "date_signed",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
         "date_sent",
         "date_signed",
+        "document_preview",
     )
     extra = 0
     can_delete = True
@@ -330,9 +336,11 @@ class TaskBookInline(admin.TabularInline):
         "updated_date",
         "final_evaluator",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
+        "document_preview",
     )
     extra = 0
     can_delete = True
@@ -430,10 +438,12 @@ class TrainingClassInline(admin.TabularInline):
         "online_component",
         "location",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
         "instructor",
+        "document_preview",
         # "course",
         # "test_score",
         # "inperson_component",
@@ -458,9 +468,11 @@ class StudentInline(admin.TabularInline):
         "test_score",
         "training_class",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
+        "document_preview",
         # "training_class",
     )
     extra = 0
@@ -567,16 +579,9 @@ class EmployeesStateFilter(admin.SimpleListFilter):
         return queryset
 
 def crew_list_display(obj):
-    crews = obj.fire_crews_entries.all()
-    if not crews:
-        return "-"
-
-    crew_links = []
-    for crew in crews:
-        url = reverse("admin:company_firecrew_change", args=[crew.id])
-        crew_links.append(f'<a href="{url}">{crew.name}</a>')
-
-    return format_html(", ".join(crew_links))
+    if not obj.fire_crew:
+        return "No crew assigned"
+    return f"<b>{obj.fire_crew.name}</b>"
 
 @admin.register(Employees)
 class EmployeesAdmin(admin.ModelAdmin):
@@ -663,7 +668,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         "short_email",
         "type",
         "crew_list",
-        "crew_count",
         "last_modified_name",
         "last_modified_time",
         "updated_at",
@@ -687,17 +691,11 @@ class EmployeesAdmin(admin.ModelAdmin):
     # ]
 
     def crew_list(self, obj):
-        crews = obj.fire_crews_entries.all()
-        if not crews:
+        if not obj.fire_crew or not obj.fire_crew.name:
             return "-"
-        return ", ".join(crew.name for crew in crews if crew.name)
+        return obj.fire_crew.name
 
-    crew_list.short_description = "Crews"
-
-    def crew_count(self, obj):
-        return obj.fire_crews_entries.count()
-
-    crew_count.short_description = "Crew Count"
+    crew_list.short_description = "Crew"
 
     def employees_parameters_view(self, obj, request):
         base_url = reverse("employees_table_data")
@@ -719,7 +717,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         fieldsets = [
             (None, {
                 "fields": (
-                    ("type", "refresh_link_exc",),
+                    ("fire_crew", "type", "refresh_link_exc",),
                     # "contact_id",
                     # "properties", -- удалить из системы
                     (
@@ -740,14 +738,6 @@ class EmployeesAdmin(admin.ModelAdmin):
                     "description": self.employees_parameters_view(obj, request)
                 }
             ))
-
-            fieldsets.append((
-                "Fire Crews", {
-                    "fields": (),
-                    "description": crew_list_display(obj)  # сюда вставляется HTML со списком команд
-                }
-            ))
-
         return fieldsets
 
     readonly_fields = (
@@ -763,8 +753,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     )
 
     # list_filter = ("status_code", "email")
-    list_filter = (EmployeesStateFilter, ("fire_crews_entries", admin.RelatedOnlyFieldListFilter),)
-
+    list_filter = (EmployeesStateFilter,)
 
     class Media:
         css = {

@@ -20,6 +20,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "updated_date",
         "final_evaluator",
         "document",
+        "document_preview",
     )
     list_editable = (
         "type_of_taskbook",
@@ -39,12 +40,14 @@ class TaskBookAdmin(admin.ModelAdmin):
         "updated_date",
         "final_evaluator",
         "document",
+        "document_preview",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
         "updated_at",
         "modified_by",
+        "document_preview",
     )
 
     list_filter = ("type_of_taskbook",)

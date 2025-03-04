@@ -19,6 +19,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "online_component",
         "location",
         "document",
+        "document_preview",
         # "updated_at",
         # "modified_by",
     )
@@ -39,6 +40,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "online_component",
         "location",
         "document",
+        "document_preview",
         "updated_at",
         "modified_by",
     ]
@@ -46,6 +48,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         # "employee",
         "updated_at",
         "modified_by",
+        "document_preview",
     )
 
     list_filter = ("course",)

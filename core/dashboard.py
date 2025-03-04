@@ -77,7 +77,6 @@ class CustomIndexDashboard(Dashboard):
             column=1,
             collapsible=False,
             models=(
-                "company.models.Employees.FireCrew",
                 "company.models.Employees.DispatchingStatus",
                 "company.models.Employees.EmergencyContact",
                 "company.models.Employees.MSPA",
@@ -129,6 +128,38 @@ class CustomIndexDashboard(Dashboard):
             ),
         ))
 
+        self.children.append(
+            modules.LinkList(
+                _("Fire crews management"),
+                column=2,
+                collapsible=False,
+                children=[
+                    {
+                        "title": _("Fire crews (list)"),
+                        "url": reverse("admin:company_firecrew_changelist"),
+                        "external": False,
+                    },
+                    {
+                        "title": _("Sorting management"),
+                        "url": reverse("fire_crews_drop"),
+                        "external": False,
+                    },
+                ],
+            )
+        )
+
+        self.children.append(modules.ModelList(
+            _("Training"),
+            column=2,
+            collapsible=False,
+            # css_classes=("collapse closed",),
+            models=(
+                "company.models.Employees.Student",
+                "company.models.Employees.TrainingClass",
+                "company.models.Employees.Course",
+            ),
+        ))
+
         self.children.append(modules.ModelList(
             _("Fire History"),
             column=2,
@@ -141,18 +172,6 @@ class CustomIndexDashboard(Dashboard):
                 "company.models.Employees.DayOnFire",
                 "company.models.Employees.CrewTimeReport",
                 "company.models.Employees.Evaluation",
-            ),
-        ))
-
-        self.children.append(modules.ModelList(
-            _("Training"),
-            column=2,
-            collapsible=False,
-            # css_classes=("collapse closed",),
-            models=(
-                "company.models.Employees.Student",
-                "company.models.Employees.TrainingClass",
-                "company.models.Employees.Course",
             ),
         ))
 
@@ -224,11 +243,6 @@ class CustomIndexDashboard(Dashboard):
             column=3,
             css_classes=["g-d-12"],
             children=[
-                {
-                    'title': _('Fire crews'),
-                    'url': reverse('fire_crews_drop'),
-                    'external': False,
-                },
                 {
                     'title': _('Metrics and charts'),
                     'url': reverse('metrics_charts'),

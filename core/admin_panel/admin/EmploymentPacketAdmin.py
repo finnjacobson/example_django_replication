@@ -18,6 +18,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "date_sent",
         "date_signed",
         "document",
+        "document_preview",
         # "updated_at",
         # "modified_by",
     )
@@ -35,6 +36,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "date_sent",
         "date_signed",
         "document",
+        "document_preview",
         "updated_at",
         "modified_by",
     ]
@@ -42,6 +44,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         # "employee",
         "updated_at",
         "modified_by",
+        "document_preview",
     )
 
     list_filter = ()

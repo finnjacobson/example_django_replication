@@ -22,6 +22,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "endorsement",
         "restriction",
         "document",
+        "document_preview",
         # "updated_at",
         # "modified_by",
     )
@@ -40,6 +41,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "endorsement",
         "restriction",
         "document",
+        "document_preview",
         "updated_at",
         "modified_by",
     ]
@@ -47,6 +49,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         # "employee",
         "updated_at",
         "modified_by",
+        "document_preview",
     )
 
     list_filter = ("type",)

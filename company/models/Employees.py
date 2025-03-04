@@ -1,5 +1,6 @@
 # https://dbdiagram.io/d/67463e5de9daa85acacf7d52
 from enum import Enum
+from django.utils.html import format_html
 
 from django.db import models
 
@@ -131,11 +132,18 @@ class Employees(models.Model):
     test = models.SmallIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    fire_crew = models.ForeignKey(
+        "FireCrew",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="employees"
+    )
 
     class Meta:
         verbose_name = "Employee"
         verbose_name_plural = "Employees"
-        unique_together = ('email', 'contact_id')
+        unique_together = ("email", "contact_id")
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
@@ -152,10 +160,6 @@ class Employees(models.Model):
 class FireCrew(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=255, blank=True, null=True)
-    employees = models.ManyToManyField(
-        Employees,
-        related_name="fire_crews_entries"
-    )
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -280,6 +284,13 @@ class MSPA(models.Model):
 
         return ", ".join(parts)
 
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
+
 
 class IdentificationDocuments(models.Model):
     id = models.AutoField(primary_key=True)
@@ -293,7 +304,6 @@ class IdentificationDocuments(models.Model):
     expiration_date = models.DateTimeField(blank=True, null=True)
     expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
     number = models.CharField(max_length=255, blank=True, null=True)
-    # link_to_document = models.URLField(max_length=255, blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     endorsement = models.CharField(max_length=255, blank=True, null=True)
     restriction = models.CharField(max_length=255, blank=True, null=True)
@@ -314,26 +324,26 @@ class IdentificationDocuments(models.Model):
         parts = [
             f"Employee: {self.employee}"
         ]
-
         if self.type:
             parts.append(f"Type: {self.type}")
-
         if self.issue_date:
             parts.append(f"Issue date: {self.issue_date}")
-
         if self.expiration_date:
             parts.append(f"Expiration date: {self.expiration_date}")
-
         if self.number:
             parts.append(f"Number: {self.number}")
-
         if self.endorsement:
             parts.append(f"Endorsement: {self.endorsement}")
-
         if self.restriction:
             parts.append(f"Restriction: {self.restriction}")
-
         return ", ".join(parts)
+
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
 
 
 class DispatchingStatus(models.Model):
@@ -595,6 +605,13 @@ class EmploymentPacket(models.Model):
 
         return ", ".join(parts)
 
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
+
 
 class IQCCard(models.Model):
     id = models.AutoField(primary_key=True)
@@ -739,6 +756,13 @@ class TaskBook(models.Model):
             parts.append(f"Final evaluator: {self.final_evaluator}")
 
         return ", ".join(parts)
+
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
 
 
 class Availability(models.Model):
@@ -921,6 +945,13 @@ class TrainingClass(models.Model):
 
         return ", ".join(parts)
 
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
+
 
 class Student(models.Model):
     id = models.AutoField(primary_key=True)
@@ -965,6 +996,13 @@ class Student(models.Model):
             parts.append(f"Test score: {self.test_score}")
 
         return ", ".join(parts)
+
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
 
 
 class RateOfPay(models.Model):
@@ -1210,6 +1248,13 @@ class CrewTimeReport(models.Model):
 
         return ", ".join(parts)
 
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
+
 
 class Evaluation(models.Model):
     id = models.AutoField(primary_key=True)
@@ -1262,6 +1307,13 @@ class Evaluation(models.Model):
             parts.append(f"Document: {self.document}")
 
         return ", ".join(parts)
+
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
 
 
 class DayOnFire(models.Model):

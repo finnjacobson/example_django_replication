@@ -1,5 +1,5 @@
 from django.contrib import admin
-
+from django.utils.safestring import mark_safe
 from company.models.Employees import FireCrew
 
 @admin.register(FireCrew)
@@ -25,14 +25,13 @@ class FireCrewAdmin(admin.ModelAdmin):
 
     fields = [
         "name",
-        "employees",
         "updated_at",
         "modified_by",
     ]
-    filter_horizontal = ("employees",)
     readonly_fields = (
         "updated_at",
         "modified_by",
+        "employees_display",
     )
 
     list_filter = ("name",)
@@ -46,3 +45,26 @@ class FireCrewAdmin(admin.ModelAdmin):
         return ", ".join(obj.employees.values_list("email", flat=True))
 
     employee_list.short_description = "Employee Emails"
+
+    def employees_display(self, obj):
+        employees = obj.employees.all()
+        if not employees:
+            return "No employees assigned"
+
+        employee_links = [
+            f'<a href="/admin/company/employees/{employee.id}/change/">{employee.email}</a>'
+            for employee in employees
+        ]
+        return mark_safe("<br>".join(employee_links))
+
+    employees_display.short_description = "Employees in this crew"
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = [
+            (None, {
+                "fields": ("name", "updated_at", "modified_by")
+            }),
+        ]
+        if obj:
+            fieldsets.append(("Employees", {"fields": ("employees_display",)}))
+        return fieldsets
