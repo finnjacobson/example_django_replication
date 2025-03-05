@@ -11,9 +11,17 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
+    @admin.display(description="Email")
+    def short_email(self, obj):
+        if len(obj.email) > 36:
+            return f"{obj.email[:36]}..."
+        return obj.email
+
+    short_email.short_description = "Email"
+
     list_display = (
         "id",
-        "email",
+        "short_email",
         "employee",
         "contact_privser",
         "privser_custom_fields",

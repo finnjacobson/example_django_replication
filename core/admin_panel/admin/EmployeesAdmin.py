@@ -19,20 +19,20 @@ from company.models.Employees import Employees, DispatchingStatus, MSPA, Identif
 #
 #     def get_queryset(self, request):
 #         qs = super().get_queryset(request)
-#         return qs.exclude(contacts_prop__param_mirror=True)
+#         return qs.exclude(contacts_prop__param_mirror=True).filter(contacts_prop__property_name="text_body")
 #
 #     model = Employees_Parameters
 #     fields = (
-#         "contacts_prop",
+#         # "contacts_prop",
 #         "value",
 #     )
 #     readonly_fields = (
-#         "contacts_prop",
+#         # "contacts_prop",
 #         "value",
 #     )
 #     extra = 0
 #     can_delete = False
-#     ordering = ["-updated_at"]
+#     # ordering = ["-updated_at"]
 
 
 class EmergencyContactInline(admin.TabularInline):  # admin.StackedInline

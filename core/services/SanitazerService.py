@@ -156,9 +156,13 @@ class SanitazerService:
         # Define supported formats
         formats = [
             "%Y-%m-%d %H:%M:%S",
-            "%Y-%m-%d",
+            "%Y/%m/%d %H:%M:%S",
             "%m-%d-%Y %H:%M:%S",
+            "%m/%d/%Y %H:%M:%S",
             "%m-%d-%Y",
+            "%m/%d/%Y",
+            "%Y-%m-%d",
+            "%Y/%m/%d",
         ]
 
         for fmt in formats:
