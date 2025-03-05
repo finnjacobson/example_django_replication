@@ -275,11 +275,13 @@ class PrivserUpdatesService(PrivserService):
             # contacts_obj.changed_properties = changed_properties_new
 
             if changed_properties_new and len(changed_properties_new) > 0:
-                from synchronization.services.SyncService import SyncService
-                # попробую убрать таску и поставить в реал тайм (вроде сработало)
-                # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
-                SyncService.handle_changed_properties_privser(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
-                contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
+                # from synchronization.services.SyncService import SyncService
+                # # попробую убрать таску и поставить в реал тайм (вроде сработало)
+                # # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
+                # SyncService.handle_changed_properties_privser(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
+                # contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
+                from synchronization.services.SyncInstantService import SyncInstantService
+                SyncInstantService.handle_changed_properties_privser(contact_privser_obj=contacts_obj, changed_properties_privser=changed_properties_new)
             contacts_obj.test = 13
         else:
             contacts_obj.test = 12

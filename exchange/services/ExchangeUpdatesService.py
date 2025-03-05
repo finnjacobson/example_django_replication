@@ -338,9 +338,11 @@ class ExchangeUpdatesService(ExchangeService):
         if not ignore_diff_properties:
             changed_parameters = employees_service.get_all_changed_parameters_obj()
             if changed_parameters and len(changed_parameters) > 0:
-                from synchronization.services.SyncService import SyncService
-                # SyncService.handle_changed_properties(employee_obj=employee_obj.id, changed_properties_exchange=diff_properties)
-                SyncService.handle_changed_properties_exchange(employee_obj=employee_obj, changed_properties_exchange=changed_parameters)
+                # from synchronization.services.SyncService import SyncService
+                # # SyncService.handle_changed_properties(employee_obj=employee_obj.id, changed_properties_exchange=diff_properties)
+                # SyncService.handle_changed_properties_exchange(employee_obj=employee_obj, changed_properties_exchange=changed_parameters)
+                from synchronization.services.SyncInstantService import SyncInstantService
+                SyncInstantService.handle_changed_properties_exchange(employee_obj=employee_obj, changed_properties_exchange=changed_parameters)
 
         return contact_email
 
