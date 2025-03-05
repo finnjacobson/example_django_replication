@@ -461,6 +461,10 @@ class EmployeesService:
     def get_contact(contact_id, email):
         Employees.objects.get(contact_id=contact_id, email=email)
 
+    def set_contact(self, employee_obj):
+        self.employee_obj = employee_obj
+        return self.employee_obj
+
     def update_or_create_contact(
             self,
             contact_id,

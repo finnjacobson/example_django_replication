@@ -2,9 +2,9 @@ import re
 from decimal import Decimal
 
 from dateutil.parser import parse
-from datetime import datetime
+from datetime import datetime, timezone
 
-from django.utils.timezone import make_aware
+from django.utils.timezone import make_aware, is_naive
 from exchangelib import EWSDateTime, EWSTimeZone
 
 from exchange.models import Contacts_Prop
@@ -80,7 +80,6 @@ class SanitazerService:
         value = SanitazerService.check_datetime_str_to_str(value, output_format)
         return value
 
-
     @staticmethod
     def format_ewsdatetime_to_str(value, output_format="%Y-%m-%d %H:%M:%S") -> str or None:
         if value is None or value == "":
@@ -95,7 +94,7 @@ class SanitazerService:
             return None
 
         if isinstance(value, EWSDateTime):
-            value = value.astimezone() # Преобразование в datetime (учитывая часовой пояс)
+            value = value.astimezone()  # Преобразование в datetime (учитывая часовой пояс)
             if value.year > 3000:
                 return None
             return datetime(
@@ -110,7 +109,6 @@ class SanitazerService:
             )
 
         return None
-
 
     @staticmethod
     def check_datetime_str_to_str(input_string, output_format):
@@ -127,7 +125,6 @@ class SanitazerService:
                 return input_string
         except Exception as e:
             return input_string
-
 
     @staticmethod
     def datetime_str_to_ewsdatetime(input_string):
@@ -181,7 +178,6 @@ class SanitazerService:
     #     input_string = datetime.strptime(input_string, "%Y-%m-%d %H:%M:%S")
     #     return make_aware(input_string)
 
-
     @staticmethod
     def format_phone_sanitize_to_str(value) -> str or None:
         if value is None:
@@ -199,3 +195,11 @@ class SanitazerService:
         if subphone is None or fullphone is None:
             return False
         return subphone in fullphone or fullphone in subphone
+
+    @staticmethod
+    def safe_make_aware(dt: datetime) -> datetime:
+        if dt is None:
+            return datetime.min.replace(tzinfo=timezone.utc)
+        if is_naive(dt):
+            return make_aware(dt)
+        return dt.astimezone(timezone.utc)

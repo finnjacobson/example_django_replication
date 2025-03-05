@@ -6,7 +6,7 @@ class Contacts_Prop_Logs(models.Model):
         NEW = 0, "NEW"
         FIELD_WAS_NOT_UPDATED = 1, "FIELD NOT UPDATED"
         SAVE = 5, "SAVE"
-        Ignore = 6, "Ignore"
+        IGNORE = 6, "Ignore"
         USER_NOT_FOUND = 9, "No Email in Exchange"
         CRITICAL = 50, "CRITICAL"
 

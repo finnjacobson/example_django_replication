@@ -125,6 +125,7 @@ class CustomIndexDashboard(Dashboard):
             # css_classes=("collapse closed",),
             models=(
                 "synchronization.models.Sync.*",
+                "synchronization.models.SyncParametersLogs.*",
             ),
         ))
 

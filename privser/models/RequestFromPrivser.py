@@ -5,7 +5,7 @@ class Request_From_Privser(models.Model):
         NEW = 0, "New"
         IN_PROGRESS = 1, "In Progress"
         COMPLETED = 5, "Completed"
-        Ignore = 6, "Ignore"
+        IGNORE = 6, "Ignore"
         USER_NOT_FOUND = 9, "No Email in Exchange"
         CANCELED = 19, "Canceled"
         ERROR = 400, "Error"

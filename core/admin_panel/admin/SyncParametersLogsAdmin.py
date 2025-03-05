@@ -1,0 +1,87 @@
+from django.contrib import admin
+
+from synchronization.models import Sync_Parameters_Logs
+
+
+@admin.register(Sync_Parameters_Logs)
+class SyncParametersLogsAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    list_display = (
+        "id",
+        "email",
+        "employee",
+        "contact_privser",
+        "privser_custom_fields",
+        "source_system",
+        "target_system",
+        "property_name",
+        "old_value",
+        "new_value",
+        "old_value_updated",
+        "new_value_updated",
+        "created_at",
+        "updated_at",
+        "status_code",
+        "body",
+    )
+    list_editable = ("status_code",)
+    list_filter = ("source_system", "target_system", "status_code", "created_at")
+    search_fields = ("email", "employee__first_name", "employee__last_name", "contact_privser__email")
+    ordering = ("-created_at",)
+
+    fields = [
+        (
+            "email",
+            "employee",
+            "contact_privser",
+        ),
+        "privser_custom_fields",
+        (
+            "source_system",
+            "target_system",
+        ),
+        (
+            "property_name",
+            "old_value",
+            "new_value",
+        ),
+        (
+            "old_value_updated",
+            "new_value_updated",
+        ),
+        (
+            "created_at", "updated_at"
+        ),
+        "status_code",
+        "body",
+    ]
+    readonly_fields = (
+        "email",
+        "employee",
+        "contact_privser",
+        "privser_custom_fields",
+        "source_system",
+        "target_system",
+        "property_name",
+        "new_value",
+        "old_value",
+        "new_value_updated",
+        "old_value_updated",
+        "created_at",
+        "updated_at"
+    )
+
+    def get_queryset(self, request):
+        all = request.GET.get('all', 'false').lower()
+        queryset = super().get_queryset(request).select_related("employee", "contact_privser", "privser_custom_fields")
+        if all == 'true':
+            return queryset
+        return queryset.filter(removed=False)
+
+    class Media:
+        pass
