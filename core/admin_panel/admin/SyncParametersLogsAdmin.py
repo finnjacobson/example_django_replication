@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
 from synchronization.models import Sync_Parameters_Logs
 
@@ -42,11 +44,21 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
     search_fields = ("email", "employee__first_name", "employee__last_name", "contact_privser__email")
     ordering = ("-created_at",)
 
+    def execute_link(self, obj):
+        url = reverse("sync_parameters_logs_execute", kwargs={"sync_parameters_logs_id": obj.id})
+        return format_html(
+            '<a class="button" style="background: var(--delete-button-bg);" href="{}">Execute</a>',
+            url
+        )
+
+    execute_link.short_description = ""
+
     fields = [
         (
             "email",
             "employee",
             "contact_privser",
+            "execute_link",
         ),
         "privser_custom_fields",
         (
@@ -69,6 +81,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         "body",
     ]
     readonly_fields = (
+        "execute_link",
         "email",
         "employee",
         "contact_privser",

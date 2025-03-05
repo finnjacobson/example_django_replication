@@ -36,7 +36,7 @@ from exchange.views.Exchange.request_to_exchange import update_contact_from_exch
 from privser.views.Privser.api import handle_requested_data
 from privser.views.Privser.request_to_privser import update_contact_from_privser_by_id
 from synchronization.views.Synchronization.request_to_privser import sync_update_all_by_email
-
+from synchronization.views.Synchronization.sync_parameters_logs import sync_parameters_logs_execute
 
 # from privser.views.Privser.create_request_to_privser_from_contact import create_request_to_privser_from_contact
 
@@ -71,6 +71,7 @@ urlpatterns = [
     path("admin/save-employee-assignment/", save_employee_assignment, name="save_employee_assignment"),
     path("admin/remove-employee-assignment/", remove_employee_assignment, name="remove_employee_assignment"),
     path("admin/docs/<str:slug>/", documentation_view, name="documentation"),
+    path("admin/sync_parameters_logs/execute/<int:sync_parameters_logs_id>", sync_parameters_logs_execute, name="sync_parameters_logs_execute"),
     # path("admin/set_all_identified_fields_to_exchange/", set_all_identified_fields_to_exchange, name="set_all_identified_fields_to_exchange"),
     # path("admin/create_test_request_to_exchange/", create_test_request_to_exchange, name="create_test_request_to_exchange"),
     # path("admin/create_test_request_to_privser/", create_test_request_to_privser, name="create_test_request_to_privser"),
