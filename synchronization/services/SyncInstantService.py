@@ -395,7 +395,7 @@ class SyncInstantService:
         #     raise TypeError(f"Invalid object type: {type(sync_logs_obj).__name__}")
 
 
-        if sync_logs_obj.new_value is None:
+        if sync_logs_obj.new_value is None or not sync_logs_obj.new_value:
             return sync_logs_obj.StatusCode.IGNORE
 
         if (

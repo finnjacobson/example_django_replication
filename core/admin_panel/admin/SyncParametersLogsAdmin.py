@@ -58,7 +58,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
     )
     list_editable = ("status_code",)
     list_filter = (StatusCodeFilter, "source_system", "target_system", "created_at", "modified_by")
-    search_fields = ("email", "contact_privser__email")
+    search_fields = ("email", "contact_privser__email", "old_value", "new_value", "modified_by")
     ordering = ("-created_at",)
 
     def execute_link(self, obj):
