@@ -142,7 +142,7 @@ class SyncInstantService:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
                 if sync_logs_obj.status_code == sync_logs_obj.StatusCode.NEW:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.IN_PROGRESS
-                    sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST #TODO
+                    # sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST #TODO
 
                 correct_status = SyncInstantService.get_correct_status(sync_logs_obj)
                 sync_logs_obj.status_code = correct_status
@@ -276,7 +276,7 @@ class SyncInstantService:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
                 if sync_logs_obj.status_code == sync_logs_obj.StatusCode.NEW:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.IN_PROGRESS
-                    sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST #TODO
+                    # sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST #TODO
 
                 correct_status = SyncInstantService.get_correct_status(sync_logs_obj)
                 sync_logs_obj.status_code = correct_status
