@@ -17,6 +17,7 @@ class Contacts(models.Model):
     date_updated = models.DateTimeField(blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

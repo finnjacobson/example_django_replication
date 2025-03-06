@@ -14,6 +14,7 @@ class Contacts_Parameters(models.Model):
     name = models.CharField(max_length=255, blank=True, null=True) # тут name сложно убрать, апи присылает ключи как строки и каждый искать долго в таблице для поиска id и привязки
     value = models.TextField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     @cached_property
     def custom_fields_privser_name(self):

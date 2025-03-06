@@ -50,13 +50,14 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         "new_value",
         "old_value_updated",
         "new_value_updated",
+        "modified_by",
         "created_at",
         "updated_at",
         "status_code",
         "body",
     )
     list_editable = ("status_code",)
-    list_filter = (StatusCodeFilter, "source_system", "target_system", "created_at")
+    list_filter = (StatusCodeFilter, "source_system", "target_system", "created_at", "modified_by")
     search_fields = ("email", "employee__first_name", "employee__last_name", "contact_privser__email")
     ordering = ("-created_at",)
 
@@ -93,7 +94,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         (
             "created_at", "updated_at"
         ),
-        "status_code",
+        ("status_code", "modified_by"),
         "body",
     ]
     readonly_fields = (
@@ -109,6 +110,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         "old_value",
         "new_value_updated",
         "old_value_updated",
+        "modified_by",
         "created_at",
         "updated_at"
     )

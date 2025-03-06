@@ -1,6 +1,6 @@
 import copy
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 from django.db import transaction, IntegrityError
 
@@ -516,7 +516,6 @@ class EmployeesService:
 
         return self.employee_obj, created
 
-
     def update_or_create_contact_OLD(
             self,
             contact_id,
@@ -614,14 +613,14 @@ class EmployeesService:
     #     self._updated_params = existing_params
     #     self._delete_params = to_delete_params
 
-    def do_update_or_create_contact_parameters(self):
-        self.do_update_or_create_contact_parameters_fields(parameters_fields=self.get_contact_parameters())
+    def do_update_or_create_contact_parameters(self, modified_by=None):
+        self.do_update_or_create_contact_parameters_fields(parameters_fields=self.get_contact_parameters(), modified_by=modified_by)
         return
         # parameters_fields, relations_fields = self.extract_relations_and_parameters_fields()
         # self.do_update_or_create_contact_parameters_fields(parameters_fields=parameters_fields)
         # self.do_update_or_create_contact_relations_fields(relations_fields=relations_fields)
 
-    def do_update_or_create_contact_parameters_fields(self, parameters_fields: Dict[Contacts_Prop, Any]):
+    def do_update_or_create_contact_parameters_fields(self, parameters_fields: Dict[Contacts_Prop, Any], modified_by: Optional[str] = None):
         new_params_prop_to_val = {}
         existing_params_prop_to_val = {}
         to_delete_params_prop_to_val = {}
@@ -643,28 +642,31 @@ class EmployeesService:
                 obj = existing_objs_dict.get(contacts_prop_i)
                 if obj:
                     incoming_values[contacts_prop_i.property_name] = value
-                    if value in [None, '', []]:
+                    if value in [None, "", []]:
                         to_delete_params_prop_to_val[contacts_prop_i] = None
                         to_delete_params_obj.append(obj)
                     elif obj.value != value:
                         obj.value = value
+                        obj.modified_by = modified_by
                         existing_params_prop_to_val[contacts_prop_i] = value
                         existing_params_obj.append(obj)
-                elif value not in [None, '', []]:
+                elif value not in [None, "", []]:
                     new_params_prop_to_val[contacts_prop_i] = value
                     new_params_obj.append(Employees_Parameters(
                         contacts_prop=contacts_prop_i,
                         employee=self.employee_obj,
-                        value=value
+                        value=value,
+                        modified_by=modified_by
                     ))
 
         update_time = now()
+
         for obj in existing_params_obj:
             obj.updated_at = update_time
 
         with transaction.atomic():
             Employees_Parameters.objects.bulk_create(new_params_obj)
-            Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "updated_at"])
+            Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "updated_at", "modified_by"])
             Employees_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params_obj]).delete()
 
         self._new_params = new_params_prop_to_val

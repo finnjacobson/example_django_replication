@@ -54,7 +54,9 @@ class SyncInstantService:
             # =-
             sync_logs_obj_list = []
             for key, value in changed_properties_exchange.items():
-                custom_fields_obj = Custom_Fields.objects.filter(exchange_property=key)
+                custom_fields_obj = Custom_Fields.objects.filter(
+                    exchange_property=key
+                ).exclude(exchange_property__isnull=True)
 
                 sync_logs_obj = Sync_Parameters_Logs.objects.create(
                     email=email,
@@ -80,11 +82,17 @@ class SyncInstantService:
                             employee=employee_obj,
                             contacts_prop=custom_fields_obj_first.exchange_property,
                         )
+                        exchange_modified_by_from_db = employees_parameters_obj.modified_by
                         exchange_value_from_db = employees_parameters_obj.value
                         exchange_datetime_from_db = employees_parameters_obj.updated_at
+                    except Employees_Parameters.DoesNotExist:
+                        exchange_modified_by_from_db = None
+                        exchange_value_from_db = None
+                        exchange_datetime_from_db = None
                     except Exception as e:
                         error.append(traceback.format_exc())
                         # error.append(str(e))  # ["Employees_Parameters matching query does not exist."]
+                        exchange_modified_by_from_db = None
                         exchange_value_from_db = None
                         exchange_datetime_from_db = None
 
@@ -97,21 +105,27 @@ class SyncInstantService:
                             privser_value_from_db = contacts_parameters_privser_obj.value
                             privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
 
-                            privser_value_from_db = SanitazerService.convert_date_format_str(
-                                value=privser_value_from_db,
-                                from_format="%Y-%m-%d",
-                                output_format=custom_fields_obj_first.exchange_property.datetime_format
-                            )
+                            exchange_property = custom_fields_obj_first.exchange_property
+                            if privser_value_from_db and exchange_property and exchange_property.datetime_format:
+                                privser_value_from_db = SanitazerService.convert_date_format_str(
+                                    value=privser_value_from_db,
+                                    from_format="%Y-%m-%d",
+                                    output_format=exchange_property.datetime_format
+                                )
                         else:
                             privser_value_from_db = None
                             privser_datetime_from_db = None
                             sync_logs_obj.status_code = sync_logs_obj.StatusCode.NO_RELATIONS
+                    except Contacts_Parameters_Privser.DoesNotExist:
+                        privser_value_from_db = None
+                        privser_datetime_from_db = None
                     except Exception as e:
                         error.append(traceback.format_exc())
                         # error.append(str(e))
                         privser_value_from_db = None
                         privser_datetime_from_db = None
 
+                    sync_logs_obj.modified_by = exchange_modified_by_from_db
                     sync_logs_obj.new_value = exchange_value_from_db
                     sync_logs_obj.new_value_updated = exchange_datetime_from_db
                     sync_logs_obj.old_value = privser_value_from_db
@@ -210,8 +224,10 @@ class SyncInstantService:
                         )
                         exchange_value_from_db = employees_parameters_obj.value
                         exchange_datetime_from_db = employees_parameters_obj.updated_at
-                    except Exception as e:
-                        # error.append(str(e))  # ["Employees_Parameters matching query does not exist."]
+                    except Employees_Parameters.DoesNotExist:
+                        exchange_value_from_db = None
+                        exchange_datetime_from_db = None
+                    except Exception:
                         error.append(traceback.format_exc())
                         exchange_value_from_db = None
                         exchange_datetime_from_db = None
@@ -221,21 +237,29 @@ class SyncInstantService:
                             contacts=contact_privser_obj,
                             name__in=[custom_fields_obj_first.privser_name, custom_fields_obj_first.privser_id],
                         )
+                        privser_modified_by_from_db = contacts_parameters_privser_obj.modified_by
                         privser_value_from_db = contacts_parameters_privser_obj.value
                         privser_datetime_from_db = contacts_parameters_privser_obj.updated_at
 
-                        if privser_value_from_db and custom_fields_obj_first.exchange_property:
+                        exchange_property = custom_fields_obj_first.exchange_property
+                        if privser_value_from_db and exchange_property and exchange_property.datetime_format:
                             privser_value_from_db = SanitazerService.convert_date_format_str(
                                 value=privser_value_from_db,
                                 from_format="%Y-%m-%d",
                                 output_format=custom_fields_obj_first.exchange_property.datetime_format
                             )
+                    except Contacts_Parameters_Privser.DoesNotExist:
+                        privser_modified_by_from_db = None
+                        privser_value_from_db = None
+                        privser_datetime_from_db = None
                     except Exception as e:
                         error.append(traceback.format_exc())
                         # error.append(str(e))
+                        privser_modified_by_from_db = None
                         privser_value_from_db = None
                         privser_datetime_from_db = None
 
+                    sync_logs_obj.modified_by = privser_modified_by_from_db
                     sync_logs_obj.new_value = privser_value_from_db
                     sync_logs_obj.new_value_updated = privser_datetime_from_db
                     sync_logs_obj.old_value = exchange_value_from_db
