@@ -12,6 +12,7 @@ def sync_parameters_logs_execute(request, sync_parameters_logs_id):
 
     sync_parameters_logs_obj = Sync_Parameters_Logs.objects.get(id=sync_parameters_logs_id)
 
+    sync_parameters_logs_obj.status_code = sync_parameters_logs_obj.StatusCode.IN_PROGRESS
     correct_status = SyncInstantService.get_correct_status(sync_parameters_logs_obj)
     sync_parameters_logs_obj.status_code = correct_status
     sync_parameters_logs_obj.save()

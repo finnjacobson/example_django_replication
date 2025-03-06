@@ -1,9 +1,25 @@
 from django.contrib import admin
+from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 
 from synchronization.models import Sync_Parameters_Logs
 
+class StatusCodeFilter(admin.SimpleListFilter):
+    title = "Status"
+    parameter_name = "status_code"
+
+    def lookups(self, request, model_admin):
+        statuses = Sync_Parameters_Logs.objects.values("status_code").annotate(count=Count("status_code"))
+        return [
+            (status["status_code"], f"{Sync_Parameters_Logs.StatusCode(status['status_code']).label} ({status['count']})")
+            for status in statuses
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value() is not None:
+            return queryset.filter(status_code=self.value())
+        return queryset
 
 @admin.register(Sync_Parameters_Logs)
 class SyncParametersLogsAdmin(admin.ModelAdmin):
@@ -40,7 +56,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         "body",
     )
     list_editable = ("status_code",)
-    list_filter = ("source_system", "target_system", "status_code", "created_at")
+    list_filter = (StatusCodeFilter, "source_system", "target_system", "created_at")
     search_fields = ("email", "employee__first_name", "employee__last_name", "contact_privser__email")
     ordering = ("-created_at",)
 
