@@ -394,12 +394,8 @@ class SyncInstantService:
         # if not isinstance(sync_logs_obj, Sync_Parameters_Logs):
         #     raise TypeError(f"Invalid object type: {type(sync_logs_obj).__name__}")
 
-        old_updated = SanitazerService.safe_make_aware(sync_logs_obj.old_value_updated)
-        new_updated = SanitazerService.safe_make_aware(sync_logs_obj.new_value_updated)
-        if (
-                sync_logs_obj.new_value is None and
-                old_updated > new_updated
-        ):
+
+        if sync_logs_obj.new_value is None:
             return sync_logs_obj.StatusCode.IGNORE
 
         if (
@@ -411,6 +407,7 @@ class SyncInstantService:
         if not sync_logs_obj.contact_privser or not sync_logs_obj.employee:
             return sync_logs_obj.StatusCode.NO_RELATIONS
 
+
         if sync_logs_obj.privser_custom_fields.exchange_property.property_name == "MobilePhone":
             if SanitazerService.contains_phone(sync_logs_obj.old_value, sync_logs_obj.new_value):
                 return sync_logs_obj.StatusCode.NO_CHANGES
@@ -420,5 +417,10 @@ class SyncInstantService:
                     (str(sync_logs_obj.new_value) or "").replace("\r", "").replace("\n", "").lower()
             ):
                 return sync_logs_obj.StatusCode.NO_CHANGES
+
+        old_updated = SanitazerService.safe_make_aware(sync_logs_obj.old_value_updated)
+        new_updated = SanitazerService.safe_make_aware(sync_logs_obj.new_value_updated)
+        if old_updated > new_updated:
+            return sync_logs_obj.StatusCode.IGNORE
 
         return sync_logs_obj.status_code
