@@ -19,6 +19,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (item.textContent.trim() === "Firecrew") {
                 item.remove();
             }
+            if (item.textContent.trim() === "Synchronization") {
+                item.remove();
+            }
         });
     }
 });

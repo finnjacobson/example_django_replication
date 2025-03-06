@@ -12,7 +12,7 @@ from .DocumentationPage import DocumentationPageAdmin
 # from .CronLogsAdmin import CronLogsAdmin
 # from .RequestToExchangeAdmin import RequestToExchangeAdmin
 from .RequestFromPrivserAdmin import RequestFromPrivserAdmin
-from .SyncAdmin import SyncAdmin
+# from .SyncAdmin import SyncAdmin
 from .SyncParametersLogsAdmin import SyncParametersLogsAdmin
 
 from .FireCrewAdmin import FireCrewAdmin
