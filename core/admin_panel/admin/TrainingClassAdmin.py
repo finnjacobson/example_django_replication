@@ -55,8 +55,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "location",
         "document",
         "document_preview",
-        # "updated_at",
-        # "modified_by",
+        "students_count",
     )
     list_editable = (
         "course",
@@ -64,7 +63,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "location",
         "document",
     )
-    ordering = ("-date", )
+    ordering = ("-date",)
 
     fields = [
         # "employee",
@@ -77,16 +76,24 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "document_preview",
         "updated_at",
         "modified_by",
+        "students_count",
     ]
     readonly_fields = (
         # "employee",
         "updated_at",
         "modified_by",
         "document_preview",
+        "students_count",
     )
 
     list_filter = ("course",)
 
     inlines = [
         StudentInline,
-        ]
+    ]
+
+    def students_count(self, obj):
+        return obj.student_entries.count()
+
+    students_count.short_description = "Students Count"
+

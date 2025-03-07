@@ -14,12 +14,14 @@ class TrainingClassInline(admin.TabularInline):
         "test_score",
         "date",
         "location",
+        "students_count",
         # "modified_by",
     )
     readonly_fields = (
         "instructor",
         "updated_at_link",
         "modified_by",
+        "students_count",
     )
     extra = 0
     can_delete = True
@@ -30,6 +32,11 @@ class TrainingClassInline(admin.TabularInline):
         return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
+
+    def students_count(self, obj):
+        return obj.student_entries.count()
+
+    students_count.short_description = "Students Count"
 
 
 @admin.register(Course)
@@ -46,6 +53,7 @@ class CourseAdmin(admin.ModelAdmin):
         "training_class_type",
         "inperson_required",
         "governing_body",
+        "classes_count",
         # "updated_at",
         # "modified_by",
     )
@@ -60,10 +68,12 @@ class CourseAdmin(admin.ModelAdmin):
         "governing_body",
         "updated_at",
         "modified_by",
+        "classes_count",
     ]
     readonly_fields = (
         "updated_at",
         "modified_by",
+        "classes_count",
     )
 
     list_filter = ("training_class_type", "inperson_required")
@@ -71,3 +81,9 @@ class CourseAdmin(admin.ModelAdmin):
     inlines = [
         TrainingClassInline,
     ]
+
+    def classes_count(self, obj):
+        return obj.training_class_entries.count()
+
+    classes_count.short_description = "Classes Count"
+
