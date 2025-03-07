@@ -57,7 +57,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         "body",
     )
     list_editable = ("status_code",)
-    list_filter = (StatusCodeFilter, "source_system", "target_system", "created_at", "modified_by")
+    list_filter = (StatusCodeFilter, "source_system", "target_system", "created_at", "modified_by", "privser_custom_fields")
     search_fields = ("email", "contact_privser__email", "old_value", "new_value", "modified_by")
     ordering = ("-created_at",)
 
