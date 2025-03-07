@@ -49,7 +49,7 @@ class CourseAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("training_class_type", "governing_body")
     list_display = (
-        "updated_at",
+        # "updated_at",
         "training_class_type",
         "inperson_required",
         "governing_body",
@@ -58,7 +58,7 @@ class CourseAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
-        "training_class_type",
+        # "training_class_type",
         "inperson_required",
         "governing_body",
     )

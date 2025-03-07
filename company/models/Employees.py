@@ -853,7 +853,7 @@ class Course(models.Model):
     id = models.AutoField(primary_key=True)
     training_class_type = models.CharField(
         max_length=50,
-        choices=[(status.name, status.value) for status in TrainingClassType],
+        choices=[(status.value, status.value) for status in TrainingClassType],
         default=None,
         blank=True,
         null=True
@@ -924,6 +924,7 @@ class TrainingClass(models.Model):
         app_label = "training"
         verbose_name = "Class"
         verbose_name_plural = "Classes"
+        unique_together = ("course", "date")
 
     def __str__(self):
         parts = [
