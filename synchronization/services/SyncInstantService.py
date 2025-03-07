@@ -360,8 +360,9 @@ class SyncInstantService:
             is_succeded = response_privser.get("succeded")
             if is_succeded is True:
                 for sync_logs_obj in sync_logs_obj_list:
+                    sync_logs_obj.body = {}
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.COMPLETED
-                    sync_logs_obj.save(update_fields=["status_code", "updated_at"])
+                    sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
             else:
                 for sync_logs_obj in sync_logs_obj_list:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR_API
@@ -384,12 +385,14 @@ class SyncInstantService:
                 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
                 ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=employee_obj.contact_id, ignore_diff_properties=False)
                 for sync_logs_obj in sync_logs_obj_list:
+                    sync_logs_obj.body = {}
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.COMPLETED
-                    sync_logs_obj.save(update_fields=["status_code", "updated_at"])
+                    sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
             except Exception:
                 for sync_logs_obj in sync_logs_obj_list:
+                    sync_logs_obj.body = traceback.format_exc()
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR_API
-                    sync_logs_obj.save(update_fields=["status_code", "updated_at"])
+                    sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
 
     @staticmethod
     def get_correct_status(sync_logs_obj: Sync_Parameters_Logs):
