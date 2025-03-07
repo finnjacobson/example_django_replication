@@ -817,9 +817,6 @@ class EmployeesService:
                             for key, value in extra.items():
                                 defaults[key] = value
                                 lookup[key] = value
-                        # print("model_class", str(model_class))
-                        # print("lookup", lookup)
-                        # print("defaults", defaults)
                         try:
                             obj, created = model_class.objects.get_or_create(**lookup, defaults=defaults)
                             if created:
@@ -831,6 +828,7 @@ class EmployeesService:
                             # )
                         except Exception as e:
                             print("model_class", model_class)
+                            print("lookup", lookup)
                             print("defaults", defaults)
                             error_message = str(e)
                             raise Exception(error_message) from None
