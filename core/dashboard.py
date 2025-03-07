@@ -213,7 +213,11 @@ class CustomIndexDashboard(Dashboard):
             collapsible=False,
             column=3,
             # include_list=("django_celery_results.TaskResult",),
-            exclude_list=("django_celery_results.TaskResult", "django_celery_results.GroupResult",),
+            exclude_list=(
+                "django_celery_results.TaskResult",
+                "django_celery_results.GroupResult",
+                "synchronization.sync_parameters_logs",
+            ),
             css_classes=["g-d-12"]
         ))
         self.children.append(modules.ModelList(
