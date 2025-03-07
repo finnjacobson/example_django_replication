@@ -1,5 +1,41 @@
 from django.contrib import admin
-from company.models.Employees import TrainingClass
+from django.urls import reverse
+from django.utils.html import format_html
+
+from company.models.Employees import TrainingClass, Student
+
+
+class StudentInline(admin.TabularInline):
+    model = Student
+    fields = (
+        "updated_at_link",
+        "employee",
+        "test_score",
+        "training_class",
+        "document",
+        "document_preview",
+        # "updated_at",
+        # "modified_by",
+    )
+    readonly_fields = (
+        "updated_at_link",
+        "employee",
+        "test_score",
+        "training_class",
+        "document",
+        "document_preview",
+        # "updated_at",
+        # "modified_by",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def updated_at_link(self, instance):
+        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+
+    updated_at_link.short_description = "Updated At"
 
 @admin.register(TrainingClass)
 class TrainingClassAdmin(admin.ModelAdmin):
@@ -15,8 +51,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "instructor",
         "course",
         "test_score",
-        "inperson_component",
-        "online_component",
+        "date",
         "location",
         "document",
         "document_preview",
@@ -29,15 +64,14 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "location",
         "document",
     )
-    ordering = ("-updated_at", )
+    ordering = ("-date", )
 
     fields = [
         # "employee",
         "instructor",
         "course",
         "test_score",
-        "inperson_component",
-        "online_component",
+        "date",
         "location",
         "document",
         "document_preview",
@@ -52,3 +86,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
     )
 
     list_filter = ("course",)
+
+    inlines = [
+        StudentInline,
+        ]

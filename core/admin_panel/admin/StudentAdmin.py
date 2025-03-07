@@ -22,7 +22,7 @@ class StudentAdmin(admin.ModelAdmin):
     )
     list_editable = (
         "test_score",
-        "training_class",
+        # "training_class",
         "document",
     )
     ordering = ("-updated_at",)

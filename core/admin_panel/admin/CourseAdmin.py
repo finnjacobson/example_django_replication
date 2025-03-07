@@ -12,12 +12,12 @@ class TrainingClassInline(admin.TabularInline):
         "instructor",
         "course",
         "test_score",
-        "inperson_component",
-        "online_component",
+        "date",
         "location",
         # "modified_by",
     )
     readonly_fields = (
+        "instructor",
         "updated_at_link",
         "modified_by",
     )

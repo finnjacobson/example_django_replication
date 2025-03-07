@@ -434,8 +434,7 @@ class TrainingClassInline(admin.TabularInline):
         "instructor",
         "course",
         "test_score",
-        "inperson_component",
-        "online_component",
+        "date",
         "location",
         "document",
         "document_preview",
@@ -446,8 +445,7 @@ class TrainingClassInline(admin.TabularInline):
         "document_preview",
         # "course",
         # "test_score",
-        # "inperson_component",
-        # "online_component",
+        # "date",
         # "location",
     )
     extra = 0

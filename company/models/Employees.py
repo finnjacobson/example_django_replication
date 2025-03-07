@@ -67,18 +67,19 @@ class AvailabilityStatus(Enum):
 
 
 class TrainingClassType(Enum):
-    S_130 = "S_130"
-    S_131 = "S_131"
+    RT_130 = "RT-130"
+    S_130 = "S-130"
+    S_131 = "S-131"
     PACK_TEST = "Pack Test"
-    L_180 = "L_180"
-    S_190 = "S_190"
-    S_212 = "S_212"
-    S_230 = "S_230"
-    S_290 = "S_290"
-    I_100 = "I_100"
-    I_700 = "I_700"
-    I_200 = "I_200"
-    M_410 = "M_410"
+    L_180 = "L-180"
+    S_190 = "S-190"
+    S_212 = "S-212"
+    S_230 = "S-230"
+    S_290 = "S-290"
+    I_100 = "I-100"
+    I_700 = "I-700"
+    I_200 = "I-200"
+    M_410 = "M-410"
     DRIVER_TRAINING = "Driver Training"
 
 
@@ -904,8 +905,7 @@ class TrainingClass(models.Model):
         blank=True, null=True
     )
     test_score = models.IntegerField(blank=True, null=True)
-    inperson_component = models.DateField(blank=True, null=True)
-    online_component = models.DateField(blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -934,11 +934,8 @@ class TrainingClass(models.Model):
         if self.test_score is not None:
             parts.append(f"Test score: {self.test_score}")
 
-        if self.inperson_component:
-            parts.append(f"In-person component: {self.inperson_component}")
-
-        if self.online_component:
-            parts.append(f"Online component: {self.online_component}")
+        if self.date:
+            parts.append(f"Date: {self.date}")
 
         if self.location:
             parts.append(f"Location: {self.location}")
