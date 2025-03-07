@@ -13,6 +13,7 @@ from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, Value,
 from company.models import Employees_Parameters, Employees
 from company.services.EmployeesService import EmployeesService
 from exchange.models import Contacts_Prop
+from exchange.services.ExchangeApiService import ExchangeApiService
 
 
 class EmployeesTableView(View):
@@ -243,7 +244,7 @@ class EmployeesTableData(View):
 @csrf_exempt  # Отключает CSRF для тестов (можно передавать CSRF-токен в `POST`)
 def update_employee_parameter(request):
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "Метод не разрешен"}, status=405)
+        return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
 
     employee_id = request.POST.get("id")
     param_name = request.POST.get("param_name")
@@ -251,26 +252,43 @@ def update_employee_parameter(request):
 
     try:
         contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
-        param, created = Employees_Parameters.objects.get_or_create(
-            employee_id=employee_id,
-            contacts_prop=contacts_prop_obj,
-            # contacts_prop__property_name=param_name,
-            defaults={
-                # "contacts_prop__property_name": param_name,
-                "contacts_prop": contacts_prop_obj,
-                "value": param_value
-            }
-        )
-
-        if not created:
-            param.value = param_value
-            param.save()
+        # param, created = Employees_Parameters.objects.get_or_create(
+        #     employee_id=employee_id,
+        #     contacts_prop=contacts_prop_obj,
+        #     # contacts_prop__property_name=param_name,
+        #     defaults={
+        #         # "contacts_prop__property_name": param_name,
+        #         "contacts_prop": contacts_prop_obj,
+        #         "value": param_value
+        #     }
+        # )
+        #
+        # if not created:
+        #     param.value = param_value
+        #     param.save()
 
         employee = Employees.objects.get(id=employee_id)
         # employee.last_modified_time = datetime.now().astimezone()
         employee.last_modified_name = request.user.username
         employee.save()
 
+
+        # Конеченное место для сохранения и отправления в Exchange, но я уже устал и надо "быстро и срочно"
+        employees_service = EmployeesService()
+        employees_service.set_contact(employee_obj=employee)
+        employees_service.set_contact_parameters(contacts_prop_obj, param_value)
+        employees_service.do_update_or_create_contact_parameters(modified_by=request.user.username)
+        changed_parameters = employees_service.get_all_changed_parameters_obj()
+
+        # отправка в Exchange
+        ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data={param_name: param_value})
+
+        # print("changed_parameters", changed_parameters)
+        if changed_parameters and len(changed_parameters) > 0:
+            from synchronization.services.SyncInstantService import SyncInstantService
+            SyncInstantService.handle_changed_properties_exchange(employee_obj=employee, changed_properties_exchange=changed_parameters)
+
+        created = False
         return JsonResponse({"status": "success", "message": "Параметр обновлен!" if not created else "Параметр создан!"})
 
     except Exception as e:
