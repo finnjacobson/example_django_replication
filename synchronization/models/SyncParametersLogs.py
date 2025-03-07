@@ -15,17 +15,19 @@ class System(Enum):
 
 class Sync_Parameters_Logs(models.Model):
     class StatusCode(models.IntegerChoices):
-        NEW = 0, "Not processed"
-        IN_PROGRESS = 1, "In Progress"
-        TEST = 100, "test"
-        COMPLETED = 5, "Completed"
-        IGNORE = 6, "Ignore"
-        NO_CHANGES = 7, "No Changes"
-        NO_RELATIONS = 9, "No relations"
+        NEW = 0, "Not Processed"
+        IN_PROGRESS = 1, "Processing"
+        # TEST = 100, "Test"
+        COMPLETED = 5, "Sync Completed"
+        IGNORE = 6, "Ignored"
+        NO_CHANGES = 7, "No Data Changes"
+        NO_RELATIONS = 9, "No Data Links"
+        NO_CONTACT_LINK = 10, "No Contact Link"
+        NO_PARAMETER_LINK = 11, "No Parameter Link"
         CANCELED = 19, "Canceled"
-        ERROR = 400, "Error"
-        ERROR_API = 404, "Error api"
-        LOG = 50, "log"
+        ERROR = 400, "Processing Error"
+        ERROR_API = 404, "External API Error"
+        LOG = 50, "Log Entry"
 
     id = models.AutoField(primary_key=True)
     email = models.EmailField(max_length=255, unique=False)

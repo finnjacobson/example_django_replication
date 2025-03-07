@@ -82,6 +82,7 @@ class SyncInstantService:
                             employee=employee_obj,
                             contacts_prop=custom_fields_obj_first.exchange_property,
                         )
+                        sync_logs_obj.property_name = custom_fields_obj_first.exchange_property.property_name
                         exchange_modified_by_from_db = employees_parameters_obj.modified_by
                         exchange_value_from_db = employees_parameters_obj.value
                         exchange_datetime_from_db = employees_parameters_obj.updated_at
@@ -222,6 +223,7 @@ class SyncInstantService:
                             employee=employee_obj,
                             contacts_prop=custom_fields_obj_first.exchange_property,
                         )
+                        sync_logs_obj.property_name = custom_fields_obj_first.exchange_property.property_name
                         exchange_value_from_db = employees_parameters_obj.value
                         exchange_datetime_from_db = employees_parameters_obj.updated_at
                     except Employees_Parameters.DoesNotExist:
@@ -402,10 +404,10 @@ class SyncInstantService:
                 not sync_logs_obj.privser_custom_fields or
                 not sync_logs_obj.privser_custom_fields.exchange_property
         ):
-            return sync_logs_obj.StatusCode.NO_RELATIONS
+            return sync_logs_obj.StatusCode.NO_PARAMETER_LINK
 
         if not sync_logs_obj.contact_privser or not sync_logs_obj.employee:
-            return sync_logs_obj.StatusCode.NO_RELATIONS
+            return sync_logs_obj.StatusCode.NO_CONTACT_LINK
 
 
         if sync_logs_obj.privser_custom_fields.exchange_property.property_name == "MobilePhone":
