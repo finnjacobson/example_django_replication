@@ -2,7 +2,7 @@ from django.db import models
 
 class Saved_Chart(models.Model):
     name = models.CharField(max_length=255)
-    course = models.IntegerField(null=True, blank=True)
+    course_id = models.IntegerField(null=True, blank=True)
     year_from = models.IntegerField(null=True, blank=True)
     year_to = models.IntegerField(null=True, blank=True)
     chart_type = models.CharField(max_length=10, choices=[("line", "Line"), ("bar", "Bar")], default="line")

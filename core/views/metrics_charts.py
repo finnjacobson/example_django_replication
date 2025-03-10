@@ -1,88 +1,68 @@
-import json
-
-from django.db.models import Count
-from django.db.models.functions import ExtractYear, ExtractMonth
+from django.http import JsonResponse
 from django.shortcuts import render
+from django.db.models.functions import ExtractYear, ExtractMonth
+from django.db.models import Count
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.cache import cache_page
 from django.utils.cache import patch_cache_control
 from django.views.decorators.csrf import csrf_exempt
+import json
 
 from company.models import Course, TrainingClass
-from django.http import JsonResponse
-
 from core.models import Saved_Chart
-
 
 @staff_member_required
 def metrics_charts(request):
-    title = "Mertics and charts"
-    # employees = Employees.objects.order_by("-id")[:100]
+    """Рендерит страницу с сохранёнными графиками"""
+    title = "Metrics and Charts"
+    saved_charts = Saved_Chart.objects.all()
 
     return render(request, "admin/charts/layout.html", {
-        # "employees": employees,
-        "title": title
+        "title": title,
+        "saved_charts": saved_charts,
+        "filter_chart": None
     })
 
-def metrics_charts_test(request):
-    title = "Mertics and charts"
-
+@staff_member_required
+def metrics_charts_settings(request, chart_id=None):
+    title = "Metrics and Charts Settings"
     courses = Course.objects.values("id", "training_class_type")
 
     years = (
         TrainingClass.objects
+        .filter(date__year__gte=2010, date__year__lte=2030)
         .exclude(date__isnull=True)
         .dates("date", "year")
         .values_list("date__year", flat=True)
     )
     available_years = sorted(set(years))
 
-    selected_course = request.GET.get("course_id", "")
-    selected_year_from = request.GET.get("year_from", "")
-    selected_year_to = request.GET.get("year_to", "")
-    selected_chart_type = request.GET.get("chart_type", "line")
-
-    return render(request, "admin/charts/test_chart.html", {
+    return render(request, "admin/charts/layout.html", {
         "title": title,
         "courses": courses,
         "available_years": available_years,
-        "selected_course": selected_course,
-        "selected_year_from": selected_year_from,
-        "selected_year_to": selected_year_to,
-        "selected_chart_type": selected_chart_type,
+        "selected_course": "",  # Передаём пустые значения, чтобы избежать undefined
+        "selected_year_from": "",
+        "selected_year_to": "",
+        "selected_chart_type": "bar",
+        "saved_charts": None  # В этом режиме не рендерим сохранённые графики
     })
-    # data = (
-    #     TrainingClass.objects
-    #     .values(year=ExtractYear("date"), month=ExtractMonth("date"))
-    #     .annotate(count=Count("id"))
-    #     .order_by("year", "month")
-    # )
-    #
-    # # Преобразуем в удобный формат для JS
-    # years = sorted(set(entry["year"] for entry in data if entry["year"]))
-    # data_by_year = {
-    #     year: [0] * 12 for year in years
-    # }
-    #
-    # for entry in data:
-    #     year, month, count = entry["year"], entry["month"], entry["count"]
-    #     if year in data_by_year:
-    #         data_by_year[year][month - 1] = count  # JS использует 0-индексированные массивы
-    #
-    # print(data_by_year)  # Это отдашь в JS
 
 
 
-@cache_page(60 * 60 * 2)  # Cache 2 hours
+# @cache_page(60 * 60 * 2)  # Cache 2 hours
 def metrics_charts_data(request):
     course_id = request.GET.get("course_id")
     year_from = request.GET.get("year_from")
     year_to = request.GET.get("year_to")
 
+    year_from = int(year_from) if year_from and year_from.isdigit() else None
+    year_to = int(year_to) if year_to and year_to.isdigit() else None
+
     query = TrainingClass.objects.annotate(
         year=ExtractYear("date"),
         month=ExtractMonth("date")
-    ).filter(year__gte=2010, year__lte=2030)
+    )
 
     if course_id:
         query = query.filter(course_id=course_id)
@@ -108,7 +88,7 @@ def metrics_charts_data(request):
 
     response = JsonResponse(data_by_year)
 
-    patch_cache_control(response, public=True, max_age=60 * 60 * 2)
+    # patch_cache_control(response, public=True, max_age=60 * 60 * 2)
 
     return response
 
@@ -117,18 +97,20 @@ def save_chart_settings(request):
     if request.method == "POST":
         try:
             data = json.loads(request.body)
-            course_id = data.get("course_id")
+            course_id = data.get("course_id") or None
             name = data.get("name")
-            year_from = data.get("year_from")
-            year_to = data.get("year_to")
+            year_from = data.get("year_from") or None
+            year_to = data.get("year_to") or None
             chart_type = data.get("chart_type")
             display_order = data.get("display_order", 0)
-
-            # course = Course.objects.filter(id=course_id).first() if course_id else None
+            if not name:
+                course = Course.objects.filter(id=course_id).first() if course_id else None
+                course_name = course.training_class_type if course else "All Courses"
+                name = f"{course_name} ({year_from}-{year_to})"
 
             saved_chart = Saved_Chart.objects.create(
                 name=name,
-                course=course_id,
+                course_id=course_id,
                 year_from=year_from,
                 year_to=year_to,
                 chart_type=chart_type,
