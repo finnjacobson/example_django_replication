@@ -1,13 +1,20 @@
+import json
+
 from django.db.models import Count
 from django.db.models.functions import ExtractYear, ExtractMonth
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.cache import cache_page
+from django.utils.cache import patch_cache_control
+from django.views.decorators.csrf import csrf_exempt
 
-from company.models import Student, Course, TrainingClass
+from company.models import Course, TrainingClass
 from django.http import JsonResponse
 
+from core.models import Saved_Chart
 
-@staff_member_required  # Ограничивает доступ только для админов
+
+@staff_member_required
 def metrics_charts(request):
     title = "Mertics and charts"
     # employees = Employees.objects.order_by("-id")[:100]
@@ -18,13 +25,10 @@ def metrics_charts(request):
     })
 
 def metrics_charts_test(request):
-    """Шаблон для графика, в который передаются `GET` параметры"""
-    title = "Test"
+    title = "Mertics and charts"
 
-    # Получаем курсы
     courses = Course.objects.values("id", "training_class_type")
 
-    # Доступные года
     years = (
         TrainingClass.objects
         .exclude(date__isnull=True)
@@ -33,11 +37,10 @@ def metrics_charts_test(request):
     )
     available_years = sorted(set(years))
 
-    # Получаем параметры из GET
     selected_course = request.GET.get("course_id", "")
     selected_year_from = request.GET.get("year_from", "")
     selected_year_to = request.GET.get("year_to", "")
-    selected_chart_type = request.GET.get("chart_type", "line")  # По умолчанию "line"
+    selected_chart_type = request.GET.get("chart_type", "line")
 
     return render(request, "admin/charts/test_chart.html", {
         "title": title,
@@ -70,37 +73,31 @@ def metrics_charts_test(request):
 
 
 
-def chart_data(request):
-    """API для получения данных графика с фильтрацией по курсу и диапазону лет"""
-
+@cache_page(60 * 60 * 2)  # Cache 2 hours
+def metrics_charts_data(request):
     course_id = request.GET.get("course_id")
     year_from = request.GET.get("year_from")
     year_to = request.GET.get("year_to")
 
-    # Базовый запрос
     query = TrainingClass.objects.annotate(
         year=ExtractYear("date"),
         month=ExtractMonth("date")
-    ).filter(year__gte=2010, year__lte=2030)  # Годы по умолчанию
+    ).filter(year__gte=2010, year__lte=2030)
 
-    # Фильтр по курсу
     if course_id:
         query = query.filter(course_id=course_id)
 
-    # Фильтр по годам
     if year_from:
         query = query.filter(year__gte=int(year_from))
     if year_to:
         query = query.filter(year__lte=int(year_to))
 
-    # Группируем по году и месяцу
     data = (
         query.values("year", "month")
         .annotate(count=Count("id"))
         .order_by("year", "month")
     )
 
-    # Формируем ответ в формате {2023: [0, 0, 3, ..., 5]}
     years = sorted(set(entry["year"] for entry in data if entry["year"]))
     data_by_year = {year: [0] * 12 for year in years}
 
@@ -109,4 +106,37 @@ def chart_data(request):
         if year in data_by_year:
             data_by_year[year][month - 1] = count
 
-    return JsonResponse(data_by_year)
+    response = JsonResponse(data_by_year)
+
+    patch_cache_control(response, public=True, max_age=60 * 60 * 2)
+
+    return response
+
+@csrf_exempt
+def save_chart_settings(request):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            course_id = data.get("course_id")
+            name = data.get("name")
+            year_from = data.get("year_from")
+            year_to = data.get("year_to")
+            chart_type = data.get("chart_type")
+            display_order = data.get("display_order", 0)
+
+            # course = Course.objects.filter(id=course_id).first() if course_id else None
+
+            saved_chart = Saved_Chart.objects.create(
+                name=name,
+                course=course_id,
+                year_from=year_from,
+                year_to=year_to,
+                chart_type=chart_type,
+                display_order=display_order
+            )
+
+            return JsonResponse({"status": "success", "chart_id": saved_chart.id})
+        except Exception as e:
+            return JsonResponse({"status": "error", "message": str(e)}, status=400)
+
+    return JsonResponse({"status": "error", "message": "Invalid request"}, status=400)

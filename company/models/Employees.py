@@ -875,17 +875,20 @@ class Course(models.Model):
         verbose_name_plural = "Courses"
 
     def __str__(self):
-        parts = []
+        return f"Type: {self.training_class_type}"
 
-        if self.training_class_type:
-            parts.append(f"Type: {self.training_class_type}")
-
-        parts.append(f"In-person required: {'Yes' if self.inperson_required else 'No'}")
-
-        if self.governing_body:
-            parts.append(f"Governing body: {self.governing_body}")
-
-        return ", ".join(parts)
+    # def __str__(self):
+    #     parts = []
+    #
+    #     if self.training_class_type:
+    #         parts.append(f"Type: {self.training_class_type}")
+    #
+    #     parts.append(f"In-person required: {'Yes' if self.inperson_required else 'No'}")
+    #
+    #     if self.governing_body:
+    #         parts.append(f"Governing body: {self.governing_body}")
+    #
+    #     return ", ".join(parts)
 
 
 class TrainingClass(models.Model):

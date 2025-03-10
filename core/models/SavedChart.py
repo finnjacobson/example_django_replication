@@ -1,0 +1,16 @@
+from django.db import models
+
+class Saved_Chart(models.Model):
+    name = models.CharField(max_length=255)
+    course = models.IntegerField(null=True, blank=True)
+    year_from = models.IntegerField(null=True, blank=True)
+    year_to = models.IntegerField(null=True, blank=True)
+    chart_type = models.CharField(max_length=10, choices=[("line", "Line"), ("bar", "Bar")], default="line")
+    display_order = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.display_order}. {self.name} ({self.year_from}-{self.year_to})"
+
+    class Meta:
+        ordering = ["display_order"]
