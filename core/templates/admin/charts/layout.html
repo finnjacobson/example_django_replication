@@ -58,15 +58,21 @@
         .filter-panel button:hover {
             background: #0056b3;
         }
+
+        .canvas-wrap {
+            width: 40%;
+            float: left;
+            padding: 2% 4%;
+        }
     </style>
 
     {% if saved_charts is None %}
         <div class="filter-panel">
-{#            <h4>Filters:</h4>#}
-{#            <br>#}
+            {#            <h4>Filters:</h4>#}
+            {#            <br>#}
 
-{#            <label>Name:</label>#}
-{#            <input type="text" id="displayName" placeholder="">#}
+            {#            <label>Name:</label>#}
+            {#            <input type="text" id="displayName" placeholder="">#}
 
             <label>Courses:</label>
             <select id="courseSelect">
@@ -101,22 +107,31 @@
 
             <label>Type:</label>
             <select id="chartTypeSelect">
-                <option value="bar">Bar Chart</option>
-                <option value="line">Line Chart</option>
+                <option value="bar" {% if selected_chart_type == "bar" %}selected{% endif %}>Bar Chart</option>
+                <option value="line" {% if selected_chart_type == "line" %}selected{% endif %}>Line Chart</option>
             </select>
+
 
             <label>Order:</label>
             <input type="number" id="displayOrder" placeholder="">
 
+            <input type="hidden" id="chartId" value="{{ saved_chart.id }}">
+
             <button id="saveChartBtn">Save chart</button>
         </div>
-        <canvas data-chart-id="temp" width="1000" height="600"></canvas>
+
+        <div class="canvas-wrap">
+            <canvas data-chart-id="temp"></canvas>
+        </div>
     {% else %}
         {% for chart in saved_charts %}
-            <canvas data-chart-id="{{ chart.id }}" data-course-id="{{ chart.course.id }}"
-                    data-year-from="{{ chart.year_from }}" data-year-to="{{ chart.year_to }}"
-                    data-chart-type="{{ chart.chart_type }}" data-chart-name="{{ chart.name }}" width="1000" height="600"></canvas>
-            <button>edit...</button>
+            <div class="canvas-wrap">
+                <canvas data-chart-id="{{ chart.id }}" data-course-id="{{ chart.course_id }}"
+                        data-year-from="{{ chart.year_from }}" data-year-to="{{ chart.year_to }}"
+                        data-chart-type="{{ chart.chart_type }}" data-chart-name="{{ chart.name }}"></canvas>
+                <a href="/admin/metrics-charts-settings/{{ chart.id }}/">📝 Edit</a>
+
+            </div>
         {% endfor %}
     {% endif %}
 
@@ -125,6 +140,7 @@
 
     <script>
         $(document).ready(function () {
+
             function updateChart(canvasElement) {
                 let chartId = $(canvasElement).data("chart-id");
                 let courseId = $("#courseSelect").val() || $(canvasElement).data("course-id") || "";
@@ -188,7 +204,7 @@
                             type: chartType,
                             data: {labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], datasets: datasets},
                             options: {
-                                responsive: false,
+                                responsive: true, //TODO
                                 plugins: {
                                     title: {display: true, text: chartTitle, font: {size: 14}},
                                     legend: {position: "top"},
@@ -215,11 +231,14 @@
             });
 
             $("#saveChartBtn").click(function () {
+                let chartId = $("#chartId").val();
                 let chartData = {
+                    chart_id: chartId ? chartId : null,
                     course_id: $("#courseSelect").val() || null,
                     year_from: $("#yearFromSelect").val() || null,
                     year_to: $("#yearToSelect").val() || null,
-                    chart_type: $("#chartTypeSelect").val() || "bar"
+                    chart_type: $("#chartTypeSelect").val() || "bar",
+                    display_order: $("#displayOrder").val() || 0
                 };
 
                 fetch("/admin/save-chart-settings/", {
@@ -230,7 +249,7 @@
                     .then(response => response.json())
                     .then(data => {
                         if (data.status === "success") {
-                            {#alert("Chart saved!");#}
+                            {#alert(chartId ? "Chart updated!" : "Chart saved!");#}
                             location.reload();
                         } else {
                             alert("Error: " + data.message);
@@ -238,6 +257,7 @@
                     })
                     .catch(error => console.error("Error saving chart:", error));
             });
+
         });
 
 
