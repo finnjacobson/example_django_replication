@@ -1,0 +1,111 @@
+{% extends "admin/base_site.html" %}
+
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script type="text/javascript" src="{% static 'jquery/js/jquery-3.6.0.min.js' %}"></script>
+    {#        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
+    <script type="text/javascript" src="{% static 'npm/chart.js' %}"></script>
+    {#        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>#}
+    <script type="text/javascript" src="{% static 'npm/chartjs-plugin-datalabels.js' %}"></script>
+
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+    <style>
+        #myChart,
+        #myChartData {
+        {#height: 300px !important;#}
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {#    <canvas id="myChart"></canvas>#}
+
+    <style>
+        .filter-panel {
+            width: 250px;
+            padding: 10px;
+            margin-right: 75px;
+            margin-top: 20px;
+            float: left;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-panel select, .filter-panel input {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .filter-panel button {
+            width: 100%;
+            padding: 7px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: inherit;
+            height: inherit;
+        }
+
+        .filter-panel button:hover {
+            background: #0056b3;
+        }
+    </style>
+
+{#    <input type="text" id="chartName" placeholder="Введите название графика" style="width: 100%; margin-bottom: 10px; padding: 5px;">#}
+
+    <div class="filter-panel">
+        <h4>Filters:</h4>
+        <label>Courses:</label>
+        <select id="courseSelect">
+            <option value="">All Courses</option>
+            {% for course in courses %}
+                <option value="{{ course.id }}" data-title="{{ course.training_class_type }}"
+                        {% if selected_course == course.id|stringformat:"s" %}selected{% endif %}>
+                    {{ course.training_class_type }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Year from:</label>
+        <select id="yearFromSelect">
+            <option value="">Year From</option>
+            {% for year in available_years %}
+                <option value="{{ year }}" {% if selected_year_from == year|stringformat:"s" %}selected{% endif %}>
+                    {{ year }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Year to:</label>
+        <select id="yearToSelect">
+            <option value="">Year To</option>
+            {% for year in available_years %}
+                <option value="{{ year }}" {% if selected_year_to == year|stringformat:"s" %}selected{% endif %}>
+                    {{ year }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Type:</label>
+        <select id="chartTypeSelect">
+            <option value="line">Line Chart</option>
+            <option value="bar">Bar Chart</option>
+        </select>
+
+        <label>Order:</label>
+        <input type="number" id="displayOrder" placeholder="">
+
+        <button id="saveChartBtn">Save chart</button>
+    </div>
+
+    {% include "admin/charts/chart_one.html" %}
+{% endblock %}

@@ -1,0 +1,132 @@
+<canvas id="rt130Chart" width="1000" height="600"></canvas>
+
+
+
+<script>
+    $(document).ready(function () {
+        function updateChart() {
+            let params = new URLSearchParams(window.location.search);
+            let courseId = $("#courseSelect").val();
+            let courseTitle = $("#courseSelect option:selected").data("title");  // Получаем название курса
+            let yearFrom = $("#yearFromSelect").val();
+            let yearTo = $("#yearToSelect").val();
+            let chartType = $("#chartTypeSelect").val();
+
+            params.set("course_id", courseId);
+            params.set("year_from", yearFrom);
+            params.set("year_to", yearTo);
+            params.set("chart_type", chartType);
+
+            let url = "/admin/metrics-charts-data/?" + params.toString();
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const colorOptions = [
+                        {background: "rgba(255, 99, 132, 0.6)", border: "rgba(255, 99, 132, 1)"},  // Красный
+                        {background: "rgba(54, 162, 235, 0.6)", border: "rgba(54, 162, 235, 1)"},  // Синий
+                        {background: "rgba(75, 192, 192, 0.6)", border: "rgba(75, 192, 192, 1)"},  // Бирюзовый
+                        {background: "rgba(255, 206, 86, 0.6)", border: "rgba(255, 206, 86, 1)"},  // Желтый
+                        {background: "rgba(153, 102, 255, 0.6)", border: "rgba(153, 102, 255, 1)"},  // Фиолетовый
+                        {background: "rgba(255, 159, 64, 0.6)", border: "rgba(255, 159, 64, 1)"},  // Оранжевый
+                        {background: "rgba(46, 204, 113, 0.6)", border: "rgba(46, 204, 113, 1)"},  // Зеленый
+                        {background: "rgba(231, 76, 60, 0.6)", border: "rgba(231, 76, 60, 1)"},  // Темно-красный
+                        {background: "rgba(52, 152, 219, 0.6)", border: "rgba(52, 152, 219, 1)"},  // Голубой
+                        {background: "rgba(241, 196, 15, 0.6)", border: "rgba(241, 196, 15, 1)"}  // Горчичный
+                    ];
+
+                    let years = Object.keys(data).sort((a, b) => a - b);
+
+                    const datasets = years.map((year, index) => ({
+                        label: `Students ${year}`,
+                        data: data[year],
+                        backgroundColor: colorOptions[index % colorOptions.length].background,
+                        borderColor: colorOptions[index % colorOptions.length].border,
+                        borderWidth: 1,
+                    }));
+
+                    var ctx = document.getElementById("rt130Chart").getContext("2d");
+
+                    if (window.rt130ChartInstance) {
+                        window.rt130ChartInstance.destroy();
+                    }
+
+                    Chart.register(ChartDataLabels);
+
+                    window.rt130ChartInstance = new Chart(ctx, {
+                        type: chartType,
+                        data: {
+                            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                            datasets: datasets
+                        },
+                        options: {
+                            responsive: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: courseTitle ? `${courseTitle} (${yearFrom} - ${yearTo})` : "All Courses",
+                                    font: {size: 14}
+                                },
+                                legend: {position: "top"},
+                                datalabels: {
+                                    anchor: "end",
+                                    align: "top",
+                                    formatter: (value) => value > 0 ? value : "",
+                                    font: {weight: "bold"}
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {display: true, text: "Number of Students"}
+                                }
+                            }
+                        }
+                    });
+
+                    window.history.replaceState(null, "", "?" + params.toString());
+                })
+                .catch(error => console.error("Error fetching student chart data:", error));
+        }
+
+        $("#courseSelect, #yearFromSelect, #yearToSelect, #chartTypeSelect").change(updateChart);
+
+        updateChart();
+
+        $("#saveChartBtn").click(function () {
+            let name = "";
+            //let name = $("#chartName").val().trim();
+            //if (!name) {
+            //    alert("Введите название графика!");
+            //    return;
+            //}
+
+            let chartData = {
+                name: name,
+                course_id: $("#courseSelect").val(),
+                year_from: $("#yearFromSelect").val(),
+                year_to: $("#yearToSelect").val(),
+                chart_type: $("#chartTypeSelect").val(),
+                display_order: $("#displayOrder").val() || 0,
+            };
+
+            fetch("/admin/save-chart-settings/", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(chartData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        alert("График сохранен! ID: " + data.chart_id);
+                    } else {
+                        alert("Ошибка: " + data.message);
+                    }
+                })
+                .catch(error => console.error("Error saving chart:", error));
+        });
+
+    });
+
+
+</script>

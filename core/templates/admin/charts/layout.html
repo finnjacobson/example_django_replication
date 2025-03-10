@@ -1,0 +1,61 @@
+{% extends "admin/base_site.html" %}
+
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+        <script type="text/javascript" src="{% static 'jquery/js/jquery-3.6.0.min.js' %}"></script>
+        {#        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
+        <script type="text/javascript" src="{% static 'npm/chart.js' %}"></script>
+    {#    <link rel="stylesheet" href="{% static 'grappelli/css/ui/jquery-ui.min.css' %}">#}
+    {#    <script src="{% static 'grappelli/js/jquery/jquery-ui.min.js' %}"></script>#}
+    {#    <script src="{% static 'grappelli/js/grappelli.min.js' %}"></script>#}
+
+
+{#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
+    {#        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
+
+    {#    <link rel="stylesheet" href="{% static 'drag_and_drop/drag_and_drop.css' %}">#}
+    {#    <script src="{% static 'drag_and_drop/drag_and_drop.js' %}"></script>#}
+
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+{#    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>#}
+{##}
+{#    <script type="text/javascript" src="{% static 'npm/chart.js' %}"></script>#}
+
+{#    <script>#}
+{#        $(document).ready(function () {#}
+{##}
+{#            fetch('/admin/metrics-charts-data/')#}
+{#                .then(response => response.json())#}
+{#                .then(data => {#}
+{#                    var ctx = document.getElementById('myChart').getContext('2d');#}
+{#                    var myChart = new Chart(ctx, {#}
+{#                        type: 'line',#}
+{#                        data: {#}
+{#                            labels: data.labels,#}
+{#                            datasets: [{#}
+{#                                label: 'Сотрудники',#}
+{#                                data: data.data,#}
+{#                                backgroundColor: 'rgba(54, 162, 235, 0.5)'#}
+{#                            }]#}
+{#                        }#}
+{#                    });#}
+{#                });#}
+{#        });#}
+{#    </script>#}
+    <style>
+        #myChart,
+        #myChartData
+        {
+            {#height: 300px !important;#}
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+{#    <canvas id="myChart"></canvas>#}
+    {% include "admin/charts/rt130_chart.html" %}
+    {% include "admin/charts/s190_chart.html" %}
+    {% include "admin/charts/l180_chart.html" %}
+{% endblock %}

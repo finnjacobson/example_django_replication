@@ -443,7 +443,7 @@ class TrainingClassInline(admin.TabularInline):
         "updated_at_link",
         "instructor",
         "document_preview",
-        # "course",
+        "course",
         # "test_score",
         # "date",
         # "location",
@@ -471,7 +471,7 @@ class StudentInline(admin.TabularInline):
     readonly_fields = (
         "updated_at_link",
         "document_preview",
-        # "training_class",
+        "training_class",
     )
     extra = 0
     can_delete = True
