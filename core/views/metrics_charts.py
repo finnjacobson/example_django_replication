@@ -73,6 +73,7 @@ def metrics_charts_data(request):
     course_id = request.GET.get("course_id")
     year_from = request.GET.get("year_from")
     year_to = request.GET.get("year_to")
+    data_type = request.GET.get("data_type")
 
     course_id = int(course_id) if course_id and course_id.isdigit() else None
     year_from = int(year_from) if year_from and year_from.isdigit() else None
@@ -98,14 +99,38 @@ def metrics_charts_data(request):
     )
 
     years = sorted(set(entry["year"] for entry in data if entry["year"]))
-    data_by_year = {year: [0] * 12 for year in years}
+    data_by_year = {year: [0] * 15 for year in years}
+    cumulative_data_by_year = {year: [0] * 15 for year in years}
 
     for entry in data:
         year, month, count = entry["year"], entry["month"], entry["count"]
-        if year in data_by_year:
-            data_by_year[year][month - 1] = count
+        if year not in data_by_year:
+            continue
 
-    response = JsonResponse(data_by_year)
+        # Заполняем данные для текущего года со сдвигом на 3 месяца
+        shifted_index = (month + 2) % 15
+        data_by_year[year][shifted_index] = count
+
+        # Если это октябрь, ноябрь или декабрь, добавляем их в начало следующего года
+        if month in [10, 11, 12]:
+            next_year = year + 1
+            if next_year in data_by_year:
+                next_year_index = month - 10  # 10 -> 0, 11 -> 1, 12 -> 2
+                data_by_year[next_year][next_year_index] = count
+
+
+        # Формируем накопительные данные
+        for year in cumulative_data_by_year:
+            cumulative_sum = 0
+            for i in range(15):
+                cumulative_sum += data_by_year[year][i]  # Накопительное суммирование
+                cumulative_data_by_year[year][i] = cumulative_sum
+
+    response = None
+    if data_type == "data":
+        response = JsonResponse(data_by_year)
+    if data_type == "cumulative":
+        response = JsonResponse(cumulative_data_by_year)
 
     patch_cache_control(response, public=True, max_age=60 * 60 * 2)
 
@@ -123,6 +148,7 @@ def save_chart(request):
             year_from = data.get("year_from") or None
             year_to = data.get("year_to") or None
             chart_type = data.get("chart_type")
+            data_type = data.get("data_type")
             display_order = data.get("display_order", 0)
             dashboard = bool(data.get("dashboard", False))
 
@@ -139,6 +165,7 @@ def save_chart(request):
                     saved_chart.year_from = year_from
                     saved_chart.year_to = year_to
                     saved_chart.chart_type = chart_type
+                    saved_chart.data_type = data_type
                     saved_chart.display_order = display_order
                     saved_chart.dashboard = dashboard
                     saved_chart.save()
@@ -152,6 +179,7 @@ def save_chart(request):
                     year_from=year_from,
                     year_to=year_to,
                     chart_type=chart_type,
+                    data_type=data_type,
                     display_order=display_order,
                     dashboard=dashboard
                 )

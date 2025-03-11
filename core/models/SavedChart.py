@@ -1,8 +1,11 @@
 from django.db import models
 
+DATA_TYPE = [("data", "data"), ("cumulative", "cumulative")]
+
 class Saved_Chart(models.Model):
     name = models.CharField(max_length=255)
     course_id = models.IntegerField(null=True, blank=True)
+    data_type = models.CharField(max_length=10, choices=DATA_TYPE, default="data")
     year_from = models.IntegerField(null=True, blank=True)
     year_to = models.IntegerField(null=True, blank=True)
     chart_type = models.CharField(max_length=10, choices=[("line", "Line"), ("bar", "Bar")], default="line")

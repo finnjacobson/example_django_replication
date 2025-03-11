@@ -108,6 +108,12 @@
             {% endfor %}
         </select>
 
+        <label>Type:</label>
+        <select id="typeSelect">
+            <option value="data" {% if selected_chart_type == "data" %}selected{% endif %}>Data Chart</option>
+            <option value="cumulative" {% if selected_chart_type == "cumulative" %}selected{% endif %}>Cumulative Chart</option>
+        </select>
+
         <label>Year from:</label>
         <select id="yearFromSelect">
             <option value="">Year From</option>
@@ -163,7 +169,7 @@
         <div class="canvas-wrap">
             <canvas data-chart-id="{{ chart.id }}" data-course-id="{{ chart.course_id }}"
                     data-year-from="{{ chart.year_from }}" data-year-to="{{ chart.year_to }}"
-                    data-chart-type="{{ chart.chart_type }}" data-chart-name="{{ chart.name }}"></canvas>
+                    data-chart-type="{{ chart.chart_type }}" data-chart-name="{{ chart.name }}" data-data-type="{{ chart.data_type }}"></canvas>
             {% if dashboard is False %}
                 <span class="info">
                     <strong>Order:</strong> {{ chart.display_order }} |
@@ -192,6 +198,7 @@
             let yearFrom = $("#yearFromSelect").val() || $(canvasElement).data("year-from") || "";
             let yearTo = $("#yearToSelect").val() || $(canvasElement).data("year-to") || "";
             let chartType = $("#chartTypeSelect").val() || $(canvasElement).data("chart-type") || "bar";
+            let typeSelect = $("#typeSelect").val() || $(canvasElement).data("data-type") || "data";
 
             // Если график временный, обновляем его параметры
             if (chartId === "temp") {
@@ -199,9 +206,10 @@
                 $(canvasElement).data("year-from", yearFrom);
                 $(canvasElement).data("year-to", yearTo);
                 $(canvasElement).data("chart-type", chartType);
+                $(canvasElement).data("data-type", typeSelect);
             }
 
-            fetch(`/admin/metrics-charts-data/?course_id=${courseId}&year_from=${yearFrom}&year_to=${yearTo}`)
+            fetch(`/admin/metrics-charts-data/?course_id=${courseId}&year_from=${yearFrom}&year_to=${yearTo}&data_type=${typeSelect}`)
                 .then(response => response.json())
                 .then(data => {
                     const colorOptions = [
@@ -280,7 +288,7 @@
                     Chart.register(ChartDataLabels);
                     canvasElement.chartInstance = new Chart(ctx, {
                         type: chartType,
-                        data: {labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], datasets: datasets},
+                        data: {labels: ["Oct (prev)", "Nov (prev)", "Dec (prev)", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], datasets: datasets},
                         options: chartOptions
                     });
                 })
@@ -288,7 +296,7 @@
         }
 
         {% if not dashboard %}
-            $("#courseSelect, #yearFromSelect, #yearToSelect, #chartTypeSelect").change(function () {
+            $("#courseSelect, #yearFromSelect, #yearToSelect, #chartTypeSelect, #typeSelect").change(function () {
                 let tempChart = $("canvas[data-chart-id='temp']");
                 if (tempChart.length > 0) {
                     updateChart(tempChart[0]);
@@ -309,6 +317,7 @@
                     year_from: $("#yearFromSelect").val() || null,
                     year_to: $("#yearToSelect").val() || null,
                     chart_type: $("#chartTypeSelect").val() || "bar",
+                    data_type: $("#typeSelect").val() || "data",
                     display_order: $("#displayOrder").val() || 0,
                     dashboard: $("#dashboardSelect").val() === "true"
                 };
