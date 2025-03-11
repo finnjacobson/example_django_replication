@@ -113,7 +113,7 @@ def metrics_charts_data(request):
 
 
 @csrf_exempt
-def save_chart_settings(request):
+def save_chart(request):
     if request.method == "POST":
         try:
             data = json.loads(request.body)

@@ -313,7 +313,7 @@
                     dashboard: $("#dashboardSelect").val() === "true"
                 };
 
-                fetch("/admin/save-chart-settings/", {
+                fetch("/admin/save-chart/", {
                     method: "POST",
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify(chartData)

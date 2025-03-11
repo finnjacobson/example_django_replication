@@ -30,7 +30,7 @@ from company.views.EmployeesParametersAjaxView import EmployeesTableView, Employ
 from core.views.Test.test_py import TestView
 from core.views.UserSettingsView import user_settings_view_json, update_user_settings
 from core.views.fire_crews import fire_crews_drop, save_employee_assignment, remove_employee_assignment, search_employees
-from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart_settings
+from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
 from privser.views.Privser.api import handle_requested_data
@@ -72,7 +72,7 @@ urlpatterns = [
     path("admin/metrics-charts-settings/", metrics_charts_settings, name="metrics_charts_settings"),
     path("admin/metrics-charts-settings/<int:chart_id>/", metrics_charts_settings, name="metrics_charts_edit"),
     path("admin/delete-chart/<int:chart_id>/", delete_chart, name="delete_chart"),
-    path("admin/save-chart-settings/", save_chart_settings, name="save_chart_settings"),
+    path("admin/save-chart/", save_chart, name="save_chart"),
     path("admin/save-employee-assignment/", save_employee_assignment, name="save_employee_assignment"),
     path("admin/remove-employee-assignment/", remove_employee_assignment, name="remove_employee_assignment"),
     path("admin/docs/<str:slug>/", documentation_view, name="documentation"),

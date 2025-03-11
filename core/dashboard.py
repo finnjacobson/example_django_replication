@@ -240,6 +240,20 @@ class CustomIndexDashboard(Dashboard):
             css_classes=("collapse closed grp-closed g-d-12",),
             models=("django.*",),
         ))
+
+        self.children.append(modules.LinkList(
+            _('Additional..'),
+            column=3,
+            css_classes=["collapse closed grp-closed g-d-12"],
+            children=[
+                {
+                    'title': _('Update fields from Privser'),
+                    'url': reverse('update_fields_from_privser'),
+                    'external': False,
+                },
+            ]
+        ))
+
         self.children.append(modules.ModelList(
             _("Documentation"),
             column=3,
@@ -250,18 +264,13 @@ class CustomIndexDashboard(Dashboard):
 
         # append another link list module for "support".
         self.children.append(modules.LinkList(
-            _('Sorting management'),
+            _('Metrics and charts'),
             column=3,
-            css_classes=["g-d-12"],
+            css_classes=["collapse closed grp-closed g-d-12"],
             children=[
                 {
-                    'title': _('Metrics and charts'),
+                    'title': _('Charts settings'),
                     'url': reverse('metrics_charts'),
-                    'external': False,
-                },
-                {
-                    'title': _('Update fields from Privser'),
-                    'url': reverse('update_fields_from_privser'),
                     'external': False,
                 },
             ]
