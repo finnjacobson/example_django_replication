@@ -1,25 +1,31 @@
+from django.test import RequestFactory
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from grappelli.dashboard import modules, Dashboard
 from grappelli.dashboard.modules import DashboardModule
 
+from core.views.metrics_charts import metrics_charts_dashboard
+
+
 # from grappelli.dashboard.utils import get_admin_site_name
 
-class RT130ChartModule(DashboardModule):
-    template = "admin/charts/rt130_chart.html"
-    def __init__(self, **kwargs):
-        super().__init__(title="rt130_chart", column=3, **kwargs)
+class ChartModule(DashboardModule):
+    template = "admin/charts/chart_dashboard.html"
 
-class S190ChartModule(DashboardModule):
-    template = "admin/charts/s190_chart.html"
     def __init__(self, **kwargs):
-        super().__init__(title="l180_chart", column=3, **kwargs)
+        super().__init__(title="Charts", column=3, **kwargs)
 
-class L180ChartModule(DashboardModule):
-    template = "admin/charts/l180_chart.html"
-    def __init__(self, **kwargs):
-        super().__init__(title="l180_chart", column=3, **kwargs)
+    def init_with_context(self, context):
+        request = context.get("request")
+
+        if request:
+            response = metrics_charts_dashboard(request)
+            context["chart_content"] = response.content.decode("utf-8") if hasattr(response, "content") else ""
+        else:
+            fake_request = RequestFactory().get(reverse("metrics_charts_dashboard"))
+            response = metrics_charts_dashboard(fake_request)
+            context["chart_content"] = response.content.decode("utf-8") if hasattr(response, "content") else ""
 
 class CustomIndexDashboard(Dashboard):
     class Media:
@@ -261,9 +267,7 @@ class CustomIndexDashboard(Dashboard):
             ]
         ))
 
-        self.children.append(RT130ChartModule())
-        self.children.append(S190ChartModule())
-        self.children.append(L180ChartModule())
+        self.children.append(ChartModule())
 
 
 

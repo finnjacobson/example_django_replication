@@ -45,14 +45,45 @@
         }
 
         .canvas-wrap {
+            position: relative;
             width: 40%;
             float: left;
             padding: 0 4% 2%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 500;
         }
 
         .canvas-wrap .control-btn {
+            position: absolute;
             float: right;
-            padding: 5px;
+            bottom: 55px;
+            right: 120px;
+        }
+
+        .canvas-wrap .control-btn a{
+            padding: 0 10px;
+        }
+
+        .add-btn {
+            float: right;
+            background: lightcyan;
+            border-radius: 5px;
+            padding: 5px 15px;
+            margin-top: -20px;
         }
     </style>
 {% endif %}
@@ -107,6 +138,13 @@
         <label>Order:</label>
         <input type="number" id="displayOrder" placeholder="">
 
+        <label>Show on Dashboard:</label>
+        <select id="dashboardSelect">
+            <option value="false" {% if not selected_dashboard %}selected{% endif %}>No</option>
+            <option value="true" {% if selected_dashboard %}selected{% endif %}>Yes</option>
+        </select>
+
+
         <input type="hidden" id="chartId" value="{{ saved_chart.id }}">
 
         <button id="saveChartBtn">Save chart</button>
@@ -118,7 +156,7 @@
 {% else %}
     {% if dashboard is False %}
         <div>
-            <a class="control-btn" href="/admin/metrics-charts-settings/">Add</a>
+            <a class="add-btn" href="/admin/metrics-charts-settings/">Add</a>
         </div>
     {% endif %}
     {% for chart in saved_charts %}
@@ -127,14 +165,23 @@
                     data-year-from="{{ chart.year_from }}" data-year-to="{{ chart.year_to }}"
                     data-chart-type="{{ chart.chart_type }}" data-chart-name="{{ chart.name }}"></canvas>
             {% if dashboard is False %}
-                <a class="control-btn" href="{% url 'delete_chart' chart.id %}">🗑 Delete</a>
-                <a class="control-btn" href="/admin/metrics-charts-settings/{{ chart.id }}/">📝 Edit</a>
+                <span class="info">
+                    <strong>Order:</strong> {{ chart.display_order }} |
+                    <strong>Dashboard:</strong>
+                    {% if chart.dashboard %}
+                        <span style="color: green; font-weight: bold;">✔ Yes</span>
+                    {% else %}
+                        <span style="color: red; font-weight: bold;">✖ No</span>
+                    {% endif %}
+                </span>
+                <span class="control-btn">
+                    <a href="/admin/metrics-charts-settings/{{ chart.id }}/">📝 Edit</a>
+                    <a href="{% url 'delete_chart' chart.id %}">🗑 Delete</a>
+                </span>
             {% endif %}
         </div>
     {% endfor %}
 {% endif %}
-
-
 
 
 <script>
@@ -158,16 +205,16 @@
                 .then(response => response.json())
                 .then(data => {
                     const colorOptions = [
-                        {background: "rgba(255, 99, 132, 0.6)", border: "rgba(255, 99, 132, 1)"},  // Красный
-                        {background: "rgba(54, 162, 235, 0.6)", border: "rgba(54, 162, 235, 1)"},  // Синий
-                        {background: "rgba(75, 192, 192, 0.6)", border: "rgba(75, 192, 192, 1)"},  // Бирюзовый
-                        {background: "rgba(255, 206, 86, 0.6)", border: "rgba(255, 206, 86, 1)"},  // Желтый
-                        {background: "rgba(153, 102, 255, 0.6)", border: "rgba(153, 102, 255, 1)"},  // Фиолетовый
-                        {background: "rgba(255, 159, 64, 0.6)", border: "rgba(255, 159, 64, 1)"},  // Оранжевый
-                        {background: "rgba(46, 204, 113, 0.6)", border: "rgba(46, 204, 113, 1)"},  // Зеленый
-                        {background: "rgba(231, 76, 60, 0.6)", border: "rgba(231, 76, 60, 1)"},  // Темно-красный
-                        {background: "rgba(52, 152, 219, 0.6)", border: "rgba(52, 152, 219, 1)"},  // Голубой
-                        {background: "rgba(241, 196, 15, 0.6)", border: "rgba(241, 196, 15, 1)"}  // Горчичный
+                        {background: "rgba(255, 99, 132, 0.6)", border: "rgba(255, 99, 132, 1)"},
+                        {background: "rgba(54, 162, 235, 0.6)", border: "rgba(54, 162, 235, 1)"},
+                        {background: "rgba(75, 192, 192, 0.6)", border: "rgba(75, 192, 192, 1)"},
+                        {background: "rgba(255, 206, 86, 0.6)", border: "rgba(255, 206, 86, 1)"},
+                        {background: "rgba(153, 102, 255, 0.6)", border: "rgba(153, 102, 255, 1)"},
+                        {background: "rgba(255, 159, 64, 0.6)", border: "rgba(255, 159, 64, 1)"},
+                        {background: "rgba(46, 204, 113, 0.6)", border: "rgba(46, 204, 113, 1)"},
+                        {background: "rgba(231, 76, 60, 0.6)", border: "rgba(231, 76, 60, 1)"},
+                        {background: "rgba(52, 152, 219, 0.6)", border: "rgba(52, 152, 219, 1)"},
+                        {background: "rgba(241, 196, 15, 0.6)", border: "rgba(241, 196, 15, 1)"}
                     ];
 
                     let years = Object.keys(data).map(Number).sort((a, b) => a - b);
@@ -197,65 +244,90 @@
                         chartTitle = $(canvasElement).data("chart-name") || `Chart ${chartId}`;
                     }
 
+                    let chartOptions = {
+                        responsive: true,
+                        plugins: {
+                            title: {display: true, text: chartTitle, font: {size: 14}},
+                            legend: {
+                                position: "top",
+                                labels: {
+                                    boxWidth: 12,
+                                    font: {size: 10},
+                                    usePointStyle: false,
+                                },
+                                onClick: function (event, legendItem, legend) {
+                                    {% if not dashboard %}
+                                        const index = legendItem.datasetIndex;
+                                        const ci = legend.chart;
+                                        ci.getDatasetMeta(index).hidden = ci.getDatasetMeta(index).hidden === null ? !ci.data.datasets[index].hidden : null;
+                                        ci.update();
+                                    {% endif %}
+                                }
+                            },
+                            datalabels: {
+                                anchor: "end",
+                                align: "top",
+                                formatter: (value) => value > 0 ? value : "",
+                                font: {weight: "bold"},
+                                {% if dashboard %}
+                                    display: false
+                                {% endif %}
+                            }
+                        },
+                        scales: {y: {beginAtZero: true, suggestedMax: Math.max(...[].concat(...Object.values(data))) * 1.1}}
+                    };
+
                     Chart.register(ChartDataLabels);
                     canvasElement.chartInstance = new Chart(ctx, {
                         type: chartType,
                         data: {labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], datasets: datasets},
-                        options: {
-                            responsive: true, //TODO
-                            plugins: {
-                                title: {display: true, text: chartTitle, font: {size: 14}},
-                                legend: {position: "top"},
-                                datalabels: {anchor: "end", align: "top", formatter: (value) => value > 0 ? value : "", font: {weight: "bold"}}
-                            },
-                            scales: {y: {beginAtZero: true, suggestedMax: Math.max(...[].concat(...Object.values(data))) * 1.1}}
-                        }
+                        options: chartOptions
                     });
                 })
                 .catch(error => console.error("Error fetching chart data:", error));
         }
 
-        // Обновляем временный график при изменении фильтров
-        $("#courseSelect, #yearFromSelect, #yearToSelect, #chartTypeSelect").change(function () {
-            let tempChart = $("canvas[data-chart-id='temp']");
-            if (tempChart.length > 0) {
-                updateChart(tempChart[0]);
-            }
-        });
+        {% if not dashboard %}
+            $("#courseSelect, #yearFromSelect, #yearToSelect, #chartTypeSelect").change(function () {
+                let tempChart = $("canvas[data-chart-id='temp']");
+                if (tempChart.length > 0) {
+                    updateChart(tempChart[0]);
+                }
+            });
+        {% endif %}
 
-        // Загружаем все графики (включая временный)
         $("canvas[data-chart-id]").each(function () {
             updateChart(this);
         });
 
-        $("#saveChartBtn").click(function () {
-            let chartId = $("#chartId").val();
-            let chartData = {
-                chart_id: chartId ? chartId : null,
-                course_id: $("#courseSelect").val() || null,
-                year_from: $("#yearFromSelect").val() || null,
-                year_to: $("#yearToSelect").val() || null,
-                chart_type: $("#chartTypeSelect").val() || "bar",
-                display_order: $("#displayOrder").val() || 0
-            };
+        {% if not dashboard %}
+            $("#saveChartBtn").click(function () {
+                let chartId = $("#chartId").val();
+                let chartData = {
+                    chart_id: chartId ? chartId : null,
+                    course_id: $("#courseSelect").val() || null,
+                    year_from: $("#yearFromSelect").val() || null,
+                    year_to: $("#yearToSelect").val() || null,
+                    chart_type: $("#chartTypeSelect").val() || "bar",
+                    display_order: $("#displayOrder").val() || 0,
+                    dashboard: $("#dashboardSelect").val() === "true"
+                };
 
-            fetch("/admin/save-chart-settings/", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(chartData)
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.status === "success") {
-                        window.location.href = data.redirect_url;
-                    } else {
-                        alert("Error: " + data.message);
-                    }
+                fetch("/admin/save-chart-settings/", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(chartData)
                 })
-                .catch(error => console.error("Error saving chart:", error));
-        });
-
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === "success") {
+                            window.location.href = data.redirect_url;
+                        } else {
+                            alert("Error: " + data.message);
+                        }
+                    })
+                    .catch(error => console.error("Error saving chart:", error));
+            });
+        {% endif %}
     });
-
-
 </script>

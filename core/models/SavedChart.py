@@ -7,6 +7,7 @@ class Saved_Chart(models.Model):
     year_to = models.IntegerField(null=True, blank=True)
     chart_type = models.CharField(max_length=10, choices=[("line", "Line"), ("bar", "Bar")], default="line")
     display_order = models.IntegerField(default=0)
+    dashboard = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
