@@ -68,6 +68,7 @@ class AvailabilityStatus(Enum):
 
 class TrainingClassType(Enum):
     RT_130 = "RT-130"
+    RT_130_W = "RT-130 Webinar"
     S_130 = "S-130"
     S_130_OC = "S-130 Online Component"
     S_131 = "S-131"
