@@ -151,8 +151,8 @@ class SyncInstantService:
                 sync_logs_obj_list.append(sync_logs_obj)
 
             SyncInstantService.update_remote_contacts(sync_logs_obj_list, employee_obj=employee_obj, contact_privser_obj=contact_privser_obj)
-            # todo Положить в таски обработку статусов на раз в минуту на всякий случай.
-            # todo Положить в таски обработку обновлений на раз в минуту на всякий случай.
+            # tod-o Положить в таски обработку статусов на раз в минуту на всякий случай.
+            # tod-o Положить в таски обработку обновлений на раз в минуту на всякий случай.
 
     @staticmethod
     # @transaction.atomic
