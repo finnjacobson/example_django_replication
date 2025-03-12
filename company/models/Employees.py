@@ -158,12 +158,13 @@ class FireCrew(models.Model):
         verbose_name_plural = "FireCrews"
 
     def __str__(self):
-        parts = []
-
-        if self.name:
-            parts.append(f"Crew name: {self.name}")
-
-        return ", ".join(parts) if parts else "FireCrew"
+        return self.name
+        # parts = []
+        #
+        # if self.name:
+        #     parts.append(f"Crew name: {self.name}")
+        #
+        # return ", ".join(parts) if parts else "FireCrew"
 
 
 class ContactsExchange(Employees):
@@ -184,7 +185,8 @@ class EmergencyContact(models.Model):
     relationship = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="emergency_contact_entries_as_relationship"
+        related_name="emergency_contact_entries_as_relationship",
+        blank=True, null=True
     )
     type = models.CharField(
         max_length=50,
@@ -210,9 +212,11 @@ class EmergencyContact(models.Model):
 
     def __str__(self):
         parts = [
-            f"Employee: {self.employee}",
-            f"Relationship: {self.relationship}"
+            f"Employee: {self.employee}"
         ]
+
+        if self.relationship:
+            parts.append(f"Relationship: {self.relationship}")
 
         if self.type:
             parts.append(f"Type: {self.type}")

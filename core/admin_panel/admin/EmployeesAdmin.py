@@ -35,31 +35,33 @@ from company.models.Employees import Employees, DispatchingStatus, MSPA, Identif
 #     # ordering = ["-updated_at"]
 
 
-class EmergencyContactInline(admin.TabularInline):  # admin.StackedInline
+class EmergencyContactInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
     model = EmergencyContact
     fk_name = "employee"
     fields = (
-        "updated_at_link",
         "type",
         "relation_to_you",
         "is_primary",
         "relationship",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
+        "relationship",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class MSPAInline(admin.TabularInline):  # admin.StackedInline
@@ -68,30 +70,29 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
 
     model = MSPA
     fields = (
-        "updated_at_link",
         "issue_date",
         "expiration_date",
         "expiration_date_temporary",
         "MSPA_number",
-        "document",
+        # "document",
         "document_preview",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "issue_date",
-        "expiration_date",
-        "expiration_date_temporary",
         "document_preview",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
 
-    updated_at_link.short_description = "Updated At"
+    edit_link.short_description = ""
 
 
 class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
@@ -100,7 +101,6 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
 
     model = IdentificationDocuments
     fields = (
-        "updated_at_link",
         "type",
         "issue_date",
         "expiration_date",
@@ -108,24 +108,24 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
         "number",
         "endorsement",
         "restriction",
-        "document",
+        # "document",
         "document_preview",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "issue_date",
-        "expiration_date",
         "document_preview",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
@@ -134,7 +134,6 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
 
     model = DispatchingStatus
     fields = (
-        "updated_at_link",
         "date",
         "time_temporary",
         "notes",
@@ -145,400 +144,393 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
         "ETA",
         "ETA_temporary",
         "location",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "date",
         "notes",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline, если предпочитаешь
     model = CompanyManifest
     fields = (
-        "updated_at_link",
         "year",
         "date_temporary",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class DrugTestInline(admin.TabularInline):
     model = DrugTest
     fields = (
-        "updated_at_link",
         "date",
         "val_temporary",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class NomexCheckOutInline(admin.TabularInline):
     model = NomexCheckOut
     fields = (
-        "updated_at_link",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "date",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class NomexCheckInInline(admin.TabularInline):
     model = NomexCheckIn
     fields = (
-        "updated_at_link",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "date",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class EmploymentPacketInline(admin.TabularInline):
     model = EmploymentPacket
     fields = (
-        "updated_at_link",
         "packet_name",
         "date_sent",
         "date_signed",
-        "document",
+        # "document",
         "document_preview",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "date_sent",
-        "date_signed",
         "document_preview",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class IQCCardInline(admin.TabularInline):
     model = IQCCard
     fields = (
-        "updated_at_link",
         "position",
         "pack_test",
         "picture",
         "date",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "date",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class InteractionInline(admin.TabularInline):
     model = Interaction
     fields = (
-        "updated_at_link",
         "type_of_interaction",
         "date",
         "notes",
         "negative_interaction",
     )
     readonly_fields = (
-        "updated_at_link",
-        "date",
         "notes",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class TaskBookInline(admin.TabularInline):
     model = TaskBook
     fields = (
-        "updated_at_link",
         "type_of_taskbook",
         "initiated_date",
         "completed_date",
         "updated_date",
         "final_evaluator",
-        "document",
+        # "document",
         "document_preview",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
         "document_preview",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class AvailabilityInline(admin.TabularInline):
     model = Availability
     fields = (
-        "updated_at_link",
         "availability_status",
         "date_of_change",
         "date_of_expected_future_change",
         "notes",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        # "availability_status",
-        "date_of_change",
-        # "date_of_expected_future_change",
         "notes",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class CurrentAssignedInline(admin.TabularInline):
     model = CurrentAssigned
     fields = (
-        "updated_at_link",
         "date",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        # "date",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class CourseInline(admin.TabularInline):
     model = Course
     fields = (
-        "updated_at_link",
         "training_type",
         "inperson_required",
         "governing_body",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        # "training_type",
-        # "inperson_required",
-        # "governing_body",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class TrainingClassInline(admin.TabularInline):
     model = TrainingClass
     # fk_name = "employee"
     fields = (
-        "updated_at_link",
         "instructor",
         "course",
         "test_score",
         "date",
         "location",
-        "document",
+        # "document",
         "document_preview",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        "instructor",
         "document_preview",
-        "course",
-        # "test_score",
-        # "date",
-        # "location",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class StudentInline(admin.TabularInline):
     model = Student
     fields = (
-        "updated_at_link",
         "test_score",
         "training_class",
-        "document",
+        # "document",
         "document_preview",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
         "document_preview",
         "training_class",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class RateOfPayInline(admin.TabularInline):
     model = RateOfPay
     fields = (
-        "updated_at_link",
         "base_rate",
         "bonus_rate",
         "office_rate",
         "year_temporary",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
-        # "base_rate",
-        # "bonus_rate",
-        # "office_rate",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class FireInline(admin.TabularInline):
     model = Fire
     fields = (
-        "updated_at_link",
         "fire_number",
         "incident_name",
         "incident_type",
         "reliability_leaving",
         "agency",
         "state",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
     fields = (
-        "updated_at_link",
         "crew",
         "CRWB_potential",
         "rating",
@@ -548,19 +540,21 @@ class FireRunInline(admin.TabularInline):
         "sawyer_rating",
         "month_year",
         "hotline_shifts",
+        "edit_link",
     )
     readonly_fields = (
-        "updated_at_link",
+        "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}">{}</a>', url, "edit")
+        return "-"
+    edit_link.short_description = ""
 
 
 class EmployeesStateFilter(admin.SimpleListFilter):
