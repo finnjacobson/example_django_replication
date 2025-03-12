@@ -138,7 +138,7 @@ class Employees(models.Model):
         if len(self.email) > 36:
             return f"{self.email[:36]}..."
         return self.email
-        # return self.email if self.email is not None else "None"
+        # return self.email if self.email is not None else ""
 
 
 class FireCrew(models.Model):
@@ -874,7 +874,7 @@ class Course(models.Model):
         verbose_name_plural = "Courses"
 
     def __str__(self):
-        return f"Type: {self.training_type}"
+        return self.training_type.name
 
     # def __str__(self):
     #     parts = []
@@ -929,24 +929,25 @@ class TrainingClass(models.Model):
         unique_together = ("course", "date")
 
     def __str__(self):
-        parts = [
-            # f"Employee: {self.employee}",
-            f"Instructor: {self.instructor}" if self.instructor else "Instructor: None"
-        ]
-
-        if self.course:
-            parts.append(f"Course: {self.course}")
-
-        if self.test_score is not None:
-            parts.append(f"Test score: {self.test_score}")
-
-        if self.date:
-            parts.append(f"Date: {self.date}")
-
-        if self.location:
-            parts.append(f"Location: {self.location}")
-
-        return ", ".join(parts)
+        return str(self.date) if self.date is not None else ""
+        # parts = [
+        #     # f"Employee: {self.employee}",
+        #     f"Instructor: {self.instructor}" if self.instructor else "Instructor: None"
+        # ]
+        #
+        # if self.course:
+        #     parts.append(f"Course: {self.course}")
+        #
+        # if self.test_score is not None:
+        #     parts.append(f"Test score: {self.test_score}")
+        #
+        # if self.date:
+        #     parts.append(f"Date: {self.date}")
+        #
+        # if self.location:
+        #     parts.append(f"Location: {self.location}")
+        #
+        # return ", ".join(parts)
 
     def document_preview(self):
         if self.document:

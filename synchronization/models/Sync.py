@@ -37,7 +37,7 @@ class Sync(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.email if self.email is not None else "None"
+        return self.email if self.email is not None else ""
 
     class Meta:
         verbose_name = "Sync"

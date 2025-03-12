@@ -42,7 +42,7 @@ class Contacts(models.Model):
     # super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.email if self.email is not None else "None"
+        return self.email if self.email is not None else ""
 
 
 # class ContactsExchange(Contacts):

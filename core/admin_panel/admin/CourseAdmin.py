@@ -1,6 +1,4 @@
 from django.contrib import admin
-from django.urls import reverse
-from django.utils.html import format_html
 
 from company.models.Employees import Course, TrainingClass
 
@@ -8,30 +6,31 @@ from company.models.Employees import Course, TrainingClass
 class TrainingClassInline(admin.TabularInline):
     model = TrainingClass
     fields = (
-        "updated_at_link",
+        # "updated_at_link",
+        "date",
         "instructor",
         "course",
         "test_score",
-        "date",
         "location",
         "students_count",
         # "modified_by",
     )
     readonly_fields = (
+        "date",
         "instructor",
-        "updated_at_link",
+        # "updated_at_link",
         "modified_by",
         "students_count",
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ["date"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    # def updated_at_link(self, instance):
+    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+    #     return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+    #
+    # updated_at_link.short_description = "Updated At"
 
     def students_count(self, obj):
         return obj.student_entries.count()
@@ -49,7 +48,6 @@ class CourseAdmin(admin.ModelAdmin):
     list_per_page = 50
     search_fields = ("governing_body", )
     list_display = (
-        "updated_at",
         "training_type",
         "inperson_required",
         "governing_body",
@@ -58,7 +56,7 @@ class CourseAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
-        "training_type",
+        # "training_type",
         "inperson_required",
         "governing_body",
     )

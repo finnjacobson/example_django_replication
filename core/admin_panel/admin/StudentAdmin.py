@@ -13,9 +13,10 @@ class StudentAdmin(admin.ModelAdmin):
     autocomplete_fields = ["employee"]
     list_display = (
         "employee",
-        "test_score",
+        "get_course",
         "training_class",
-        "document",
+        "test_score",
+        # "document",
         "document_preview",
         # "updated_at",
         # "modified_by",
@@ -23,7 +24,7 @@ class StudentAdmin(admin.ModelAdmin):
     list_editable = (
         "test_score",
         # "training_class",
-        "document",
+        # "document",
     )
     ordering = ("-updated_at",)
 
@@ -42,4 +43,11 @@ class StudentAdmin(admin.ModelAdmin):
         "document_preview",
     )
 
-    list_filter = ("training_class",)
+    list_filter = ("training_class__course",)
+
+
+    def get_course(self, obj):
+        return obj.training_class.course if obj.training_class else None
+
+    get_course.short_description = "Course"
+    get_course.admin_order_field = "training_class__course"
