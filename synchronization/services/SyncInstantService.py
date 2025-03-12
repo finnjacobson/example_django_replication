@@ -401,8 +401,8 @@ class SyncInstantService:
         #     raise TypeError(f"Invalid object type: {type(sync_logs_obj).__name__}")
 
 
-        if sync_logs_obj.new_value is None or not sync_logs_obj.new_value:
-            return sync_logs_obj.StatusCode.IGNORE
+        if not sync_logs_obj.contact_privser or not sync_logs_obj.employee:
+            return sync_logs_obj.StatusCode.NO_CONTACT_LINK
 
         if (
                 not sync_logs_obj.privser_custom_fields or
@@ -410,9 +410,11 @@ class SyncInstantService:
         ):
             return sync_logs_obj.StatusCode.NO_PARAMETER_LINK
 
-        if not sync_logs_obj.contact_privser or not sync_logs_obj.employee:
-            return sync_logs_obj.StatusCode.NO_CONTACT_LINK
+        if sync_logs_obj.privser_custom_fields.no_sync:
+            return sync_logs_obj.StatusCode.IGNORE
 
+        if sync_logs_obj.new_value is None or not sync_logs_obj.new_value:
+            return sync_logs_obj.StatusCode.IGNORE
 
         if sync_logs_obj.privser_custom_fields.exchange_property.property_name == "MobilePhone":
             if SanitazerService.contains_phone(sync_logs_obj.old_value, sync_logs_obj.new_value):
