@@ -44,8 +44,8 @@ class TrainingClassAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
-    list_per_page = 100
-    search_fields = ("instructor__email", "course__training_class_type", "location")
+    list_per_page = 50
+    search_fields = ("instructor__email", "course__training_type__name", "location")
     list_display = (
         # "employee",
         "instructor",

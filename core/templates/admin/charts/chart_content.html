@@ -101,9 +101,9 @@
         <select id="courseSelect">
             <option value="">All Courses</option>
             {% for course in courses %}
-                <option value="{{ course.id }}" data-title="{{ course.training_class_type }}"
+                <option value="{{ course.id }}" data-title="{{ course.training_type__name }}"
                         {% if selected_course == course.id|stringformat:"s" %}selected{% endif %}>
-                    {{ course.training_class_type }}
+                    {{ course.training_type__name }}
                 </option>
             {% endfor %}
         </select>

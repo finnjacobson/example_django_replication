@@ -39,7 +39,7 @@ def metrics_charts_dashboard(request):
 @staff_member_required
 def metrics_charts_settings(request, chart_id=None):
     title = "Metrics and Charts Settings"
-    courses = Course.objects.values("id", "training_class_type")
+    courses = Course.objects.values("id", "training_type__name")
 
     years = (
         TrainingClass.objects
@@ -154,7 +154,7 @@ def save_chart(request):
 
             if not name:
                 course = Course.objects.filter(id=course_id).first() if course_id else None
-                course_name = course.training_class_type if course else "All Courses"
+                course_name = course.training_type.name if course else "All Courses"
                 name = f"{course_name} ({year_from or '..'} - {year_to or '..'})"
 
             if chart_id:

@@ -405,13 +405,13 @@ class CourseInline(admin.TabularInline):
     model = Course
     fields = (
         "updated_at_link",
-        "training_class_type",
+        "training_type",
         "inperson_required",
         "governing_body",
     )
     readonly_fields = (
         "updated_at_link",
-        # "training_class_type",
+        # "training_type",
         # "inperson_required",
         # "governing_body",
     )

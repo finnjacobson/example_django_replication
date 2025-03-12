@@ -161,6 +161,7 @@ class CustomIndexDashboard(Dashboard):
             collapsible=False,
             # css_classes=("collapse closed",),
             models=(
+                "company.models.Employees.TrainingType",
                 "company.models.Employees.Course",
                 "company.models.Employees.TrainingClass",
                 "company.models.Employees.Student",

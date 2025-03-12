@@ -66,27 +66,6 @@ class AvailabilityStatus(Enum):
     D_RATED = "D Rated"
 
 
-class TrainingClassType(Enum):
-    RT_130 = "RT-130"
-    RT_130_W = "RT-130 Webinar"
-    S_130 = "S-130"
-    S_130_OC = "S-130 Online Component"
-    S_131 = "S-131"
-    S_190 = "S-190"
-    S_190_W = "S-190 Webinar"
-    S_212 = "S-212"
-    S_230 = "S-230"
-    S_290 = "S-290"
-    L_180 = "L-180"
-    L_180_W = "L-180 Webinar"
-    IS_100 = "IS-100"
-    IS_200 = "IS-200"
-    IS_700 = "IS-700"
-    M_410 = "M-410"
-    PACK_TEST = "Pack Test"
-    DRIVER_TRAINING = "Driver Training"
-
-
 class JobTitle(Enum):
     FFT2 = "FFT2"
     FFT1 = "FFT1"
@@ -850,14 +829,33 @@ class CurrentAssigned(models.Model):
         return ", ".join(parts)
 
 
+class TrainingType(models.Model):
+    id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=50, unique=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        app_label = "training"
+        verbose_name = "Class type"
+        verbose_name_plural = "Class type"
+
+    def __str__(self):
+        return self.name
+
+
 class Course(models.Model):
     id = models.AutoField(primary_key=True)
-    training_class_type = models.CharField(
-        max_length=50,
-        choices=[(status.value, status.value) for status in TrainingClassType],
-        default=None,
-        blank=True,
-        null=True
+    training_type = models.ForeignKey(
+        TrainingType,
+        on_delete=models.CASCADE,
+        related_name="training_type_entries"
     )
     inperson_required = models.BooleanField(default=False)
     governing_body = models.CharField(max_length=255, blank=True, null=True)
@@ -876,13 +874,13 @@ class Course(models.Model):
         verbose_name_plural = "Courses"
 
     def __str__(self):
-        return f"Type: {self.training_class_type}"
+        return f"Type: {self.training_type}"
 
     # def __str__(self):
     #     parts = []
     #
-    #     if self.training_class_type:
-    #         parts.append(f"Type: {self.training_class_type}")
+    #     if self.training_type.name:
+    #         parts.append(f"Type: {self.training_type.name}")
     #
     #     parts.append(f"In-person required: {'Yes' if self.inperson_required else 'No'}")
     #

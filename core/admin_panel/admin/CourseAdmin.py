@@ -46,11 +46,11 @@ class CourseAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
-    list_per_page = 100
-    search_fields = ("training_class_type", "governing_body")
+    list_per_page = 50
+    search_fields = ("governing_body", )
     list_display = (
-        # "updated_at",
-        "training_class_type",
+        "updated_at",
+        "training_type",
         "inperson_required",
         "governing_body",
         "classes_count",
@@ -58,12 +58,12 @@ class CourseAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
-        # "training_class_type",
+        "training_type",
         "inperson_required",
         "governing_body",
     )
     fields = [
-        "training_class_type",
+        "training_type",
         "inperson_required",
         "governing_body",
         "updated_at",
@@ -76,7 +76,7 @@ class CourseAdmin(admin.ModelAdmin):
         "classes_count",
     )
 
-    list_filter = ("training_class_type", "inperson_required")
+    list_filter = ("training_type", "inperson_required")
 
     inlines = [
         TrainingClassInline,

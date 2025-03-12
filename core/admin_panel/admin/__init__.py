@@ -30,6 +30,7 @@ from .InteractionAdmin import InteractionAdmin
 from .TaskBookAdmin import TaskBookAdmin
 from .AvailabilityAdmin import AvailabilityAdmin
 from .CurrentAssignedAdmin import CurrentAssignedAdmin
+from .TrainingTypeAdmin import TrainingTypeAdmin
 from .CourseAdmin import CourseAdmin
 from .TrainingClassAdmin import TrainingClassAdmin
 from .StudentAdmin import StudentAdmin
