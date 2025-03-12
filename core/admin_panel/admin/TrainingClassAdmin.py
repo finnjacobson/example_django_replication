@@ -1,6 +1,4 @@
 from django.contrib import admin
-from django.urls import reverse
-from django.utils.html import format_html
 
 from company.models.Employees import TrainingClass, Student
 
@@ -8,21 +6,21 @@ from company.models.Employees import TrainingClass, Student
 class StudentInline(admin.TabularInline):
     model = Student
     fields = (
-        "updated_at_link",
+        # "updated_at_link",
         "employee",
         "test_score",
         "training_class",
-        "document",
+        # "document",
         "document_preview",
         # "updated_at",
         # "modified_by",
     )
     readonly_fields = (
-        "updated_at_link",
+        # "updated_at_link",
         "employee",
         "test_score",
         "training_class",
-        "document",
+        # "document",
         "document_preview",
         # "updated_at",
         # "modified_by",
@@ -31,11 +29,11 @@ class StudentInline(admin.TabularInline):
     can_delete = True
     ordering = ["-updated_at"]
 
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
+    # def updated_at_link(self, instance):
+    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+    #     return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+    #
+    # updated_at_link.short_description = "Updated At"
 
 @admin.register(TrainingClass)
 class TrainingClassAdmin(admin.ModelAdmin):
@@ -48,12 +46,12 @@ class TrainingClassAdmin(admin.ModelAdmin):
     search_fields = ("instructor__email", "course__training_type__name", "location")
     list_display = (
         # "employee",
-        "instructor",
-        "course",
-        "test_score",
         "date",
+        "course",
+        "instructor",
+        "test_score",
         "location",
-        "document",
+        # "document",
         "document_preview",
         "students_count",
     )
@@ -61,7 +59,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "course",
         "test_score",
         "location",
-        "document",
+        # "document",
     )
     ordering = ("-date",)
 
