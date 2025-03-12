@@ -29,6 +29,8 @@ from company.views.EmployeesParametersAjaxView import EmployeesTableView, Employ
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
 from core.views.UserSettingsView import user_settings_view_json, update_user_settings
+from core.views.api.indeed import handle_requested_data_indeed
+from core.views.api.n8n import handle_requested_data_n8n
 from core.views.fire_crews import fire_crews_drop, save_employee_assignment, remove_employee_assignment, search_employees
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
@@ -88,6 +90,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
     path("api/privser/", handle_requested_data, name="api_privser"),
+    path("api/indeed/", handle_requested_data_indeed, name="api_indeed"),
+    path("api/n8n/", handle_requested_data_n8n, name="api_n8n"),
     # path("request/to/exchange/<int:request_to_exchange_id>/<str:operation>", request_to_exchange, name="request_to_exchange"),
     # path("request/to/privser/<int:request_to_privser_id>", request_to_privser, name="request_to_privser"),
     # path("update/statuses/contacts/", request_to_exchange_update_statuses_user_not_found, name="request_to_exchange_update_statuses_user_not_found"),

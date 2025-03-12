@@ -38,7 +38,7 @@ class CustomIndexDashboard(Dashboard):
         # site_name = get_admin_site_name(context)
 
         self.children.append(modules.LinkList(
-            _('Company'),
+            _('Employees'),
             column=1,
             children=[
                 {
