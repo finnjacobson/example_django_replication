@@ -55,6 +55,7 @@ class ContactsAdmin(admin.ModelAdmin):
 
     list_display = (
         "short_email",
+        "phone",
         "first_name",
         "middle_name",
         "last_name",
@@ -69,6 +70,7 @@ class ContactsAdmin(admin.ModelAdmin):
 
     fields = [
         "email",
+        "phone",
         "first_name",
         "middle_name",
         "last_name",

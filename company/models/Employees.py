@@ -118,6 +118,7 @@ class Employees(models.Model):
     middle_name = models.CharField(max_length=100, blank=True, null=True) # middle_name
     last_name = models.CharField(max_length=100, blank=True, null=True) # surname
     job_title = models.CharField(max_length=100, blank=True, null=True) # job_title
+    phone = models.CharField(max_length=50, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
     fire_crew = models.ForeignKey(

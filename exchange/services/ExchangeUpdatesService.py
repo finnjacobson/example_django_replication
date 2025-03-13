@@ -276,7 +276,9 @@ class ExchangeUpdatesService(ExchangeService):
         datetime_created_datetime = SanitazerService.format_ewsdatetime_to_datetime(contact.datetime_created)
 
         try:
-            contact_email = contact.email_addresses[0].email
+            contact_email = next((email.email for email in contact.email_addresses if email.label == 'EmailAddress1'), None)
+            if not contact_email and contact.email_addresses:
+                contact_email = contact.email_addresses[0].email
         except Exception as e:
             contact_email = contact.id
             # str(contact.email_addresses)
@@ -290,10 +292,13 @@ class ExchangeUpdatesService(ExchangeService):
             contact_email = contact.id
         print(contact_email)
 
+        mobile_phone = next((p.phone_number for p in (contact.phone_numbers or []) if p.label == "MobilePhone"), None)
+
         employees_service = EmployeesService()
         employee_obj, _ = employees_service.update_or_create_contact(
             contact_id=contact.id,
             email=contact_email,
+            phone=mobile_phone,
             first_name=contact.given_name,
             middle_name=contact.middle_name,
             last_name=contact.surname,
@@ -307,7 +312,7 @@ class ExchangeUpdatesService(ExchangeService):
         for c_prop_i in contacts_prop_db:
             property_name_str = c_prop_i.property_name
             if property_name_str == "MobilePhone":
-                new_value = getattr(contact, "phone_numbers", None)
+                new_value = getattr(contact, "phone_numbers", None) or []
                 if new_value:
                     new_value = next(
                         (phone.phone_number for phone in new_value if phone.label == 'MobilePhone'),
@@ -317,7 +322,7 @@ class ExchangeUpdatesService(ExchangeService):
                     new_value = None
 
             elif property_name_str == "Email":
-                new_value = getattr(contact, "email_addresses", None)
+                new_value = getattr(contact, "email_addresses", None) or []
                 if new_value:
                     new_value = next(
                         (email.email for email in new_value if email.label == 'EmailAddress1'),

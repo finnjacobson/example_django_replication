@@ -658,6 +658,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     list_display = (
         "short_email",
+        "phone",
         "type",
         "first_name",
         "middle_name",
