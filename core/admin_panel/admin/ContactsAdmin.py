@@ -40,7 +40,9 @@ class ContactsAdmin(admin.ModelAdmin):
 
     def get_dynamic_fields(self):
         """Создает динамические методы для параметров."""
-        param_names = Contacts_Prop.objects.values_list("property_name", flat=True)
+        param_names = Contacts_Prop.objects.filter(
+            visibility=True, param_mirror=False
+        ).values_list("property_name", flat=True)
 
         dynamic_fields = []
         for param_name in param_names:
