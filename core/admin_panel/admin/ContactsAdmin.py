@@ -1,5 +1,6 @@
 from django.contrib import admin
-from django.db.models import Prefetch
+from django.db.models import Prefetch, OuterRef, Subquery, Value, TextField, CharField, When, Case
+from django.db.models.functions import Coalesce
 from django.utils.text import slugify
 
 from company.models.Employees import ContactsExchange
@@ -29,8 +30,7 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 @admin.register(ContactsExchange)
 class ContactsAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
-        """Предзагружает параметры сотрудников одним запросом."""
-        return super().get_queryset(request).prefetch_related(
+        qs = super().get_queryset(request).prefetch_related(
             Prefetch(
                 "employees_parameters_entries",
                 queryset=Employees_Parameters.objects.select_related("contacts_prop"),
@@ -38,8 +38,27 @@ class ContactsAdmin(admin.ModelAdmin):
             )
         )
 
+        # Собираем все параметры для сортировки
+        param_names = Contacts_Prop.objects.filter(
+            visibility=True, param_mirror=False
+        ).values_list("property_name", flat=True)
+
+        annotations = {}
+        for param_name in param_names:
+            field_alias = f"cached_{slugify(param_name).replace('-', '_')}"
+            annotations[field_alias] = Case(
+                *[
+                    When(
+                        employees_parameters_entries__contacts_prop__property_name=param_name,
+                        then="employees_parameters_entries__value"
+                    )
+                ],
+                default=Value("", output_field=TextField())  # <=== Здесь заменил CharField на TextField
+            )
+
+        return qs.annotate(**annotations)
+
     def get_dynamic_fields(self):
-        """Создает динамические методы для параметров."""
         param_names = Contacts_Prop.objects.filter(
             visibility=True, param_mirror=False
         ).values_list("property_name", flat=True)
@@ -60,6 +79,7 @@ class ContactsAdmin(admin.ModelAdmin):
                     return "-"
 
                 _func.short_description = param_name
+                _func.admin_order_field = f"cached_{slugify(param_name).replace('-', '_')}"
                 return _func
 
             setattr(self.__class__, field_name, make_func(param_name))
@@ -67,8 +87,9 @@ class ContactsAdmin(admin.ModelAdmin):
 
         return dynamic_fields
 
+
     def get_list_display(self, request):
-        """Формирует list_display, добавляя динамические поля."""
+        """Формирует list_display, добавляя динамические поля с сортировкой."""
         base_fields = (
             "phone",
             "first_name",
@@ -80,12 +101,13 @@ class ContactsAdmin(admin.ModelAdmin):
             "datetime_created",
             "updated_at",
         )
-        return list(base_fields) + self.get_dynamic_fields()
+        return list(base_fields) + list(self.get_dynamic_fields())
 
     def changelist_view(self, request, extra_context=None):
         """Обновляет `list_display` перед рендерингом списка записей."""
         self.list_display = self.get_list_display(request)
         return super().changelist_view(request, extra_context)
+
 
     # list_filter = ("status_code", "email")
     # list_filter = ("status_code",)
