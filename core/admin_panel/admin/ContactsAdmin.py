@@ -4,6 +4,7 @@ from django.utils.text import slugify
 
 from company.models.Employees import ContactsExchange
 from company.models.EmployeesParameters import Employees_Parameters
+from exchange.models import Contacts_Prop
 
 
 class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
@@ -39,9 +40,7 @@ class ContactsAdmin(admin.ModelAdmin):
 
     def get_dynamic_fields(self):
         """Создает динамические методы для параметров."""
-        param_names = Employees_Parameters.objects.values_list(
-            "contacts_prop__property_name", flat=True
-        ).distinct()
+        param_names = Contacts_Prop.objects.values_list("property_name", flat=True)
 
         dynamic_fields = []
         for param_name in param_names:
@@ -52,11 +51,12 @@ class ContactsAdmin(admin.ModelAdmin):
                 continue
 
             def make_func(param_name):
-                def _func(self, obj):  # ОСТАВИЛ `self`, ЧТОБЫ DJANGO ПРАВИЛЬНО РАБОТАЛ
+                def _func(self, obj):
                     for param in getattr(obj, "cached_parameters", []):
                         if param.contacts_prop.property_name == param_name:
                             return param.value
-                    return ""
+                    return "-"
+
                 _func.short_description = param_name
                 return _func
 
