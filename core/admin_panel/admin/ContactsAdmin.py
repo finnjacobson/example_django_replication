@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.db.models import Prefetch
-from django.utils.html import format_html
 from django.utils.text import slugify
 
 from company.models.Employees import ContactsExchange
@@ -29,18 +28,17 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 @admin.register(ContactsExchange)
 class ContactsAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        return qs.prefetch_related(
+        return super().get_queryset(request).prefetch_related(
             Prefetch(
                 "employees_parameters_entries",
-                queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                queryset=Employees_Parameters.objects.all(),
                 to_attr="cached_parameters"
             )
         )
 
     def get_dynamic_fields(self):
         """Создает динамические методы для параметров."""
-        param_names = Employees_Parameters.objects.select_related("contacts_prop").values_list(
+        param_names = Employees_Parameters.objects.values_list(
             "contacts_prop__property_name", flat=True
         ).distinct()
 
@@ -53,19 +51,15 @@ class ContactsAdmin(admin.ModelAdmin):
                 continue
 
             def make_func(param_name):
-                def _func(self, obj):
+                def _func(self, obj):  # Оставляем `self`, чтобы Django не передавал лишний аргумент
                     for param in getattr(obj, "cached_parameters", []):
                         if param.contacts_prop.property_name == param_name:
                             return param.value
                     return ""
-
                 _func.short_description = param_name
                 return _func
 
-            method = make_func(param_name)
-            method.short_description = param_name  # Название столбца в админке
-
-            setattr(self.__class__, field_name, method)
+            setattr(self.__class__, field_name, make_func(param_name))
             dynamic_fields.append(field_name)
 
         return dynamic_fields
