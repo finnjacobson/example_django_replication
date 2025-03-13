@@ -28,10 +28,11 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 @admin.register(ContactsExchange)
 class ContactsAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
+        """Предзагружает параметры сотрудников одним запросом."""
         return super().get_queryset(request).prefetch_related(
             Prefetch(
                 "employees_parameters_entries",
-                queryset=Employees_Parameters.objects.all(),
+                queryset=Employees_Parameters.objects.select_related("contacts_prop"),
                 to_attr="cached_parameters"
             )
         )
@@ -51,7 +52,7 @@ class ContactsAdmin(admin.ModelAdmin):
                 continue
 
             def make_func(param_name):
-                def _func(self, obj):  # Оставляем `self`, чтобы Django не передавал лишний аргумент
+                def _func(self, obj):  # ОСТАВИЛ `self`, ЧТОБЫ DJANGO ПРАВИЛЬНО РАБОТАЛ
                     for param in getattr(obj, "cached_parameters", []):
                         if param.contacts_prop.property_name == param_name:
                             return param.value
