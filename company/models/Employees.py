@@ -114,6 +114,10 @@ class Employees(models.Model):
     datetime_created = models.DateTimeField(blank=True, null=True)
     status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)
+    first_name = models.CharField(max_length=100, blank=True, null=True) # given_name
+    middle_name = models.CharField(max_length=100, blank=True, null=True) # middle_name
+    last_name = models.CharField(max_length=100, blank=True, null=True) # surname
+    job_title = models.CharField(max_length=100, blank=True, null=True) # job_title
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
     fire_crew = models.ForeignKey(

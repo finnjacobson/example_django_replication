@@ -659,6 +659,10 @@ class EmployeesAdmin(admin.ModelAdmin):
     list_display = (
         "short_email",
         "type",
+        "first_name",
+        "middle_name",
+        "last_name",
+        "job_title",
         "crew_list",
         "last_modified_name",
         "last_modified_time",
@@ -667,6 +671,10 @@ class EmployeesAdmin(admin.ModelAdmin):
     )
     list_editable = (
         "type",
+        "first_name",
+        "middle_name",
+        "last_name",
+        "job_title",
     )
     ordering = ("-last_modified_time",)
 

@@ -294,6 +294,10 @@ class ExchangeUpdatesService(ExchangeService):
         employee_obj, _ = employees_service.update_or_create_contact(
             contact_id=contact.id,
             email=contact_email,
+            first_name=contact.given_name,
+            middle_name=contact.middle_name,
+            last_name=contact.surname,
+            job_title=contact.job_title,
             last_modified_name=contact.last_modified_name,
             last_modified_time=last_modified_time_datetime,
             datetime_created=datetime_created_datetime,

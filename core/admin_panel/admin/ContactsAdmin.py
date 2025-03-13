@@ -55,6 +55,10 @@ class ContactsAdmin(admin.ModelAdmin):
 
     list_display = (
         "short_email",
+        "first_name",
+        "middle_name",
+        "last_name",
+        "job_title",
         "last_modified_name",
         "last_modified_time",
         "datetime_created",
@@ -65,6 +69,10 @@ class ContactsAdmin(admin.ModelAdmin):
 
     fields = [
         "email",
+        "first_name",
+        "middle_name",
+        "last_name",
+        "job_title",
         "refresh_link_exc",
         "contact_id",
         # "properties", -- удалить из системы
