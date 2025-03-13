@@ -18,7 +18,7 @@ class Request_To_Privser(models.Model):
     # contacts_id = models.IntegerField()
     changed_properties = models.JSONField(default=dict, blank=True, null=True)
     response_privser = models.JSONField(default=dict, blank=True, null=True)
-    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
+    status_code = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     errors = models.JSONField(default=dict, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)

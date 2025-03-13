@@ -16,7 +16,7 @@ class Contacts(models.Model):
     # properties = models.JSONField(default=dict, blank=True, null=True)
     last_modified_name = models.CharField(max_length=255, blank=True, null=True)
     last_modified_time = models.DateTimeField()
-    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
+    status_code = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)

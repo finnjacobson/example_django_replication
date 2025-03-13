@@ -31,7 +31,7 @@ class Sync(models.Model):
         null=True,
         related_name="sync_employees"
     )
-    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
+    status_code = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)

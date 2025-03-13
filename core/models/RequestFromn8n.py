@@ -12,7 +12,7 @@ class Request_From_n8n(models.Model):
     id = models.AutoField(primary_key=True)
 
     request = models.JSONField(default=dict)
-    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
+    status_code = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     errors = models.JSONField(default=dict, blank=True, null=True)
     critical = models.JSONField(default=dict, blank=True, null=True)
     email = models.CharField(max_length=255, blank=True, null=True)

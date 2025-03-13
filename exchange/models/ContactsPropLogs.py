@@ -16,7 +16,7 @@ class Contacts_Prop_Logs(models.Model):
     # request_to_exchange_id = models.IntegerField(blank=True, null=True)
     body = models.JSONField(default=dict, blank=True, null=True)
     critical = models.JSONField(default=dict, blank=True, null=True)
-    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
+    status_code = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

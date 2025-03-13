@@ -16,7 +16,7 @@ class Request_To_Exchange(models.Model):
     contacts = models.ForeignKey("company.Employees", on_delete=models.CASCADE, related_name="request_to_exchange", blank=True, null=True)
 
     request = models.JSONField(default=dict)
-    status_code = models.PositiveSmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
+    status_code = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     errors = models.JSONField(default=dict, blank=True, null=True)
     critical = models.JSONField(default=dict, blank=True, null=True)
     email = models.CharField(max_length=255, blank=True, null=True)
