@@ -1,7 +1,7 @@
 from django.contrib import admin
-from django.db.models import Prefetch, Value, CharField, When, Case
 from django.utils.text import slugify
-from django.db.models import OuterRef, Subquery, Value, CharField, Prefetch
+from django.db.models import Prefetch
+# from django.db.models import OuterRef, Subquery, CharField, Prefetch
 
 from company.models.Employees import ContactsExchange
 from company.models.EmployeesParameters import Employees_Parameters
@@ -30,30 +30,39 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 @admin.register(ContactsExchange)
 class ContactsAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
-        qs = ContactsExchange.objects.prefetch_related(
+        return super().get_queryset(request).prefetch_related(
             Prefetch(
                 "employees_parameters_entries",
                 queryset=Employees_Parameters.objects.select_related("contacts_prop"),
                 to_attr="cached_parameters"
             )
         )
-        param_names = Contacts_Prop.objects.filter(
-            visibility=True, param_mirror=False
-        ).values_list("property_name", flat=True)
+        # Это для сортировки
+        # qs = ContactsExchange.objects.prefetch_related(
+        #     Prefetch(
+        #         "employees_parameters_entries",
+        #         queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+        #         to_attr="cached_parameters"
+        #     )
+        # )
+        # param_names = Contacts_Prop.objects.filter(
+        #     visibility=True, param_mirror=False
+        # ).values_list("property_name", flat=True)
+        #
+        # annotations = {}
+        # for param_name in param_names:
+        #     field_alias = f"cached_{slugify(param_name).replace('-', '_')}"
+        #     subquery = Employees_Parameters.objects.filter(
+        #         employee=OuterRef("pk"),
+        #         contacts_prop__property_name=param_name
+        #     ).values("value")[:1]
+        #
+        #     annotations[field_alias] = Subquery(subquery, output_field=CharField())
+        #
+        # qs = qs.annotate(**annotations)
+        #
+        # return qs.annotate(**annotations)
 
-        annotations = {}
-        for param_name in param_names:
-            field_alias = f"cached_{slugify(param_name).replace('-', '_')}"
-            subquery = Employees_Parameters.objects.filter(
-                employee=OuterRef("pk"),
-                contacts_prop__property_name=param_name
-            ).values("value")[:1]
-
-            annotations[field_alias] = Subquery(subquery, output_field=CharField())
-
-        qs = qs.annotate(**annotations)
-
-        return qs.annotate(**annotations)
     def get_dynamic_fields(self):
         param_names = Contacts_Prop.objects.filter(
             visibility=True, param_mirror=False
@@ -75,7 +84,8 @@ class ContactsAdmin(admin.ModelAdmin):
                     return "-"
 
                 _func.short_description = param_name
-                _func.admin_order_field = f"cached_{slugify(param_name).replace('-', '_')}"
+                # Для сортировки
+                # _func.admin_order_field = f"cached_{slugify(param_name).replace('-', '_')}"
                 return _func
 
             setattr(self.__class__, field_name, make_func(param_name))
@@ -97,7 +107,9 @@ class ContactsAdmin(admin.ModelAdmin):
             "datetime_created",
             "updated_at",
         )
-        return list(base_fields) + list(self.get_dynamic_fields())
+        return list(base_fields) + self.get_dynamic_fields()
+        # Для сортировки
+        # return list(base_fields) + list(self.get_dynamic_fields())
 
     def changelist_view(self, request, extra_context=None):
         """Обновляет list_display перед рендерингом списка записей."""
