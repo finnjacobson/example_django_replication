@@ -103,6 +103,15 @@ a {
     color: #e5e5e5;
 }
 
+#employees_table thead tr.filters th {
+    /*background-image: linear-gradient(#2e2e2e, #3a3a3a);*/
+    background-image: linear-gradient(#2d2d2d, #ffffff00);
+    font-weight: bold;
+    padding: 0 0 1px 1px;
+    line-height: 0.5;
+    color: #e5e5e5;
+}
+
 #employees_table td {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -143,7 +152,7 @@ a {
     padding: 5px;
     position: absolute;
     top: 0;
-    right: 45%;
+    right: 30px;
     cursor: pointer;
     z-index: 10;
 }
@@ -231,4 +240,71 @@ a {
 .modal.open {
     display: flex;
     opacity: 1;
+}
+
+/*filter-panel*/
+#filter-panel {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    gap: 15px;
+}
+
+.filter-header {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+}
+
+.filter-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 0px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    min-width: 160px;
+    background: #fff;
+}
+
+.filter-group label {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 3px;
+}
+
+#apply-filters {
+    margin-top: 20px;
+    padding: 0 15px;
+    font-size: 14px;
+    font-weight: bold;
+    background: #309bbf;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+    height: 25px;
+    width: auto;
+}
+
+#apply-filters:hover {
+    background: #147d9b;
 }

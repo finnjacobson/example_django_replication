@@ -16,37 +16,45 @@
 {#    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>#}
 <script type="text/javascript" src="{% static 'employees_table/js/Sortable.min.js' %}"></script>
 
-
 <link href="{% static 'employees_table/css/style.css' %}" rel="stylesheet"/>
 
 <meta name="csrf-token" content="{{ csrf_token }}"> <!-- CSRF-токен -->
+<style>
+    #employees_table tfoot {
+        display: none;
+    }
+</style>
 
 <script>
     $(document).ready(function () {
         let url = "{{ url }}";
         let url_columns = "{{ url_columns }}";
+
         $.get(url_columns, function (json) {
-            var notEditableFields = json.not_editable_fields;
-            var columns = json.data
-                .map(key => ({
-                    "data": key,
-                    "title": key,
-                    "render": (data, type, row) => {
-                        let value = row[key] ?? "";
-                        return notEditableFields.includes(key)
-                            ? `<span class="param_field">${value}</span>`
-                            : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
-                    }
-                }));
+            let notEditableFields = json.not_editable_fields;
+            let columns = json.data.map(key => ({
+                "data": key,
+                "title": key,
+                "render": (data, type, row) => {
+                    let value = row[key] ?? "";
+                    return notEditableFields.includes(key)
+                        ? `<span class="param_field">${value}</span>`
+                        : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
+                }
+            }));
 
-
-            $("#employees_table thead").empty();
-            let theadHTML = "<tr>";
-            columns.forEach(col => {
-                theadHTML += `<th>${col.title}</th>`;
-            });
-            theadHTML += "</tr>";
-            $("#employees_table thead").html(theadHTML);
+            // **Добавляем `tfoot` для фильтрации**
+            if ($("#employees_table tfoot").length === 0) {
+                let filterRowHTML = "<tfoot><tr>";
+                columns.forEach(col => {
+                    filterRowHTML += `<th><input type="text" class="column-search"
+{#                        placeholder="🔍 ${col.title}"#}
+                        data-column="${col.data}"
+                        style="width: 100%; box-sizing: border-box;"></th>`;
+                });
+                filterRowHTML += "</tr></tfoot>";
+                $("#employees_table").append(filterRowHTML);
+            }
 
             let table = $("#employees_table").DataTable({
                 "processing": false,
@@ -56,6 +64,11 @@
                     "type": "POST",
                     "data": function (d) {
                         d.csrfmiddlewaretoken = $("meta[name='csrf-token']").attr("content");
+
+                        // Проходим по каждому полю фильтрации и добавляем в запрос
+                        $("#employees_table thead input.column-search").each(function (index) {
+                            d["columns[" + index + "][search][value]"] = $(this).val();
+                        });
                     }
                 },
                 "columns": columns,
@@ -63,10 +76,23 @@
                 "pageLength": 25,
                 {#"order": [[0, "desc"]],#}
                 "order": [],
-                "dom": '<"top"lf>rt<"bottom"ip><"clear">',
+                "dom": '<"top"l>rt<"bottom"ip><"clear">',
                 "responsive": true,
                 "autoWidth": false
             });
+
+            {% comment %}
+            $("#employees_table thead").on("keyup", "input.column-search", function () {
+                table.draw();
+            });
+            {% endcomment %}
+
+            // **Фильтрация по колонкам**
+            {% comment %}
+            $("#employees_table tfoot").on("keyup change", ".column-search", function () {
+                table.ajax.reload();
+            });
+            {% endcomment %}
 
             $("#employees_table tbody").on("click", ".editable", function () {
                 var cell = $(this);
@@ -118,7 +144,7 @@
                             let row = table.row(cell.closest("tr"));
                             let rowData = row.data();
                             rowData[paramName] = newValue;
-                            row.data(rowData).draw(false);
+                            row.data(rowData);
                         }
                     },
                     error: function () {
@@ -126,6 +152,42 @@
                     }
                 });
             }
+
+            if ($("#employees_table thead tr.filters").length === 0) {
+                let filterRow = $("#employees_table tfoot tr").clone().addClass("filters");
+                $("#employees_table thead").append(filterRow);
+                $("#employees_table tfoot").remove();
+            }
+
+            // Добавляем обработчик ввода в поля поиска
+            $("#employees_table thead input.column-search").on("keyup change", function () {
+                let colIndex = $(this).parent().index();
+                table.column(colIndex).search(this.value).draw();
+            });
         });
     });
+
+    //filter-panel
+    $(document).ready(function () {
+        let url_for_fields = "{{ url_for_fields }}";
+        // Загружаем поля из View
+        $.get(url_for_fields, function (data) {
+            let select = $("#filter-field");
+            select.empty();
+            data.fields.forEach(field => {
+                select.append(new Option(field, field));
+            });
+        });
+
+        // Обработчик фильтрации
+        $("#apply-filters").click(function () {
+            let field = $("#filter-field").val();
+            let from = $("#filter-from").val();
+            let to = $("#filter-to").val();
+
+            // Передаем параметры в DataTable
+            table.ajax.reload();
+        });
+    });
+
 </script>

@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, Value, CharField, DateField, F
+from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When,  CharField
 
 from company.models import Employees_Parameters, Employees
 from company.services.EmployeesService import EmployeesService
@@ -21,6 +21,7 @@ class EmployeesTableView(View):
         query_string = urlencode(request.GET)
         url = reverse("employees_table_data")
         url_columns = reverse("employees_table_columns")
+        url_for_fields = reverse("employees_table_filter_fields")
 
         title = "Employees"
         if request.GET.get("manifested_in_2024", None) is not None:
@@ -39,7 +40,12 @@ class EmployeesTableView(View):
         return render(
             request,
             "admin/employees_table/employees_table_all_page.html",
-            {"url": url, "url_columns": url_columns, "title": title}
+            {
+                "url": url,
+                "url_columns": url_columns,
+                "url_for_fields": url_for_fields,
+                "title": title
+            }
         )
 
 
@@ -71,7 +77,7 @@ class EmployeesTableData(View):
             draw = int(request.POST.get("draw", 1))
             start = int(request.POST.get("start", 0))  # Сдвиг для пагинации
             length = int(request.POST.get("length", 10))  # Кол-во записей на странице
-            search_value = request.POST.get("search[value]", "").strip()
+            # search_value = request.POST.get("search[value]", "").strip()
             order_column_index = int(request.POST.get("order[0][column]", 0))
             order_dir = request.POST.get("order[0][dir]", None)
 
@@ -176,12 +182,39 @@ class EmployeesTableData(View):
                         )
                     ).order_by("-updated_at")
 
-                if search_value:
-                    # employees_qs = employees_qs.filter(email__icontains=search_value) # только для поиска по емеилу
-                    # это новый код для поиска по всем параметрам
-                    search_filters = Q(email__icontains=search_value)
-                    search_filters |= Q(employees_parameters_entries__value__icontains=search_value)
+
+                column_filters = {}
+                for i in range(len(request.POST)):
+                    column_name_key = f"columns[{i}][search][value]"
+                    if column_name_key in request.POST and request.POST[column_name_key].strip():
+                        column_filters[i] = request.POST[column_name_key].strip()
+
+                if column_filters:
+                    search_filters = Q()
+                    all_columns = ["email"] + all_params  # Поля из DataTables
+
+                    for col_index, filter_value in column_filters.items():
+                        if col_index < len(all_columns):  # Проверка, что индекс в пределах списка
+                            column_name = all_columns[col_index]
+
+                            if column_name in ["email", "first_name", "middle_name", "last_name", "phone", "job_title"]:
+                                # Фильтрация по основным полям Employees
+                                search_filters &= Q(**{f"{column_name}__icontains": filter_value})
+                            else:
+                                # Фильтрация по параметрам в employees_parameters_entries
+                                search_filters &= Q(
+                                    employees_parameters_entries__contacts_prop__property_name=column_name,
+                                    employees_parameters_entries__value__icontains=filter_value
+                                )
+
                     employees_qs = employees_qs.filter(search_filters).distinct()
+
+                # if search_value:
+                #     # employees_qs = employees_qs.filter(email__icontains=search_value) # только для поиска по емеилу
+                #     # это новый код для поиска по всем параметрам
+                #     search_filters = Q(email__icontains=search_value)
+                #     search_filters |= Q(employees_parameters_entries__value__icontains=search_value)
+                #     employees_qs = employees_qs.filter(search_filters).distinct()
 
                 if manifested_in_2024 is not None:
                     search_filters = Q(company_manifest_entries__year="2024")
@@ -293,3 +326,9 @@ def update_employee_parameter(request):
 
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})
+
+class EmployeesFilterFieldsView(View):
+    def get(self, request, *args, **kwargs):
+        # Получаем список доступных полей
+        fields = [""] + list(Contacts_Prop.objects.filter(property_type="SystemTime", visibility=True, param_mirror=False).values_list("property_name", flat=True))
+        return JsonResponse({"fields": fields})
