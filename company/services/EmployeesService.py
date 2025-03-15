@@ -1,4 +1,5 @@
 import copy
+import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Any, Optional
 
@@ -629,51 +630,101 @@ class EmployeesService:
         to_delete_params_obj = []
         incoming_values = {}
 
-        contacts_prop_objs = list(parameters_fields.keys())
+        contacts_prop_ids = [prop.id for prop in parameters_fields.keys()]
 
         existing_objs = Employees_Parameters.objects.filter(
-            contacts_prop__in=contacts_prop_objs,
+            contacts_prop_id__in=contacts_prop_ids,
             employee=self.employee_obj
         ).select_related("contacts_prop")
-        existing_objs_dict = {obj.contacts_prop: obj for obj in existing_objs}
 
-        for contacts_prop_i, value in parameters_fields.items():
-            if contacts_prop_i:
-                obj = existing_objs_dict.get(contacts_prop_i)
-                if obj:
-                    incoming_values[contacts_prop_i.property_name] = value
-                    if value in [None, "", []]:
-                        to_delete_params_prop_to_val[contacts_prop_i] = None
-                        to_delete_params_obj.append(obj)
-                    elif obj.value != value:
-                        obj.value = value
-                        obj.modified_by = modified_by
-                        existing_params_prop_to_val[contacts_prop_i] = value
-                        existing_params_obj.append(obj)
-                elif value not in [None, "", []]:
-                    new_params_prop_to_val[contacts_prop_i] = value
-                    new_params_obj.append(Employees_Parameters(
-                        contacts_prop=contacts_prop_i,
-                        employee=self.employee_obj,
-                        value=value,
-                        modified_by=modified_by
-                    ))
+        # Оптимизированный словарь, ключ — ID
+        existing_objs_dict = {obj.contacts_prop_id: obj for obj in existing_objs}
 
         update_time = now()
 
-        for obj in existing_params_obj:
-            obj.updated_at = update_time
+        for contacts_prop_i, value in parameters_fields.items():
+            if contacts_prop_i:
+                obj = existing_objs_dict.get(contacts_prop_i.id)
+                if obj:
+                    incoming_values[contacts_prop_i.property_name] = value
+                    if value in [None, "", []]:
+                        to_delete_params_obj.append(obj)
+                        to_delete_params_prop_to_val[contacts_prop_i] = None
+                    elif obj.value != value:
+                        obj.value = value
+                        obj.modified_by = modified_by
+                        obj.updated_at = update_time
+                        existing_params_obj.append(obj)
+                        existing_params_prop_to_val[contacts_prop_i] = value
+                elif value not in [None, "", []]:
+                    new_obj = Employees_Parameters(
+                        contacts_prop=contacts_prop_i,
+                        employee=self.employee_obj,
+                        value=value,
+                        modified_by=modified_by,
+                        updated_at=update_time
+                    )
+                    new_params_obj.append(new_obj)
+                    new_params_prop_to_val[contacts_prop_i] = value
 
         with transaction.atomic():
-            Employees_Parameters.objects.bulk_create(new_params_obj)
-            Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "updated_at", "modified_by"])
-            Employees_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params_obj]).delete()
+            if new_params_obj:
+                print("New Params:", new_params_obj)
+                Employees_Parameters.objects.bulk_create(new_params_obj)
+            if existing_params_obj:
+                print("Existing Params:", existing_params_obj)
+                Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "updated_at", "modified_by"])
+            if to_delete_params_obj:
+                Employees_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params_obj]).delete()
 
+        # === Синхронизация после bulk ===
+        if False: # To force update all parameters in Employees
+            all_params_objs = Employees_Parameters.objects.filter(employee=self.employee_obj)
+            self.sync_bulk_parameters(all_params_objs)
+        else:
+            self.sync_bulk_parameters(new_params_obj + existing_params_obj)
+
+        # Итоговые изменения сохраняются как раньше
         self._new_params = new_params_prop_to_val
         self._updated_params = existing_params_prop_to_val
         self._delete_params = to_delete_params_prop_to_val
 
         self.generate_entities_from_contact_params(employee=self.employee_obj)
+
+    # === Метод для синхронизации value_date и phone после bulk ===
+    def sync_bulk_parameters(self, instances):
+        employees_to_update = {}
+
+        for instance in instances:
+            if instance.contacts_prop.property_name == "MobilePhone":
+                employees_to_update.setdefault(instance.employee.id, {})["phone"] = instance.value
+            elif instance.contacts_prop.property_name == "given_name":
+                employees_to_update.setdefault(instance.employee.id, {})["first_name"] = instance.value
+            elif instance.contacts_prop.property_name == "middle_name":
+                employees_to_update.setdefault(instance.employee.id, {})["middle_name"] = instance.value
+            elif instance.contacts_prop.property_name == "surname":
+                employees_to_update.setdefault(instance.employee.id, {})["last_name"] = instance.value
+            elif instance.contacts_prop.property_name == "job_title":
+                employees_to_update.setdefault(instance.employee.id, {})["job_title"] = instance.value
+
+            if instance.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and instance.value:
+                try:
+                    instance.value_date = datetime.datetime.strptime(instance.value, instance.contacts_prop.datetime_format)
+                except (ValueError, TypeError):
+                    instance.value_date = None
+
+        if employees_to_update:
+            with transaction.atomic():
+                Employees.objects.bulk_update(
+                    [Employees(id=eid, **fields) for eid, fields in employees_to_update.items()],
+                    ["phone", "first_name", "middle_name", "last_name", "job_title"]
+                )
+
+        # Только объекты с ID
+        instances_with_id = [obj for obj in instances if obj.id]
+
+        if instances_with_id:
+            Employees_Parameters.objects.bulk_update(instances_with_id, ["value_date"])
 
     # @staticmethod
     # def get_defaults_from_incoming_values(keys_map: dict, incoming_values: dict) -> dict:

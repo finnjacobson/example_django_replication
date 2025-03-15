@@ -289,6 +289,7 @@ class SyncInstantService:
 
     @staticmethod
     def update_remote_contacts(sync_logs_obj_list, contact_privser_obj=None, employee_obj=None):
+        # print("sync_logs_obj_list", sync_logs_obj_list)
         # return
         if not sync_logs_obj_list:
             return

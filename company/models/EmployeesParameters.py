@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from django.db import models
 
 from company.models import Employees
@@ -39,19 +37,19 @@ class Employees_Parameters(models.Model):
             models.Index(fields=["employee"]),
             models.Index(fields=["contacts_prop"]),
         ]
-
-    def save(self, *args, **kwargs):
-        if self.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and self.value:
-            # try:
-            datetime_format = self.contacts_prop.datetime_format
-            parsed_date = datetime.strptime(self.value, datetime_format)
-            self.value_date = parsed_date
-            # except (ValueError, TypeError):
-            #     print("___ERROR___")
-            #     print(self.contacts_prop.property_name, self.value)
-            #     self.value_date = None  # Если вдруг кривая дата или пустое значение
-
-        else:
-            self.value_date = None  # If it is not a date, we always reset it.
-
-        super().save(*args, **kwargs)
+    # Transferring this into signals
+    # def save(self, *args, **kwargs):
+    #     if self.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and self.value:
+    #         # try:
+    #         datetime_format = self.contacts_prop.datetime_format
+    #         parsed_date = datetime.strptime(self.value, datetime_format)
+    #         self.value_date = parsed_date
+    #         # except (ValueError, TypeError):
+    #         #     print("___ERROR___")
+    #         #     print(self.contacts_prop.property_name, self.value)
+    #         #     self.value_date = None  # Если вдруг кривая дата или пустое значение
+    #
+    #     else:
+    #         self.value_date = None  # If it is not a date, we always reset it.
+    #
+    #     super().save(*args, **kwargs)
