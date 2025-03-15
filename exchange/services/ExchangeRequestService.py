@@ -1,3 +1,4 @@
+"""
 import traceback
 from decimal import Decimal
 from operator import attrgetter
@@ -281,3 +282,4 @@ class ExchangeRequestService(ExchangeService):
         ExchangeRequestService.request_to_exchange_find_and_set_status_user_not_found(request_to_exchange_db)
 
         print(f"Request {request_to_exchange_db.id} done.")
+"""

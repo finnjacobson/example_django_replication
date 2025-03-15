@@ -2,12 +2,9 @@ import json
 from decimal import Decimal
 
 from core.services.SanitazerService import SanitazerService
-from exchange.models import Request_To_Exchange, Contacts_Prop
+from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
-from exchange.services.ExchangeRequestService import ExchangeRequestService
 from exchange.services.ExchangeService import ExchangeService
-from privser.models import Custom_Fields, Request_To_Privser
-from privser.services.PrivserService import PrivserService
 
 
 
@@ -155,6 +152,7 @@ class TestAllFieldsService:
         # exit()
         ExchangeApiService.update_exc_contact_by_email_with_data(email_exc=contact_email_for_test, data=sync_parameters_exchange_dict)
 
+    """
     def test_exchange(self, get_changes_without_saving: bool = True):
 
         get_changes_without_saving = False
@@ -213,6 +211,7 @@ class TestAllFieldsService:
             id=1
         )
 
+        from exchange.services.ExchangeRequestService import ExchangeRequestService
         status_code, errors, body = ExchangeRequestService.handle_request_to_exchange(request_to_exchange_db)
         response_data = {
             "request_to_exchange_id": request_to_exchange_db.id,
@@ -241,3 +240,4 @@ class TestAllFieldsService:
             "errors": errors,
         }
         return response_data
+    """
