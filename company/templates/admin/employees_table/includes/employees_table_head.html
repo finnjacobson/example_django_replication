@@ -27,8 +27,8 @@
 
 <script>
     $(document).ready(function () {
-        let url = "{{ url }}";
-        let url_columns = "{{ url_columns }}";
+        let url = "{{ url|safe }}";
+        let url_columns = "{{ url_columns|safe }}";
 
         $.get(url_columns, function (json) {
             let notEditableFields = json.not_editable_fields;
@@ -169,24 +169,21 @@
 
     //filter-panel
     $(document).ready(function () {
-        let url_for_fields = "{{ url_for_fields }}";
-        // Загружаем поля из View
+        let url_for_fields = "{{ url_for_fields|safe }}";
+
+        // Загружаем поля фильтрации из View
         $.get(url_for_fields, function (data) {
             let select = $("#filter-field");
             select.empty();
             data.fields.forEach(field => {
                 select.append(new Option(field, field));
             });
-        });
 
-        // Обработчик фильтрации
-        $("#apply-filters").click(function () {
-            let field = $("#filter-field").val();
-            let from = $("#filter-from").val();
-            let to = $("#filter-to").val();
-
-            // Передаем параметры в DataTable
-            table.ajax.reload();
+            // Восстанавливаем значения фильтров из URL при загрузке страницы
+            let urlParams = new URLSearchParams(window.location.search);
+            $("#filter-field").val(urlParams.get("filter_field"));
+            $("#filter-from").val(urlParams.get("filter_from"));
+            $("#filter-to").val(urlParams.get("filter_to"));
         });
     });
 

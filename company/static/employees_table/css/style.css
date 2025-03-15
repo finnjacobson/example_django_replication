@@ -123,7 +123,7 @@ a {
 #employees_table_wrapper {
     height: 100vh;
     display: flex;
-    padding-bottom: 140px;
+    padding-bottom: 175px;
     flex-direction: column;
 }
 
@@ -276,7 +276,7 @@ a {
 
 .filter-group select,
 .filter-group input {
-    padding: 0px 12px;
+    padding: 0 12px;
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 14px;
@@ -291,7 +291,6 @@ a {
 }
 
 #apply-filters {
-    margin-top: 20px;
     padding: 0 15px;
     font-size: 14px;
     font-weight: bold;
@@ -307,4 +306,8 @@ a {
 
 #apply-filters:hover {
     background: #147d9b;
+}
+
+#filter-form select{
+    padding: 0 15px 0 5px;
 }

@@ -46,26 +46,6 @@ class CustomIndexDashboard(Dashboard):
                     'url': reverse('employees_table'),
                     'external': False,
                 },
-                {
-                    'title': 'Only Contacts that manifested in 2024',
-                    'url': reverse('employees_table') + "?manifested_in_2024",
-                    'external': False,
-                },
-                {
-                    'title': 'Only Contacts that manifested in 2025',
-                    'url': reverse('employees_table') + "?manifested_in_2025",
-                    'external': False,
-                },
-                {
-                    'title': 'Contacts that are refreshed in 2025',
-                    'url': reverse('employees_table') + "?updated_in_2025",
-                    'external': False,
-                },
-                {
-                    'title': 'Contacts that have a LD last login in the last 12 months',
-                    'url': reverse('employees_table') + "?last_login_ld_12m",
-                    'external': False,
-                },
             ]
         ))
 

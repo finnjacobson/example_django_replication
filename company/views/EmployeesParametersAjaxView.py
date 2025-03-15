@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.timezone import make_aware
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When,  CharField
@@ -24,14 +25,6 @@ class EmployeesTableView(View):
         url_for_fields = reverse("employees_table_filter_fields")
 
         title = "Employees"
-        if request.GET.get("manifested_in_2024", None) is not None:
-            title = "Only Contacts that manifested in 2024"
-        if request.GET.get("manifested_in_2025", None) is not None:
-            title = "Only Contacts that manifested in 2025"
-        if request.GET.get("updated_in_2025", None) is not None:
-            title = "Contacts that are refreshed in 2025"
-        if request.GET.get("last_login_ld_12m", None) is not None:
-            title = "Contacts that have a LD last login in the last 12 months"
 
         if query_string:
             url = f"{url}?{query_string}"
@@ -56,10 +49,10 @@ class EmployeesTableColumnsView(View):
             if obj_id:
                 main_columns = []
             else:
-                main_columns = ["email"]
+                main_columns = ["email", "updated_at"]
             response = {
                 "data": main_columns + EmployeesService.get_available_params_for_employee(user = request.user, get_list=True),
-                "not_editable_fields": ["id", "email"],
+                "not_editable_fields": ["id", "email", "updated_at"],
             }
             return JsonResponse(response)
         except Exception as e:
@@ -69,10 +62,6 @@ class EmployeesTableColumnsView(View):
 class EmployeesTableData(View):
     def dispatch(self, request, *args, **kwargs):
         obj_id = request.GET.get("obj_id", None)
-        manifested_in_2024 = request.GET.get("manifested_in_2024", None)
-        manifested_in_2025 = request.GET.get("manifested_in_2025", None)
-        updated_in_2025 = request.GET.get("updated_in_2025", None)
-        last_login_ld_12m = request.GET.get("last_login_ld_12m", None)
         try:
             draw = int(request.POST.get("draw", 1))
             start = int(request.POST.get("start", 0))  # Сдвиг для пагинации
@@ -80,6 +69,9 @@ class EmployeesTableData(View):
             # search_value = request.POST.get("search[value]", "").strip()
             order_column_index = int(request.POST.get("order[0][column]", 0))
             order_dir = request.POST.get("order[0][dir]", None)
+            filter_field = request.GET.get("filter_field", None)
+            filter_from = request.GET.get("filter_from", None)
+            filter_to = request.GET.get("filter_to", None)
 
             all_params = EmployeesService.get_available_params_for_employee(user = request.user, get_list=True)
 
@@ -95,7 +87,7 @@ class EmployeesTableData(View):
                 filtered_records = 1
             else:
                 if order_column_index is not None and order_dir is not None and order_column_index != 0:
-                    all_columns = ["email"] + all_params
+                    all_columns = ["email", "updated_at"] + all_params
                     order_column_name = all_columns[order_column_index]
 
                     # sorted_param_subquery = Employees_Parameters.objects.filter(
@@ -191,15 +183,23 @@ class EmployeesTableData(View):
 
                 if column_filters:
                     search_filters = Q()
-                    all_columns = ["email"] + all_params  # Поля из DataTables
+                    all_columns = ["email", "updated_at"] + all_params  # Поля из DataTables
 
                     for col_index, filter_value in column_filters.items():
                         if col_index < len(all_columns):  # Проверка, что индекс в пределах списка
                             column_name = all_columns[col_index]
 
-                            if column_name in ["email", "first_name", "middle_name", "last_name", "phone", "job_title"]:
-                                # Фильтрация по основным полям Employees
-                                search_filters &= Q(**{f"{column_name}__icontains": filter_value})
+                            if column_name in ["email", "updated_at"]:
+                                if column_name == "updated_at":
+                                    pass
+                                    # try:
+                                    #     filter_date = datetime.strptime(filter_value, "%m/%d/%Y")
+                                    #     search_filters &= Q(updated_at__date=filter_date.date())
+                                    # except ValueError:
+                                    #     pass  # Игнорируем ошибку парсинга
+                                else:
+                                    # Фильтрация по основным полям Employees
+                                    search_filters &= Q(**{f"{column_name}__icontains": filter_value})
                             else:
                                 # Фильтрация по параметрам в employees_parameters_entries
                                 search_filters &= Q(
@@ -216,26 +216,66 @@ class EmployeesTableData(View):
                 #     search_filters |= Q(employees_parameters_entries__value__icontains=search_value)
                 #     employees_qs = employees_qs.filter(search_filters).distinct()
 
-                if manifested_in_2024 is not None:
-                    search_filters = Q(company_manifest_entries__year="2024")
-                    employees_qs = employees_qs.filter(search_filters).distinct()
+                # Custom filters
+                # Фильтрация по указанному полю (только для дат)
+                if filter_field and (filter_from or filter_to):
+                    if filter_field in ["updated_at", "datetime_created", "last_modified_time"]:
+                        # Фильтрация по полям дат в Employees
+                        if filter_from:
+                            try:
+                                filter_from_date = datetime.strptime(filter_from, "%m/%d/%Y").date()
+                                employees_qs = employees_qs.filter(**{f"{filter_field}__gte": filter_from_date})
+                            except ValueError:
+                                pass  # Игнорируем ошибку парсинга
 
-                if manifested_in_2025 is not None:
-                    search_filters = Q(company_manifest_entries__year="2025")
-                    employees_qs = employees_qs.filter(search_filters).distinct()
+                        if filter_to:
+                            try:
+                                filter_to_date = datetime.strptime(filter_to, "%m/%d/%Y").date()
+                                employees_qs = employees_qs.filter(**{f"{filter_field}__lte": filter_to_date})
+                            except ValueError:
+                                pass
 
-                if updated_in_2025 is not None:
-                    search_filters = Q(updated_at__gte=datetime(2025, 1, 1), updated_at__lt=datetime(2026, 1, 1))
-                    # search_filters = Q(last_modified_time__gte=datetime(2025, 1, 1), last_modified_time__lt=datetime(2026, 1, 1))
-                    employees_qs = employees_qs.filter(search_filters).distinct()
+                    elif filter_field == "manifested_in":
+                        year_range = []
+                        if filter_from and filter_to:
+                            year_range = list(map(str, range(int(filter_from), int(filter_to) + 1)))
+                        elif filter_from:
+                            year_range = [filter_from]
+                        elif filter_to:
+                            year_range = [filter_to]
 
-                if last_login_ld_12m is not None:
-                    search_filters = Q(
-                        employees_parameters_entries__value__gte="2025-01-01",
-                        employees_parameters_entries__value__lt="2026-01-01",
-                        employees_parameters_entries__contacts_prop_id=73
-                    )
-                    employees_qs = employees_qs.filter(search_filters).distinct()
+                        if year_range:
+                            search_filters = Q(company_manifest_entries__year__in=year_range)
+                            employees_qs = employees_qs.filter(search_filters).distinct()
+                    else:
+                        # Проверяем, является ли поле SystemTime
+                        is_datetime_field = Contacts_Prop.objects.filter(
+                            property_name=filter_field,
+                            property_type="SystemTime"
+                        ).exists()
+
+                        if is_datetime_field:
+                            employees_qs = employees_qs.filter(employees_parameters_entries__contacts_prop__property_name=filter_field)
+
+                            # Подготавливаем даты, если они есть
+                            filter_from_date = make_aware(datetime.strptime(filter_from, "%m/%d/%Y")) if filter_from else None
+                            filter_to_date = make_aware(datetime.strptime(filter_to, "%m/%d/%Y")) if filter_to else None
+
+                            # Фильтруем записи внутри Employees_Parameters
+                            filters = {
+                                "contacts_prop__property_name": filter_field,
+                                "value_date__isnull": False  # Исключаем пустые даты
+                            }
+                            if filter_from_date:
+                                filters["value_date__gte"] = filter_from_date
+                            if filter_to_date:
+                                filters["value_date__lte"] = filter_to_date
+
+                            filtered_employees_ids = Employees_Parameters.objects.filter(**filters).values_list("employee_id", flat=True).distinct()
+
+                            # Теперь фильтруем Employees только по тем, кто прошел фильтр
+                            employees_qs = employees_qs.filter(id__in=filtered_employees_ids)
+
 
                 total_records = Employees.objects.count()
                 filtered_records = employees_qs.count()
@@ -248,6 +288,7 @@ class EmployeesTableData(View):
                 row = {
                     "id": employee.id,
                     "email": link_edit,
+                    "updated_at": employee.updated_at.strftime("%m/%d/%Y %H:%M"),
                 }
 
                 if obj_id:
@@ -263,7 +304,7 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "email"]
+                "not_editable_fields": ["id", "email", "updated_at"]
             }
 
             return JsonResponse(response)
@@ -327,8 +368,20 @@ def update_employee_parameter(request):
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})
 
+
 class EmployeesFilterFieldsView(View):
     def get(self, request, *args, **kwargs):
         # Получаем список доступных полей
-        fields = [""] + list(Contacts_Prop.objects.filter(property_type="SystemTime", visibility=True, param_mirror=False).values_list("property_name", flat=True))
+        fields = (
+                [""]
+                +
+                list(Contacts_Prop.objects.filter(property_type="SystemTime", visibility=True, param_mirror=False).values_list("property_name", flat=True))
+                +
+                [
+                    # "updated_at",
+                    # "datetime_created",
+                    "manifested_in",
+                ]
+
+        )
         return JsonResponse({"fields": fields})

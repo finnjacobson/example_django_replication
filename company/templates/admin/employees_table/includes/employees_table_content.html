@@ -1,22 +1,20 @@
 <div id="filter-panel">
-    <div class="filter-content">
-        <div class="filter-group">
-            <label for="filter-field">Field:</label>
-            <select id="filter-field"></select>
-        </div>
+<form method="GET" action="" id="filter-form" class="filter-content">
+    <div class="filter-panel">
+        <label for="filter-field">Filter by:</label>
+        <select id="filter-field" name="filter_field">
+            <option value="">-- Select field --</option>
+        </select>
 
-        <div class="filter-group">
-            <label for="filter-from">From:</label>
-            <input type="text" id="filter-from">
-        </div>
+        <label for="filter-from">From:</label>
+        <input type="text" id="filter-from" name="filter_from">
 
-        <div class="filter-group">
-            <label for="filter-to">To:</label>
-            <input type="text" id="filter-to">
-        </div>
+        <label for="filter-to">To:</label>
+        <input type="text" id="filter-to" name="filter_to">
 
-        <button id="apply-filters">Apply</button>
+        <button id="apply-filters" type="submit">Apply</button>
     </div>
+</form>
 </div>
 
 
