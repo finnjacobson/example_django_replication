@@ -51,7 +51,7 @@ class ExchangeApiService(ExchangeService):
 
             if property_name == "MobilePhone":
                 property_name = "phone_numbers"
-                old_value_from_exchange = getattr(contact_item, property_name, None)
+                old_value_from_exchange = getattr(contact_item, property_name, None) or []
                 old_value_exclude_current_phone = [phone for phone in old_value_from_exchange if phone.label != "MobilePhone"]
                 if new_property_value:
                     new_property_value = [
@@ -65,7 +65,7 @@ class ExchangeApiService(ExchangeService):
 
             elif property_name == "Email":
                 property_name = "email_addresses"
-                old_value_from_exchange = getattr(contact_item, property_name, None)
+                old_value_from_exchange = getattr(contact_item, property_name, None) or []
                 old_value_exclude_current_email = [email for email in old_value_from_exchange if email.label != "EmailAddress1"]
                 if new_property_value:
                     new_property_value = [
