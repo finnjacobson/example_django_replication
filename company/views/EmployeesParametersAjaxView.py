@@ -174,9 +174,11 @@ class EmployeesTableData(View):
                         )
                     )
                     if order_dir == "desc":
-                        employees_qs = employees_qs.order_by("-id")
+                        employees_qs = employees_qs.order_by("-updated_at")
+                        # employees_qs = employees_qs.order_by("-id")
                     else:
-                        employees_qs = employees_qs.order_by("id")
+                        employees_qs = employees_qs.order_by("-updated_at")
+                        # employees_qs = employees_qs.order_by("id")
                 else:
                     print("order_by", "-updated_at")
                     employees_qs = Employees.objects.prefetch_related(

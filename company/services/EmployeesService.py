@@ -672,8 +672,7 @@ class EmployeesService:
                 print("New Params:", new_params_obj)
                 Employees_Parameters.objects.bulk_create(new_params_obj)
             if existing_params_obj:
-                print("Existing Params:", existing_params_obj)
-                Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "updated_at", "modified_by"])
+                Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "value_date", "updated_at", "modified_by"])
             if to_delete_params_obj:
                 Employees_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params_obj]).delete()
 
@@ -696,6 +695,8 @@ class EmployeesService:
         for instance in instances:
             if instance.contacts_prop.property_name == "MobilePhone":
                 employees_to_update.setdefault(instance.employee.id, {})["phone"] = instance.value
+            if instance.contacts_prop.property_name == "Email":
+                employees_to_update.setdefault(instance.employee.id, {})["email"] = instance.value
             elif instance.contacts_prop.property_name == "given_name":
                 employees_to_update.setdefault(instance.employee.id, {})["first_name"] = instance.value
             elif instance.contacts_prop.property_name == "middle_name":

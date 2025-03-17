@@ -19,6 +19,18 @@ class DispatchStatus(Enum):
     NOT_AVAILABLE = "Not Available"
     AVAILABLE_AT_FUTURE_DATE = "Available At Future Date"
 
+DISPATCH_STATUS_COLORS = {
+    "AVAILABLE": "#00FF00",  # Зеленый
+    "ACCEPTED_DISPATCH": "#008000",  # Темно-зеленый
+    "DENIED_DISPATCH": "#FF0000",  # Красный
+    "NO_RESPONSE_DISPATCH": "#FFA500",  # Оранжевый
+    "IN_ROUTE": "#0000FF",  # Синий
+    "CHECKED_IN": "#800080",  # Фиолетовый
+    "ON_FIRE": "#FF4500",  # Огненно-красный
+    "NOT_AVAILABLE": "#808080",  # Серый
+    "AVAILABLE_AT_FUTURE_DATE": "#FFFF00",  # Желтый
+}
+
 
 class EmergencyContactType(Enum):
     CELL_PHONE = "Cell Phone"
@@ -340,6 +352,18 @@ class IdentificationDocuments(models.Model):
 
 
 class DispatchingStatus(models.Model):
+    STATUS_COLORS = {
+        "AVAILABLE": "#90EE90",  # Бледно-зеленый
+        "ACCEPTED_DISPATCH": "#6B8E23",  # Оливковый
+        "DENIED_DISPATCH": "#CD5C5C",  # Бледно-красный
+        "NO_RESPONSE_DISPATCH": "#D2B48C",  # Бледно-оранжевый (коричневатый)
+        "IN_ROUTE": "#87CEFA",  # Светло-голубой
+        "CHECKED_IN": "#9370DB",  # Светло-фиолетовый
+        "ON_FIRE": "#FF7F50",  # Коралловый (приглушенно-огненный)
+        "NOT_AVAILABLE": "#A9A9A9",  # Темно-серый
+        "AVAILABLE_AT_FUTURE_DATE": "#F0E68C",  # Светло-желтый (песочный)
+    }
+
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
         Employees,
@@ -372,37 +396,41 @@ class DispatchingStatus(models.Model):
             self.modified_by = str(user)
         super().save(*args, **kwargs)
 
+    def get_status_color(self):
+        return self.STATUS_COLORS.get(self.dispatch_status, "#FFFFFF")  # Белый по умолчанию
+
     class Meta:
         verbose_name = "Dispatching status"
         verbose_name_plural = "Dispatching statuses"
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
-
-        if self.date:
-            parts.append(f"Date: {self.date}")
-
-        if self.dispatch_status:
-            parts.append(f"Status: {self.dispatch_status}")
-
-        if self.dispatch_call_status_temporary:
-            parts.append(f"Call status: {self.dispatch_call_status_temporary}")
-
-        if self.dispatch_category_temporary:
-            parts.append(f"Category: {self.dispatch_category_temporary}")
-
-        if self.ETA:
-            parts.append(f"ETA: {self.ETA}")
-
-        if self.location:
-            parts.append(f"Location: {self.location}")
-
-        if self.positive_interaction:
-            parts.append("Positive interaction: Yes")
-
-        return ", ".join(parts)
+        return f"{self.employee} - {self.dispatch_status}"
+        # parts = [
+        #     f"Employee: {self.employee}"
+        # ]
+        #
+        # if self.date:
+        #     parts.append(f"Date: {self.date}")
+        #
+        # if self.dispatch_status:
+        #     parts.append(f"Status: {self.dispatch_status}")
+        #
+        # if self.dispatch_call_status_temporary:
+        #     parts.append(f"Call status: {self.dispatch_call_status_temporary}")
+        #
+        # if self.dispatch_category_temporary:
+        #     parts.append(f"Category: {self.dispatch_category_temporary}")
+        #
+        # if self.ETA:
+        #     parts.append(f"ETA: {self.ETA}")
+        #
+        # if self.location:
+        #     parts.append(f"Location: {self.location}")
+        #
+        # if self.positive_interaction:
+        #     parts.append("Positive interaction: Yes")
+        #
+        # return ", ".join(parts)
 
 
 class CompanyManifest(models.Model):
