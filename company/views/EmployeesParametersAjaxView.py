@@ -298,7 +298,8 @@ class EmployeesTableData(View):
             data = []
             for employee in employees_qs:
                 url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
-                link_edit = format_html("<a href='{}'>{}</a>", url_edit, "⇶")
+                full_name = " ".join(filter(None, [employee.first_name, employee.middle_name, employee.last_name]))
+                link_edit = format_html("<a href='{}'>{}</a>", url_edit, full_name)
                 row = {
                     "id": employee.id,
                     "-": link_edit,
@@ -306,7 +307,7 @@ class EmployeesTableData(View):
                 }
 
                 if obj_id:
-                    del row["email"]
+                    del row["-"]
                 param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
                 for param in all_params:
                     row[param] = param_dict.get(param, "")

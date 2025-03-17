@@ -139,9 +139,10 @@ class Employees(models.Model):
     updated_at_readable.short_description = "Updated"
 
     def __str__(self):
-        if len(self.email) > 36:
-            return f"{self.email[:36]}..."
-        return self.email
+        return " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
+        # if len(self.email) > 36:
+        #     return f"{self.email[:36]}..."
+        # return self.email
         # return self.email if self.email is not None else ""
 
 

@@ -611,7 +611,8 @@ class EmployeesAdmin(admin.ModelAdmin):
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
         if obj:
-            self.model._meta.verbose_name = obj.email
+            full_info = ", ".join(filter(None, [" ".join(filter(None, [obj.first_name, obj.middle_name, obj.last_name])), obj.email]))
+            self.model._meta.verbose_name = full_info
         return obj
 
     inlines = [

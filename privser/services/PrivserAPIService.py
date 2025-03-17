@@ -139,7 +139,7 @@ class PrivserAPIService:
             "locationId": "oCupZJEoKndmFk1XDVio",
             "contactName": "dmy noi",
             "firstName": "dmytro",
-            "lastName": "svietnoi",
+            "lastName": "svoi",
             "companyName": null,
             "email": "dmyail.com",
             "phone": "+15416",
