@@ -678,11 +678,9 @@ class EmployeesService:
                 Employees_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params_obj]).delete()
 
         # === Синхронизация после bulk ===
-        if False: # To force update all parameters in Employees
-            all_params_objs = Employees_Parameters.objects.filter(employee=self.employee_obj)
-            self.sync_bulk_parameters(all_params_objs)
-        else:
-            self.sync_bulk_parameters(new_params_obj + existing_params_obj)
+        # params_objs = Employees_Parameters.objects.filter(employee=self.employee_obj) # To force update all parameters in Employees
+        params_objs = new_params_obj + existing_params_obj
+        self.sync_bulk_parameters(params_objs)
 
         # Итоговые изменения сохраняются как раньше
         self._new_params = new_params_prop_to_val
@@ -717,7 +715,7 @@ class EmployeesService:
             with transaction.atomic():
                 Employees.objects.bulk_update(
                     [Employees(id=eid, **fields) for eid, fields in employees_to_update.items()],
-                    ["phone", "first_name", "middle_name", "last_name", "job_title"]
+                    ["phone", "email", "first_name", "middle_name", "last_name", "job_title"]
                 )
 
         # Только объекты с ID

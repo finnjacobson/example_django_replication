@@ -49,10 +49,10 @@ class EmployeesTableColumnsView(View):
             if obj_id:
                 main_columns = []
             else:
-                main_columns = ["email", "updated_at"]
+                main_columns = ["-"]
             response = {
-                "data": main_columns + EmployeesService.get_available_params_for_employee(user = request.user, get_list=True),
-                "not_editable_fields": ["id", "email", "updated_at"],
+                "data": main_columns + EmployeesService.get_available_params_for_employee(user = request.user, get_list=True) + ["updated_at"],
+                "not_editable_fields": ["id", "-", "updated_at"],
             }
             return JsonResponse(response)
         except Exception as e:
@@ -87,8 +87,11 @@ class EmployeesTableData(View):
                 filtered_records = 1
             else:
                 if order_column_index is not None and order_dir is not None and order_column_index != 0:
-                    all_columns = ["email", "updated_at"] + all_params
+                    all_columns = ["id"] + all_params + ["updated_at"]
                     order_column_name = all_columns[order_column_index]
+                    print("order_column_index", order_column_index)
+                    print("order_column_name", order_column_name)
+                    print("order_dir", order_dir)
 
                     # sorted_param_subquery = Employees_Parameters.objects.filter(
                     #     employee=OuterRef("pk"),
@@ -153,7 +156,16 @@ class EmployeesTableData(View):
                             to_attr="parameters"
                         )
                     ).order_by("-sorted_param" if order_dir == "desc" else "sorted_param")
+
+                    # Какашка, только для поля updated_at для ордеринга
+                    if order_column_name == "updated_at":
+                        if order_dir == "desc":
+                            employees_qs = employees_qs.order_by("updated_at")
+                        else:
+                            employees_qs = employees_qs.order_by("-updated_at")
                 elif order_column_index is not None and order_dir is not None and order_column_index == 0:
+                    print("order_by", "id")
+                    print("order_dir", order_dir)
                     employees_qs = Employees.objects.prefetch_related(
                         Prefetch(
                             "employees_parameters_entries",
@@ -162,10 +174,11 @@ class EmployeesTableData(View):
                         )
                     )
                     if order_dir == "desc":
-                        employees_qs = employees_qs.order_by("-email")
+                        employees_qs = employees_qs.order_by("-id")
                     else:
-                        employees_qs = employees_qs.order_by("email")
+                        employees_qs = employees_qs.order_by("id")
                 else:
+                    print("order_by", "-updated_at")
                     employees_qs = Employees.objects.prefetch_related(
                         Prefetch(
                             "employees_parameters_entries",
@@ -183,13 +196,14 @@ class EmployeesTableData(View):
 
                 if column_filters:
                     search_filters = Q()
-                    all_columns = ["email", "updated_at"] + all_params  # Поля из DataTables
+                    all_columns = ["id"] + all_params + ["updated_at"]  # Поля из DataTables
 
                     for col_index, filter_value in column_filters.items():
                         if col_index < len(all_columns):  # Проверка, что индекс в пределах списка
                             column_name = all_columns[col_index]
+                            print("search_by", column_name)
 
-                            if column_name in ["email", "updated_at"]:
+                            if column_name in ["id", "updated_at"]:
                                 if column_name == "updated_at":
                                     pass
                                     # try:
@@ -284,10 +298,10 @@ class EmployeesTableData(View):
             data = []
             for employee in employees_qs:
                 url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
-                link_edit = format_html("<a href='{}'>{}</a>", url_edit, employee.email)
+                link_edit = format_html("<a href='{}'>{}</a>", url_edit, "⇶")
                 row = {
                     "id": employee.id,
-                    "email": link_edit,
+                    "-": link_edit,
                     "updated_at": employee.updated_at.strftime("%m/%d/%Y %H:%M"),
                 }
 
@@ -304,7 +318,7 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "email", "updated_at"]
+                "not_editable_fields": ["id", "-", "updated_at"]
             }
 
             return JsonResponse(response)

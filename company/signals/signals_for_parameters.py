@@ -10,6 +10,8 @@ def sync_employees_parameters(sender, instance, **kwargs):
 
     if instance.contacts_prop.property_name == "MobilePhone":
         employees_to_update["phone"] = instance.value
+    if instance.contacts_prop.property_name == "Email":
+        employees_to_update["email"] = instance.value
     elif instance.contacts_prop.property_name == "given_name":
         employees_to_update["first_name"] = instance.value
     elif instance.contacts_prop.property_name == "middle_name":
