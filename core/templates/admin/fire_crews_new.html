@@ -1,0 +1,166 @@
+{% extends "admin/base_site.html" %}
+
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {#    <link rel="stylesheet" href="{% static 'grappelli/css/ui/jquery-ui.min.css' %}">#}
+    {#    <script src="{% static 'grappelli/js/jquery/jquery.min.js' %}"></script>#}
+    {#    <script src="{% static 'grappelli/js/jquery/jquery-ui.min.js' %}"></script>#}
+    {#    <script src="{% static 'grappelli/js/grappelli.min.js' %}"></script>#}
+
+
+    {#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
+    {#    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
+
+    <script src="https://cdn.jsdelivr.net/npm/interactjs"></script>
+
+    <link rel="stylesheet" href="{% static 'fire_crews_drop/fire_crews_drop_new.css' %}">
+    <script src="{% static 'fire_crews_drop/fire_crews_drop_new.js' %}"></script>
+
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+    <style>
+        #grp-content {
+            padding-bottom: 0;
+        }
+        .crew-name {
+            font-size: 12px;
+            background: #405e88;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 5%;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="crew-container">
+        {% for crew in crews %}
+            <div class="crew-zone" data-crew-id="{{ crew.id }}">
+                <div class="crew-name">{{ crew.name }}</div>
+                <span class="crew-counter">0</span>
+                <ul class="crew-list"></ul>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="tables-container">
+        {% for filter in filters %}
+            <div class="table-wrapper" data-filter-id="{{ filter.id }}">
+                <div class="table-header">
+                    <select class="employee-filter">
+                        {% for f in all_filters %}
+                            <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>{{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <table class="employee-table">
+                    <thead>
+                        <tr>
+                            {% for column in columns %}
+                                <th>{{ column }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees %}
+                            <tr class="employee-row" data-employee-id="{{ employee.id }}" draggable="true">
+                                {% for value in employee.values %}
+                                    <td>{{ value }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+    interact('.employee-row').draggable({
+        allowFrom: '.employee-row',
+        listeners: {
+            start(event) {
+                let clone = event.target.cloneNode(true);
+                clone.classList.add('dragging-clone');
+                document.body.appendChild(clone);
+                event.interaction.element = clone;
+                document.querySelector('.crew-container').classList.add('expand');
+            },
+            move(event) {
+                const {dx, dy} = event;
+                const clone = document.querySelector('.dragging-clone');
+                let x = (parseFloat(clone.getAttribute('data-x')) || 0) + event.dx;
+                let y = (parseFloat(clone.getAttribute('data-y')) || 0) + event.dy;
+
+                clone.style.transform = `translate(${x}px, ${y}px)`;
+                clone.setAttribute('data-x', x);
+                clone.setAttribute('data-y', y);
+            },
+            end(event) {
+                let clone = document.querySelector('.dragging-clone');
+                if (clone) clone.remove();
+            }
+        }
+    });
+
+    interact('.crew-zone').dropzone({
+        ondrop(event) {
+            let employeeId = event.relatedTarget.dataset.employeeId;
+            let employeeName = event.relatedTarget.cells[1].textContent;
+            let crewList = event.target.querySelector('.crew-list');
+
+            let listItem = document.createElement('li');
+            listItem.textContent = employeeName;
+            crewList.appendChild(listItem);
+
+            document.querySelectorAll(`[data-employee-id='${employeeId}']`).forEach(row => row.remove());
+
+            let counter = event.target.querySelector('.crew-counter');
+            counter.textContent = crewList.children.length;
+        }
+    });
+
+
+        });
+    </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% endblock %}
+
+
+
+{#{% block content %}#}
+{#  <div class="grp-module">#}
+{#    <h2>Моя кастомная страница</h2>#}
+{#    <form method="post">#}
+{#      {% csrf_token %}#}
+{#      <div class="grp-field">#}
+{#        <label for="name">Имя:</label>#}
+{#        <input type="text" id="name" name="name">#}
+{#      </div>#}
+{#      <div class="grp-field">#}
+{#        <label for="email">Email:</label>#}
+{#        <input type="email" id="email" name="email">#}
+{#      </div>#}
+{#      <button type="submit" class="grp-button">Отправить</button>#}
+{#    </form>#}
+{#  </div>#}
+{#{% endblock %}#}
