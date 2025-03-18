@@ -21,9 +21,7 @@
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
     <style>
-        #grp-content {
-            padding-bottom: 0;
-        }
+
         .crew-name {
             font-size: 12px;
             background: #405e88;
@@ -33,6 +31,29 @@
             width: 100%;
             margin-bottom: 5px;
         }
+        .crew-zone {
+            display: flex;
+            justify-content: normal;
+            flex-direction: column;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            padding: 10px 15px;
+            min-width: 120px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .crew-counter {
+            font-size: 12px;
+            background: #ffffff;
+            padding: 2px 6px;
+            border-radius: 50%;
+            position: absolute;
+            top: 5px;
+            box-shadow: 0 0 5px #716fae;
+            right: 5px;
+        }
     </style>
 {% endblock %}
 
@@ -41,126 +62,184 @@
         {% for crew in crews %}
             <div class="crew-zone" data-crew-id="{{ crew.id }}">
                 <div class="crew-name">{{ crew.name }}</div>
-                <span class="crew-counter">0</span>
-                <ul class="crew-list"></ul>
+                <span class="crew-counter">{{ crew.employees.count }}</span>
+                <ul class="crew-list">
+                    {% for emp in crew.employees.all %}
+                        <li>{{ emp.id }}</li>
+                    {% endfor %}
+                </ul>
             </div>
         {% endfor %}
     </div>
+
     <div class="tables-container">
         {% for filter in filters %}
             <div class="table-wrapper" data-filter-id="{{ filter.id }}">
                 <div class="table-header">
-                    <select class="employee-filter">
-                        {% for f in all_filters %}
-                            <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>{{ f.name }}</option>
-                        {% endfor %}
-                    </select>
+                    <input type="text" class="table-search" placeholder="Search...">
                 </div>
                 <table class="employee-table">
                     <thead>
-                        <tr>
-                            {% for column in columns %}
-                                <th>{{ column }}</th>
-                            {% endfor %}
-                        </tr>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>First Name</th>
+                        <th>Job Title</th>
+                        <th>Status</th>
+                    </tr>
                     </thead>
-                    <tbody>
-                        {% for employee in employees %}
-                            <tr class="employee-row" data-employee-id="{{ employee.id }}" draggable="true">
-                                {% for value in employee.values %}
-                                    <td>{{ value }}</td>
-                                {% endfor %}
-                            </tr>
-                        {% endfor %}
-                    </tbody>
+                    <tbody></tbody>
                 </table>
             </div>
         {% endfor %}
     </div>
 
     <script>
+
+
         document.addEventListener("DOMContentLoaded", function () {
+            loadEmployeesData();
 
-    interact('.employee-row').draggable({
-        allowFrom: '.employee-row',
-        listeners: {
-            start(event) {
-                let clone = event.target.cloneNode(true);
-                clone.classList.add('dragging-clone');
-                document.body.appendChild(clone);
-                event.interaction.element = clone;
-                document.querySelector('.crew-container').classList.add('expand');
-            },
-            move(event) {
-                const {dx, dy} = event;
-                const clone = document.querySelector('.dragging-clone');
-                let x = (parseFloat(clone.getAttribute('data-x')) || 0) + event.dx;
-                let y = (parseFloat(clone.getAttribute('data-y')) || 0) + event.dy;
-
-                clone.style.transform = `translate(${x}px, ${y}px)`;
-                clone.setAttribute('data-x', x);
-                clone.setAttribute('data-y', y);
-            },
-            end(event) {
-                let clone = document.querySelector('.dragging-clone');
-                if (clone) clone.remove();
+            function loadEmployeesData() {
+                fetch("/admin/employees-tables/data/")
+                    .then(response => response.json())
+                    .then(data => {
+                        updateTables(data.employees);
+                        updateCrewZones(data.crews);
+                    })
+                    .catch(error => console.error("Error loading employee data:", error));
             }
-        }
-    });
 
-    interact('.crew-zone').dropzone({
-        ondrop(event) {
-            let employeeId = event.relatedTarget.dataset.employeeId;
-            let employeeName = event.relatedTarget.cells[1].textContent;
-            let crewList = event.target.querySelector('.crew-list');
+            function updateTables(employeesData) {
+                document.querySelectorAll(".table-wrapper").forEach(wrapper => {
+                    let filterId = wrapper.getAttribute("data-filter-id");
+                    let tableBody = wrapper.querySelector("tbody");
+                    tableBody.innerHTML = "";
 
-            let listItem = document.createElement('li');
-            listItem.textContent = employeeName;
-            crewList.appendChild(listItem);
+                    if (employeesData[filterId]) {
+                        employeesData[filterId].forEach(employee => {
+                            let row = document.createElement("tr");
+                            row.classList.add("employee-row");
+                            row.setAttribute("data-employee-id", employee.id);
+                            row.setAttribute("draggable", "true");
+                            row.style.backgroundColor = employee.status_color || "#ffffff";
 
-            document.querySelectorAll(`[data-employee-id='${employeeId}']`).forEach(row => row.remove());
+                            employee.values.forEach(value => {
+                                let cell = document.createElement("td");
+                                cell.textContent = value;
+                                row.appendChild(cell);
+                            });
 
-            let counter = event.target.querySelector('.crew-counter');
-            counter.textContent = crewList.children.length;
-        }
-    });
+                            row.addEventListener("dragstart", function (event) {
+                                let clone = row.cloneNode(true);
+                                clone.classList.add("dragging-clone");
+                                clone.style.position = "fixed";
+                                clone.style.pointerEvents = "none";
+                                clone.style.zIndex = "1000";
+                                document.body.appendChild(clone);
+                                event.dataTransfer.setData("text/plain", employee.id);
+                            });
+
+                            tableBody.appendChild(row);
+                        });
+                    }
+                });
+            }
+
+            function updateCrewZones(crewData) {
+                document.querySelectorAll(".crew-zone").forEach(zone => {
+                    let crewId = zone.getAttribute("data-crew-id");
+                    let list = zone.querySelector(".crew-list");
+                    let counter = zone.querySelector(".crew-counter");
+
+                    list.innerHTML = "";
+
+                    if (crewData && crewData[crewId]) {
+                        crewData[crewId].employees.forEach(emp => {
+                            let li = document.createElement("li");
+                            li.textContent = emp.name;
+
+                            let removeBtn = document.createElement("button");
+                            removeBtn.textContent = "X";
+                            removeBtn.classList.add("remove-btn");
+                            removeBtn.addEventListener("click", function () {
+                                removeEmployeeFromCrew(emp.id);
+                            });
+
+                            li.appendChild(removeBtn);
+                            list.appendChild(li);
+                        });
+                        counter.textContent = crewData[crewId].employees.length;
+                    } else {
+                        counter.textContent = "0";
+                    }
+                });
+            }
+
+            function removeEmployeeFromCrew(employeeId) {
+                fetch("/admin/remove-employee/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCSRFToken(),
+                    },
+                    body: JSON.stringify({employee_id: employeeId}),
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        updateTables(data.employees);
+                        updateCrewZones(data.crews);
+                    })
+                    .catch(error => console.error("Error removing employee:", error));
+            }
 
 
+            document.querySelectorAll(".crew-zone").forEach(zone => {
+                zone.addEventListener("dragover", function (event) {
+                    event.preventDefault();
+                });
+
+                zone.addEventListener("drop", function (event) {
+                    event.preventDefault();
+                    let employeeId = event.dataTransfer.getData("text/plain");
+                    let crewId = this.getAttribute("data-crew-id");
+
+                    fetch("/admin/assign-employee/", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCSRFToken(),
+                        },
+                        body: JSON.stringify({employee_id: employeeId, crew_id: crewId}),
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            updateTables(data.employees);
+                            updateCrewZones(data.crews);
+                        })
+                        .catch(error => console.error("Error updating crew assignment:", error));
+                });
+            });
+
+            function getCSRFToken() {
+                return document.querySelector("[name=csrfmiddlewaretoken]").value;
+            }
+
+            document.querySelectorAll(".table-search").forEach(input => {
+                input.addEventListener("input", function () {
+                    let filterId = this.closest(".table-wrapper").getAttribute("data-filter-id");
+                    let query = this.value.toLowerCase();
+
+                    document.querySelectorAll(`.table-wrapper[data-filter-id="${filterId}"] tbody tr`).forEach(row => {
+                        let text = row.innerText.toLowerCase();
+                        row.style.display = text.includes(query) ? "" : "none";
+                    });
+                });
+            });
         });
+
+
     </script>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 {% endblock %}
-
-
-
-{#{% block content %}#}
-{#  <div class="grp-module">#}
-{#    <h2>Моя кастомная страница</h2>#}
-{#    <form method="post">#}
-{#      {% csrf_token %}#}
-{#      <div class="grp-field">#}
-{#        <label for="name">Имя:</label>#}
-{#        <input type="text" id="name" name="name">#}
-{#      </div>#}
-{#      <div class="grp-field">#}
-{#        <label for="email">Email:</label>#}
-{#        <input type="email" id="email" name="email">#}
-{#      </div>#}
-{#      <button type="submit" class="grp-button">Отправить</button>#}
-{#    </form>#}
-{#  </div>#}
-{#{% endblock %}#}
