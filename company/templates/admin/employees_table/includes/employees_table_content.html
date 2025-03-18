@@ -13,23 +13,23 @@
             <input type="text" id="filter-to" name="filter_to">
 
             <button id="apply-filters" type="submit">Apply</button>
-            <button type="button" id="open-advanced-settings">Дополнительные настройки...</button>
+            <button type="button" id="open-advanced-settings">Additional..</button>
         </div>
     </form>
 </div>
 
-<!-- 🔹 Модальное окно для дополнительных настроек -->
+<!-- 🔹 Modal Window for Additional Settings -->
 <div id="advanced-settings-modal" class="modal">
     <div class="modal-content">
         <span class="close-modal">&times;</span>
-        <h5>Сохраненные фильтры</h5>
+        <h5>Saved filters</h5>
 
-        <label for="filter-name">Имя фильтра:</label>
-        <input type="text" id="filter-name" placeholder="Название фильтра">
-        <button type="button" id="save-filter">Сохранить фильтр</button>
+        <label for="filter-name">Filter name:</label>
+        <input type="text" id="filter-name" placeholder="Filter name">
+        <button type="button" id="save-filter">Save filter</button>
 
         <div id="saved-filters">
-            <label>Сохраненные фильтры:</label>
+            <label>Saved filters:</label>
             <ul id="filters-list"></ul>
         </div>
     </div>
@@ -53,7 +53,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        // 🔹 Настройки колонок
+        // 🔹 Column Settings
         let settingsModal = document.getElementById("settings-modal");
         let openSettingsBtn = document.getElementById("open-settings");
         let closeSettingsBtn = settingsModal.querySelector(".close-modal");
@@ -91,7 +91,7 @@
 
                     settingsModal.classList.add("open");
                 })
-                .catch(error => console.error("Ошибка загрузки настроек:", error));
+                .catch(error => console.error("Settings load error:", error));
         });
 
         closeSettingsBtn.addEventListener("click", function () {
@@ -122,11 +122,11 @@
                 },
                 body: JSON.stringify({settings: settings})
             }).then(response => response.json())
-                .then(data => console.log("Настройки колонок обновлены"))
-                .catch(error => console.error("Ошибка сохранения настроек:", error));
+                .then(data => console.log("Column settings updated"))
+                .catch(error => console.error("Settings save error:", error));
         }
 
-        // 🔹 Фильтры
+        // 🔹 Filters
         let filtersModal = document.getElementById("advanced-settings-modal");
         let openFiltersBtn = document.getElementById("open-advanced-settings");
         let closeFiltersBtn = filtersModal.querySelector(".close-modal");
@@ -144,17 +144,10 @@
                         li.classList.add("filter-item");
                         li.setAttribute("data-id", filter.id);
                         li.innerHTML = `
-                        <span class="filter-name">${filter.name}</span>
-                        <button class="apply-filter" data-url="${filter.url}">🔄</button>
-                        <button class="delete-filter">🗑</button>
+                        <button class="delete-filter">⛌</button>
+                        <a href="?${filter.params}" class="filter-name">${filter.name}</a>
                     `;
                         filtersList.appendChild(li);
-                    });
-
-                    document.querySelectorAll(".apply-filter").forEach(button => {
-                        button.addEventListener("click", function () {
-                            window.location.href = this.getAttribute("data-url");
-                        });
                     });
 
                     document.querySelectorAll(".delete-filter").forEach(button => {
@@ -174,7 +167,7 @@
                                     if (data.status === "success") {
                                         filterItem.remove();
                                     } else {
-                                        alert("Ошибка удаления");
+                                        alert("Deletion error");
                                     }
                                 });
                         });
@@ -182,7 +175,7 @@
 
                     filtersModal.classList.add("open");
                 })
-                .catch(error => console.error("Ошибка загрузки фильтров:", error));
+                .catch(error => console.error("Filter load error:", error));
         });
 
         closeFiltersBtn.addEventListener("click", function () {
@@ -192,11 +185,11 @@
         saveFilterBtn.addEventListener("click", function () {
             let filterName = filterNameInput.value.trim();
             if (!filterName) {
-                alert("Введите имя фильтра!");
+                alert("Enter filter name!");
                 return;
             }
 
-            let currentUrl = window.location.href;
+            let params = new URLSearchParams(window.location.search).toString(); // Save only params
 
             fetch("/admin/saved-filters/", {
                 method: "POST",
@@ -204,13 +197,13 @@
                     "Content-Type": "application/json",
                     "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
                 },
-                body: JSON.stringify({name: filterName, url: currentUrl})
+                body: JSON.stringify({name: filterName, params: params})
             }).then(response => response.json())
                 .then(data => {
                     if (data.status === "success") {
                         location.reload();
                     } else {
-                        alert("Ошибка сохранения фильтра");
+                        alert("Filter save error");
                     }
                 });
         });
