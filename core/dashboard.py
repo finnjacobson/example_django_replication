@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from grappelli.dashboard import modules, Dashboard
 from grappelli.dashboard.modules import DashboardModule
 
+from core.models import Saved_Filter
 from core.views.metrics_charts import metrics_charts_dashboard
 
 
@@ -37,6 +38,18 @@ class CustomIndexDashboard(Dashboard):
     def init_with_context(self, context):
         # site_name = get_admin_site_name(context)
 
+        saved_filters = Saved_Filter.objects.all()
+
+        # Формируем список ссылок на сохранённые фильтры
+        filter_links = [
+            {
+                "title": f"{f.name}",
+                "url": reverse("employees_table") + f"?{f.params}",
+                "external": False,
+            }
+            for f in saved_filters
+        ]
+
         self.children.append(modules.LinkList(
             _('Employees'),
             column=1,
@@ -46,7 +59,8 @@ class CustomIndexDashboard(Dashboard):
                     'url': reverse('employees_table'),
                     'external': False,
                 },
-            ]
+                *filter_links,
+            ],
         ))
 
         # self.children.append(modules.ModelList(

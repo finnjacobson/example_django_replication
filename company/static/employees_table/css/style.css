@@ -288,7 +288,7 @@ a {
     padding: 0 12px;
     border: 1px solid #ccc;
     border-radius: 5px;
-    font-size: 14px;
+    font-size: 12px;
     min-width: 160px;
     background: #fff;
 }
@@ -299,9 +299,11 @@ a {
     margin-bottom: 3px;
 }
 
-#apply-filters {
+#apply-filters,
+#save-filter {
+    white-space: nowrap;
     padding: 0 15px;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: bold;
     background: #309bbf;
     color: white;
@@ -310,13 +312,74 @@ a {
     cursor: pointer;
     transition: 0.2s;
     height: 25px;
-    width: auto;
+    width: max-content;
 }
 
-#apply-filters:hover {
+#apply-filters:hover,
+#save-filter:hover {
     background: #147d9b;
 }
 
 #filter-form select{
     padding: 0 15px 0 5px;
+}
+
+#open-advanced-settings{
+    padding: 0 15px;
+    font-size: 12px;
+    font-weight: normal;
+    color: gray;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+    height: 25px;
+    width: auto;
+}
+
+.filter-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.filter-item .delete-filter {
+    background: none;
+    border: none;
+    color: #d9534f;
+    font-size: 12px;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.filter-item .delete-filter:hover {
+    color: #c9302c;
+}
+
+.filter-item .filter-name {
+    text-decoration: none;
+    color: #309bbf;
+    font-size: 12px;
+}
+
+.filter-item .filter-name:hover {
+    text-decoration: underline;
+}
+
+
+
+.filter-input-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+#filter-name {
+    flex-grow: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 12px;
+    width: 100%;
 }
