@@ -1,22 +1,39 @@
 <div id="filter-panel">
-<form method="GET" action="" id="filter-form" class="filter-content">
-    <div class="filter-panel">
-        <label for="filter-field">Filter by:</label>
-        <select id="filter-field" name="filter_field">
-            <option value="">-- Select field --</option>
-        </select>
+    <form method="GET" action="" id="filter-form" class="filter-content">
+        <div class="filter-panel">
+            <label for="filter-field">Filter by:</label>
+            <select id="filter-field" name="filter_field">
+                <option value="">-- Select field --</option>
+            </select>
 
-        <label for="filter-from">From:</label>
-        <input type="text" id="filter-from" name="filter_from">
+            <label for="filter-from">From:</label>
+            <input type="text" id="filter-from" name="filter_from">
 
-        <label for="filter-to">To:</label>
-        <input type="text" id="filter-to" name="filter_to">
+            <label for="filter-to">To:</label>
+            <input type="text" id="filter-to" name="filter_to">
 
-        <button id="apply-filters" type="submit">Apply</button>
-    </div>
-</form>
+            <button id="apply-filters" type="submit">Apply</button>
+            <button type="button" id="open-advanced-settings">Дополнительные настройки...</button>
+        </div>
+    </form>
 </div>
 
+<!-- 🔹 Модальное окно для дополнительных настроек -->
+<div id="advanced-settings-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h5>Сохраненные фильтры</h5>
+
+        <label for="filter-name">Имя фильтра:</label>
+        <input type="text" id="filter-name" placeholder="Название фильтра">
+        <button type="button" id="save-filter">Сохранить фильтр</button>
+
+        <div id="saved-filters">
+            <label>Сохраненные фильтры:</label>
+            <ul id="filters-list"></ul>
+        </div>
+    </div>
+</div>
 
 <div id="open-settings">View settings..</div>
 
@@ -36,20 +53,18 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        let modal = document.getElementById("settings-modal");
-        let openModalBtn = document.getElementById("open-settings");
-        let closeModalBtn = document.querySelector(".close-modal");
-        let list = document.getElementById("contacts-list");
+        // 🔹 Настройки колонок
+        let settingsModal = document.getElementById("settings-modal");
+        let openSettingsBtn = document.getElementById("open-settings");
+        let closeSettingsBtn = settingsModal.querySelector(".close-modal");
+        let contactsList = document.getElementById("contacts-list");
         let settingsChanged = false;
 
-        openModalBtn.addEventListener("click", function () {
+        openSettingsBtn.addEventListener("click", function () {
             fetch("{% url "user_settings_json" %}")
-                .then(response => {
-                    if (!response.ok) throw new Error("Error loading settings");
-                    return response.json();
-                })
+                .then(response => response.json())
                 .then(data => {
-                    list.innerHTML = "";
+                    contactsList.innerHTML = "";
                     data.forEach(setting => {
                         let li = document.createElement("li");
                         li.classList.add("contact-item");
@@ -58,10 +73,10 @@
                         <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
                         ${setting.property_name}
                     `;
-                        list.appendChild(li);
+                        contactsList.appendChild(li);
                     });
 
-                    new Sortable(list, {
+                    new Sortable(contactsList, {
                         animation: 150,
                         onEnd: saveSettings
                     });
@@ -74,15 +89,16 @@
                         });
                     });
 
-                    modal.classList.add("open");
+                    settingsModal.classList.add("open");
                 })
-                .catch(error => console.error("Loading error:", error));
+                .catch(error => console.error("Ошибка загрузки настроек:", error));
         });
 
-        closeModalBtn.addEventListener("click", closeModal);
-
-        modal.addEventListener("click", function (event) {
-            if (event.target === modal) closeModal();
+        closeSettingsBtn.addEventListener("click", function () {
+            settingsModal.classList.remove("open");
+            if (settingsChanged) {
+                location.reload();
+            }
         });
 
         function saveSettings() {
@@ -102,44 +118,103 @@
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRFToken": "{{ csrf_token }}"
+                    "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
                 },
                 body: JSON.stringify({settings: settings})
-            })
-                .then(response => {
-                    if (!response.ok) throw new Error("Error updating settings");
-                    return response.json();
+            }).then(response => response.json())
+                .then(data => console.log("Настройки колонок обновлены"))
+                .catch(error => console.error("Ошибка сохранения настроек:", error));
+        }
+
+        // 🔹 Фильтры
+        let filtersModal = document.getElementById("advanced-settings-modal");
+        let openFiltersBtn = document.getElementById("open-advanced-settings");
+        let closeFiltersBtn = filtersModal.querySelector(".close-modal");
+        let filtersList = document.getElementById("filters-list");
+        let saveFilterBtn = document.getElementById("save-filter");
+        let filterNameInput = document.getElementById("filter-name");
+
+        openFiltersBtn.addEventListener("click", function () {
+            fetch("/admin/saved-filters/")
+                .then(response => response.json())
+                .then(data => {
+                    filtersList.innerHTML = "";
+                    data.forEach(filter => {
+                        let li = document.createElement("li");
+                        li.classList.add("filter-item");
+                        li.setAttribute("data-id", filter.id);
+                        li.innerHTML = `
+                        <span class="filter-name">${filter.name}</span>
+                        <button class="apply-filter" data-url="${filter.url}">🔄</button>
+                        <button class="delete-filter">🗑</button>
+                    `;
+                        filtersList.appendChild(li);
+                    });
+
+                    document.querySelectorAll(".apply-filter").forEach(button => {
+                        button.addEventListener("click", function () {
+                            window.location.href = this.getAttribute("data-url");
+                        });
+                    });
+
+                    document.querySelectorAll(".delete-filter").forEach(button => {
+                        button.addEventListener("click", function () {
+                            let filterItem = this.closest(".filter-item");
+                            let filterId = filterItem.getAttribute("data-id");
+
+                            fetch("/admin/saved-filters/", {
+                                method: "DELETE",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
+                                },
+                                body: JSON.stringify({id: filterId})
+                            }).then(response => response.json())
+                                .then(data => {
+                                    if (data.status === "success") {
+                                        filterItem.remove();
+                                    } else {
+                                        alert("Ошибка удаления");
+                                    }
+                                });
+                        });
+                    });
+
+                    filtersModal.classList.add("open");
                 })
-                .then(data => console.log("Settings updated"))
-                .catch(error => console.error("Saving error:", error));
-        }
-
-        function closeModal() {
-            modal.classList.remove("open");
-            if (settingsChanged) {
-                location.reload();
-            }
-        }
-
-        // Добавляем иконку сортировки рядом с кнопкой закрытия
-        let sortIcon = document.createElement("span");
-        sortIcon.innerHTML = "⇞abc..";
-        sortIcon.classList.add("sort-icon");
-
-        sortIcon.addEventListener("click", function () {
-            let itemsArray = Array.from(document.querySelectorAll(".contact-item"));
-            itemsArray.sort((a, b) => {
-                let nameA = a.textContent.trim().toLowerCase();
-                let nameB = b.textContent.trim().toLowerCase();
-                return nameA.localeCompare(nameB);
-            });
-
-            list.innerHTML = "";
-            itemsArray.forEach(item => list.appendChild(item));
-            saveSettings();
+                .catch(error => console.error("Ошибка загрузки фильтров:", error));
         });
 
-        closeModalBtn.parentNode.insertBefore(sortIcon, closeModalBtn);
+        closeFiltersBtn.addEventListener("click", function () {
+            filtersModal.classList.remove("open");
+        });
+
+        saveFilterBtn.addEventListener("click", function () {
+            let filterName = filterNameInput.value.trim();
+            if (!filterName) {
+                alert("Введите имя фильтра!");
+                return;
+            }
+
+            let currentUrl = window.location.href;
+
+            fetch("/admin/saved-filters/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
+                },
+                body: JSON.stringify({name: filterName, url: currentUrl})
+            }).then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        location.reload();
+                    } else {
+                        alert("Ошибка сохранения фильтра");
+                    }
+                });
+        });
     });
+
 
 </script>
