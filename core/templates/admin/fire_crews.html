@@ -33,6 +33,7 @@
         {% for filter in filters %}
             <div class="table-wrapper" data-filter-id="{{ filter.id }}">
                 <div class="table-header">
+                    <span class="filter-counter"></span>
                     <select class="employee-filter">
                         {% for f in filters %}
                             <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>
@@ -45,12 +46,9 @@
                 <table class="employee-table">
                     <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>Name</th>
                         <th>Email</th>
-                        <th>First Name</th>
-                        <th>Last Name</th>
                         <th>Job Title</th>
-                        <th>Status</th>
                     </tr>
                     </thead>
                     <tbody></tbody>

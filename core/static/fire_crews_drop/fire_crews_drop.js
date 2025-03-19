@@ -4,16 +4,18 @@
         fetch("/admin/employees-tables/data/")
             .then(response => response.json())
             .then(data => {
-                updateTables(data.employees);
+                updateTables(data.employees, data.filter_counts);
                 updateCrewZones(data.crews);
             })
             .catch(error => console.error("Error loading employee data:", error));
     }
 
-    function updateTables(employeesData) {
+    function updateTables(employeesData, filterCounts) {
         document.querySelectorAll(".table-wrapper").forEach(wrapper => {
             let filterId = wrapper.getAttribute("data-filter-id");
             let tableBody = wrapper.querySelector("tbody");
+            let counter = wrapper.querySelector(".filter-counter");
+
             tableBody.innerHTML = "";
 
             if (employeesData[filterId]) {
@@ -24,7 +26,7 @@
                     row.setAttribute("draggable", "true");
                     row.style.backgroundColor = employee.status_color || "#ffffff";
 
-                    ["id", "email", "name", "last_name", "position", "status_color"].forEach(key => {
+                    [ "name", "email", "job_title"].forEach(key => {
                         let cell = document.createElement("td");
                         cell.textContent = employee[key] || "";
                         row.appendChild(cell);
@@ -42,6 +44,10 @@
 
                     tableBody.appendChild(row);
                 });
+
+                if (counter) {
+                    counter.textContent = filterCounts[filterId] || 0;
+                }
             }
         });
     }
@@ -87,7 +93,7 @@
         })
             .then(response => response.json())
             .then(data => {
-                updateTables(data.employees);
+                updateTables(data.employees, data.filter_counts);
                 updateCrewZones(data.crews);
             })
             .catch(error => console.error("Error removing employee:", error));
@@ -146,7 +152,7 @@
                 })
                     .then(response => response.json())
                     .then(data => {
-                        updateTables(data.employees);
+                        updateTables(data.employees, data.filter_counts);
                         updateCrewZones(data.crews);
                     })
                     .catch(error => console.error("Error updating crew assignment:", error));

@@ -29,6 +29,7 @@ def employees_table_view(request):
 def get_employees_data(request):
     filters = Saved_Filter.objects.all()[:4]
     employees_by_filter = {}
+    filter_counts = {}
 
     for filter_obj in filters:
         query_params = parse_qs(filter_obj.params)
@@ -41,14 +42,16 @@ def get_employees_data(request):
 
         if filter_field:
             employees_qs = apply_employee_filters(employees_qs, filter_field, filter_from, filter_to)
+            # employees_qs = employees_qs[:10]
+
+        filter_counts[filter_obj.id] = employees_qs.count()
 
         employees_by_filter[filter_obj.id] = [
             {
                 "id": emp.id,
-                "email": emp.email[:30],
-                "name": emp.first_name,
-                "last_name": emp.last_name,
-                "position": emp.job_title,
+                "name": emp.name,
+                "email": emp.email[:36],
+                "job_title": emp.job_title,
                 "status_color": "#00ff9712",
             }
             for emp in employees_qs
@@ -59,14 +62,14 @@ def get_employees_data(request):
         str(crew.id): {
             "name": crew.name,
             "employees": [
-                {"id": emp.id, "name": emp.first_name}
+                {"id": emp.id, "name": emp.name or emp.email, "email": emp.email[:36], "job_title": emp.job_title,}
                 for emp in Employees.objects.filter(fire_crew=crew)
             ],
         }
         for crew in crews
     }
 
-    return JsonResponse({"employees": employees_by_filter, "crews": crew_data})
+    return JsonResponse({"employees": employees_by_filter, "crews": crew_data, "filter_counts": filter_counts})
 
 
 @csrf_exempt

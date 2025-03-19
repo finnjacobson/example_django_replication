@@ -150,8 +150,12 @@ class Employees(models.Model):
 
     updated_at_readable.short_description = "Updated"
 
-    def __str__(self):
+    @property
+    def name(self):
         return " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
+
+    def __str__(self):
+        return self.name
         # if len(self.email) > 36:
         #     return f"{self.email[:36]}..."
         # return self.email
