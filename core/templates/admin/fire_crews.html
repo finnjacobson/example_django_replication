@@ -34,13 +34,7 @@
             <div class="table-wrapper" data-filter-id="{{ filter.id }}">
                 <div class="table-header">
                     <span class="filter-counter"></span>
-                    <select class="employee-filter">
-                        {% for f in filters %}
-                            <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>
-                                {{ f.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                    <span class="filter-name">{{ filter.name }}</span>
                     <input type="text" class="table-search" placeholder="Search...">
                 </div>
                 <table class="employee-table">
