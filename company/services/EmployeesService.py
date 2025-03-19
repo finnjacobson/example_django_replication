@@ -714,6 +714,9 @@ class EmployeesService:
 
         if employees_to_update:
             with transaction.atomic():
+                for eid, fields in employees_to_update.items():
+                    if "email" in fields and (fields["email"] is None or fields["email"] == ""):
+                        del fields["email"]
                 Employees.objects.bulk_update(
                     [Employees(id=eid, **fields) for eid, fields in employees_to_update.items()],
                     ["phone", "email", "first_name", "middle_name", "last_name", "job_title"]
