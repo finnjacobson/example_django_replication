@@ -4,73 +4,14 @@
 
 {% block extrahead %}
     {{ block.super }}
-    {#    <link rel="stylesheet" href="{% static 'grappelli/css/ui/jquery-ui.min.css' %}">#}
-    {#    <script src="{% static 'grappelli/js/jquery/jquery.min.js' %}"></script>#}
-    {#    <script src="{% static 'grappelli/js/jquery/jquery-ui.min.js' %}"></script>#}
-    {#    <script src="{% static 'grappelli/js/grappelli.min.js' %}"></script>#}
-
-
-    {#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
-    {#    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
-
     <script src="https://cdn.jsdelivr.net/npm/interactjs"></script>
+{#    <script src="{% static 'npm/interactjs/interactjs.js' %}"></script>#}
 
     <link rel="stylesheet" href="{% static 'fire_crews_drop/fire_crews_drop_new.css' %}">
     <script src="{% static 'fire_crews_drop/fire_crews_drop_new.js' %}"></script>
 
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
-    <style>
-        #grp-content-title{
-            display: none;
-        }
-        .crew-name {
-            font-size: 12px;
-        {#background: #405e88e3;#} color: white;
-            padding: 0;
-        {#border-radius: 5%;#} width: 100%;
-            margin-bottom: 15px;
-        }
-
-        .crew-zone {
-            display: flex;
-            justify-content: normal;
-            flex-direction: column;
-            background: #f0f0f0;
-            border: 1px solid #ccc;
-            padding: 7px 15px 10px;
-            min-width: 120px;
-            text-align: left;
-            cursor: pointer;
-        {#transition: all 0.3s ease;#} position: relative;
-            border-radius: 5px;
-            box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #405e88e3;
-        }
-
-        .crew-counter {
-            font-size: 12px;
-            background: #ffffff;
-            padding: 2px 6px;
-            border-radius: 50%;
-            position: absolute;
-            top: 5px;
-        {#box-shadow: 0 0 5px #716fae;#} right: 5px;
-            min-width: 12px;
-            text-align: center;
-        }
-
-        .crew-container {
-            position: relative;
-            transition: top 0.4s ease-out;
-            padding-left: 0;
-        }
-
-        .table-wrapper {
-            box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 63px 2px -20px #405e88e3;
-            background: #f0f0f0;
-        {#background: linear-gradient(to bottom, rgb(64, 94, 136) 42px, transparent 30px);#}
-        }
-    </style>
 {% endblock %}
 
 {% block content %}
