@@ -15,6 +15,7 @@
             let filterId = wrapper.getAttribute("data-filter-id");
             let tableBody = wrapper.querySelector("tbody");
             let counter = wrapper.querySelector(".filter-counter");
+            let table = wrapper.querySelector("table");
 
             tableBody.innerHTML = "";
 
@@ -26,7 +27,7 @@
                     row.setAttribute("draggable", "true");
                     row.style.backgroundColor = employee.status_color || "#ffffff";
 
-                    [ "name", "email", "job_title"].forEach(key => {
+                    ["name", "email", "job_title"].forEach(key => {
                         let cell = document.createElement("td");
                         cell.textContent = employee[key] || "";
                         row.appendChild(cell);
@@ -49,9 +50,22 @@
                     counter.textContent = filterCounts[filterId] || 0;
                 }
             }
+
+            enableSorting();
+
+            if (table) {  // Проверяем, что table существует перед вызовом методов
+                let currentSort = table.getAttribute("data-sort");
+                let currentOrder = table.getAttribute("data-order");
+
+                if (currentSort !== null) {
+                    sortTable(table, currentSort, currentOrder);
+                }
+            }
         });
+
         applySearchFilters();
     }
+
 
     function updateCrewZones(crewData) {
         document.querySelectorAll(".crew-zone").forEach(zone => {
@@ -110,6 +124,52 @@
                 updateCrewZones(data.crews);
             })
             .catch(error => console.error("Error removing employee:", error));
+    }
+
+    function enableSorting() {
+        document.querySelectorAll(".table-wrapper").forEach(wrapper => {
+            let table = wrapper.querySelector("table");
+            let headers = table.querySelectorAll("thead th");
+
+            headers.forEach((header, columnIndex) => {
+                if (!header.classList.contains("sortable")) return;
+
+                header.addEventListener("click", function () {
+                    let currentSort = table.getAttribute("data-sort") || "";
+                    let currentOrder = table.getAttribute("data-order") || "asc";
+
+                    if (currentSort == columnIndex) {
+                        currentOrder = currentOrder === "asc" ? "desc" : "asc";
+                    } else {
+                        currentOrder = "asc";
+                    }
+
+                    table.setAttribute("data-sort", columnIndex);
+                    table.setAttribute("data-order", currentOrder);
+
+                    sortTable(table, columnIndex, currentOrder);
+                });
+            });
+        });
+    }
+
+    function sortTable(table, columnIndex, order) {
+        let tbody = table.querySelector("tbody");
+        let rows = Array.from(tbody.querySelectorAll("tr"));
+
+        rows.sort((a, b) => {
+            let aValue = a.children[columnIndex].textContent.trim().toLowerCase();
+            let bValue = b.children[columnIndex].textContent.trim().toLowerCase();
+
+            if (!isNaN(aValue) && !isNaN(bValue)) {
+                return (parseFloat(aValue) - parseFloat(bValue)) * (order === "asc" ? 1 : -1);
+            }
+
+            return aValue.localeCompare(bValue) * (order === "asc" ? 1 : -1);
+        });
+
+        tbody.innerHTML = "";
+        rows.forEach(row => tbody.appendChild(row));
     }
 
     function getCSRFToken() {
