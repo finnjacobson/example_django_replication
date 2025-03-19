@@ -126,13 +126,6 @@
             });
 
 
-            document.querySelectorAll(".employee-filter").forEach(select => {
-                select.addEventListener("change", function () {
-                    loadEmployeesData();
-                });
-            });
-
-
             loadEmployeesData();
 
             function loadEmployeesData() {
@@ -228,23 +221,23 @@
                     .catch(error => console.error("Error removing employee:", error));
             }
 
+            let lastTop = 0;
+
             document.addEventListener("dragover", function (event) {
-                let scrollSpeed = 40; // Скорость скролла
+                let scrollSpeed = 40;
 
                 if (event.clientY < 100) {
-                    // Если мышь в верхней части экрана — скроллим вверх
                     window.scrollBy(0, -scrollSpeed);
                 } else if (event.clientY > window.innerHeight - 100) {
-                    // Если мышь в нижней части экрана — скроллим вниз
                     window.scrollBy(0, scrollSpeed);
                 }
-                // Обновляем позицию зон
+
                 let crewContainer = document.querySelector(".crew-container");
-                let scrollY = window.scrollY;
-                if (scrollY < crewContainer.offsetHeight) {
-                    crewContainer.style.top = "0px";
-                } else {
-                    crewContainer.style.top = scrollY + "px";
+                let newTop = window.scrollY < crewContainer.offsetHeight ? 0 : window.scrollY;
+
+                if (newTop !== lastTop) {
+                    lastTop = newTop;
+                    crewContainer.style.top = `${newTop}px`;
                 }
             });
 
@@ -301,13 +294,14 @@
 
                 if (scrollY < crewContainer.offsetHeight) return;
 
-                // Сбрасываем `transition`, чтобы браузер пересчитал стили
-                crewContainer.style.transition = "none";
-                crewContainer.style.top = crewContainer.offsetTop + "px"; // Принудительно обновляем позицию
+                if (crewContainer.style.transition !== "none") {
+                    crewContainer.style.transition = "none";
+                }
 
-                // Делаем небольшую задержку и включаем `transition` обратно
+                crewContainer.style.top = crewContainer.offsetTop + "px";
+
                 crewContainer.style.transition = "top 0.3s ease-out";
-                crewContainer.style.top = scrollY + "px"; // Плавное появление сверху
+                crewContainer.style.top = `${scrollY}px`;
             });
 
             document.addEventListener("dragend", function () {
