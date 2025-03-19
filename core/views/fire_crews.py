@@ -1,58 +1,60 @@
 import json
+from urllib.parse import parse_qs
+
+from django.db.models import Q
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from company.models import Employees, FireCrew
+from company.utils.filters_emp import apply_employee_filters
 from core.models import Saved_Filter
-
-
-def fetch_employees_by_filter():
-    """Общая функция для получения сотрудников по фильтрам"""
-    filters = Saved_Filter.objects.all()
-    employees_by_filter = {}
-
-    for filter_obj in filters:
-        query = Employees.objects.filter(fire_crew__isnull=True).order_by("-id")[:50]  # Ограничение
-
-        employees_by_filter[filter_obj.id] = [
-            {
-                "id": emp.id,
-                "email": emp.email[:30],
-                "name": emp.first_name,
-                "position": emp.job_title,
-                "status_color": emp.type,
-                "values": [emp.id, emp.email[:30], emp.first_name, emp.job_title, emp.type],
-            }
-            for emp in query
-        ]
-
-    return filters, employees_by_filter
 
 
 @staff_member_required
 def employees_table_view(request):
     title = "Fire Crews"
-    """Рендерит страницу с таблицами"""
-    filters, employees_by_filter = fetch_employees_by_filter()
+    filters = Saved_Filter.objects.all()[:4]
     crews = FireCrew.objects.all()
 
     context = {
-        "title": title,
-        "filters": filters[:4],  # Берем первые 4 фильтра
-        "columns": ["ID", "Email", "first_name", "job_title", "Status"],
-        "employees_by_filter": employees_by_filter,
-        "all_filters": filters,
+        "filters": filters,
         "crews": crews,
+        "title": title,
     }
     return render(request, "admin/fire_crews.html", context)
 
 
 @staff_member_required
 def get_employees_data(request):
-    filters, employees_by_filter = fetch_employees_by_filter()
-    crews = FireCrew.objects.all()
+    filters = Saved_Filter.objects.all()[:4]
+    employees_by_filter = {}
 
+    for filter_obj in filters:
+        query_params = parse_qs(filter_obj.params)
+        search_filters = Q(fire_crew__isnull=True)
+        employees_qs = Employees.objects.filter(search_filters).order_by("-id")
+
+        filter_field = query_params.get("filter_field", [""])[0]
+        filter_from = query_params.get("filter_from", [""])[0]
+        filter_to = query_params.get("filter_to", [""])[0]
+
+        if filter_field:
+            employees_qs = apply_employee_filters(employees_qs, filter_field, filter_from, filter_to)
+
+        employees_by_filter[filter_obj.id] = [
+            {
+                "id": emp.id,
+                "email": emp.email[:30],
+                "name": emp.first_name,
+                "last_name": emp.last_name,
+                "position": emp.job_title,
+                "status_color": "#00ff9712",
+            }
+            for emp in employees_qs
+        ]
+
+    crews = FireCrew.objects.all()
     crew_data = {
         str(crew.id): {
             "name": crew.name,

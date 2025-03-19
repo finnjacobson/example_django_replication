@@ -24,9 +24,9 @@
                     row.setAttribute("draggable", "true");
                     row.style.backgroundColor = employee.status_color || "#ffffff";
 
-                    employee.values.forEach(value => {
+                    ["id", "email", "name", "last_name", "position", "status_color"].forEach(key => {
                         let cell = document.createElement("td");
-                        cell.textContent = value;
+                        cell.textContent = employee[key] || "";
                         row.appendChild(cell);
                     });
 
