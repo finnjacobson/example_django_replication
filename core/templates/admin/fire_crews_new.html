@@ -24,26 +24,29 @@
 
         .crew-name {
             font-size: 12px;
-            background: #405e88;
+        {#background: #405e88e3;#}
             color: white;
-            padding: 2px 6px;
-            border-radius: 5%;
-            width: 100%;
-            margin-bottom: 5px;
+            padding: 0;
+        {#border-radius: 5%;#} width: 100%;
+            margin-bottom: 15px;
         }
+
         .crew-zone {
             display: flex;
             justify-content: normal;
             flex-direction: column;
             background: #f0f0f0;
             border: 1px solid #ccc;
-            padding: 10px 15px;
+            padding: 7px 15px 10px;
             min-width: 120px;
             text-align: left;
             cursor: pointer;
-            transition: all 0.3s ease;
+            {#transition: all 0.3s ease;#}
             position: relative;
+            border-radius: 5px;
+            box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #405e88e3;
         }
+
         .crew-counter {
             font-size: 12px;
             background: #ffffff;
@@ -51,8 +54,21 @@
             border-radius: 50%;
             position: absolute;
             top: 5px;
-            box-shadow: 0 0 5px #716fae;
-            right: 5px;
+        {#box-shadow: 0 0 5px #716fae;#} right: 5px;
+            min-width: 12px;
+            text-align: center;
+        }
+
+        .crew-container {
+            position: relative;
+            transition: top 0.4s ease-out;
+            padding-left: 0;
+        }
+
+        .table-wrapper {
+            box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 63px 2px -20px #405e88e3;
+            background: #f0f0f0;
+        {#background: linear-gradient(to bottom, rgb(64, 94, 136) 42px, transparent 30px);#}
         }
     </style>
 {% endblock %}
@@ -193,6 +209,21 @@
                     .catch(error => console.error("Error removing employee:", error));
             }
 
+            document.addEventListener("dragover", function (event) {
+                let scrollSpeed = 40; // Скорость скролла
+
+                if (event.clientY < 100) {
+                    // Если мышь в верхней части экрана — скроллим вверх
+                    window.scrollBy(0, -scrollSpeed);
+                } else if (event.clientY > window.innerHeight - 100) {
+                    // Если мышь в нижней части экрана — скроллим вниз
+                    window.scrollBy(0, scrollSpeed);
+                }
+                    // Обновляем позицию зон
+                    let crewContainer = document.querySelector(".crew-container");
+                    crewContainer.style.top = window.scrollY + "px";
+            });
+
 
             document.querySelectorAll(".crew-zone").forEach(zone => {
                 zone.addEventListener("dragover", function (event) {
@@ -236,6 +267,28 @@
                     });
                 });
             });
+
+
+            document.addEventListener("dragstart", function () {
+                let crewContainer = document.querySelector(".crew-container");
+
+                // Сбрасываем `transition`, чтобы браузер пересчитал стили
+                crewContainer.style.transition = "none";
+                crewContainer.style.top = crewContainer.offsetTop + "px"; // Принудительно обновляем позицию
+
+                // Делаем небольшую задержку и включаем `transition` обратно
+                setTimeout(() => {
+                    crewContainer.style.transition = "top 0.3s ease-out";
+                    crewContainer.style.top = window.scrollY + "px"; // Плавное появление сверху
+                }, 10);
+            });
+
+            document.addEventListener("dragend", function () {
+                let crewContainer = document.querySelector(".crew-container");
+                crewContainer.style.top = "0px"; // Скрываем обратно
+            });
+
+
         });
 
 
