@@ -117,6 +117,10 @@ class ContactsAdmin(admin.ModelAdmin):
         return super().changelist_view(request, extra_context)
 
 
+    # inlines = [
+    #     EmployeesParametersInline,
+    # ]
+
     # list_filter = ("status_code", "email")
     # list_filter = ("status_code",)
     # class Media:

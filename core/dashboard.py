@@ -142,7 +142,7 @@ class CustomIndexDashboard(Dashboard):
                     },
                     {
                         "title": _("Sorting management"),
-                        "url": reverse("fire_crews_drop"),
+                        "url": reverse("employees_tables"),
                         "external": False,
                     },
                 ],
