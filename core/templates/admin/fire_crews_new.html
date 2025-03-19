@@ -24,8 +24,7 @@
 
         .crew-name {
             font-size: 12px;
-        {#background: #405e88e3;#}
-            color: white;
+        {#background: #405e88e3;#} color: white;
             padding: 0;
         {#border-radius: 5%;#} width: 100%;
             margin-bottom: 15px;
@@ -41,8 +40,7 @@
             min-width: 120px;
             text-align: left;
             cursor: pointer;
-            {#transition: all 0.3s ease;#}
-            position: relative;
+        {#transition: all 0.3s ease;#} position: relative;
             border-radius: 5px;
             box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #405e88e3;
         }
@@ -80,8 +78,8 @@
                 <div class="crew-name">{{ crew.name }}</div>
                 <span class="crew-counter">{{ crew.employees.count }}</span>
                 <ul class="crew-list">
-                    {% for emp in crew.employees.all %}
-                        <li>{{ emp.id }}</li>
+                    {% for _ in ""|rjust:crew.employees.count %}
+                        <li></li>
                     {% endfor %}
                 </ul>
             </div>
@@ -92,6 +90,13 @@
         {% for filter in filters %}
             <div class="table-wrapper" data-filter-id="{{ filter.id }}">
                 <div class="table-header">
+                    <select class="employee-filter">
+                        {% for f in filters %}
+                            <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>
+                                {{ f.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
                     <input type="text" class="table-search" placeholder="Search...">
                 </div>
                 <table class="employee-table">
@@ -110,10 +115,24 @@
         {% endfor %}
     </div>
 
+
+
     <script>
 
 
         document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".employee-filter").forEach(select => {
+                select.addEventListener("change", loadEmployeesData);
+            });
+
+
+            document.querySelectorAll(".employee-filter").forEach(select => {
+                select.addEventListener("change", function () {
+                    loadEmployeesData();
+                });
+            });
+
+
             loadEmployeesData();
 
             function loadEmployeesData() {
@@ -219,9 +238,14 @@
                     // Если мышь в нижней части экрана — скроллим вниз
                     window.scrollBy(0, scrollSpeed);
                 }
-                    // Обновляем позицию зон
-                    let crewContainer = document.querySelector(".crew-container");
-                    crewContainer.style.top = window.scrollY + "px";
+                // Обновляем позицию зон
+                let crewContainer = document.querySelector(".crew-container");
+                let scrollY = window.scrollY;
+                if (scrollY < crewContainer.offsetHeight) {
+                    crewContainer.style.top = "0px";
+                } else {
+                    crewContainer.style.top = scrollY + "px";
+                }
             });
 
 
@@ -258,10 +282,12 @@
 
             document.querySelectorAll(".table-search").forEach(input => {
                 input.addEventListener("input", function () {
-                    let filterId = this.closest(".table-wrapper").getAttribute("data-filter-id");
+                    let tableWrapper = this.closest(".table-wrapper");
+                    {#let filterId = this.closest(".table-wrapper").getAttribute("data-filter-id");#}
                     let query = this.value.toLowerCase();
 
-                    document.querySelectorAll(`.table-wrapper[data-filter-id="${filterId}"] tbody tr`).forEach(row => {
+                    {#document.querySelectorAll(`.table-wrapper[data-filter-id="${filterId}"] tbody tr`).forEach(row => {#}
+                    tableWrapper.querySelectorAll("tbody tr").forEach(row => {
                         let text = row.innerText.toLowerCase();
                         row.style.display = text.includes(query) ? "" : "none";
                     });
@@ -271,16 +297,17 @@
 
             document.addEventListener("dragstart", function () {
                 let crewContainer = document.querySelector(".crew-container");
+                let scrollY = window.scrollY;
+
+                if (scrollY < crewContainer.offsetHeight) return;
 
                 // Сбрасываем `transition`, чтобы браузер пересчитал стили
                 crewContainer.style.transition = "none";
                 crewContainer.style.top = crewContainer.offsetTop + "px"; // Принудительно обновляем позицию
 
                 // Делаем небольшую задержку и включаем `transition` обратно
-                setTimeout(() => {
-                    crewContainer.style.transition = "top 0.3s ease-out";
-                    crewContainer.style.top = window.scrollY + "px"; // Плавное появление сверху
-                }, 10);
+                crewContainer.style.transition = "top 0.3s ease-out";
+                crewContainer.style.top = scrollY + "px"; // Плавное появление сверху
             });
 
             document.addEventListener("dragend", function () {
