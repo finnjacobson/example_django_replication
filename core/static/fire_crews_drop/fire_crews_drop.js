@@ -1,152 +1,196 @@
 (function ($) {
 
-
-$(document).ready(function () {
-    $(".zone-header").on("click", function () {
-        $(this).closest(".dropzone").toggleClass("collapsed");
-        repositionZones();
-    });
-
-    function repositionZones() {
-        let offset = 0;
-        $(".dropzone.collapsed").each(function () {
-            $(this).css({top: offset + "px"});
-            offset += $(this).outerHeight() + 5;
-        });
+    function loadEmployeesData() {
+        fetch("/admin/employees-tables/data/")
+            .then(response => response.json())
+            .then(data => {
+                updateTables(data.employees);
+                updateCrewZones(data.crews);
+            })
+            .catch(error => console.error("Error loading employee data:", error));
     }
 
-    preloadEmployees();
-    makeDraggable();
-    makeDroppable();
-    attachRemoveHandlers();
-    repositionZones();
+    function updateTables(employeesData) {
+        document.querySelectorAll(".table-wrapper").forEach(wrapper => {
+            let filterId = wrapper.getAttribute("data-filter-id");
+            let tableBody = wrapper.querySelector("tbody");
+            tableBody.innerHTML = "";
 
-    $("#search-all").on("input", function () {
-        let query = $(this).val().trim();
-        if (query.length < 2) {
-            restoreInitialEmployees();
-            return;
-        }
-        $.getJSON("/admin/search-employees/", {query: query}, function (data) {
-            $("#employee-list").empty();
-            data.employees.forEach(employee => {
-                $("#employee-list").append(buildEmployeeRow(employee));
-            });
-            makeDraggable();
-        });
-    });
+            if (employeesData[filterId]) {
+                employeesData[filterId].forEach(employee => {
+                    let row = document.createElement("tr");
+                    row.classList.add("employee-row");
+                    row.setAttribute("data-employee-id", employee.id);
+                    row.setAttribute("draggable", "true");
+                    row.style.backgroundColor = employee.status_color || "#ffffff";
 
-    function preloadEmployees() {
-        const preloadedData = JSON.parse($(".zones-wrapper").attr("data-preloaded-employees") || "{}");
-        Object.entries(preloadedData).forEach(([zoneId, employees]) => {
-            const dropList = $("#" + zoneId).find(".drop-list");
-            employees.forEach(emp => {
-                const newItem = buildEmployeeListItem(emp.id, [emp.id, emp.email, emp.name, emp.position], zoneId);
-                dropList.append(newItem);
-            });
-        });
-        attachRemoveHandlers();
-    }
+                    employee.values.forEach(value => {
+                        let cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
 
-    function makeDraggable() {
-        $(".draggable").draggable({
-            helper: function () {
-                return $(this).clone().css({
-                    background: "#fff",
-                    border: "1px solid #ccc",
-                    boxShadow: "2px 2px 8px rgba(0,0,0,0.2)",
-                    padding: "4px 8px"
-                }).addClass("dragging-clone");
-            },
-            cursor: "grabbing",
-            cursorAt: {top: 10, left: 10},
-            revert: "invalid"
-        });
-    }
+                    row.addEventListener("dragstart", function (event) {
+                        let clone = row.cloneNode(true);
+                        clone.classList.add("dragging-clone");
+                        clone.style.position = "fixed";
+                        clone.style.pointerEvents = "none";
+                        clone.style.zIndex = "1000";
+                        document.body.appendChild(clone);
+                        event.dataTransfer.setData("text/plain", employee.id);
+                    });
 
-    function makeDroppable() {
-        $(".dropzone").droppable({
-            accept: ".draggable, .assigned",
-            drop: function (event, ui) {
-                const employeeId = ui.draggable.attr("id");
-                const zoneId = $(this).attr("id");
-                const employeeData = collectRowData(ui.draggable);
-                const newItem = buildEmployeeListItem(employeeId, employeeData, zoneId);
-
-                $(this).find(".drop-list").append(newItem);
-                ui.draggable.remove();
-
-                $.post("/admin/save-employee-assignment/", {
-                    employee_id: employeeId,
-                    zone_id: zoneId,
-                    csrfmiddlewaretoken: "{{ csrf_token }}"
+                    tableBody.appendChild(row);
                 });
-
-                attachRemoveHandlers();
-                makeDraggable();
             }
         });
     }
 
-    function collectRowData(row) {
-        return row.find("td").map(function () {
-            return $(this).text().trim();
-        }).get();
-    }
+    function updateCrewZones(crewData) {
+        document.querySelectorAll(".crew-zone").forEach(zone => {
+            let crewId = zone.getAttribute("data-crew-id");
+            let list = zone.querySelector(".crew-list");
+            let counter = zone.querySelector(".crew-counter");
 
-    function buildEmployeeListItem(employeeId, employeeData, zoneId) {
-        const li = $("<li>").addClass("assigned").attr("id", employeeId);
-        employeeData.forEach(text => li.append($("<span>").text(text)));
-        $("<button>").addClass("remove-btn").text("X").on("click", function () {
-            $.post("/admin/remove-employee-assignment/", {
-                employee_id: employeeId,
-                zone_id: zoneId,
-                csrfmiddlewaretoken: "{{ csrf_token }}"
-            });
-            li.remove();
-            restoreToEmployeeList(employeeData, employeeId);
-        }).appendTo(li);
-        return li;
-    }
+            list.innerHTML = "";
 
-    function buildEmployeeRow(employee) {
-        const row = $("<tr>").addClass("draggable").attr("id", employee.id);
-        row.append($("<td>").text(employee.id));
-        row.append($("<td>").text(employee.email));
-        row.append($("<td>").text(employee.name));
-        row.append($("<td>").text(employee.position));
-        return row;
-    }
+            if (crewData && crewData[crewId]) {
+                crewData[crewId].employees.forEach(emp => {
+                    let li = document.createElement("li");
+                    li.textContent = emp.name;
 
-    function restoreToEmployeeList(employeeData, employeeId) {
-        const row = $("<tr>").addClass("draggable").attr("id", employeeId);
-        employeeData.forEach(text => row.append($("<td>").text(text)));
-        $("#employee-list").append(row);
-        makeDraggable();
-    }
+                    let removeBtn = document.createElement("button");
+                    removeBtn.textContent = "X";
+                    removeBtn.classList.add("remove-btn");
+                    removeBtn.addEventListener("click", function () {
+                        removeEmployeeFromCrew(emp.id);
+                    });
 
-    function attachRemoveHandlers() {
-        $(".drop-list .remove-btn").off("click").on("click", function () {
-            const li = $(this).closest("li");
-            const employeeId = li.attr("id");
-            const zoneId = li.closest(".dropzone").attr("id");
-            const employeeData = li.find("span").map(function () {
-                return $(this).text();
-            }).get();
-
-            $.post("/admin/remove-employee-assignment/", {
-                employee_id: employeeId,
-                zone_id: zoneId,
-                csrfmiddlewaretoken: "{{ csrf_token }}"
-            });
-
-            li.remove();
-            restoreToEmployeeList(employeeData, employeeId);
+                    li.appendChild(removeBtn);
+                    list.appendChild(li);
+                });
+                counter.textContent = crewData[crewId].employees.length;
+            } else {
+                counter.textContent = "0";
+            }
         });
     }
-});
+
+    function removeEmployeeFromCrew(employeeId) {
+        fetch("/admin/remove-employee/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCSRFToken(),
+            },
+            body: JSON.stringify({employee_id: employeeId}),
+        })
+            .then(response => response.json())
+            .then(data => {
+                updateTables(data.employees);
+                updateCrewZones(data.crews);
+            })
+            .catch(error => console.error("Error removing employee:", error));
+    }
+
+    function getCSRFToken() {
+        return document.querySelector("[name=csrfmiddlewaretoken]").value;
+    }
+
+    $(document).ready(function () {
+
+        loadEmployeesData();
+
+        document.querySelectorAll(".employee-filter").forEach(select => {
+            select.addEventListener("change", loadEmployeesData);
+        });
 
 
+        let lastTop = 0;
+        document.addEventListener("dragover", function (event) {
+            let scrollSpeed = 40;
+
+            if (event.clientY < 100) {
+                window.scrollBy(0, -scrollSpeed);
+            } else if (event.clientY > window.innerHeight - 100) {
+                window.scrollBy(0, scrollSpeed);
+            }
+
+            let crewContainer = document.querySelector(".crew-container");
+            let newTop = window.scrollY < crewContainer.offsetHeight ? 0 : window.scrollY;
+
+            if (newTop !== lastTop) {
+                lastTop = newTop;
+                crewContainer.style.top = `${newTop}px`;
+            }
+        });
 
 
+        document.querySelectorAll(".crew-zone").forEach(zone => {
+            zone.addEventListener("dragover", function (event) {
+                event.preventDefault();
+            });
+
+            zone.addEventListener("drop", function (event) {
+                event.preventDefault();
+                let employeeId = event.dataTransfer.getData("text/plain");
+                let crewId = this.getAttribute("data-crew-id");
+
+                fetch("/admin/assign-employee/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCSRFToken(),
+                    },
+                    body: JSON.stringify({employee_id: employeeId, crew_id: crewId}),
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        updateTables(data.employees);
+                        updateCrewZones(data.crews);
+                    })
+                    .catch(error => console.error("Error updating crew assignment:", error));
+            });
+        });
+
+        document.querySelectorAll(".table-search").forEach(input => {
+            input.addEventListener("input", function () {
+                let tableWrapper = this.closest(".table-wrapper");
+                //let filterId = this.closest(".table-wrapper").getAttribute("data-filter-id");
+                let query = this.value.toLowerCase();
+
+                //document.querySelectorAll(`.table-wrapper[data-filter-id="${filterId}"] tbody tr`).forEach(row => {
+                tableWrapper.querySelectorAll("tbody tr").forEach(row => {
+                    let text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(query) ? "" : "none";
+                });
+            });
+        });
+
+
+        document.addEventListener("dragstart", function () {
+            let crewContainer = document.querySelector(".crew-container");
+            let scrollY = window.scrollY;
+
+            if (scrollY < crewContainer.offsetHeight) return;
+
+            // Сбрасываем transition
+            crewContainer.style.transition = "none";
+            crewContainer.style.top = `${crewContainer.offsetTop}px`;
+
+            // Делаем небольшую задержку перед включением transition
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    crewContainer.style.transition = "top 0.3s ease-out";
+                    crewContainer.style.top = `${scrollY}px`;
+                });
+            });
+        });
+
+        document.addEventListener("dragend", function () {
+            let crewContainer = document.querySelector(".crew-container");
+            crewContainer.style.top = "0px"; // Скрываем обратно
+        });
+
+    });
 })(grp.jQuery);

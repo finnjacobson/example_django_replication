@@ -13,7 +13,7 @@ def fetch_employees_by_filter():
     employees_by_filter = {}
 
     for filter_obj in filters:
-        query = Employees.objects.filter(fire_crew__isnull=True).order_by("-id")[:500]  # Ограничение
+        query = Employees.objects.filter(fire_crew__isnull=True).order_by("-id")[:50]  # Ограничение
 
         employees_by_filter[filter_obj.id] = [
             {
@@ -45,7 +45,7 @@ def employees_table_view(request):
         "all_filters": filters,
         "crews": crews,
     }
-    return render(request, "admin/fire_crews_new.html", context)
+    return render(request, "admin/fire_crews.html", context)
 
 
 @staff_member_required
