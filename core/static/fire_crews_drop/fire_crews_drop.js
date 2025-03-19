@@ -127,50 +127,49 @@
     }
 
     function enableSorting() {
-        document.querySelectorAll(".table-wrapper").forEach(wrapper => {
-            let table = wrapper.querySelector("table");
-            let headers = table.querySelectorAll("thead th");
-
-            headers.forEach((header, columnIndex) => {
-                if (!header.classList.contains("sortable")) return;
-
-                header.addEventListener("click", function () {
-                    let currentSort = table.getAttribute("data-sort") || "";
-                    let currentOrder = table.getAttribute("data-order") || "asc";
-
-                    if (currentSort == columnIndex) {
-                        currentOrder = currentOrder === "asc" ? "desc" : "asc";
-                    } else {
-                        currentOrder = "asc";
-                    }
-
-                    table.setAttribute("data-sort", columnIndex);
-                    table.setAttribute("data-order", currentOrder);
-
-                    sortTable(table, columnIndex, currentOrder);
-                });
-            });
+        document.querySelectorAll(".table-wrapper table thead th").forEach(th => {
+            th.removeEventListener("click", sortHandler); // Удаляем старый обработчик, если есть
+            th.addEventListener("click", sortHandler);
         });
+    }
+
+    function sortHandler(event) {
+        let th = event.target;
+        let table = th.closest("table");
+        let columnIndex = Array.from(th.parentNode.children).indexOf(th);
+        let currentSort = table.getAttribute("data-sort");
+        let currentOrder = table.getAttribute("data-order");
+
+        if (currentSort === columnIndex.toString()) {
+            currentOrder = currentOrder === "asc" ? "desc" : "asc";
+        } else {
+            currentOrder = "asc";
+        }
+
+        table.setAttribute("data-sort", columnIndex);
+        table.setAttribute("data-order", currentOrder);
+
+        sortTable(table, columnIndex, currentOrder);
     }
 
     function sortTable(table, columnIndex, order) {
         let tbody = table.querySelector("tbody");
         let rows = Array.from(tbody.querySelectorAll("tr"));
 
-        rows.sort((a, b) => {
-            let aValue = a.children[columnIndex].textContent.trim().toLowerCase();
-            let bValue = b.children[columnIndex].textContent.trim().toLowerCase();
+        rows.sort((rowA, rowB) => {
+            let cellA = rowA.cells[columnIndex].textContent.trim();
+            let cellB = rowB.cells[columnIndex].textContent.trim();
 
-            if (!isNaN(aValue) && !isNaN(bValue)) {
-                return (parseFloat(aValue) - parseFloat(bValue)) * (order === "asc" ? 1 : -1);
+            if (!isNaN(cellA) && !isNaN(cellB)) {
+                return order === "asc" ? Number(cellA) - Number(cellB) : Number(cellB) - Number(cellA);
             }
-
-            return aValue.localeCompare(bValue) * (order === "asc" ? 1 : -1);
+            return order === "asc" ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
         });
 
         tbody.innerHTML = "";
         rows.forEach(row => tbody.appendChild(row));
     }
+
 
     function getCSRFToken() {
         return document.querySelector("[name=csrfmiddlewaretoken]").value;
