@@ -141,8 +141,8 @@ class CustomIndexDashboard(Dashboard):
                         "external": False,
                     },
                     {
-                        "title": _("Sorting management"),
-                        "url": reverse("employees_tables"),
+                        "title": _("Crews management"),
+                        "url": reverse("crews_management"),
                         "external": False,
                     },
                 ],

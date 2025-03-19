@@ -33,7 +33,7 @@ from core.views.Test.test_py import TestView
 from core.views.UserSettingsView import user_settings_view_json, update_user_settings
 from core.views.api.indeed import handle_requested_data_indeed
 from core.views.api.n8n import handle_requested_data_n8n
-from core.views.fire_crews import employees_table_view, get_employees_data, assign_employee_to_crew, remove_employee_from_crew
+from core.views.crews_management import assign_employee_to_crew, remove_employee_from_crew, crews_management_view, get_crews_management_data
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
@@ -70,10 +70,12 @@ urlpatterns = [
     path("admin/employees-table/columns/", EmployeesTableColumnsView.as_view(), name="employees_table_columns"),
     path("admin/employees-table/data/", EmployeesTableData.as_view(), name="employees_table_data"),
     path("admin/employees-table/update/", update_employee_parameter, name="update_employee_parameter"),
-    path("admin/employees-tables/", employees_table_view, name="employees_tables"),
-    path("admin/employees-tables/data/", get_employees_data, name="employees_data"),
-    path("admin/assign-employee/", assign_employee_to_crew, name="assign_employee"),
-    path("admin/remove-employee/", remove_employee_from_crew, name="remove_employee"),
+
+    path("admin/crews-management/", crews_management_view, name="crews_management"),
+    path("admin/crews-management/data/", get_crews_management_data, name="crews_management_data"),
+    path("admin/crews-management/assign-employee/", assign_employee_to_crew, name="assign_employee"),
+    path("admin/crews-management/remove-employee/", remove_employee_from_crew, name="remove_employee"),
+
     path("admin/metrics-charts/", metrics_charts, name="metrics_charts"),
     path("admin/metrics-charts-dashboard/", metrics_charts_dashboard, name="metrics_charts_dashboard"),
     path("admin/metrics-charts-data/", metrics_charts_data, name="metrics_charts_data"),

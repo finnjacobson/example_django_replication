@@ -1,7 +1,7 @@
 (function ($) {
 
     function loadEmployeesData() {
-        fetch("/admin/employees-tables/data/")
+        fetch("/admin/crews-management/data/")
             .then(response => response.json())
             .then(data => {
                 updateTables(data.employees, data.filter_counts);
@@ -110,7 +110,7 @@
     }
 
     function removeEmployeeFromCrew(employeeId) {
-        fetch("/admin/remove-employee/", {
+        fetch("/admin/crews-management/remove-employee/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -214,7 +214,7 @@
                 let employeeId = event.dataTransfer.getData("text/plain");
                 let crewId = this.getAttribute("data-crew-id");
 
-                fetch("/admin/assign-employee/", {
+                fetch("/admin/crews-management/assign-employee/", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",

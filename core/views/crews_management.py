@@ -12,8 +12,8 @@ from core.models import Saved_Filter
 
 
 @staff_member_required
-def employees_table_view(request):
-    title = "Fire Crews"
+def crews_management_view(request):
+    title = "Crews management"
     filters = Saved_Filter.objects.all()[:4]
     crews = FireCrew.objects.all()
 
@@ -22,11 +22,11 @@ def employees_table_view(request):
         "crews": crews,
         "title": title,
     }
-    return render(request, "admin/fire_crews.html", context)
+    return render(request, "admin/crews_management.html", context)
 
 
 @staff_member_required
-def get_employees_data(request):
+def get_crews_management_data(request):
     filters = Saved_Filter.objects.all()[:4]
     employees_by_filter = {}
     filter_counts = {}
@@ -52,7 +52,8 @@ def get_employees_data(request):
                 "name": emp.name,
                 "email": emp.email[:36],
                 "job_title": emp.job_title,
-                "status_color": "#00ff9712",
+                # "status_color": "#00ff9712",
+                "status_color": "#ffffff",
             }
             for emp in employees_qs
         ]
@@ -84,7 +85,7 @@ def assign_employee_to_crew(request):
         crew = FireCrew.objects.get(pk=crew_id)
         employee.fire_crew = crew
         employee.save(update_fields=["fire_crew"])
-        return get_employees_data(request)  # Возвращаем обновлённые данные
+        return get_crews_management_data(request)  # Возвращаем обновлённые данные
     except (Employees.DoesNotExist, FireCrew.DoesNotExist):
         return JsonResponse({"status": "error", "message": "Employee or Crew not found"}, status=404)
 
@@ -99,6 +100,6 @@ def remove_employee_from_crew(request):
         employee = Employees.objects.get(pk=employee_id)
         employee.fire_crew = None
         employee.save(update_fields=["fire_crew"])
-        return get_employees_data(request)  # Возвращаем обновлённые данные
+        return get_crews_management_data(request)  # Возвращаем обновлённые данные
     except Employees.DoesNotExist:
         return JsonResponse({"status": "error", "message": "Employee not found"}, status=404)
