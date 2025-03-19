@@ -50,6 +50,7 @@
                 }
             }
         });
+        applySearchFilters();
     }
 
     function updateCrewZones(crewData) {
@@ -79,6 +80,18 @@
             } else {
                 counter.textContent = "0";
             }
+        });
+    }
+
+    function applySearchFilters() {
+        document.querySelectorAll(".table-search").forEach(input => {
+            let query = input.value.toLowerCase();
+            let tableWrapper = input.closest(".table-wrapper");
+
+            tableWrapper.querySelectorAll("tbody tr").forEach(row => {
+                let text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? "" : "none";
+            });
         });
     }
 
@@ -160,17 +173,7 @@
         });
 
         document.querySelectorAll(".table-search").forEach(input => {
-            input.addEventListener("input", function () {
-                let tableWrapper = this.closest(".table-wrapper");
-                //let filterId = this.closest(".table-wrapper").getAttribute("data-filter-id");
-                let query = this.value.toLowerCase();
-
-                //document.querySelectorAll(`.table-wrapper[data-filter-id="${filterId}"] tbody tr`).forEach(row => {
-                tableWrapper.querySelectorAll("tbody tr").forEach(row => {
-                    let text = row.innerText.toLowerCase();
-                    row.style.display = text.includes(query) ? "" : "none";
-                });
-            });
+            input.addEventListener("input", applySearchFilters);
         });
 
 
