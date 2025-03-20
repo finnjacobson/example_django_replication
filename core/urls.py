@@ -27,7 +27,7 @@ from django.views.generic import RedirectView
 from core.admin_panel.views.documentation import documentation_view
 from company.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableColumnsView, EmployeesTableData, update_employee_parameter, \
     EmployeesFilterFieldsView
-from core.views.FilterManagementView import FilterManagementView
+from core.views.FilterManagementView import FilterManagementView, FilterManagementOrderView
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
 from core.views.UserSettingsView import user_settings_view_json, update_user_settings
@@ -70,16 +70,13 @@ urlpatterns = [
     path("admin/user-settings/json/", user_settings_view_json, name="user_settings_json"),
     path("admin/update-user-settings/", update_user_settings, name="update_user_settings"),
     path("admin/saved-filters/", FilterManagementView.as_view(), name="saved_filters"),
+    path("admin/saved-filters-order/", FilterManagementOrderView.as_view(), name="saved_filters_order"),
     path("admin/employees-table/", EmployeesTableView.as_view(), name="employees_table"),
     path("admin/employees-table/filter-fields", EmployeesFilterFieldsView.as_view(), name="employees_table_filter_fields"),
     path("admin/employees-table/columns/", EmployeesTableColumnsView.as_view(), name="employees_table_columns"),
     path("admin/employees-table/data/", EmployeesTableData.as_view(), name="employees_table_data"),
     path("admin/employees-table/update/", update_employee_parameter, name="update_employee_parameter"),
 
-    path("admin/crews-management/", crews_management_view, name="crews_management"),
-    path("admin/crews-management/data/", get_crews_management_data, name="crews_management_data"),
-    path("admin/crews-management/assign-employee/", assign_employee_to_crew, name="assign_employee"),
-    path("admin/crews-management/remove-employee/", remove_employee_from_crew, name="remove_employee"),
     path("admin/crews-management/", CrewsManagementView.as_view(), name="crews_management"),
     path("admin/crews-management/data/", CrewsManagementDataView.as_view(), name="crews_management_data"),
     path("admin/crews-management/assign-employee/", AssignEmployeeToCrewView.as_view(), name="assign_employee"),

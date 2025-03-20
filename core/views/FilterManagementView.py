@@ -5,7 +5,8 @@ from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.db import IntegrityError
-from core.models import Saved_Filter
+from core.models import Saved_Filter, Saved_Filter_Order
+
 
 @method_decorator(staff_member_required, name="dispatch")
 class FilterManagementView(View):
@@ -51,3 +52,21 @@ class FilterManagementView(View):
 
         except json.JSONDecodeError:
             return JsonResponse({"status": "error", "message": "JSON processing error"}, status=400)
+
+@method_decorator(staff_member_required, name="dispatch")
+class FilterManagementOrderView(View):
+    def post(self, request, *args, **kwargs):
+        if request.method == "POST":
+            data = json.loads(request.body)
+            user = request.user
+
+            obj, created = Saved_Filter_Order.objects.get_or_create(
+                user=user,
+                defaults={"order": data}
+            )
+
+            if not created:
+                obj.order = data
+                obj.save()
+            return JsonResponse({"status": "ok"})
+        return JsonResponse({"status": "error"}, status=400)

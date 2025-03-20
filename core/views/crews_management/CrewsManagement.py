@@ -18,19 +18,21 @@ def get_filters(user):
     if saved_order_instance:
         ids = saved_order_instance.order
 
-        filters_dict = {str(f.id): f for f in Saved_Filter.objects.filter(id__in=ids)}
+        filters_queryset = Saved_Filter.objects.filter(id__in=ids)
+        filters_dict = {str(f.id): f for f in filters_queryset}
         default_filter = next(iter(filters_dict.values()), None)
-        ordered_filters = [filters_dict.get(i, default_filter) for i in ids]
+        ordered_filters = [filters_dict.get(str(i), default_filter) for i in ids]
         return (ordered_filters[:4] + [default_filter] * 4)[:4]
-    else:
-        return Saved_Filter.objects.all()[:4]
+
+    return list(Saved_Filter.objects.all()[:4])
+
 
 @method_decorator(staff_member_required, name="dispatch")
 class CrewsManagementView(View):
     def get(self, request, *args, **kwargs):
         title = "Crews management"
         filters = get_filters(request.user)
-        filters_all = Saved_Filter.objects.values("id", "name")
+        filters_all = list(Saved_Filter.objects.values("id", "name"))
         crews = FireCrew.objects.all()
 
         context = {
@@ -60,7 +62,6 @@ class CrewsManagementDataView(View):
 
             if filter_field:
                 employees_qs = apply_employee_filters(employees_qs, filter_field, filter_from, filter_to)
-                # employees_qs = employees_qs[:10]
 
             filter_counts[filter_obj.id] = employees_qs.count()
 
@@ -76,16 +77,20 @@ class CrewsManagementDataView(View):
                 for emp in employees_qs
             ]
 
-        crews = FireCrew.objects.all()
         crew_data = {
             str(crew.id): {
                 "name": crew.name,
                 "employees": [
-                    {"id": emp.id, "name": emp.name or emp.email, "email": emp.email[:36], "job_title": emp.job_title}
+                    {
+                        "id": emp.id,
+                        "name": emp.name or emp.email,
+                        "email": emp.email[:36],
+                        "job_title": emp.job_title
+                    }
                     for emp in Employees.objects.filter(fire_crew=crew)
                 ],
             }
-            for crew in crews
+            for crew in FireCrew.objects.all()
         }
 
         return JsonResponse({"employees": employees_by_filter, "crews": crew_data, "filter_counts": filter_counts})

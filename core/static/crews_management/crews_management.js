@@ -260,5 +260,30 @@
             crewContainer.style.top = "0px"; // Скрываем обратно
         });
 
+        document.querySelectorAll(".employee-filter").forEach(select => {
+            select.addEventListener("change", function () {
+                let filters = [];
+                document.querySelectorAll(".employee-filter").forEach(sel => {
+                    filters.push(sel.value);
+                });
+                console.log(filters.join(",")); // Выводит строку "1,3,2,4"
+
+                console.log(JSON.stringify(filters))
+
+                fetch("/admin/saved-filters-order/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCSRFToken(),
+                    },
+                    body: JSON.stringify(filters)
+                }).then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    }
+                });
+            });
+        });
+
     });
 })(grp.jQuery);

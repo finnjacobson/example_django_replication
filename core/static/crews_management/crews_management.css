@@ -26,6 +26,11 @@
     position: relative;
     margin-bottom: 10px;
     margin-top: 3px;
+    white-space: nowrap;
+}
+
+.table-header .table-search{
+    min-width: 200px;
 }
 
 .employee-table {
