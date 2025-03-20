@@ -1,12 +1,13 @@
 import json
+
+from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
-from django.views import View
-from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
+from django.views import View
 from django.db import IntegrityError
 from core.models import Saved_Filter
 
-@method_decorator(csrf_exempt, name="dispatch")
+@method_decorator(staff_member_required, name="dispatch")
 class FilterManagementView(View):
     def get(self, request, *args, **kwargs):
         """ get saved filters """

@@ -81,7 +81,7 @@
 }
 
 .crew-name,
-.filter-name{
+.filter-name {
     font-size: 12px;
     color: white;
     padding: 0;
@@ -89,7 +89,7 @@
     margin-bottom: 10px;
 }
 
-.filter-name{
+.filter-name {
     position: absolute;
     left: 40%;
     top: 3px;
