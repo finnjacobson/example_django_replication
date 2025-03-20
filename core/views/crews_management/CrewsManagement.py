@@ -10,18 +10,32 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from company.models import Employees, FireCrew
 from company.utils.filters_emp import apply_employee_filters
-from core.models import Saved_Filter
+from core.models import Saved_Filter, Saved_Filter_Order
 
+
+def get_filters(user):
+    saved_order_instance = Saved_Filter_Order.objects.filter(user=user).first()
+    if saved_order_instance:
+        ids = saved_order_instance.order
+
+        filters_dict = {str(f.id): f for f in Saved_Filter.objects.filter(id__in=ids)}
+        default_filter = next(iter(filters_dict.values()), None)
+        ordered_filters = [filters_dict.get(i, default_filter) for i in ids]
+        return (ordered_filters[:4] + [default_filter] * 4)[:4]
+    else:
+        return Saved_Filter.objects.all()[:4]
 
 @method_decorator(staff_member_required, name="dispatch")
 class CrewsManagementView(View):
     def get(self, request, *args, **kwargs):
         title = "Crews management"
-        filters = Saved_Filter.objects.all()[:4]
+        filters = get_filters(request.user)
+        filters_all = Saved_Filter.objects.values("id", "name")
         crews = FireCrew.objects.all()
 
         context = {
             "filters": filters,
+            "filters_all": filters_all,
             "crews": crews,
             "title": title,
         }
@@ -31,7 +45,7 @@ class CrewsManagementView(View):
 @method_decorator(staff_member_required, name="dispatch")
 class CrewsManagementDataView(View):
     def get(self, request, *args, **kwargs):
-        filters = Saved_Filter.objects.all()[:4]
+        filters = get_filters(request.user)
         employees_by_filter = {}
         filter_counts = {}
 
