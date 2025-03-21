@@ -102,6 +102,12 @@ class Hotline(Enum):
     BLANK = "Blank"
     NA = "N/A"
 
+class IdentificationDocumentsType(Enum):
+    DL = "Driver's License"
+    MEDICAL_CARD = "Medical Card"
+    PASSPORT = "Passport"
+    SSN = "SSN"
+
 
 class Employees(models.Model):
     class StatusCode(models.IntegerChoices):
@@ -115,7 +121,7 @@ class Employees(models.Model):
     email = models.EmailField(max_length=255, unique=True)
     type = models.CharField(
         max_length=50,
-        choices=[(status.value, status.name) for status in EmployeeType],
+        choices=[(type.name, type.value) for type in EmployeeType],
         blank=True,
         null=True
     )
@@ -308,7 +314,12 @@ class IdentificationDocuments(models.Model):
         on_delete=models.CASCADE,
         related_name="identification_documents_entries"
     )
-    type = models.CharField(max_length=255, blank=True, null=True)
+    type = models.CharField(
+        max_length=50,
+        choices=[(type.name, type.value) for type in IdentificationDocumentsType],
+        blank=False,
+        null=False
+    )
     issue_date = models.DateTimeField(blank=True, null=True)
     expiration_date = models.DateTimeField(blank=True, null=True)
     expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
@@ -375,7 +386,7 @@ class DispatchingStatus(models.Model):
         related_name="dispatching_status_entries"
     )
     date = models.DateTimeField(blank=True, null=True)
-    time_temporary = models.CharField(max_length=50, blank=True, null=True)
+    time = models.CharField(max_length=50, blank=True, null=True) #We take this from the names of the columns in the Exchange (Just some additional information)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     positive_interaction = models.BooleanField(default=False)
@@ -387,9 +398,8 @@ class DispatchingStatus(models.Model):
         null=True
     )
     dispatch_call_status_temporary = models.CharField(max_length=50, blank=True, null=True)
-    dispatch_category_temporary = models.CharField(max_length=50, blank=True, null=True)
+    dispatch_category = models.CharField(max_length=50, blank=True, null=True)
     ETA = models.DateTimeField(blank=True, null=True)
-    ETA_temporary = models.CharField(max_length=50, blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -419,11 +429,11 @@ class DispatchingStatus(models.Model):
         # if self.dispatch_status:
         #     parts.append(f"Status: {self.dispatch_status}")
         #
-        # if self.dispatch_call_status_temporary:
-        #     parts.append(f"Call status: {self.dispatch_call_status_temporary}")
+        # if self.dispatch_call_status:
+        #     parts.append(f"Call status: {self.dispatch_call_status}")
         #
-        # if self.dispatch_category_temporary:
-        #     parts.append(f"Category: {self.dispatch_category_temporary}")
+        # if self.dispatch_category:
+        #     parts.append(f"Category: {self.dispatch_category}")
         #
         # if self.ETA:
         #     parts.append(f"ETA: {self.ETA}")
@@ -444,8 +454,8 @@ class CompanyManifest(models.Model):
         on_delete=models.CASCADE,
         related_name="company_manifest_entries"
     )
-    year = models.IntegerField(blank=True, null=True)
-    date_temporary = models.DateField(blank=True, null=True)
+    year = models.IntegerField(blank=True, null=True) #We take this from the names of the columns in the Exchange (Just some additional information)
+    date = models.DateField()
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -467,8 +477,8 @@ class CompanyManifest(models.Model):
         if self.year:
             parts.append(f"Year: {self.year}")
 
-        if self.date_temporary:
-            parts.append(f"Date: {self.date_temporary}")
+        if self.date:
+            parts.append(f"Date: {self.date}")
 
         return ", ".join(parts)
 
@@ -481,7 +491,7 @@ class DrugTest(models.Model):
         related_name="drug_test_entries"
     )
     date = models.DateField(blank=True, null=True)
-    val_temporary = models.CharField(max_length=50, blank=True, null=True)
+    result = models.CharField(max_length=50, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -503,8 +513,8 @@ class DrugTest(models.Model):
         if self.date:
             parts.append(f"Date: {self.date}")
 
-        if self.val_temporary:
-            parts.append(f"Result: {self.val_temporary}")
+        if self.result:
+            parts.append(f"Result: {self.result}")
 
         return ", ".join(parts)
 
@@ -688,7 +698,7 @@ class Interaction(models.Model):
     )
     type_of_interaction = models.CharField(
         max_length=50,
-        choices=[(status.name, status.value) for status in InteractionType],
+        choices=[(type.name, type.value) for type in InteractionType],
         default=None,
         blank=True,
         null=True
@@ -736,7 +746,7 @@ class TaskBook(models.Model):
     )
     type_of_taskbook = models.CharField(
         max_length=50,
-        choices=[(status.name, status.value) for status in TaskBookType],
+        choices=[(type.name, type.value) for type in TaskBookType],
         default=None,
         blank=True,
         null=True
@@ -1060,7 +1070,8 @@ class RateOfPay(models.Model):
     base_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     bonus_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     office_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    year_temporary = models.CharField(max_length=50, blank=True, null=True)
+    year = models.CharField(max_length=50, blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1088,8 +1099,8 @@ class RateOfPay(models.Model):
         if self.office_rate is not None:
             parts.append(f"Office rate: {self.office_rate}")
 
-        if self.year_temporary:
-            parts.append(f"Year temporary: {self.year_temporary}")
+        if self.year:
+            parts.append(f"Year temporary: {self.year}")
 
         return ", ".join(parts)
 

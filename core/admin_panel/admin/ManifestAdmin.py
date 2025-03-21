@@ -14,20 +14,17 @@ class ManifestAdmin(admin.ModelAdmin):
     autocomplete_fields = ["employee"]
     list_display = (
         "employee",
-        "year",
-        "date_temporary",
+        "date",
 
     )
     list_editable = (
-        "year",
-        "date_temporary",
+        "date",
     )
     ordering = ("-updated_at",)
 
     fields = [
         "employee",
-        "year",
-        "date_temporary",
+        "date",
         "updated_at",
         "modified_by",
     ]

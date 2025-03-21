@@ -177,11 +177,21 @@ LOGGING = {
         "console": {
             "class": "logging.StreamHandler",
         },
+        "my_log_file": {
+            "level": "DEBUG",
+            "class": "logging.FileHandler",
+            "filename": os.path.join(BASE_DIR, "my_log_file.log"),
+        },
     },
     "loggers": {
         "django": {
             "handlers": ["console"],
             "level": "INFO",
+        },
+        "my_log": {
+            "handlers": ["my_log_file"],
+            "level": "DEBUG",
+            "propagate": False,
         },
     },
 }

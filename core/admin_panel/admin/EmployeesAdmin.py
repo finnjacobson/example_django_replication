@@ -72,7 +72,6 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
     fields = (
         "issue_date",
         "expiration_date",
-        "expiration_date_temporary",
         "MSPA_number",
         # "document",
         "document_preview",
@@ -104,7 +103,6 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
         "type",
         "issue_date",
         "expiration_date",
-        "expiration_date_temporary",
         "number",
         "endorsement",
         "restriction",
@@ -135,14 +133,12 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
     model = DispatchingStatus
     fields = (
         "date",
-        "time_temporary",
         "notes",
         "positive_interaction",
         "dispatch_status",
         "dispatch_call_status_temporary",
-        "dispatch_category_temporary",
+        "dispatch_category",
         "ETA",
-        "ETA_temporary",
         "location",
         "edit_link",
     )
@@ -165,8 +161,7 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
 class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline, если предпочитаешь
     model = CompanyManifest
     fields = (
-        "year",
-        "date_temporary",
+        "date",
         "edit_link",
     )
     readonly_fields = (
@@ -188,7 +183,7 @@ class DrugTestInline(admin.TabularInline):
     model = DrugTest
     fields = (
         "date",
-        "val_temporary",
+        "result",
         "edit_link",
     )
     readonly_fields = (
@@ -484,7 +479,8 @@ class RateOfPayInline(admin.TabularInline):
         "base_rate",
         "bonus_rate",
         "office_rate",
-        "year_temporary",
+        "year",
+        "date",
         "edit_link",
     )
     readonly_fields = (

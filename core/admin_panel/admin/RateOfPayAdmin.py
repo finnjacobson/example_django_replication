@@ -16,13 +16,15 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "base_rate",
         "bonus_rate",
         "office_rate",
-        "year_temporary",
+        "year",
+        "date",
     )
     list_editable = (
         "base_rate",
         "bonus_rate",
         "office_rate",
-        "year_temporary",
+        "year",
+        "date",
     )
     ordering = ("-updated_at", )
 
@@ -31,7 +33,8 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "base_rate",
         "bonus_rate",
         "office_rate",
-        "year_temporary",
+        "year",
+        "date",
         "updated_at",
         "modified_by",
     ]

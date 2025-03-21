@@ -1,5 +1,6 @@
 import copy
 import datetime
+import logging
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Any, Optional
 
@@ -30,7 +31,7 @@ class EmployeesService:
             MSPA: {
                 # "??": "issue_date",
                 # "MSPA Expiration Date": "expiration_date",
-                "MSPA Expiration Date": "expiration_date_temporary",
+                "MSPA Expiration Date": "expiration_date",
                 "MSPA Number": "MSPA_number",
                 # "??": "link_to_document",
             }
@@ -39,13 +40,13 @@ class EmployeesService:
             IdentificationDocuments: {
                 # "??": "type",
                 "Driver's License Issue Date": "issue_date",
-                "Driver's License Expiration Date": "expiration_date_temporary",
+                "Driver's License Expiration Date": "expiration_date",
                 "Driver's License State, Number": "number",
                 # "??": "link_to_document",
                 "Driver's License Endorsements": "endorsement",
                 "Driver's License Restrictions": "restriction",
             },
-            "extra": {"type": "Driver's License"}
+            "extra": {"type": IdentificationDocumentsType.DL}
         },
         {
             IdentificationDocuments: {
@@ -57,7 +58,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": "Medical Card"}
+            "extra": {"type": IdentificationDocumentsType.MEDICAL_CARD}
         },
         {
             IdentificationDocuments: {
@@ -69,7 +70,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": "Passport"}
+            "extra": {"type": IdentificationDocumentsType.PASSPORT}
         },
         {
             IdentificationDocuments: {
@@ -81,152 +82,152 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": "SSN"}
+            "extra": {"type": IdentificationDocumentsType.SSN}
         },
         {
             DispatchingStatus: {
                 "Dispatch Status Update Date": "date",
-                "Dispatch Status Update Time": "time_temporary",
+                "Dispatch Status Update Time": "time",
                 # "??": "notes",
                 # "??": "negative_interaction",
                 # "??": "dispatch_status",
                 "Dispatch Call Status": "dispatch_call_status_temporary",
-                "Dispatch Category": "dispatch_category_temporary",
+                "Dispatch Category": "dispatch_category",
                 # "??": "ETA",
-                "ETA, Late, Dispatch": "ETA_temporary",
+                "ETA, Late, Dispatch": "ETA",
                 # "location": "location",
             }
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2015": "date_temporary"
+                "Manifest Date, 2015": "date"
             },
             "extra": {"year": "2015"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2016": "date_temporary"
+                "Manifest Date, 2016": "date"
             },
             "extra": {"year": "2016"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2017": "date_temporary"
+                "Manifest Date, 2017": "date"
             },
             "extra": {"year": "2017"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2018": "date_temporary"
+                "Manifest Date, 2018": "date"
             },
             "extra": {"year": "2018"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2019": "date_temporary"
+                "Manifest Date, 2019": "date"
             },
             "extra": {"year": "2019"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2020": "date_temporary"
+                "Manifest Date, 2020": "date"
             },
             "extra": {"year": "2020"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2021": "date_temporary"
+                "Manifest Date, 2021": "date"
             },
             "extra": {"year": "2021"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2022": "date_temporary"
+                "Manifest Date, 2022": "date"
             },
             "extra": {"year": "2022"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2023": "date_temporary"
+                "Manifest Date, 2023": "date"
             },
             "extra": {"year": "2023"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2024": "date_temporary"
+                "Manifest Date, 2024": "date"
             },
             "extra": {"year": "2024"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2025": "date_temporary"
+                "Manifest Date, 2025": "date"
             },
             "extra": {"year": "2025"}
         },
         # {
         #     DrugTest: {
         #         # "??": "date",
-        #         "Drug Test, 2018, PreSeason": "val_temporary"
+        #         "Drug Test, 2018, PreSeason": "result"
         #     },
         #     "extra": {"date": "2018"}
         # },
         # {
         #     DrugTest: {
         #         # "??": "date",
-        #         "Drug Test, 2019, PreSeason": "val_temporary"
+        #         "Drug Test, 2019, PreSeason": "result"
         #     },
         #     "extra": {"date": "2019"}
         # },
         # {
         #     DrugTest: {
         #         # "??": "date",
-        #         "Drug Test, 2020, PreSeason": "val_temporary"
+        #         "Drug Test, 2020, PreSeason": "result"
         #     },
         #     "extra": {"date": "2020"}
         # },
         # {
         #     DrugTest: {
         #         # "??": "date",
-        #         "Drug Test, 2021, PreSeason": "val_temporary"
+        #         "Drug Test, 2021, PreSeason": "result"
         #     },
         #     "extra": {"date": "2021"}
         # },
         # {
         #     DrugTest: {
         #         # "??": "date",
-        #         "Drug Test, 2022, PreSeason": "val_temporary"
+        #         "Drug Test, 2022, PreSeason": "result"
         #     },
         #     "extra": {"date": "2022"}
         # },
         {
             DrugTest: {
                 # "??": "date",
-                "Drug Test, 2023, Preseason": "val_temporary"
+                "Drug Test, 2023, Preseason": "result"
             },
             "extra": {"date": "2023-01-01"}
         },
         {
             DrugTest: {
                 # "??": "date",
-                "Drug Test, 2024, Preseason": "val_temporary"
+                "Drug Test, 2024, Preseason": "result"
             },
             "extra": {"date": "2024-01-01"}
         },
         {
             DrugTest: {
                 # "??": "date",
-                "Drug Test, 2025, Preseason": "val_temporary"
+                "Drug Test, 2025, Preseason": "result"
             },
             "extra": {"date": "2025-01-01"}
         },
@@ -298,98 +299,404 @@ class EmployeesService:
             },
             "extra": {"availability_status": AvailabilityStatus.AVAILABLE}
         },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Refresher 2024": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Refresher 2025": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "RT-130 Webinar 2020": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "RT-130 Webinar 2021": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "RT-130 Webinar 2022": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "RT-130 Webinar 2023": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "RT-130 Webinar 2024": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "RT-130 Webinar 2025": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S130": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S130 Online Component": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S-131": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S190": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S-190 Webinar": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S-212": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S-230": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "S-290": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "L180": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "L-180 Webinar": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "ICS100": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "IS-200.b": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "I700": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "M-410": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Pack Test 2020": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Pack Test 2021": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Pack Test 2022": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Pack Test 2023": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Pack Test 2024": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Pack Test 2025": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Pack Test Date": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Driver Training": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
         # we don't use it
         #     CurrentAssigned: {
         #         "date": "date"
         #     }
         # },
-        {
-            RateOfPay: {
-                "Rate of Pay": "base_rate",#TODO уточнить, сюда или в bonus_rate? office_rate?
-                # "Bonus Rate, 2021": "bonus_rate", #TODO  !!!!!!!!!!!!!
-                # "??": "office_rate", #TODO Chris
-            },
-            "extra": {"year_temporary": "2018"}
-        },
-        {
-            RateOfPay: {
-                "Rate of Pay, 2019": "base_rate",
-                # "??": "bonus_rate",
-                # "??": "office_rate",
-            },
-            "extra": {"year_temporary": "2019"}
-        },
-        {
-            RateOfPay: {
-                "Rate of Pay, 2020": "base_rate",
-                # "??": "bonus_rate",
-                # "??": "office_rate",
-            },
-            "extra": {"year_temporary": "2020"}
-        },
-        {
-            RateOfPay: {
-                "Rate of Pay, 2021": "base_rate",
-                # "??": "bonus_rate",
-                # "??": "office_rate",
-            },
-            "extra": {"year_temporary": "2021"}
-        },
-        {
-            RateOfPay: {
-                "Rate of Pay, 2022": "base_rate",
-                # "??": "bonus_rate",
-                # "??": "office_rate",
-            },
-            "extra": {"year_temporary": "2022"}
-        },
-        {
-            RateOfPay: {
-                "Rate of Pay, 2023": "base_rate",
-                # "??": "bonus_rate",
-                # "??": "office_rate",
-            },
-            "extra": {"year_temporary": "2023"}
-        },
-        {
-            RateOfPay: {
-                "Rate of Pay, 2024": "base_rate",
-                # "??": "bonus_rate",
-                # "??": "office_rate",
-            },
-            "extra": {"year_temporary": "2024"}
-        },
-        {
-            RateOfPay: {
-                "Rate of Pay, 2025": "base_rate",
-                # "??": "bonus_rate",
-                # "??": "office_rate",
-            },
-            "extra": {"year_temporary": "2025"}
-        },
         # {
-        #     Course: {
-        #         "training_class_type": "training_class_type",
-        #         "inperson_required": "inperson_required",
-        #         "governing_body": "governing_body",
-        #     }
+        #     RateOfPay: {
+        #         "Rate of Pay": "base_rate",  # TODO не работают Currency из Exchange
+        #         # "Bonus Rate, 2021": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2018"}
         # },
         # {
-        #     TrainingClass: {
-        #         "instructor": "instructor",
-        #         "course": "course",
-        #         "test_score": "test_score",
-        #         "inperson_component": "inperson_component",
-        #         "online_component": "online_component",
-        #         "location": "location",
-        #     }
+        #     RateOfPay: {
+        #         "Rate of Pay, 2019": "base_rate",
+        #         # "??": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2019"}
         # },
         # {
-        #     Student: {
-        #         "training_class": "test_score"
-        #         "training_class": "training_class"
-        #         "training_class": "link_to_document"
-        #     }
+        #     RateOfPay: {
+        #         "Rate of Pay, 2020": "base_rate",
+        #         # "??": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2020"}
+        # },
+        # {
+        #     RateOfPay: {
+        #         "Rate of Pay, 2021": "base_rate",
+        #         # "??": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2021"}
+        # },
+        # {
+        #     RateOfPay: {
+        #         "Rate of Pay, 2022": "base_rate",
+        #         # "??": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2022"}
+        # },
+        # {
+        #     RateOfPay: {
+        #         "Rate of Pay, 2023": "base_rate",
+        #         # "??": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2023"}
+        # },
+        # {
+        #     RateOfPay: {
+        #         "Rate of Pay, 2024": "base_rate",
+        #         # "??": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2024"}
+        # },
+        # {
+        #     RateOfPay: {
+        #         "Rate of Pay, 2025": "base_rate",
+        #         # "??": "bonus_rate",
+        #         # "??": "office_rate",
+        #     },
+        #     "extra": {"year": "2025"}
         # },
         # {
         #     Fire: {
@@ -857,9 +1164,199 @@ class EmployeesService:
                                     print("================ERROR================")
                                     print("Decimal id NOT Decimal __ --------------------========")
                                     print("User_email __ --------------------========", employee.email)
-                                    print("model_field", model_field)
+                                    print("model_field: ", model_field)
                                     print("value", value)
                                     value = Decimal(543.21).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                                    logger = logging.getLogger("my_log")
+                                    logger.error(
+                                        "\n================ ERROR ================\n"
+                                        f"User_email    : {employee.email}\n"
+                                        f"model_field   : {model_field}\n"
+                                        f"value         : {value}\n"
+                                        f"type          : {type(value)}\n"
+                                    )
+
+                        if model_class.__name__ == MSPA.__name__ and model_class.__module__ == MSPA.__module__:
+                            if model_field in ["expiration_date"]:
+                                try:
+                                    value = SanitazerService.datetime_str_to_datetime(value)
+                                except Exception:
+                                    print("================ERROR================")
+                                    print("User_email __ --------------------========", employee.email)
+                                    print("model_field: ", model_field)
+                                    print("value", value)
+                                    print("type", type(value))
+                                    value = None
+                                    logger = logging.getLogger("my_log")
+                                    logger.error(
+                                        "\n================ ERROR ================\n"
+                                        f"User_email    : {employee.email}\n"
+                                        f"model_field   : {model_field}\n"
+                                        f"value         : {value}\n"
+                                        f"type          : {type(value)}\n"
+                                    )
+
+                        if model_class.__name__ == IdentificationDocuments.__name__ and model_class.__module__ == IdentificationDocuments.__module__:
+                            if model_field in ["expiration_date"]:
+                                try:
+                                    if not isinstance(value, datetime.date):
+                                        value = SanitazerService.datetime_str_to_datetime(value)
+                                except Exception:
+                                    print("================ERROR================")
+                                    print("User_email __ --------------------========", employee.email)
+                                    print("model_field: ", model_field)
+                                    print("value", value)
+                                    print("type", type(value))
+                                    value = None
+                                    logger = logging.getLogger("my_log")
+                                    logger.error(
+                                        "\n================ ERROR ================\n"
+                                        f"User_email    : {employee.email}\n"
+                                        f"model_field   : {model_field}\n"
+                                        f"value         : {value}\n"
+                                        f"type          : {type(value)}\n"
+                                    )
+
+                        if model_class.__name__ == Student.__name__ and model_class.__module__ == Student.__module__:
+                            if parameter.contacts_prop.property_name in [
+                                "Refresher 2024",
+                                "Refresher 2025",
+                            ]:
+                                training_type = TrainingType.objects.get(name="RT-130")
+
+                            if parameter.contacts_prop.property_name in [
+                                "RT-130 Webinar 2020",
+                                "RT-130 Webinar 2021",
+                                "RT-130 Webinar 2022",
+                                "RT-130 Webinar 2023",
+                                "RT-130 Webinar 2024",
+                                "RT-130 Webinar 2025",
+                            ]:
+                                training_type = TrainingType.objects.get(name="RT-130 Webinar")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S130",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-130")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S130 Online Component",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-130 Online Component")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S-131",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-131")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S190",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-190")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S-190 Webinar",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-190 Webinar")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S-212",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-212")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S-230",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-230")
+
+                            if parameter.contacts_prop.property_name in [
+                                "S-290",
+                            ]:
+                                training_type = TrainingType.objects.get(name="S-290")
+
+                            if parameter.contacts_prop.property_name in [
+                                "L180",
+                            ]:
+                                training_type = TrainingType.objects.get(name="L-180")
+
+                            if parameter.contacts_prop.property_name in [
+                                "L-180 Webinar",
+                            ]:
+                                training_type = TrainingType.objects.get(name="L-180 Webinar")
+
+                            if parameter.contacts_prop.property_name in [
+                                "ICS100",
+                            ]:
+                                training_type = TrainingType.objects.get(name="IS-100")
+
+                            if parameter.contacts_prop.property_name in [
+                                "IS-200.b",
+                            ]:
+                                training_type = TrainingType.objects.get(name="IS-200")
+
+                            if parameter.contacts_prop.property_name in [
+                                "I700",
+                            ]:
+                                value = SanitazerService.datetime_str_to_datetime(value)
+                                training_type = TrainingType.objects.get(name="IS-700")
+
+                            if parameter.contacts_prop.property_name in [
+                                "M-410",
+                            ]:
+                                training_type = TrainingType.objects.get(name="M-410")
+
+                            if parameter.contacts_prop.property_name in [
+                                "Pack Test 2020",
+                                "Pack Test 2021",
+                                "Pack Test 2022",
+                                "Pack Test 2023",
+                                "Pack Test 2024",
+                                "Pack Test 2025",
+                            ]:
+                                if isinstance(value, datetime.date):
+                                    value = value.strftime("%Y-%m-%d")
+                                elif isinstance(value, str):
+                                    value = value.split(" ")[0]
+                                training_type = TrainingType.objects.get(name="Pack Test")
+
+                            if parameter.contacts_prop.property_name in [
+                                "Pack Test Date",
+                            ]:
+                                value = value.strftime("%Y-%m-%d")
+                                training_type = TrainingType.objects.get(name="Pack Test")
+
+                            if parameter.contacts_prop.property_name in [
+                                "Driver Training",
+                            ]:
+                                training_type = TrainingType.objects.get(name="Driver Training")
+
+                            if training_type:
+                                course_obj, created = Course.objects.get_or_create(
+                                    training_type=training_type,
+                                    defaults={"training_type": training_type}
+                                )
+                                try:
+                                    training_class_obj, created = TrainingClass.objects.get_or_create(
+                                        course=course_obj,
+                                        date=value,
+                                        defaults={"course": course_obj, "date": value}
+                                    )
+                                    model_field = "training_class"
+                                    value = training_class_obj
+                                except Exception:
+                                    print("___")
+                                    print("EEERRRRRRRRRRRRRROOOOOOORRRRRRRRRRRRR")
+                                    print("property_name", parameter.contacts_prop.property_name)
+                                    print("value", value)
+                                    print("type(val)", type(value))
+                                    logger = logging.getLogger("my_log")
+                                    logger.error(
+                                        "\n================ ERROR ================\n"
+                                        f"property_name    : {parameter.contacts_prop.property_name}\n"
+                                        f"value         : {value}\n"
+                                        f"type          : {type(value)}\n"
+                                    )
+                                    continue
 
                         defaults[model_field] = value
                         lookup[model_field] = value
@@ -884,6 +1381,14 @@ class EmployeesService:
                             print("lookup", lookup)
                             print("defaults", defaults)
                             error_message = str(e)
+                            logger = logging.getLogger("my_log")
+                            logger.error(
+                                "\n================ ERROR ================\n"
+                                f"model_class    : {model_class}\n"
+                                f"lookup         : {lookup}\n"
+                                f"defaults          : {defaults}\n"
+                                f"error_message          : {str(e)}\n"
+                            )
                             raise Exception(error_message) from None
 
     @staticmethod

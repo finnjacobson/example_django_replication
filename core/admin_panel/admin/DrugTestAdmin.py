@@ -14,20 +14,20 @@ class DrugTestAdmin(admin.ModelAdmin):
     list_display = (
         "employee",
         "date",
-        "val_temporary",
+        "result",
         # "updated_at",
         # "modified_by",
     )
     list_editable = (
         "date",
-        "val_temporary",
+        "result",
     )
     ordering = ("-updated_at",)
 
     fields = [
         "employee",
         "date",
-        "val_temporary",
+        "result",
         "modified_by",
         "updated_at",
     ]
