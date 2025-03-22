@@ -136,7 +136,6 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
         "notes",
         "positive_interaction",
         "dispatch_status",
-        "dispatch_call_status_temporary",
         "dispatch_category",
         "ETA",
         "location",
@@ -278,7 +277,7 @@ class IQCCardInline(admin.TabularInline):
     fields = (
         "position",
         "pack_test",
-        "picture",
+        "document",
         "date",
         "edit_link",
     )

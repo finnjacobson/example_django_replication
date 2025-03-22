@@ -18,6 +18,7 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "crew_time_report",
         "job_title",
         "hours_per_day",
+        "document_preview",
         # "modified_by",
     )
     list_editable = (
@@ -37,11 +38,13 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "clockin2",
         "clockout2",
         "hours_per_day",
-        "CTR_picture",
+        "document",
+        "document_preview",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
+        "document_preview",
         "updated_at",
         "modified_by",
     )

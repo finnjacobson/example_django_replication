@@ -9,13 +9,13 @@ class IQCCardAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("employee__email", "position", "pack_test", "picture", "date")
+    search_fields = ("employee__email", "position", "pack_test", "date")
     autocomplete_fields = ["employee"]
     list_display = (
         "employee",
         "position",
         "pack_test",
-        "picture",
+        "document_preview",
         "date",
         # "updated_at",
         # "modified_by",
@@ -23,7 +23,6 @@ class IQCCardAdmin(admin.ModelAdmin):
     list_editable = (
         "position",
         "pack_test",
-        "picture",
         "date",
     )
     ordering = ("-updated_at",)
@@ -32,12 +31,14 @@ class IQCCardAdmin(admin.ModelAdmin):
         "employee",
         "position",
         "pack_test",
-        "picture",
+        "document",
+        "document_preview",
         "date",
         "updated_at",
         "modified_by",
     ]
     readonly_fields = (
+        "document_preview",
         "updated_at",
         "modified_by",
     )

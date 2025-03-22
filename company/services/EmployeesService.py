@@ -1,6 +1,7 @@
 import copy
 import datetime
 import logging
+import traceback
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Any, Optional
 
@@ -46,7 +47,7 @@ class EmployeesService:
                 "Driver's License Endorsements": "endorsement",
                 "Driver's License Restrictions": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.DL}
+            "extra": {"type": IdentificationDocumentsType.DL.name}
         },
         {
             IdentificationDocuments: {
@@ -58,7 +59,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.MEDICAL_CARD}
+            "extra": {"type": IdentificationDocumentsType.MEDICAL_CARD.name}
         },
         {
             IdentificationDocuments: {
@@ -70,7 +71,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.PASSPORT}
+            "extra": {"type": IdentificationDocumentsType.PASSPORT.name}
         },
         {
             IdentificationDocuments: {
@@ -82,7 +83,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.SSN}
+            "extra": {"type": IdentificationDocumentsType.SSN.name}
         },
         {
             DispatchingStatus: {
@@ -91,7 +92,7 @@ class EmployeesService:
                 # "??": "notes",
                 # "??": "negative_interaction",
                 # "??": "dispatch_status",
-                "Dispatch Call Status": "dispatch_call_status_temporary",
+                "Dispatch Call Status": "dispatch_status",
                 "Dispatch Category": "dispatch_category",
                 # "??": "ETA",
                 "ETA, Late, Dispatch": "ETA",
@@ -257,7 +258,6 @@ class EmployeesService:
             IQCCard: {
                 #         "??": "position",
                 # "IQC Provider": "pack_test",
-                #         "picture": "picture",
                 "IQC Issue date": "date",
             }
         },
@@ -297,7 +297,7 @@ class EmployeesService:
                 # "??": "date_of_expected_future_change",
                 # "??": "notes",
             },
-            "extra": {"availability_status": AvailabilityStatus.AVAILABLE}
+            "extra": {"availability_status": AvailabilityStatus.AVAILABLE.name}
         },
         {
             Student: {
@@ -732,7 +732,6 @@ class EmployeesService:
         #         "clockin2": "clockin2",
         #         "clockout2": "clockout2",
         #         "hours_per_day": "hours_per_day",
-        #         "CTR_picture": "CTR_picture",
         #         "reliability_leaving": "reliability_leaving",
         #     }
         # },
@@ -976,7 +975,6 @@ class EmployeesService:
 
         with transaction.atomic():
             if new_params_obj:
-                print("New Params:", new_params_obj)
                 Employees_Parameters.objects.bulk_create(new_params_obj)
             if existing_params_obj:
                 Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "value_date", "updated_at", "modified_by"])
@@ -1177,7 +1175,7 @@ class EmployeesService:
                                     )
 
                         if model_class.__name__ == MSPA.__name__ and model_class.__module__ == MSPA.__module__:
-                            if model_field in ["expiration_date"]:
+                            if model_field == "expiration_date":
                                 try:
                                     value = SanitazerService.datetime_str_to_datetime(value)
                                 except Exception:
@@ -1197,7 +1195,7 @@ class EmployeesService:
                                     )
 
                         if model_class.__name__ == IdentificationDocuments.__name__ and model_class.__module__ == IdentificationDocuments.__module__:
-                            if model_field in ["expiration_date"]:
+                            if model_field == "expiration_date":
                                 try:
                                     if not isinstance(value, datetime.date):
                                         value = SanitazerService.datetime_str_to_datetime(value)
@@ -1377,6 +1375,7 @@ class EmployeesService:
                             #     defaults=defaults
                             # )
                         except Exception as e:
+                            print("EEERRRRRRRRRRRRRROOOOOOORRRRRRRRRRRRR")
                             print("model_class", model_class)
                             print("lookup", lookup)
                             print("defaults", defaults)
@@ -1388,8 +1387,8 @@ class EmployeesService:
                                 f"lookup         : {lookup}\n"
                                 f"defaults          : {defaults}\n"
                                 f"error_message          : {str(e)}\n"
+                                f"traceback      : {traceback.format_exc()}\n"
                             )
-                            raise Exception(error_message) from None
 
     @staticmethod
     def save_or_update_employee_last_updates(

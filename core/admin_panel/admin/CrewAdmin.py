@@ -40,9 +40,11 @@ class CrewTimeReportInline(admin.TabularInline):
         "crew",
         "hotline_in_remarks",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
+        "document_preview",
     )
     extra = 0
     can_delete = True
@@ -64,9 +66,11 @@ class EvaluationInline(admin.TabularInline):
         "date",
         "hotline",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",
+        "document_preview",
     )
     extra = 0
     can_delete = True

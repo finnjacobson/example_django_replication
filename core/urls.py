@@ -64,7 +64,7 @@ urlpatterns = [
     # path("admin/docs_old/<str:filename>/", docs_view, name="docs_old"),
     re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico', permanent=True)),
     path('grappelli/', include('grappelli.urls')),
-    path("test", TestView.as_view(), name="test"),
+    path("test/", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
     # path("admin/user-settings/", user_settings_view, name="user_settings"),
     path("admin/user-settings/json/", user_settings_view_json, name="user_settings_json"),

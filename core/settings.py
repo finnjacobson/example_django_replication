@@ -180,7 +180,7 @@ LOGGING = {
         "my_log_file": {
             "level": "DEBUG",
             "class": "logging.FileHandler",
-            "filename": os.path.join(BASE_DIR, "my_log_file.log"),
+            "filename": os.path.join(BASE_DIR, "logs/my_log_file.log"),
         },
     },
     "loggers": {

@@ -17,7 +17,7 @@ class DayOnFireInline(admin.TabularInline):
         "clockin2",
         "clockout2",
         "hours_per_day",
-        "CTR_picture",
+        "document_preview",
     )
     readonly_fields = (
         "updated_at_link",

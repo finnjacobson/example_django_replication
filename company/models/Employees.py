@@ -9,28 +9,53 @@ from core.utils import model_directory_path
 
 
 class DispatchStatus(Enum):
-    AVAILABLE = "Available"
-    ACCEPTED_DISPATCH = "Accepted Dispatch"
-    DENIED_DISPATCH = "Denied Dispatch"
-    NO_RESPONSE_DISPATCH = "NoResponse Dispatch"
-    IN_ROUTE = "In Route"
-    CHECKED_IN = "CheckedIn"
-    ON_FIRE = "On Fire"
-    NOT_AVAILABLE = "Not Available"
-    AVAILABLE_AT_FUTURE_DATE = "Available At Future Date"
+    ACCEPTED_DISPATCH = ("Accepted Dispatch", "#0000ff24") #Blue
+    IN_ROUTE = ("In Route", "#ffff0024") #Yellow
+    ARRIVED = ("Arrived", "#ffa50024") #Orange
+    CHECKED_IN = ("Checked in", "#00800024") #Green
+    DENIED_DISPATCH = ("Denied Dispatch", "#ff000024") #Red
+    ON_FIRE = ("On Fire", "#80808024") #Gray
+    LEAVING_EARLY_IN_ROUTE = ("Leaving Early In Route", "#8b000024") #Dark Red
+    LEFT_EARLY = ("Left Early", "#8b000024") #Dark Red
+    NEEDS_REVIEW = ("Needs Review", "#ff000024") #Red
+    NOT_ON_FIRE = ("Not On Fire", "#a52a2a24") #Brown
+    CANCELED_DISPATCH = ("Canceled Dispatch", "#ff000024") #Red
+    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#a52a2a24") #Brown
+    RESTING = ("Resting", "#a52a2a24") #Brown
+    NOT_ELIGIBLE = ("Not Eligible", "#ff000024") #Red
+    TRANSFERRED_OUT = ("Transferred Out", "#ff000024") #Red
+    NOT_WORKING_THIS_SEASON = ("Not Working This Season", "#ff000024") #Red
+    MISSED_DISPATCH_CALL = ("Missed Dispatch Call", "#ffffff24") #White
+    RNR = ("RnR", "#ffffff24") #White
 
-DISPATCH_STATUS_COLORS = {
-    "AVAILABLE": "#00FF00",  # Зеленый
-    "ACCEPTED_DISPATCH": "#008000",  # Темно-зеленый
-    "DENIED_DISPATCH": "#FF0000",  # Красный
-    "NO_RESPONSE_DISPATCH": "#FFA500",  # Оранжевый
-    "IN_ROUTE": "#0000FF",  # Синий
-    "CHECKED_IN": "#800080",  # Фиолетовый
-    "ON_FIRE": "#FF4500",  # Огненно-красный
-    "NOT_AVAILABLE": "#808080",  # Серый
-    "AVAILABLE_AT_FUTURE_DATE": "#FFFF00",  # Желтый
-}
+    @property
+    def label(self):
+        return self.value[0]
 
+    @property
+    def color(self):
+        return self.value[1]
+
+    @classmethod
+    def get_color_by_label(cls, label):
+        for status in cls:
+            if status.label == label:
+                return status.color
+        return ""
+
+    @classmethod
+    def get_name_by_label(cls, label):
+        for status in cls:
+            if status.label == label:
+                return status.name
+        return None
+
+    @classmethod
+    def get_label_and_color(cls, name):
+        status = cls.__members__.get(name)
+        if status:
+            return status.label, status.color
+        return None, None
 
 class EmergencyContactType(Enum):
     CELL_PHONE = "Cell Phone"
@@ -76,6 +101,13 @@ class AvailabilityStatus(Enum):
     NEEDS_REVIEW = "Needs Review"
     TRANSFER = "Transfer"
     D_RATED = "D Rated"
+
+    @classmethod
+    def get_status_value(cls, value):
+        for status in AvailabilityStatus:
+            if status.name == value:
+                return status.value
+        return None
 
 
 class JobTitle(Enum):
@@ -266,7 +298,6 @@ class MSPA(models.Model):
     )
     issue_date = models.DateTimeField(blank=True, null=True)
     expiration_date = models.DateTimeField(blank=True, null=True)
-    expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
     MSPA_number = models.CharField(max_length=255, blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
@@ -322,7 +353,6 @@ class IdentificationDocuments(models.Model):
     )
     issue_date = models.DateTimeField(blank=True, null=True)
     expiration_date = models.DateTimeField(blank=True, null=True)
-    expiration_date_temporary = models.CharField(max_length=255, blank=True, null=True)
     number = models.CharField(max_length=255, blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     endorsement = models.CharField(max_length=255, blank=True, null=True)
@@ -367,18 +397,6 @@ class IdentificationDocuments(models.Model):
 
 
 class DispatchingStatus(models.Model):
-    STATUS_COLORS = {
-        "AVAILABLE": "#90EE90",  # Бледно-зеленый
-        "ACCEPTED_DISPATCH": "#6B8E23",  # Оливковый
-        "DENIED_DISPATCH": "#CD5C5C",  # Бледно-красный
-        "NO_RESPONSE_DISPATCH": "#D2B48C",  # Бледно-оранжевый (коричневатый)
-        "IN_ROUTE": "#87CEFA",  # Светло-голубой
-        "CHECKED_IN": "#9370DB",  # Светло-фиолетовый
-        "ON_FIRE": "#FF7F50",  # Коралловый (приглушенно-огненный)
-        "NOT_AVAILABLE": "#A9A9A9",  # Темно-серый
-        "AVAILABLE_AT_FUTURE_DATE": "#F0E68C",  # Светло-желтый (песочный)
-    }
-
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
         Employees,
@@ -392,26 +410,32 @@ class DispatchingStatus(models.Model):
     positive_interaction = models.BooleanField(default=False)
     dispatch_status = models.CharField(
         max_length=50,
-        choices=[(status.name, status.value) for status in DispatchStatus],
+        choices=[(status.name, status.label) for status in DispatchStatus],
         default=None,
         blank=True,
         null=True
     )
-    dispatch_call_status_temporary = models.CharField(max_length=50, blank=True, null=True)
     dispatch_category = models.CharField(max_length=50, blank=True, null=True)
     ETA = models.DateTimeField(blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
+    def set_dispatch_status_by_value(self, value):
+        self.dispatch_status = self.get_dispatch_status_key(value)
+
+    @classmethod
+    def get_dispatch_status_key(cls, value):
+        for status in DispatchStatus:
+            if status.label == value:
+                return status.name
+        return None
+
     def save(self, *args, **kwargs):
         user = get_current_user()
         if user and "modified_by" not in kwargs.get("update_fields", []):
             self.modified_by = str(user)
         super().save(*args, **kwargs)
-
-    def get_status_color(self):
-        return self.STATUS_COLORS.get(self.dispatch_status, "#FFFFFF")  # Белый по умолчанию
 
     class Meta:
         verbose_name = "Dispatching status"
@@ -657,7 +681,7 @@ class IQCCard(models.Model):
     )
     position = models.CharField(max_length=255, blank=True, null=True)
     pack_test = models.CharField(max_length=255, blank=True, null=True)
-    picture = models.CharField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     date = models.DateField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -687,6 +711,13 @@ class IQCCard(models.Model):
             parts.append(f"Date: {self.date}")
 
         return ", ".join(parts)
+
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
 
 
 class Interaction(models.Model):
@@ -980,7 +1011,7 @@ class TrainingClass(models.Model):
         unique_together = ("course", "date")
 
     def __str__(self):
-        return str(self.date) if self.date is not None else ""
+        return str(self.date.strftime("%d/%m/%Y")) if self.date is not None else ""
         # parts = [
         #     # f"Employee: {self.employee}",
         #     f"Instructor: {self.instructor}" if self.instructor else "Instructor: None"
@@ -1359,9 +1390,6 @@ class Evaluation(models.Model):
         if self.hotline:
             parts.append(f"Hotline: {self.hotline}")
 
-        if self.document:
-            parts.append(f"Document: {self.document}")
-
         return ", ".join(parts)
 
     def document_preview(self):
@@ -1396,7 +1424,7 @@ class DayOnFire(models.Model):
     clockin2 = models.DateTimeField(blank=True, null=True)
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.IntegerField(blank=True, null=True)
-    CTR_picture = models.CharField(max_length=255, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1435,7 +1463,11 @@ class DayOnFire(models.Model):
         if self.hours_per_day:
             parts.append(f"hours_per_day: {self.hours_per_day}")
 
-        if self.CTR_picture:
-            parts.append(f"CTR_picture: {self.CTR_picture}")
-
         return ", ".join(parts)
+
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
