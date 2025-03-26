@@ -131,7 +131,6 @@
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
                 },
                 body: JSON.stringify({user_settings: visibleFields})
             })
@@ -200,7 +199,6 @@
                                 method: "DELETE",
                                 headers: {
                                     "Content-Type": "application/json",
-                                    "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
                                 },
                                 body: JSON.stringify({id: filterId})
                             }).then(response => response.json())
@@ -236,7 +234,6 @@
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
                 },
                 body: JSON.stringify({name: filterName, params: params})
             }).then(response => response.json())

@@ -130,7 +130,6 @@
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "X-CSRFToken": getCSRFToken(),
             },
             body: JSON.stringify({employee_id: employeeId}),
         })
@@ -186,11 +185,6 @@
         rows.forEach(row => tbody.appendChild(row));
     }
 
-
-    function getCSRFToken() {
-        return document.querySelector("[name=csrfmiddlewaretoken]").value;
-    }
-
     $(document).ready(function () {
 
         loadEmployeesData();
@@ -234,7 +228,6 @@
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "X-CSRFToken": getCSRFToken(),
                     },
                     body: JSON.stringify({employee_id: employeeId, crew_id: crewId}),
                 })
@@ -290,7 +283,6 @@
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "X-CSRFToken": getCSRFToken(),
                     },
                     body: JSON.stringify(filters)
                 }).then(response => {
