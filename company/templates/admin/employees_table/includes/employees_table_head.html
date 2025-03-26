@@ -18,7 +18,6 @@
 
 <link href="{% static 'employees_table/css/style.css' %}" rel="stylesheet"/>
 
-<meta name="csrf-token" content="{{ csrf_token }}"> <!-- CSRF-токен -->
 <style>
     #employees_table tfoot {
         display: none;
@@ -63,8 +62,6 @@
                     "url": url,
                     "type": "POST",
                     "data": function (d) {
-                        d.csrfmiddlewaretoken = $("meta[name='csrf-token']").attr("content");
-
                         // Проходим по каждому полю фильтрации и добавляем в запрос
                         $("#employees_table thead input.column-search").each(function (index) {
                             d["columns[" + index + "][search][value]"] = $(this).val();

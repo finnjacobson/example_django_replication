@@ -1,10 +1,12 @@
 import traceback
 from urllib.parse import urlencode
 
+from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models.functions import Cast
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, DateField, CharField, FloatField
@@ -530,7 +532,7 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
 
     return employees_qs.order_by("-sorted_param" if order_dir == "desc" else "sorted_param")
 
-
+@method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
         query_string = urlencode(request.GET)
@@ -555,7 +557,7 @@ class EmployeesTableView(View):
             }
         )
 
-
+@method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableColumnsView(View):
     def dispatch(self, request, *args, **kwargs):
         obj_id = request.GET.get("obj_id", None)
@@ -579,7 +581,8 @@ class EmployeesTableColumnsView(View):
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
 
-
+@method_decorator(csrf_exempt, name="dispatch")
+@method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableData(View):
     def dispatch(self, request, *args, **kwargs):
         obj_id = request.GET.get("obj_id", None)
@@ -818,7 +821,7 @@ def update_employee_parameter(request):
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})
 
-
+@method_decorator(staff_member_required, name="dispatch")
 class EmployeesFilterFieldsView(View):
     def get(self, request, *args, **kwargs):
         # Получаем список доступных полей

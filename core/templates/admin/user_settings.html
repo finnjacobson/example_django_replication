@@ -39,7 +39,6 @@ Very crude template for displaying speaker settings via template
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRFToken": "{{ csrf_token }}"
                 },
                 body: JSON.stringify({settings: settings})
             }).then(response => response.json())
