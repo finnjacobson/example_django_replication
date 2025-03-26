@@ -1,8 +1,18 @@
 <div id="filter-panel">
     <form method="GET" action="" id="filter-form" class="filter-content">
         <div class="filter-panel">
-            <label for="filter-field">Filter by:</label>
-            <select id="filter-field" name="filter_field">
+            <label for="field-str"></label>
+            <select id="field-str" name="field_str">
+                <option value="">-- Select field --</option>
+            </select>
+
+            <label for="filter-str">Find:</label>
+            <input type="text" id="filter-str" name="filter_str">
+        </div>
+        <br>
+        <div class="filter-panel">
+            <label for="field-date"></label>
+            <select id="field-date" name="field_date">
                 <option value="">-- Select field --</option>
             </select>
 
@@ -47,6 +57,12 @@
     <div class="modal-content">
         <span class="close-modal">&times;</span>
         <h5>Columns..</h5>
+        <div>
+            <button id="select-all">Select All</button>
+            <button id="deselect-all">Deselect All</button>
+            <button id="sort-alpha">Sort A-Z</button>
+        </div>
+
         <ul id="contacts-list"></ul>
     </div>
 </div>
@@ -54,7 +70,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        // 🔹 Column Settings
+// 🔹 Column Settings
         let settingsModal = document.getElementById("settings-modal");
         let openSettingsBtn = document.getElementById("open-settings");
         let closeSettingsBtn = settingsModal.querySelector(".close-modal");
@@ -69,24 +85,22 @@
                     data.forEach(setting => {
                         let li = document.createElement("li");
                         li.classList.add("contact-item");
-                        li.setAttribute("data-id", setting.id);
+                        li.setAttribute("data-name", setting.field_name);
                         li.innerHTML = `
-                        <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
-                        ${setting.property_name}
-                    `;
+                    <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
+                    ${setting.field_name}
+                `;
                         contactsList.appendChild(li);
                     });
 
                     new Sortable(contactsList, {
                         animation: 150,
-                        onEnd: saveSettings
+                        onEnd: () => settingsChanged = true
                     });
 
                     document.querySelectorAll(".visibility-toggle").forEach(input => {
-                        input.addEventListener("change", function (event) {
-                            event.preventDefault();
+                        input.addEventListener("change", () => {
                             settingsChanged = true;
-                            saveSettings();
                         });
                     });
 
@@ -98,21 +112,19 @@
         closeSettingsBtn.addEventListener("click", function () {
             settingsModal.classList.remove("open");
             if (settingsChanged) {
+                saveSettings();
                 location.reload();
             }
         });
 
         function saveSettings() {
-            let settings = [];
-            document.querySelectorAll(".contact-item").forEach((item, index) => {
+            let visibleFields = [];
+            document.querySelectorAll(".contact-item").forEach(item => {
                 let isChecked = item.querySelector(".visibility-toggle").checked;
-                settings.push({
-                    id: item.getAttribute("data-id"),
-                    order: index,
-                    visible: isChecked
-                });
-
-                if (isChecked) settingsChanged = true;
+                let name = item.getAttribute("data-name");
+                if (isChecked) {
+                    visibleFields.push(name);
+                }
             });
 
             fetch("{% url "update_user_settings" %}", {
@@ -121,11 +133,39 @@
                     "Content-Type": "application/json",
                     "X-CSRFToken": document.querySelector("meta[name='csrf-token']").content
                 },
-                body: JSON.stringify({settings: settings})
-            }).then(response => response.json())
+                body: JSON.stringify({user_settings: visibleFields})
+            })
+                .then(response => response.json())
                 .then(data => console.log("Column settings updated"))
                 .catch(error => console.error("Settings save error:", error));
         }
+
+        document.getElementById("select-all").addEventListener("click", () => {
+            document.querySelectorAll(".visibility-toggle").forEach(input => {
+                input.checked = true;
+            });
+            settingsChanged = true;
+        });
+
+        document.getElementById("deselect-all").addEventListener("click", () => {
+            document.querySelectorAll(".visibility-toggle").forEach(input => {
+                input.checked = false;
+            });
+            settingsChanged = true;
+        });
+
+        document.getElementById("sort-alpha").addEventListener("click", () => {
+            const items = Array.from(contactsList.querySelectorAll(".contact-item"));
+            items.sort((a, b) => {
+                const nameA = a.getAttribute("data-name").toLowerCase();
+                const nameB = b.getAttribute("data-name").toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+
+            items.forEach(item => contactsList.appendChild(item));
+            settingsChanged = true;
+        });
+
 
         // 🔹 Filters
         let filtersModal = document.getElementById("advanced-settings-modal");

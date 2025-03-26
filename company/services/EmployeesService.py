@@ -8,9 +8,10 @@ from typing import Dict, Any, Optional
 from django.db import transaction, IntegrityError
 
 from company.models.EmployeesParameters import Employees_Parameters
+from company.views import EmployeesParametersAjaxView
 from core.models import Employee_Last_Updates
 from core.models.EmployeeLastUpdates import ApiType
-from core.models.UserSettings import User_Settings
+from core.models.FieldsSettings import Fields_Settings
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts_Prop
 from company.models.Employees import *
@@ -1414,30 +1415,16 @@ class EmployeesService:
         return Employee_Last_Updates.objects.get(type=type_api.name)
 
     @staticmethod
-    def get_available_params_for_employee(user=None, force_visible=False, get_list=False):
-        if not user:
-            return Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
+    def get_all_fields_for_employee_table():
+        contacts_prop_columns_list = list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True))
 
-        settings_query = User_Settings.objects.filter(user=user).select_related("contact_prop")
+        columns = contacts_prop_columns_list + EmployeesParametersAjaxView.relations_params
+        return sorted(columns, key=str.lower)
 
-        if not force_visible:
-            settings_query = settings_query.filter(visible=True)
+    @staticmethod
+    def get_fields_for_employee_table(user=None, force_visible=False):
+        columns = Fields_Settings.objects.filter(user=user).values_list("fields", flat=True).first()
+        if columns:
+            return columns
 
-        settings = list(settings_query.order_by("order"))
-
-        if not settings:
-            available_props = Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
-            settings = [User_Settings(contact_prop=prop, order=0, visible=True) for prop in available_props]
-
-        if force_visible:
-            existing_ids = {s.contact_prop.id for s in settings}
-            missing_props = [
-                prop for prop in Contacts_Prop.objects.filter(visibility=True, param_mirror=False) if prop.id not in existing_ids
-            ]
-            settings.extend([User_Settings(contact_prop=prop, order=0, visible=True) for prop in missing_props])
-            settings.sort(key=lambda s: s.order)
-
-        if get_list:
-            return [s.contact_prop.property_name for s in settings]
-        else:
-            return [s.contact_prop for s in settings]
+        return EmployeesService.get_all_fields_for_employee_table()

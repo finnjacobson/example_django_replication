@@ -82,6 +82,8 @@ urlpatterns = [
     path("admin/crews-management/assign-employee/", AssignEmployeeToCrewView.as_view(), name="assign_employee"),
     path("admin/crews-management/remove-employee/", RemoveEmployeeFromCrewView.as_view(), name="remove_employee"),
 
+    path("admin/crews-management/settings/", FilterManagementView.as_view(), name="crews_management_settings"),
+
     path("admin/metrics-charts/", metrics_charts, name="metrics_charts"),
     path("admin/metrics-charts-dashboard/", metrics_charts_dashboard, name="metrics_charts_dashboard"),
     path("admin/metrics-charts-data/", metrics_charts_data, name="metrics_charts_data"),

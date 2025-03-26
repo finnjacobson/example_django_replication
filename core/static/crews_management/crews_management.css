@@ -79,6 +79,7 @@
     border: 1px solid #ccc;
     padding: 7px 15px 10px;
     min-width: 200px;
+    min-height: 70px;
     text-align: left;
     position: relative;
     border-radius: 5px;
