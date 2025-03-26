@@ -16,10 +16,25 @@
             let tableBody = wrapper.querySelector("tbody");
             let counter = wrapper.querySelector(".filter-counter");
             let table = wrapper.querySelector("table");
+            let headerRow = wrapper.querySelector("thead .dynamic-header-row");
 
             tableBody.innerHTML = "";
+            headerRow.innerHTML = "";
 
-            if (employeesData[filterId]) {
+            if (employeesData[filterId] && employeesData[filterId].length > 0) {
+                // Получаем ключи, кроме id и status_color
+                let firstEmployee = employeesData[filterId][0];
+                let displayFields = Object.keys(firstEmployee).filter(k => !["id", "status_color"].includes(k));
+
+                // Отрисовываем заголовки
+                displayFields.forEach(field => {
+                    let th = document.createElement("th");
+                    th.classList.add("sortable");
+                    th.textContent = field;
+                    headerRow.appendChild(th);
+                });
+
+                // Отрисовываем строки
                 employeesData[filterId].forEach(employee => {
                     let row = document.createElement("tr");
                     row.classList.add("employee-row");
@@ -27,7 +42,7 @@
                     row.setAttribute("draggable", "true");
                     row.style.backgroundColor = employee.status_color || "white";
 
-                    ["name", "email", "job_title"].forEach(key => {
+                    displayFields.forEach(key => {
                         let cell = document.createElement("td");
                         cell.textContent = employee[key] || "";
                         row.appendChild(cell);
@@ -53,7 +68,7 @@
 
             enableSorting();
 
-            if (table) {  // Проверяем, что table существует перед вызовом методов
+            if (table) {
                 let currentSort = table.getAttribute("data-sort");
                 let currentOrder = table.getAttribute("data-order");
 

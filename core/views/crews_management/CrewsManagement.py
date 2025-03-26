@@ -10,6 +10,7 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus
 from company.utils.filters_emp import apply_employee_filters
+from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows
 from core.models import Saved_Filter, Saved_Filter_Order
 
 
@@ -51,18 +52,31 @@ class CrewsManagementDataView(View):
         employees_by_filter = {}
         filter_counts = {}
 
+        relation_map = get_relation_param_to_annotation()
+
         for filter_obj in filters:
+            display_fields = filter_obj.columns
             query_params = parse_qs(filter_obj.params)
             search_filters = Q(fire_crew__isnull=True)
-            employees_qs = Employees.objects.filter(search_filters).order_by("-id")
+            employees_qs = get_employees_all_prefetch_related().filter(search_filters).order_by("-id")
 
-            filter_field = query_params.get("filter_field", [""])[0]
+            # аннотируем только нужные поля
+            for field in display_fields:
+                if field in relation_map and relation_map[field]:
+                    alias, annotation = relation_map[field]
+                    employees_qs = employees_qs.annotate(**{alias: annotation})
+
+            # применяем фильтры
+            filter_field_date = query_params.get("field_date", [""])[0]
+            filter_field_str = query_params.get("field_str", [""])[0]
             filter_from = query_params.get("filter_from", [""])[0]
             filter_to = query_params.get("filter_to", [""])[0]
             filter_str = query_params.get("filter_str", [""])[0]
 
             if filter_field_date or filter_field_str:
-                employees_qs = apply_employee_filters(employees_qs, filter_field_date, filter_field_str, filter_from, filter_to, filter_str)
+                employees_qs = apply_employee_filters(
+                    employees_qs, filter_field_date, filter_field_str, filter_from, filter_to, filter_str
+                )
 
             employees_qs = employees_qs.annotate(
                 dispatch_status=Subquery(
@@ -75,17 +89,32 @@ class CrewsManagementDataView(View):
 
             filter_counts[filter_obj.id] = employees_qs.count()
 
-            employees_by_filter[filter_obj.id] = [
-                {
+            employees_by_filter[filter_obj.id] = []
+            for emp in employees_qs:
+                param_dict = {p.contacts_prop.property_name: p.value for p in getattr(emp, "parameters", [])}
+                relations_data = get_relations_rows(emp)
+
+                row = {
                     "id": emp.id,
-                    "name": emp.name,
-                    "email": emp.email[:36],
-                    "job_title": emp.job_title,
                     "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
                 }
-                for emp in employees_qs
-            ]
 
+                for field in display_fields:
+                    if field in relation_map and relation_map[field]:
+                        alias, _ = relation_map[field]
+                        row[field] = getattr(emp, alias, "")
+                    elif field in relations_data:
+                        row[field] = relations_data[field]
+                    elif field in param_dict:
+                        row[field] = param_dict[field]
+                    elif hasattr(emp, field):
+                        row[field] = getattr(emp, field, "")
+                    else:
+                        row[field] = ""
+
+                employees_by_filter[filter_obj.id].append(row)
+
+        # зоны команды
         crew_data = {
             str(crew.id): {
                 "name": crew.name,
@@ -97,23 +126,24 @@ class CrewsManagementDataView(View):
                         "job_title": emp.job_title,
                         "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
                     }
-                    for emp in Employees.objects
-                    .filter(fire_crew=crew)
-                    .annotate(
+                    for emp in Employees.objects.annotate(
                         dispatch_status=Subquery(
-                            DispatchingStatus.objects
-                            .filter(employee=OuterRef("pk"))
+                            DispatchingStatus.objects.filter(employee=OuterRef("pk"))
                             .order_by("-updated_at")
                             .values("dispatch_status")[:1],
                             output_field=CharField()
                         )
-                    )
+                    ).filter(fire_crew=crew)
                 ],
             }
             for crew in FireCrew.objects.all()
         }
 
-        return JsonResponse({"employees": employees_by_filter, "crews": crew_data, "filter_counts": filter_counts})
+        return JsonResponse({
+            "employees": employees_by_filter,
+            "crews": crew_data,
+            "filter_counts": filter_counts
+        })
 
 
 @method_decorator(csrf_exempt, name="dispatch")
