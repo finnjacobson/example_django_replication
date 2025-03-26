@@ -880,4 +880,4 @@ class EmployeesFilterFieldsView(View):
                 ]
 
         )
-        return JsonResponse({"fields_date": fields_date, "fields_str": fields_str})
+        return JsonResponse({"fields_date": sorted(fields_date, key=str.lower), "fields_str": sorted(fields_str, key=str.lower)})
