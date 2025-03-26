@@ -81,8 +81,6 @@ class CrewsManagementDataView(View):
                     "name": emp.name,
                     "email": emp.email[:36],
                     "job_title": emp.job_title,
-                    # "status_color": "#00ff9712",
-                    "status_color": "#ffffff",
                     "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
                 }
                 for emp in employees_qs
