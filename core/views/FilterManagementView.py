@@ -10,6 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 from core.models import Saved_Filter, Saved_Filter_Order
 
 
+@method_decorator(csrf_exempt, name="dispatch")
 @method_decorator(staff_member_required, name="dispatch")
 class FilterManagementView(View):
     def get(self, request, *args, **kwargs):
