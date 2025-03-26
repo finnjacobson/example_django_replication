@@ -8,7 +8,7 @@ from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus
+from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Employees_Parameters
 from company.utils.filters_emp import apply_employee_filters
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows
 from core.models import Saved_Filter, Saved_Filter_Order
@@ -66,7 +66,6 @@ class CrewsManagementDataView(View):
                     alias, annotation = relation_map[field]
                     employees_qs = employees_qs.annotate(**{alias: annotation})
 
-            # применяем фильтры
             filter_field_date = query_params.get("field_date", [""])[0]
             filter_field_str = query_params.get("field_str", [""])[0]
             filter_from = query_params.get("filter_from", [""])[0]
@@ -86,7 +85,6 @@ class CrewsManagementDataView(View):
                     output_field=CharField()
                 )
             )
-
             filter_counts[filter_obj.id] = employees_qs.count()
 
             employees_by_filter[filter_obj.id] = []
@@ -114,7 +112,6 @@ class CrewsManagementDataView(View):
 
                 employees_by_filter[filter_obj.id].append(row)
 
-        # зоны команды
         crew_data = {
             str(crew.id): {
                 "name": crew.name,
@@ -126,7 +123,15 @@ class CrewsManagementDataView(View):
                         "job_title": emp.job_title,
                         "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
                     }
-                    for emp in Employees.objects.annotate(
+                    for emp in Employees.objects
+                    # .prefetch_related(
+                    #     Prefetch(
+                    #         "employees_parameters_entries",
+                    #         queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                    #         to_attr="parameters"
+                    #     )
+                    # )
+                    .annotate(
                         dispatch_status=Subquery(
                             DispatchingStatus.objects.filter(employee=OuterRef("pk"))
                             .order_by("-updated_at")
