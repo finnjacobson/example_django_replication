@@ -1,6 +1,7 @@
 import traceback
 from urllib.parse import urlencode
 
+from django.db.models.functions import Cast
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
@@ -48,6 +49,10 @@ relations_params = [
     "Student Class",
     "Student Course",
     "Updated",
+    "Created",
+    "Last modified name",
+    "Modified time in exc",
+    "Created in exc",
 ]
 
 
@@ -186,6 +191,18 @@ def get_relations_rows(employee):
             relations_rows[
                 param] = relation_entry.training_class.course.training_type.name if relation_entry and relation_entry.training_class.course.training_type.name else ""
 
+        if param == "Last modified name":
+            relations_rows[param] = employee.last_modified_name
+
+        if param == "Modified time in exc":
+            relations_rows[param] = employee.last_modified_time.strftime("%m/%d/%Y %H:%M")
+
+        if param == "Created in exc":
+            relations_rows[param] = employee.datetime_created.strftime("%m/%d/%Y %H:%M")
+
+        if param == "Created":
+            relations_rows[param] = employee.created_at.strftime("%m/%d/%Y %H:%M")
+
         if param == "Updated":
             relations_rows[param] = employee.updated_at.strftime("%m/%d/%Y %H:%M")
 
@@ -285,6 +302,10 @@ def get_employees_all_prefetch_related():
 def get_relation_param_to_annotation():
     relation_param_to_annotation = {
         "FireCrew": None,
+        "Created": None,
+        "Last modified name": None,
+        "Modified time in exc": None,
+        "Created in exc": None,
         "Updated": None,
         "first_name": None,
         "MSPA issue": ("mspa_issue", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("issue_date")[:1],
@@ -398,6 +419,18 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
 
     if order_column_name == "FireCrew":
         return employees_qs.order_by("fire_crew__name") if order_dir == "desc" else "-fire_crew__name"
+
+    if order_column_name == "Created":
+        return employees_qs.order_by("created_at" if order_dir == "desc" else "-created_at")
+
+    if order_column_name == "Last modified name":
+        return employees_qs.order_by("last_modified_name" if order_dir == "desc" else "-last_modified_name")
+
+    if order_column_name == "Modified time in exc":
+        return employees_qs.order_by("last_modified_time" if order_dir == "desc" else "-last_modified_time")
+
+    if order_column_name == "Created in exc":
+        return employees_qs.order_by("datetime_created" if order_dir == "desc" else "-datetime_created")
 
     if order_column_name == "Updated":
         return employees_qs.order_by("updated_at" if order_dir == "desc" else "-updated_at")
@@ -529,14 +562,17 @@ class EmployeesTableColumnsView(View):
         try:
             if obj_id:
                 main_columns = []
+                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user)
+                all_columns = [col for col in all_columns + relations_params if col not in relations_params]
                 response = {
-                    "data": main_columns + EmployeesService.get_available_params_for_employee(user=request.user, get_list=True),
+                    "data": all_columns,
                     "not_editable_fields": ["id", "-"],
                 }
             else:
                 main_columns = ["-"]
+                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user)
                 response = {
-                    "data": main_columns + EmployeesService.get_available_params_for_employee(user=request.user, get_list=True) + relations_params,
+                    "data": all_columns,
                     "not_editable_fields": ["id", "-"] + relations_params,
                 }
             return JsonResponse(response)
@@ -554,11 +590,13 @@ class EmployeesTableData(View):
             # search_value = request.POST.get("search[value]", "").strip()
             order_column_index = int(request.POST.get("order[0][column]", 0))
             order_dir = request.POST.get("order[0][dir]", None)
-            filter_field = request.GET.get("filter_field", None)
+            filter_field_date = request.GET.get("field_date", None)
+            filter_field_str = request.GET.get("field_str", None)
             filter_from = request.GET.get("filter_from", None)
             filter_to = request.GET.get("filter_to", None)
+            filter_str = request.GET.get("filter_str", None)
 
-            all_params = EmployeesService.get_available_params_for_employee(user=request.user, get_list=True)
+            all_params = EmployeesService.get_fields_for_employee_table(user=request.user)
 
             if obj_id:
                 employees_qs = [Employees.objects.prefetch_related(
@@ -582,10 +620,13 @@ class EmployeesTableData(View):
 
                     employees_qs = get_employees_all_prefetch_related()
 
+                    # Для привязки анотаций связанных таблиц, по которым мы хотим сделать ордер
                     if order_column_name in relation_param_to_annotation and relation_param_to_annotation[order_column_name]:
                         alias, annotation = relation_param_to_annotation[order_column_name]
                         employees_qs = employees_qs.annotate(**{alias: annotation})
 
+
+                    # Для ордера по полям из таблицы параметров
                     if order_column_name not in relation_param_to_annotation:
                         # Получаем тип параметра напрямую
                         param_type_subquery = Contacts_Prop.objects.filter(
@@ -628,27 +669,50 @@ class EmployeesTableData(View):
                         column_filters[i] = request.POST[column_name_key].strip()
 
                 if column_filters:
+                    print("column_filters", column_filters)
                     search_filters = Q()
-                    all_columns = ["id"] + all_params + relations_params  # Поля из DataTables
+                    all_columns = ["id"] + all_params + relations_params  # Все поля таблицы
+
+                    relation_map = get_relation_param_to_annotation()
 
                     for col_index, filter_value in column_filters.items():
-                        if col_index < len(all_columns):  # Проверка, что индекс в пределах списка
+                        if col_index < len(all_columns):
                             column_name = all_columns[col_index]
                             print("search_by", column_name)
 
-                            if column_name in ["id", "Updated"]:
+                            if column_name in [
+                                "id",
+                                "Created",
+                                "Last modified name",
+                                "Modified time in exc",
+                                "Created in exc",
+                                "Updated"
+                            ]:
                                 if column_name == "Updated":
-                                    pass
-                                    # try:
-                                    #     filter_date = datetime.strptime(filter_value, "%m/%d/%Y")
-                                    #     search_filters &= Q(updated_at__date=filter_date.date())
-                                    # except ValueError:
-                                    #     pass  # Игнорируем ошибку парсинга
+                                    employees_qs = employees_qs.annotate(updated_at_str=Cast("updated_at", output_field=CharField()))
+                                    search_filters &= Q(updated_at_str__icontains=filter_value)
+                                elif column_name == "Created":
+                                    employees_qs = employees_qs.annotate(created_at_str=Cast("created_at", output_field=CharField()))
+                                    search_filters &= Q(created_at_str__icontains=filter_value)
+                                elif column_name == "Last modified name":
+                                    search_filters &= Q(last_modified_name__icontains=filter_value)
+                                elif column_name == "Modified time in exc":
+                                    employees_qs = employees_qs.annotate(last_modified_time_str=Cast("created_at", output_field=CharField()))
+                                    search_filters &= Q(last_modified_time_str__icontains=filter_value)
+                                elif column_name == "Created in exc":
+                                    employees_qs = employees_qs.annotate(datetime_created_str=Cast("datetime_created", output_field=CharField()))
+                                    search_filters &= Q(datetime_created_str__icontains=filter_value)
                                 else:
-                                    # Фильтрация по основным полям Employees
                                     search_filters &= Q(**{f"{column_name}__icontains": filter_value})
+
+                            # Поиск по связанным таблицам
+                            elif column_name in relation_map:
+                                alias, annotation = relation_map[column_name]
+                                if alias and annotation:
+                                    employees_qs = employees_qs.annotate(**{alias: annotation})
+                                    search_filters &= Q(**{f"{alias}__icontains": filter_value})
+                            # Поиск по таблице с параметрами
                             else:
-                                # Фильтрация по параметрам в employees_parameters_entries
                                 search_filters &= Q(
                                     employees_parameters_entries__contacts_prop__property_name=column_name,
                                     employees_parameters_entries__value__icontains=filter_value
@@ -657,8 +721,8 @@ class EmployeesTableData(View):
                     employees_qs = employees_qs.filter(search_filters).distinct()
 
                 # Custom filters
-                # Фильтрация по указанному полю (только для дат)
-                employees_qs = apply_employee_filters(employees_qs, filter_field, filter_from, filter_to)
+                # Фильтрация по указанному полю
+                employees_qs = apply_employee_filters(employees_qs, filter_field_date, filter_field_str, filter_from, filter_to, filter_str)
 
                 total_records = Employees.objects.count()
                 filtered_records = employees_qs.count()
@@ -758,16 +822,59 @@ def update_employee_parameter(request):
 class EmployeesFilterFieldsView(View):
     def get(self, request, *args, **kwargs):
         # Получаем список доступных полей
-        fields = (
+        fields_date = (
                 [""]
                 +
                 list(Contacts_Prop.objects.filter(property_type="SystemTime", visibility=True, param_mirror=False).values_list("property_name", flat=True))
                 +
                 [
-                    # "updated_at",
-                    # "datetime_created",
-                    "manifested_in",
+                    "Created",
+                    "Created in exc",
+                    "Modified time in exc",
+                    "Updated",
+                    "MSPA issue",
+                    "MSPA exp",
+                    "Driver's License Exp",
+                    "Dispatch Date",
+                    "Dispatch ETA",
+                    "Manifest",
+                    "Drug Test Date",
+                    "Nomex In Date",
+                    "Nomex Out Date",
+                    "Employee Packet Sent",
+                    "Employee Packet Signed",
+                    "IQC Date",
+                    "Current Assigned Date",
+                    "Student Test Score",
+                    "Student Class",
                 ]
 
         )
-        return JsonResponse({"fields": fields})
+        fields_str = (
+                [""]
+                +
+                list(Contacts_Prop.objects.filter(property_type="String", visibility=True, param_mirror=False).values_list("property_name", flat=True))
+                +
+                [
+                    "FireCrew",
+                    "Last modified name",
+                    "MSPA number",
+                    "Dispatch Call Status",
+                    "Dispatch Category",
+                    "Drug Test Result",
+                    "Nomex In Pants",
+                    "Nomex In Shirt",
+                    "Nomex Out Pants",
+                    "Nomex Out Shirt",
+                    "Employee Packet Name",
+                    "IQC Pack Test",
+                    "IQC Position",
+                    "Availability",
+                    "Student Course",
+                    "Rate Of Pay Base",
+                    "Rate Of Pay Bonus",
+                    "Rate Of Pay Office",
+                ]
+
+        )
+        return JsonResponse({"fields_date": fields_date, "fields_str": fields_str})
