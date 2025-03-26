@@ -25,7 +25,7 @@
                     row.classList.add("employee-row");
                     row.setAttribute("data-employee-id", employee.id);
                     row.setAttribute("draggable", "true");
-                    row.style.backgroundColor = employee.status_color || "#ffffff";
+                    row.style.backgroundColor = employee.status_color || "white";
 
                     ["name", "email", "job_title"].forEach(key => {
                         let cell = document.createElement("td");
@@ -79,6 +79,7 @@
                 crewData[crewId].employees.forEach(emp => {
                     let li = document.createElement("li");
                     li.textContent = emp.name;
+                    li.style.backgroundColor = emp.status_color || "white";
 
                     let removeBtn = document.createElement("button");
                     removeBtn.textContent = "X";

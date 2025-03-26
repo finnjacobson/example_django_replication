@@ -1,14 +1,14 @@
 import json
 from urllib.parse import parse_qs
 
-from django.db.models import Q
+from django.db.models import Q, Subquery, OuterRef, CharField
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from company.models import Employees, FireCrew
+from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus
 from company.utils.filters_emp import apply_employee_filters
 from core.models import Saved_Filter, Saved_Filter_Order
 
@@ -59,9 +59,19 @@ class CrewsManagementDataView(View):
             filter_field = query_params.get("filter_field", [""])[0]
             filter_from = query_params.get("filter_from", [""])[0]
             filter_to = query_params.get("filter_to", [""])[0]
+            filter_str = query_params.get("filter_str", [""])[0]
 
-            if filter_field:
-                employees_qs = apply_employee_filters(employees_qs, filter_field, filter_from, filter_to)
+            if filter_field_date or filter_field_str:
+                employees_qs = apply_employee_filters(employees_qs, filter_field_date, filter_field_str, filter_from, filter_to, filter_str)
+
+            employees_qs = employees_qs.annotate(
+                dispatch_status=Subquery(
+                    DispatchingStatus.objects.filter(employee=OuterRef("pk"))
+                    .order_by("-updated_at")
+                    .values("dispatch_status")[:1],
+                    output_field=CharField()
+                )
+            )
 
             filter_counts[filter_obj.id] = employees_qs.count()
 
@@ -73,6 +83,7 @@ class CrewsManagementDataView(View):
                     "job_title": emp.job_title,
                     # "status_color": "#00ff9712",
                     "status_color": "#ffffff",
+                    "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
                 }
                 for emp in employees_qs
             ]
@@ -85,9 +96,20 @@ class CrewsManagementDataView(View):
                         "id": emp.id,
                         "name": emp.name or emp.email,
                         "email": emp.email[:36],
-                        "job_title": emp.job_title
+                        "job_title": emp.job_title,
+                        "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
                     }
-                    for emp in Employees.objects.filter(fire_crew=crew)
+                    for emp in Employees.objects
+                    .filter(fire_crew=crew)
+                    .annotate(
+                        dispatch_status=Subquery(
+                            DispatchingStatus.objects
+                            .filter(employee=OuterRef("pk"))
+                            .order_by("-updated_at")
+                            .values("dispatch_status")[:1],
+                            output_field=CharField()
+                        )
+                    )
                 ],
             }
             for crew in FireCrew.objects.all()

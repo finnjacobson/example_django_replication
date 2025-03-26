@@ -4,8 +4,8 @@
 
 {% block extrahead %}
     {{ block.super }}
-{#    <script src="https://cdn.jsdelivr.net/npm/interactjs"></script>#}
-{#    <script src="{% static 'npm/interactjs/interactjs.js' %}"></script>#}
+    {#    <script src="https://cdn.jsdelivr.net/npm/interactjs"></script>#}
+    {#    <script src="{% static 'npm/interactjs/interactjs.js' %}"></script>#}
 
     <link rel="stylesheet" href="{% static 'crews_management/crews_management.css' %}">
     <script src="{% static 'crews_management/crews_management.js' %}"></script>
@@ -15,6 +15,7 @@
 {% endblock %}
 
 {% block content %}
+    {#    <div id="open-advanced-settings">Settings..</div>#}
     <div class="crew-container">
         {% for crew in crews %}
             <div class="crew-zone" data-crew-id="{{ crew.id }}">
