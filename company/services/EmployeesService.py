@@ -1020,13 +1020,33 @@ class EmployeesService:
 
         if employees_to_update:
             with transaction.atomic():
+                update_objs = []
+                fields_to_update = set()
+                seen_emails = {}
+
                 for eid, fields in employees_to_update.items():
-                    if "email" in fields and (fields["email"] is None or fields["email"] == ""):
-                        del fields["email"]
-                Employees.objects.bulk_update(
-                    [Employees(id=eid, **fields) for eid, fields in employees_to_update.items()],
-                    ["phone", "email", "first_name", "middle_name", "last_name", "job_title"]
-                )
+                    email = fields.get("email")
+
+                    # Удаляем пустой email
+                    if email in [None, ""]:
+                        fields.pop("email", None)
+                    else:
+                        # Проверяем, не дублируется ли email между разными id
+                        if email in seen_emails and seen_emails[email] != eid:
+                            logger = logging.getLogger("my_log")
+                            logger.error(
+                                "\n= ERROR = Duplicate email detected =\n"
+                                f"Duplicate email detected: {email} for employees {seen_emails[email]} and {eid}"
+                            )
+                            fields.pop("email", None)
+                        else:
+                            seen_emails[email] = eid
+
+                    update_objs.append(Employees(id=eid, **fields))
+                    fields_to_update.update(fields.keys())
+
+                if update_objs and fields_to_update:
+                    Employees.objects.bulk_update(update_objs, list(fields_to_update))
 
         # Только объекты с ID
         instances_with_id = [obj for obj in instances if obj.id]
