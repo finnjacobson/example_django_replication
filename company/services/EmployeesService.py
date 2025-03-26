@@ -247,12 +247,43 @@ class EmployeesService:
         #         "??": "shirt_serial_number",
         #     }
         # },
+        {  # TO-DO
+            EmploymentPacket: {
+                "2024 Employee Packet": "packet_name",
+                "Pack Test Date": "date_sent",
+                # "??": "date_signed",
+                # "??": "link_to_document",
+            },
+            "extra": {"date_sent": "2024-01-01"}
+        },
         {
             EmploymentPacket: {
-                "2025 Employee Packet": "packet_name",  # TODO
+                "2025 Employee Packet": "packet_name",
                 "Pack Test Date": "date_sent",
-                # "??": "date_signed",#TODO
+                # "??": "date_signed",
                 # "??": "link_to_document",
+            },
+            "extra": {"date_sent": "2025-01-01"}
+        },
+        {
+            IQCCard: {
+                #         "??": "position",
+                "IQC Provider": "pack_test",
+                # "2024 IQC": "date",
+            }
+        },
+        {
+            IQCCard: {
+                #         "??": "position",
+                # "IQC Provider": "pack_test",
+                "2024 IQC": "date",
+            }
+        },
+        {
+            IQCCard: {
+                #         "??": "position",
+                # "IQC Provider": "pack_test",
+                "2025 IQC": "date",
             }
         },
         {
@@ -1186,6 +1217,26 @@ class EmployeesService:
                                     print("model_field: ", model_field)
                                     print("value", value)
                                     value = Decimal(543.21).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                                    logger = logging.getLogger("my_log")
+                                    logger.error(
+                                        "\n================ ERROR ================\n"
+                                        f"User_email    : {employee.email}\n"
+                                        f"model_field   : {model_field}\n"
+                                        f"value         : {value}\n"
+                                        f"type          : {type(value)}\n"
+                                    )
+
+                        if model_class.__name__ == DispatchingStatus.__name__ and model_class.__module__ == DispatchingStatus.__module__:
+                            if model_field == "dispatch_status":
+                                try:
+                                    value = DispatchingStatus.get_dispatch_status_key(value)
+                                except Exception:
+                                    print("================ERROR================")
+                                    print("User_email __ --------------------========", employee.email)
+                                    print("model_field: ", model_field)
+                                    print("value", value)
+                                    print("type", type(value))
+                                    value = None
                                     logger = logging.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
