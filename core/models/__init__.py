@@ -6,3 +6,4 @@ from .SavedFilter import Saved_Filter
 from .SavedFilterOrder import Saved_Filter_Order
 from .RequestFromIndeed import Request_From_Indeed
 from .RequestFromn8n import Request_From_n8n
+from .FieldsSettings import Fields_Settings

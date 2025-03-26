@@ -5,59 +5,39 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from company.services.EmployeesService import EmployeesService
-from core.models.UserSettings import User_Settings
+from core.models import Fields_Settings
 
 
 @csrf_exempt
 def update_user_settings(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         data = json.loads(request.body)
         user = request.user
 
-        for item in data.get("settings", []):
-            contact_prop_id = item.get("id")
-            order = item.get("order")
-            visible = item.get("visible")
-
-            setting, created = User_Settings.objects.update_or_create(
-                user=user, contact_prop_id=contact_prop_id,
-                defaults={"order": order, "visible": visible}
+        user_settings = data.get("user_settings", [])
+        if user_settings:
+            Fields_Settings.objects.update_or_create(
+                user=user,
+                defaults={"fields": user_settings}
             )
-
-        return JsonResponse({"status": "success"})
+            return JsonResponse({"status": "success"})
 
     return JsonResponse({"status": "error"}, status=400)
 
 
-# def user_settings_view(request):
-#     user = request.user
-#     existing_settings = {s.contact_prop.id: s for s in User_Settings.objects.filter(user=user)}
-#     all_props = EmployeesService.get_available_params_for_employee(user, force_visible=True)
-#
-#     user_settings = []
-#     for prop in all_props:
-#         setting = existing_settings.get(prop.id)
-#         if not setting:
-#             setting = User_Settings.objects.create(user=user, contact_prop=prop, order=0, visible=True)
-#         user_settings.append(setting)
-#
-#     return render(request, "admin/user_settings.html", {"user_settings": user_settings})
-
 def user_settings_view_json(request):
-    user = request.user
-    existing_settings = {s.contact_prop.id: s for s in User_Settings.objects.filter(user=user)}
-    all_props = EmployeesService.get_available_params_for_employee(user, force_visible=True)
+    user_fields = EmployeesService.get_fields_for_employee_table(user=request.user)
+    all_fields = EmployeesService.get_all_fields_for_employee_table()
 
-    user_settings = []
-    for prop in all_props:
-        setting = existing_settings.get(prop.id)
-        if not setting:
-            setting = User_Settings.objects.create(user=user, contact_prop=prop, order=0, visible=True)
-        user_settings.append(setting)
 
-    data = [
-        {"id": setting.contact_prop.id, "property_name": setting.contact_prop.property_name, "visible": setting.visible}
-        for setting in user_settings
-    ]
+    final_fields = []
 
-    return JsonResponse(data, safe=False)
+    for field in user_fields:
+        if field in all_fields:
+            final_fields.append({"field_name": field, "visible": True})
+
+    for field in all_fields:
+        if field not in user_fields:
+            final_fields.append({"field_name": field, "visible": False})
+
+    return JsonResponse(final_fields, safe=False)
