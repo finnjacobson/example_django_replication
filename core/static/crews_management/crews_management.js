@@ -6,6 +6,7 @@
             .then(data => {
                 updateTables(data.employees, data.filter_counts);
                 updateCrewZones(data.crews);
+                spinnerOff();
             })
             .catch(error => console.error("Error loading employee data:", error));
     }

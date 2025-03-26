@@ -7,6 +7,9 @@
     {#    <script src="https://cdn.jsdelivr.net/npm/interactjs"></script>#}
     {#    <script src="{% static 'npm/interactjs/interactjs.js' %}"></script>#}
 
+    <link rel="stylesheet" href="{% static 'spinner/css/spinner.css' %}">
+    <script src="{% static 'spinner/js/spinner.js' %}"></script>
+
     <link rel="stylesheet" href="{% static 'crews_management/crews_management.css' %}">
     <script src="{% static 'crews_management/crews_management.js' %}"></script>
 
@@ -15,43 +18,48 @@
 {% endblock %}
 
 {% block content %}
-    {#    <div id="open-advanced-settings">Settings..</div>#}
-    <div class="crew-container">
-        {% for crew in crews %}
-            <div class="crew-zone" data-crew-id="{{ crew.id }}">
-                <div class="crew-name">{{ crew.name }}</div>
-                <span class="crew-counter">{{ crew.employees.count }}</span>
-                <ul class="crew-list">
-                    {% for _ in ""|rjust:crew.employees.count %}
-                        <li></li>
-                    {% endfor %}
-                </ul>
-            </div>
-        {% endfor %}
+    <div id="loading-overlay">
+        <div class="spinner"></div>
     </div>
-
-    <div class="tables-container">
-        {% for filter in filters %}
-            <div class="table-wrapper" data-filter-id="{{ filter.id }}">
-                <div class="table-header">
-                    <span class="filter-counter"></span>
-                    <select class="employee-filter">
-                        {% for f in filters_all %}
-                            <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>
-                                {{ f.name }}
-                            </option>
+    <div id="page-content" style="display: none;">
+        {#    <div id="open-advanced-settings">Settings..</div>#}
+        <div class="crew-container">
+            {% for crew in crews %}
+                <div class="crew-zone" data-crew-id="{{ crew.id }}">
+                    <div class="crew-name">{{ crew.name }}</div>
+                    <span class="crew-counter">{{ crew.employees.count }}</span>
+                    <ul class="crew-list">
+                        {% for _ in ""|rjust:crew.employees.count %}
+                            <li></li>
                         {% endfor %}
-                    </select>
-                    <input type="text" class="table-search" placeholder="Search...">
+                    </ul>
                 </div>
-                <table class="employee-table">
-                    <thead>
-                    <tr class="dynamic-header-row"></tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-        {% endfor %}
+            {% endfor %}
+        </div>
+
+        <div class="tables-container">
+            {% for filter in filters %}
+                <div class="table-wrapper" data-filter-id="{{ filter.id }}">
+                    <div class="table-header">
+                        <span class="filter-counter"></span>
+                        <select class="employee-filter">
+                            {% for f in filters_all %}
+                                <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>
+                                    {{ f.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" class="table-search" placeholder="Search...">
+                    </div>
+                    <table class="employee-table">
+                        <thead>
+                        <tr class="dynamic-header-row"></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        </div>
     </div>
 
 
