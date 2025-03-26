@@ -1,5 +1,4 @@
 from django.contrib import admin
-from django.urls import reverse
 from django.utils.html import format_html
 
 from core.models import Saved_Filter
@@ -7,16 +6,26 @@ from core.models import Saved_Filter
 
 @admin.register(Saved_Filter)
 class SavedFilterAdmin(admin.ModelAdmin):
+    list_display_links = None
     def has_add_permission(self, request):
         return False
 
     list_per_page = 50
     search_fields = ("name", "params", "columns")
+
+    def clickable_columns(self, obj):
+        return format_html(
+            '<a href="#" class="open-advanced-settings" data-id="{}">{}</a>',
+            obj.pk, obj.columns,
+        )
+
+    clickable_columns.short_description = "columns"
+
     list_display = (
-        "id",
         "name",
+        "clickable_columns",
         "order",
-        "columns",
+        # "columns",
         "dashboard",
     )
     list_editable = (
@@ -35,3 +44,14 @@ class SavedFilterAdmin(admin.ModelAdmin):
     readonly_fields = ()
 
     list_filter = ("name", "order", "dashboard")
+
+    class Media:
+        css = {
+            "all": (
+                "core/custom_styles.css",
+                "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+        js = (
+            "grappelli/js/admin_breadcrumbs.js",
+        )
