@@ -5,6 +5,8 @@ from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.db import IntegrityError
+from django.views.decorators.csrf import csrf_exempt
+
 from core.models import Saved_Filter, Saved_Filter_Order
 
 
@@ -53,6 +55,7 @@ class FilterManagementView(View):
         except json.JSONDecodeError:
             return JsonResponse({"status": "error", "message": "JSON processing error"}, status=400)
 
+@method_decorator(csrf_exempt, name="dispatch")
 @method_decorator(staff_member_required, name="dispatch")
 class FilterManagementOrderView(View):
     def post(self, request, *args, **kwargs):
