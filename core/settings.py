@@ -73,7 +73,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     # 'django.middleware.locale.LocaleMiddleware',
-    "django.middleware.csrf.CsrfViewMiddleware", #TODO I ruled it out myself for Forbidden (CSRF cookie not set.)
+    "django.middleware.csrf.CsrfViewMiddleware", #I ruled it out myself for Forbidden (CSRF cookie not set.)
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

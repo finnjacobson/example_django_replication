@@ -22,6 +22,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (item.textContent.trim() === "Synchronization") {
                 item.remove();
             }
+            if (item.textContent.trim() === "Core") {
+                item.remove();
+            }
         });
     }
 });

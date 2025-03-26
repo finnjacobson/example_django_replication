@@ -30,7 +30,7 @@ from company.views.EmployeesParametersAjaxView import EmployeesTableView, Employ
 from core.views.FilterManagementView import FilterManagementView, FilterManagementOrderView
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
-from core.views.UserSettingsView import user_settings_view_json, update_user_settings
+from core.views.ColumnsSettingsView import columns_settings_view_json, update_columns_settings, columns_settings_for_filter, columns_settings_update_for_filter
 from core.views.api.indeed import handle_requested_data_indeed
 from core.views.api.n8n import handle_requested_data_n8n
 from core.views.crews_management.CrewsManagement import (
@@ -66,9 +66,10 @@ urlpatterns = [
     path('grappelli/', include('grappelli.urls')),
     path("test/", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
-    # path("admin/user-settings/", user_settings_view, name="user_settings"),
-    path("admin/user-settings/json/", user_settings_view_json, name="user_settings_json"),
-    path("admin/update-user-settings/", update_user_settings, name="update_user_settings"),
+    path("admin/columns-settings/json/", columns_settings_view_json, name="columns_settings_json"),
+    path("admin/update-columns-settings/", update_columns_settings, name="update_columns_settings"),
+    path("admin/columns-settings/<int:filter_id>/columns/", columns_settings_for_filter, name="columns_settings_for_filter"),
+    path("admin/columns-settings-update/<int:filter_id>/columns/", columns_settings_update_for_filter, name="columns_settings_update_for_filter"),
     path("admin/saved-filters/", FilterManagementView.as_view(), name="saved_filters"),
     path("admin/saved-filters-order/", FilterManagementOrderView.as_view(), name="saved_filters_order"),
     path("admin/employees-table/", EmployeesTableView.as_view(), name="employees_table"),

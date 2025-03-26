@@ -78,7 +78,7 @@
         let settingsChanged = false;
 
         openSettingsBtn.addEventListener("click", function () {
-            fetch("{% url "user_settings_json" %}")
+            fetch("{% url "columns_settings_json" %}")
                 .then(response => response.json())
                 .then(data => {
                     contactsList.innerHTML = "";
@@ -127,12 +127,12 @@
                 }
             });
 
-            fetch("{% url "update_user_settings" %}", {
+            fetch("{% url "update_columns_settings" %}", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({user_settings: visibleFields})
+                body: JSON.stringify({columns_settings: visibleFields})
             })
                 .then(response => response.json())
                 .then(data => console.log("Column settings updated"))
