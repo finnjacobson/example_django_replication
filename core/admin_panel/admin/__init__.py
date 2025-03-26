@@ -41,6 +41,7 @@ from .FireRunAdmin import FireRunAdmin
 from .EvaluationAdmin import EvaluationAdmin
 from .DayOnFireAdmin import DayOnFireAdmin
 from .CrewTimeReportAdmin import CrewTimeReportAdmin
+from .SavedFilterAdmin import SavedFilterAdmin
 
 
 from django.contrib import admin

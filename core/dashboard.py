@@ -38,7 +38,7 @@ class CustomIndexDashboard(Dashboard):
     def init_with_context(self, context):
         # site_name = get_admin_site_name(context)
 
-        saved_filters = Saved_Filter.objects.all()
+        saved_filters = Saved_Filter.objects.filter(dashboard=True).order_by("order")
 
         # Формируем список ссылок на сохранённые фильтры
         filter_links = [
@@ -245,6 +245,11 @@ class CustomIndexDashboard(Dashboard):
                     'title': _('Update fields from Privser'),
                     'url': reverse('update_fields_from_privser'),
                     'external': False,
+                },
+                {
+                    "title": _("Filters"),
+                    "url": reverse("admin:core_saved_filter_changelist"),
+                    "external": False,
                 },
             ]
         ))
