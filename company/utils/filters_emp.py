@@ -75,29 +75,29 @@ def apply_employee_filters_date(employees_qs, filter_field, filter_from, filter_
     return employees_qs
 
 
-def apply_employee_filters_str(employees_qs, filter_field, filter_str):
-    if not filter_field or not filter_str:
+def apply_employee_filters_str(employees_qs, field, value, operator):
+    if not field or not (value and operator):
         return employees_qs
 
     # Прямая фильтрация по полям Employees
-    if filter_field in [
+    if field in [
         "Last modified name",
     ]:
-        if filter_field == "Last modified name":
-            filter_field = "last_modified_name"
+        if field == "Last modified name":
+            field = "last_modified_name"
 
         filters = {}
-        if filter_str:
-            filters[f"{filter_field}"] = filter_str
+        if value:
+            filters[f"{field}"] = value
 
         if filters:
             employees_qs = employees_qs.filter(**filters)
             # return employees_qs
 
-    if filter_field == "FireCrew":
+    if field == "FireCrew":
         filters = {}
-        if filter_str:
-            filters[f"fire_crew__name"] = filter_str
+        if value:
+            filters[f"fire_crew__name"] = value
 
         if filters:
             employees_qs = employees_qs.filter(**filters)
@@ -105,16 +105,16 @@ def apply_employee_filters_str(employees_qs, filter_field, filter_str):
 
     # Проверка параметра в employees_parameters_entries по value_date
     is_str_field = Contacts_Prop.objects.filter(
-        property_name=filter_field,
+        property_name=field,
         property_type="String"
     ).exists()
 
     if is_str_field:
-        employees_qs = employees_qs.filter(employees_parameters_entries__contacts_prop__property_name=filter_field)
+        employees_qs = employees_qs.filter(employees_parameters_entries__contacts_prop__property_name=field)
 
         filters = {
-            "contacts_prop__property_name": filter_field,
-            "value": filter_str
+            "contacts_prop__property_name": field,
+            "value": value
         }
 
         filtered_ids = Employees_Parameters.objects.filter(**filters).values_list("employee_id", flat=True).distinct()
