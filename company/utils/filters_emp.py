@@ -1,21 +1,40 @@
 from django.utils.timezone import make_aware
 from datetime import datetime
+from django.db.models import Q
 
 from company.models import Employees_Parameters
 from exchange.models import Contacts_Prop
 
 
-# def apply_employee_filters(employees_qs, filter_field_date, filter_field_str, filter_from, filter_to, filter_str):
-#     employees_qs = apply_employee_filters_str(employees_qs=employees_qs, filter_field=filter_field_str, filter_str=filter_str)
-#     employees_qs = apply_employee_related_filters_str(employees_qs=employees_qs, filter_field=filter_field_str, filter_str=filter_str)
-#     employees_qs = apply_employee_filters_date(employees_qs=employees_qs, filter_field=filter_field_date, filter_from=filter_from, filter_to=filter_to)
-#     employees_qs = apply_employee_related_filters_date(employees_qs=employees_qs, filter_field=filter_field_date, filter_from=filter_from, filter_to=filter_to)
-#     return employees_qs
+def apply_operator_logic(qs, field_path, value, operator):
+    if operator == "icontains" and value == "":
+        return qs
+    if operator == "not_icontains" and value == "":
+        return qs.filter(~Q(**{f"{field_path}": ""}) & ~Q(**{f"{field_path}__isnull": True}))
+
+    if value == "":
+        if operator == "not_icontains":
+            return qs.exclude(Q(**{f"{field_path}__icontains": ""}) | Q(**{f"{field_path}__isnull": True}))
+        elif operator in ["equals", "equals (case-insensitive)"]:
+            return qs.filter(Q(**{f"{field_path}": ""}) | Q(**{f"{field_path}__isnull": True}))
+        else:
+            return qs
+    else:
+        if operator == "not_icontains":
+            return qs.exclude(**{f"{field_path}__icontains": value})
+        elif operator == "equals":
+            return qs.filter(**{f"{field_path}": value})
+        elif operator == "equals (case-insensitive)":
+            return qs.filter(**{f"{field_path}__iexact": value})
+        else:
+            return qs.filter(**{f"{field_path}__{operator}": value})
+
 
 def apply_employee_filters_all_str(employees_qs, field, value, operator):
     employees_qs = apply_employee_filters_str(employees_qs=employees_qs, field=field, value=value, operator=operator)
     employees_qs = apply_employee_related_filters_str(employees_qs=employees_qs, field=field, value=value, operator=operator)
     return employees_qs
+
 
 def apply_employee_filters_all_date(employees_qs, field, from_val, to_val):
     employees_qs = apply_employee_filters_date(employees_qs=employees_qs, field=field, from_val=from_val, to_val=to_val)
@@ -24,19 +43,10 @@ def apply_employee_filters_all_date(employees_qs, field, from_val, to_val):
 
 
 def apply_employee_filters_date(employees_qs, field, from_val, to_val):
-    if not field:
-        return employees_qs
-    if not from_val and not to_val:
+    if not field or (not from_val and not to_val):
         return employees_qs
 
-    # Прямая фильтрация по полям Employees
-    if field in [
-        "Updated",
-        "Created",
-        "Modified time in exc",
-        "Created in exc",
-        "updated_at", "datetime_created", "last_modified_time"
-    ]:
+    if field in ["Updated", "Created", "Modified time in exc", "Created in exc", "updated_at", "datetime_created", "last_modified_time"]:
         if field == "Updated":
             field = "updated_at"
         elif field == "Created":
@@ -48,27 +58,19 @@ def apply_employee_filters_date(employees_qs, field, from_val, to_val):
 
         filters = {}
         if from_val:
-            from_val_date = datetime.strptime(from_val, "%m/%d/%Y").date()
+            from_val_date = datetime.strptime(from_val, "%Y-%m-%d").date()
             filters[f"{field}__gte"] = from_val_date
         if to_val:
-            to_val_date = datetime.strptime(to_val, "%m/%d/%Y").date()
+            to_val_date = datetime.strptime(to_val, "%Y-%m-%d").date()
             filters[f"{field}__lte"] = to_val_date
 
         if filters:
             employees_qs = employees_qs.filter(**filters)
-            # return employees_qs
 
-    # Проверка параметра в employees_parameters_entries по value_date
-    is_datetime_field = Contacts_Prop.objects.filter(
-        property_name=field,
-        property_type="SystemTime"
-    ).exists()
-
+    is_datetime_field = Contacts_Prop.objects.filter(property_name=field, property_type="SystemTime").exists()
     if is_datetime_field:
-        employees_qs = employees_qs.filter(employees_parameters_entries__contacts_prop__property_name=field)
-
-        from_val_date = make_aware(datetime.strptime(from_val, "%m/%d/%Y")) if from_val else None
-        to_val_date = make_aware(datetime.strptime(to_val, "%m/%d/%Y")) if to_val else None
+        from_val_date = make_aware(datetime.strptime(from_val, "%Y-%m-%d")) if from_val else None
+        to_val_date = make_aware(datetime.strptime(to_val, "%Y-%m-%d")) if to_val else None
 
         filters = {
             "contacts_prop__property_name": field,
@@ -89,48 +91,30 @@ def apply_employee_filters_str(employees_qs, field, value, operator):
     if not field:
         return employees_qs
 
-    def apply_operator(qs, field_path):
-        if operator == "not_icontains":
-            return qs.exclude(**{f"{field_path}__icontains": value})
-        elif operator == "equals":
-            return qs.filter(**{f"{field_path}": value})
-        elif operator == "equals (case-insensitive)":
-            return qs.filter(**{f"{field_path}__iexact": value})
-        else:
-            return qs.filter(**{f"{field_path}__{operator}": value})
+    def apply_op(qs, field_path):
+        return apply_operator_logic(qs, field_path, value, operator)
 
     if field == "Last modified name":
-        employees_qs = apply_operator(employees_qs, "last_modified_name")
+        employees_qs = apply_op(employees_qs, "last_modified_name")
 
     elif field == "FireCrew":
-        employees_qs = apply_operator(employees_qs, "fire_crew__name")
+        employees_qs = apply_op(employees_qs, "fire_crew__name")
 
     else:
-        is_str_field = Contacts_Prop.objects.filter(
-            property_name=field,
-            property_type="String"
-        ).exists()
-
+        is_str_field = Contacts_Prop.objects.filter(property_name=field, property_type="String").exists()
         if is_str_field:
-            employees_qs = employees_qs.filter(
-                employees_parameters_entries__contacts_prop__property_name=field
-            )
-
-            filtered_ids = Employees_Parameters.objects.filter(
-                contacts_prop__property_name=field
-            )
-
-            if operator == "not_icontains":
-                filtered_ids = filtered_ids.exclude(value__icontains=value)
-            elif operator == "equals":
-                filtered_ids = filtered_ids.filter(value=value)
-            elif operator == "equals (case-insensitive)":
-                filtered_ids = filtered_ids.filter(value__iexact=value)
-            else:
-                filtered_ids = filtered_ids.filter(**{f"value__{operator}": value})
-
+            filtered_ids = Employees_Parameters.objects.filter(contacts_prop__property_name=field)
+            filtered_ids = apply_operator_logic(filtered_ids, "value", value, operator)
             filtered_ids = filtered_ids.values_list("employee_id", flat=True).distinct()
-            employees_qs = employees_qs.filter(id__in=filtered_ids)
+
+            if operator == "equals" and value == "":
+                employees_qs = employees_qs.exclude(
+                    employees_parameters_entries__contacts_prop__property_name=field
+                ).union(
+                    employees_qs.filter(id__in=filtered_ids)
+                )
+            else:
+                employees_qs = employees_qs.filter(id__in=filtered_ids)
 
     return employees_qs
 
@@ -140,81 +124,32 @@ def apply_employee_related_filters_date(employees_qs, field, from_val, to_val):
     if not field or not (from_val or to_val):
         return employees_qs
 
-    if field == "Manifest":
+    def dt(val):
+        return datetime.strptime(val, "%Y-%m-%d").date()
+
+    mapping = {
+        "Manifest": "company_manifest_entries__date",
+        "MSPA issue": "mspa_entries__issue_date",
+        "MSPA exp": "mspa_entries__expiration_date",
+        "Driver's License Exp": "identification_documents_entries__expiration_date",
+        "Dispatch Date": "dispatching_status_entries__date",
+        "Dispatch ETA": "dispatching_status_entries__ETA",
+        "Drug Test Date": "drug_test_entries__date",
+        "Nomex In Date": "nomex_checkin_entries__date",
+        "Nomex Out Date": "nomex_checkout_entries__date",
+        "Employee Packet Sent": "employment_packet_entries__date_sent",
+        "Employee Packet Signed": "employment_packet_entries__date_signed",
+        "IQC Date": "IQC_card_entries__date",
+        "Current Assigned Date": "current_assigned_entries__date",
+        "Student Class": "student_entries__training_class__date"
+    }
+
+    if field in mapping:
+        path = mapping[field]
         if from_val:
-            filters["company_manifest_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
+            filters[f"{path}__gte"] = dt(from_val)
         if to_val:
-            filters["company_manifest_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "MSPA issue":
-        if from_val:
-            filters["mspa_entries__issue_date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["mspa_entries__issue_date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "MSPA exp":
-        if from_val:
-            filters["mspa_entries__expiration_date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["mspa_entries__expiration_date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Driver's License Exp":
-        if from_val:
-            filters["identification_documents_entries__expiration_date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["identification_documents_entries__expiration_date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Dispatch Date":
-        if from_val:
-            filters["dispatching_status_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["dispatching_status_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Dispatch ETA":
-        if from_val:
-            filters["dispatching_status_entries__ETA__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["dispatching_status_entries__ETA__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Manifest":
-        if from_val:
-            filters["company_manifest_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["company_manifest_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Drug Test Date":
-        if from_val:
-            filters["drug_test_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["drug_test_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Nomex In Date":
-        if from_val:
-            filters["nomex_checkin_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["nomex_checkin_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Nomex Out Date":
-        if from_val:
-            filters["nomex_checkout_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["nomex_checkout_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Employee Packet Sent":
-        if from_val:
-            filters["employment_packet_entries__date_sent__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["employment_packet_entries__date_sent__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Employee Packet Signed":
-        if from_val:
-            filters["employment_packet_entries__date_signed__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["employment_packet_entries__date_signed__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "IQC Date":
-        if from_val:
-            filters["IQC_card_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["IQC_card_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Current Assigned Date":
-        if from_val:
-            filters["current_assigned_entries__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["current_assigned_entries__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
-    elif field == "Student Class":
-        if from_val:
-            filters["student_entries__training_class__date__gte"] = datetime.strptime(from_val, "%m/%d/%Y").date()
-        if to_val:
-            filters["student_entries__training_class__date__lte"] = datetime.strptime(to_val, "%m/%d/%Y").date()
+            filters[f"{path}__lte"] = dt(to_val)
 
     if filters:
         return employees_qs.filter(**filters).distinct()
@@ -248,14 +183,4 @@ def apply_employee_related_filters_str(employees_qs, field, value, operator):
         return employees_qs
 
     lookup_field = field_map[field]
-
-    if operator == "not_icontains":
-        return employees_qs.exclude(**{f"{lookup_field}__icontains": value}).distinct()
-    elif operator == "equals":
-        return employees_qs.filter(**{f"{lookup_field}": value}).distinct()
-    elif operator == "equals (case-insensitive)":
-        return employees_qs.filter(**{f"{lookup_field}__iexact": value}).distinct()
-    else:
-        return employees_qs.filter(**{f"{lookup_field}__{operator}": value}).distinct()
-
-
+    return apply_operator_logic(employees_qs, lookup_field, value, operator).distinct()
