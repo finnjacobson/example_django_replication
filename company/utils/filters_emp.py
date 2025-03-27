@@ -209,43 +209,43 @@ def apply_employee_related_filters_date(employees_qs, filter_field, filter_from,
     return employees_qs
 
 
-def apply_employee_related_filters_str(employees_qs, filter_field, filter_str):
+def apply_employee_related_filters_str(employees_qs, field, value, operator):
     filters = {}
-    if not filter_field or not filter_str:
+    if not field or not value:
         return employees_qs
 
-    if filter_field == "MSPA number":
-        filters["mspa_entries__MSPA_number"] = filter_str
-    elif filter_field == "Dispatch Call Status":
-        filters["dispatching_status_entries__dispatch_status"] = filter_str
-    elif filter_field == "Dispatch Category":
-        filters["dispatching_status_entries__dispatch_category"] = filter_str
-    elif filter_field == "Nomex In Pants":
-        filters["nomex_checkin_entries__pants_serial_number"] = filter_str
-    elif filter_field == "Nomex In Shirt":
-        filters["nomex_checkin_entries__shirt_serial_number"] = filter_str
-    elif filter_field == "Nomex Out Pants":
-        filters["nomex_checkout_entries__pants_serial_number"] = filter_str
-    elif filter_field == "Nomex Out Shirt":
-        filters["nomex_checkout_entries__shirt_serial_number"] = filter_str
-    elif filter_field == "Employee Packet Name":
-        filters["employment_packet_entries__packet_name"] = filter_str
-    elif filter_field == "IQC Pack Test":
-        filters["IQC_card_entries__pack_test"] = filter_str
-    elif filter_field == "IQC Position":
-        filters["IQC_card_entries__position"] = filter_str
-    elif filter_field == "Availability":
-        filters["availability_entries__availability_status"] = filter_str
-    elif filter_field == "Rate Of Pay Base":
-        filters["rate_of_pay_entries__base_rate"] = filter_str
-    elif filter_field == "Rate Of Pay Bonus":
-        filters["rate_of_pay_entries__bonus_rate"] = filter_str
-    elif filter_field == "Rate Of Pay Office":
-        filters["rate_of_pay_entries__office_rate"] = filter_str
-    elif filter_field == "Student Test Score":
-        filters["student_entries__test_score"] = filter_str
-    elif filter_field == "Student Course":
-        filters["student_entries__training_class__course__training_type__name"] = filter_str
+    if field == "MSPA number":
+        filters["mspa_entries__MSPA_number"] = value
+    elif field == "Dispatch Call Status":
+        filters["dispatching_status_entries__dispatch_status"] = value
+    elif field == "Dispatch Category":
+        filters["dispatching_status_entries__dispatch_category"] = value
+    elif field == "Nomex In Pants":
+        filters["nomex_checkin_entries__pants_serial_number"] = value
+    elif field == "Nomex In Shirt":
+        filters["nomex_checkin_entries__shirt_serial_number"] = value
+    elif field == "Nomex Out Pants":
+        filters["nomex_checkout_entries__pants_serial_number"] = value
+    elif field == "Nomex Out Shirt":
+        filters["nomex_checkout_entries__shirt_serial_number"] = value
+    elif field == "Employee Packet Name":
+        filters["employment_packet_entries__packet_name"] = value
+    elif field == "IQC Pack Test":
+        filters["IQC_card_entries__pack_test"] = value
+    elif field == "IQC Position":
+        filters["IQC_card_entries__position"] = value
+    elif field == "Availability":
+        filters["availability_entries__availability_status"] = value
+    elif field == "Rate Of Pay Base":
+        filters["rate_of_pay_entries__base_rate"] = value
+    elif field == "Rate Of Pay Bonus":
+        filters["rate_of_pay_entries__bonus_rate"] = value
+    elif field == "Rate Of Pay Office":
+        filters["rate_of_pay_entries__office_rate"] = value
+    elif field == "Student Test Score":
+        filters["student_entries__test_score"] = value
+    elif field == "Student Course":
+        filters["student_entries__training_class__course__training_type__name"] = value
 
     if filters:
         return employees_qs.filter(**filters).distinct()
