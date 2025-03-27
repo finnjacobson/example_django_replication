@@ -169,31 +169,4 @@
         });
     });
 
-    //filter-panel
-    $(document).ready(function () {
-        let url_for_fields = "{{ url_for_fields|safe }}";
-
-        // Загружаем поля фильтрации из View
-        $.get(url_for_fields, function (data) {
-            let select_date = $("#field-date");
-            select_date.empty();
-            data.fields_date.forEach(field => {
-                select_date.append(new Option(field, field));
-            });
-            let select_str = $("#field-str");
-            select_str.empty();
-            data.fields_str.forEach(field => {
-                select_str.append(new Option(field, field));
-            });
-
-            // Восстанавливаем значения фильтров из URL при загрузке страницы
-            let urlParams = new URLSearchParams(window.location.search);
-            $("#field-date").val(urlParams.get("field_date"));
-            $("#field-str").val(urlParams.get("field_str"));
-            $("#filter-from").val(urlParams.get("filter_from"));
-            $("#filter-to").val(urlParams.get("filter_to"));
-            $("#filter-str").val(urlParams.get("filter_str"));
-        });
-    });
-
 </script>

@@ -7,27 +7,30 @@ from exchange.models import Contacts_Prop
 
 
 def apply_operator_logic(qs, field_path, value, operator):
+    # пустой icontains не имеет смысла — пропускаем
     if operator == "icontains" and value == "":
         return qs
+
+    # not_icontains с пустым значением — вернуть только тех, у кого не пусто и не null
     if operator == "not_icontains" and value == "":
         return qs.filter(~Q(**{f"{field_path}": ""}) & ~Q(**{f"{field_path}__isnull": True}))
 
+    # обрабатываем все операторы с пустым значением
     if value == "":
         if operator == "not_icontains":
             return qs.exclude(Q(**{f"{field_path}__icontains": ""}) | Q(**{f"{field_path}__isnull": True}))
         elif operator in ["equals", "equals (case-insensitive)"]:
             return qs.filter(Q(**{f"{field_path}": ""}) | Q(**{f"{field_path}__isnull": True}))
         else:
-            return qs
+            return qs  # для всех остальных с пустым значением — ничего не фильтруем
+
+    # нормальные значения
+    if operator == "not_icontains":
+        return qs.exclude(**{f"{field_path}__icontains": value})
+    elif operator == "equals (case-insensitive)":
+        return qs.filter(**{f"{field_path}__iexact": value})
     else:
-        if operator == "not_icontains":
-            return qs.exclude(**{f"{field_path}__icontains": value})
-        elif operator == "equals":
-            return qs.filter(**{f"{field_path}": value})
-        elif operator == "equals (case-insensitive)":
-            return qs.filter(**{f"{field_path}__iexact": value})
-        else:
-            return qs.filter(**{f"{field_path}__{operator}": value})
+        return qs.filter(**{f"{field_path}__{operator}": value})
 
 
 def apply_employee_filters_all_str(employees_qs, field, value, operator):
