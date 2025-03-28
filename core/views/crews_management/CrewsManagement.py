@@ -1,5 +1,4 @@
 import json
-from urllib.parse import parse_qs
 
 from django.db.models import Q, Subquery, OuterRef, CharField
 from django.shortcuts import render
@@ -10,6 +9,7 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus
 from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date
+from company.views import EmployeesParametersAjaxView
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows
 from core.models import Saved_Filter, Saved_Filter_Order
 
@@ -59,7 +59,7 @@ class CrewsManagementDataView(View):
                 continue
             display_fields = filter_obj.columns
             params = filter_obj.params
-            search_filters = Q(fire_crew__isnull=True)
+            search_filters = Q(is_manifested=True) & Q(fire_crew__isnull=True)
             employees_qs = get_employees_all_prefetch_related().filter(search_filters).order_by("-id")
 
             # аннотируем только нужные поля
@@ -91,7 +91,7 @@ class CrewsManagementDataView(View):
             employees_by_filter[filter_obj.id] = []
             for emp in employees_qs:
                 param_dict = {p.contacts_prop.property_name: p.value for p in getattr(emp, "parameters", [])}
-                relations_data = get_relations_rows(emp)
+                # relations_data = get_relations_rows(emp)
 
                 row = {
                     "id": emp.id,
@@ -102,7 +102,10 @@ class CrewsManagementDataView(View):
                     if field in relation_map and relation_map[field]:
                         alias, _ = relation_map[field]
                         row[field] = getattr(emp, alias, "")
-                    elif field in relations_data:
+                    # elif field in relations_data:
+                    #     row[field] = relations_data[field]
+                    elif field in EmployeesParametersAjaxView.relations_params:
+                        relations_data = get_relations_rows(emp, field)
                         row[field] = relations_data[field]
                     elif field in param_dict:
                         row[field] = param_dict[field]

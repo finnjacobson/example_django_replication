@@ -72,9 +72,11 @@ def get_date_filters(field_date, filter_from, filter_to):
             date_filters.append({"field": field, "from": from_val or None, "to": to_val or None})
     return date_filters
 
-def get_relations_rows(employee):
+def get_relations_rows(employee, field=None):
     relations_rows = {}
-    for param in relations_params:
+    params = [field] if field else relations_params
+
+    for param in params:
 
         if param == "FireCrew":
             relations_rows[param] = employee.fire_crew.name if employee.fire_crew else None
@@ -851,8 +853,6 @@ class EmployeesFilterFieldsView(View):
     def get(self, request, *args, **kwargs):
         # Получаем список доступных полей
         fields_date = (
-                [""]
-                +
                 list(Contacts_Prop.objects.filter(property_type="SystemTime", visibility=True, param_mirror=False).values_list("property_name", flat=True))
                 +
                 [
@@ -879,8 +879,6 @@ class EmployeesFilterFieldsView(View):
 
         )
         fields_str = (
-                [""]
-                +
                 list(Contacts_Prop.objects.filter(property_type="String", visibility=True, param_mirror=False).values_list("property_name", flat=True))
                 +
                 [

@@ -1,6 +1,22 @@
 from django.contrib import admin
+from datetime import timedelta
+from django.utils.timezone import now
 from company.models.Employees import CompanyManifest
 
+class Last12MonthsFilter(admin.SimpleListFilter):
+    title = "Last 12 months"
+    parameter_name = "last_12_months"
+
+    def lookups(self, request, model_admin):
+        return [
+            ("yes", "Last 12 months"),
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            twelve_months_ago = now().date() - timedelta(days=365)
+            return queryset.filter(date__gte=twelve_months_ago)
+        return queryset
 
 @admin.register(CompanyManifest)
 class ManifestAdmin(admin.ModelAdmin):
@@ -10,7 +26,7 @@ class ManifestAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("employee__email", "year",)
+    search_fields = ("employee__email", "date",)
     autocomplete_fields = ["employee"]
     list_display = (
         "employee",
@@ -33,4 +49,4 @@ class ManifestAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("year",)
+    list_filter = ("date", Last12MonthsFilter)

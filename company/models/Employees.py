@@ -177,11 +177,15 @@ class Employees(models.Model):
         blank=True,
         related_name="employees"
     )
+    is_manifested = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Employee"
         verbose_name_plural = "Employees"
         unique_together = ("email", "contact_id")
+        indexes = [
+            models.Index(fields=["is_manifested"]),
+        ]
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
@@ -313,6 +317,9 @@ class MSPA(models.Model):
     class Meta:
         verbose_name = "MSPA"
         verbose_name_plural = "MSPA"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -369,6 +376,9 @@ class IdentificationDocuments(models.Model):
     class Meta:
         verbose_name = "Identification Document"
         verbose_name_plural = "Identification Documents"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -440,6 +450,9 @@ class DispatchingStatus(models.Model):
     class Meta:
         verbose_name = "Dispatching status"
         verbose_name_plural = "Dispatching statuses"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         return f"{self.employee} - {self.dispatch_status}"
@@ -492,6 +505,9 @@ class CompanyManifest(models.Model):
     class Meta:
         verbose_name = "Manifest"
         verbose_name_plural = "Manifests"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -528,6 +544,9 @@ class DrugTest(models.Model):
     class Meta:
         verbose_name = "Drug Test"
         verbose_name_plural = "Drug Tests"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -565,6 +584,9 @@ class NomexCheckOut(models.Model):
     class Meta:
         verbose_name = "Nomex CheckOut"
         verbose_name_plural = "Nomex CheckOut"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -605,6 +627,9 @@ class NomexCheckIn(models.Model):
     class Meta:
         verbose_name = "Nomex CheckIn"
         verbose_name_plural = "Nomex CheckIn"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -647,6 +672,9 @@ class EmploymentPacket(models.Model):
     class Meta:
         verbose_name = "Employment Packet"
         verbose_name_plural = "Employment Packets"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -695,6 +723,9 @@ class IQCCard(models.Model):
     class Meta:
         verbose_name = "IQC Card"
         verbose_name_plural = "IQC Cards"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -750,6 +781,9 @@ class Interaction(models.Model):
     class Meta:
         verbose_name = "Interaction"
         verbose_name_plural = "Interactions"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -800,6 +834,9 @@ class TaskBook(models.Model):
     class Meta:
         verbose_name = "TaskBook"
         verbose_name_plural = "TaskBooks"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -861,6 +898,9 @@ class Availability(models.Model):
     class Meta:
         verbose_name = "Availability"
         verbose_name_plural = "Availabilities"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -899,6 +939,9 @@ class CurrentAssigned(models.Model):
     class Meta:
         verbose_name = "Current Assigned"
         verbose_name_plural = "Current Assigned"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -1071,6 +1114,9 @@ class Student(models.Model):
         app_label = "training"
         verbose_name = "Student"
         verbose_name_plural = "Students"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -1115,6 +1161,9 @@ class RateOfPay(models.Model):
     class Meta:
         verbose_name = "Rate Of Pay"
         verbose_name_plural = "Rate Of Pay"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
@@ -1266,6 +1315,9 @@ class FireRun(models.Model):
         app_label = "firecrew"
         verbose_name = "Fire Run"
         verbose_name_plural = "Fire Run"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
 
     def __str__(self):
         parts = [
