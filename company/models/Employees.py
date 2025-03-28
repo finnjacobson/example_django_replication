@@ -10,23 +10,23 @@ from core.utils import model_directory_path
 
 class DispatchStatus(Enum):
     ACCEPTED_DISPATCH = ("Accepted Dispatch", "#0000ff24") #Blue
-    IN_ROUTE = ("In Route", "#ffff0024") #Yellow
     ARRIVED = ("Arrived", "#ffa50024") #Orange
+    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#a52a2a24") #Brown
+    CANCELED_DISPATCH = ("Canceled Dispatch", "#ff000024") #Red
     CHECKED_IN = ("Checked in", "#00800024") #Green
     DENIED_DISPATCH = ("Denied Dispatch", "#ff000024") #Red
-    ON_FIRE = ("On Fire", "#80808024") #Gray
+    IN_ROUTE = ("In Route", "#ffff0024") #Yellow
     LEAVING_EARLY_IN_ROUTE = ("Leaving Early In Route", "#8b000024") #Dark Red
     LEFT_EARLY = ("Left Early", "#8b000024") #Dark Red
-    NEEDS_REVIEW = ("Needs Review", "#ff000024") #Red
-    NOT_ON_FIRE = ("Not On Fire", "#a52a2a24") #Brown
-    CANCELED_DISPATCH = ("Canceled Dispatch", "#ff000024") #Red
-    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#a52a2a24") #Brown
-    RESTING = ("Resting", "#a52a2a24") #Brown
-    NOT_ELIGIBLE = ("Not Eligible", "#ff000024") #Red
-    TRANSFERRED_OUT = ("Transferred Out", "#ff000024") #Red
-    NOT_WORKING_THIS_SEASON = ("Not Working This Season", "#ff000024") #Red
     MISSED_DISPATCH_CALL = ("Missed Dispatch Call", "#ffffff24") #White
+    NEEDS_REVIEW = ("Needs Review", "#ff000024") #Red
+    NOT_ELIGIBLE = ("Not Eligible", "#ff000024") #Red
+    NOT_ON_FIRE = ("Not On Fire", "#a52a2a24") #Brown
+    NOT_WORKING_THIS_SEASON = ("Not Working This Season", "#ff000024") #Red
+    ON_FIRE = ("On Fire", "#80808024") #Gray
+    RESTING = ("Resting", "#a52a2a24") #Brown
     RNR = ("RnR", "#ffffff24") #White
+    TRANSFERRED_OUT = ("Transferred Out", "#ff000024") #Red
 
     @property
     def label(self):
@@ -58,49 +58,51 @@ class DispatchStatus(Enum):
         return None, None
 
 class EmergencyContactType(Enum):
-    CELL_PHONE = "Cell Phone"
-    PHONE_WORK = "Phone Work"
-    PHONE_HOME = "Phone Home"
-    EMAIL = "Email Address"
     ADDRESS = "Address"
-    COMPANY_NAME = "Company Name"
-    COMPANY_ADDRESS = "Company Address"
+    CELL_PHONE = "Cell Phone"
     CITY_STATE = "City, State"
+    COMPANY_ADDRESS = "Company Address"
+    COMPANY_NAME = "Company Name"
+    EMAIL = "Email Address"
     FULL_NAME = "Full Name"
+    PHONE_HOME = "Phone Home"
+    PHONE_WORK = "Phone Work"
     RELATIONSHIP = "Relationship"
 
 
 class InteractionType(Enum):
-    SENT_TEXT = "Sent Text"
-    RECEIVED_TEXT = "Received Text"
-    CALLED_NO_ANSWER = "Called No Answer"
     CALLED_ANSWERED = "Called Answered"
-    EMAIL_SENT = "Email Sent"
+    CALLED_NO_ANSWER = "Called No Answer"
     EMAIL_RECEIVED = "Email Received"
-    WHATSAPP_SENT = "WhatsApp Sent"
+    EMAIL_SENT = "Email Sent"
+    RECEIVED_TEXT = "Received Text"
+    SENT_TEXT = "Sent Text"
     WHATSAPP_RECEIVED = "WhatsApp Received"
+    WHATSAPP_SENT = "WhatsApp Sent"
 
 
 class TaskBookType(Enum):
-    FFT1 = "FFT1"
-    ICT5 = "ICT5"
     CRWB = "CRWB"
     ENGG = "ENGG"
+    FFT1 = "FFT1"
+    ICT5 = "ICT5"
     SAWYER = "Sawyer"
 
 
 class AvailabilityStatus(Enum):
-    DONE_FOR_SEASON = "Done For Season"
-    NOT_WORKING_THIS_YEAR = "Not Working This Year"
     AVAILABLE = "Available"
-    NO_RESPONSE = "No Response"
-    NOT_CURRENTLY_AVAILABLE = "Not Currently Available"
-    NOT_INTERESTED = "Not Interested"
-    NOT_ELIGIBLE_TO_WORK = "Not Eligible To Work"
+    DONE_FOR_SEASON = "Done For Season"
+    D_RATED = "D Rated"
+    INJURED = "Injured"
     LEFT_EARLY = "Left Early"
     NEEDS_REVIEW = "Needs Review"
+    NO_RESPONSE = "No Response"
+    NOT_CURRENTLY_AVAILABLE = "Not Currently Available"
+    NOT_ELIGIBLE_TO_WORK = "Not Eligible To Work"
+    NOT_INTERESTED = "Not Interested"
+    NOT_WORKING_THIS_YEAR = "Not Working This Year"
+    PRIORITY = "Priority"
     TRANSFER = "Transfer"
-    D_RATED = "D Rated"
 
     @classmethod
     def get_status_value(cls, value):
@@ -111,27 +113,27 @@ class AvailabilityStatus(Enum):
 
 
 class JobTitle(Enum):
-    FFT2 = "FFT2"
-    FFT1 = "FFT1"
     CRWB = "CRWB"
-    REP = "REP"
     CRWBT = "CRWBT"
-    FFT1T = "FFT1T"
     ENGB = "ENGB"
     ENGBT = "ENGBT"
+    FFT1 = "FFT1"
+    FFT1T = "FFT1T"
+    FFT2 = "FFT2"
+    REP = "REP"
 
 
 class EmployeeType(Enum):
-    NORMAL = "Normal"
-    INSTRUCTOR = "Instructor"
-    SQUAD_BOSS = "Squad Boss"
     CREW_BOSS = "Crew Boss"
+    INSTRUCTOR = "Instructor"
+    NORMAL = "Normal"
+    SQUAD_BOSS = "Squad Boss"
 
 
 class Hotline(Enum):
+    BLANK = "Blank"
     HOTLINE = "Hotline"
     LINE_CONSTRUCTION = "Line Construction"
-    BLANK = "Blank"
     NA = "N/A"
 
 class IdentificationDocumentsType(Enum):
@@ -144,9 +146,9 @@ class IdentificationDocumentsType(Enum):
 class Employees(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"
-        IN_PROGRESS = 1, "In Progress"
-        COMPLETED = 5, "Completed"
         CANCELED = 19, "Canceled"
+        COMPLETED = 5, "Completed"
+        IN_PROGRESS = 1, "In Progress"
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
@@ -897,7 +899,7 @@ class Availability(models.Model):
 
     class Meta:
         verbose_name = "Availability"
-        verbose_name_plural = "Availabilities"
+        verbose_name_plural = "Availability"
         indexes = [
             models.Index(fields=["employee", "updated_at"]),
         ]
