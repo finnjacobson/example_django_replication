@@ -198,6 +198,10 @@ class Employees(models.Model):
     def name(self):
         return " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
 
+    @property
+    def first_last_name(self):
+        return " ".join(filter(None, [self.first_name, self.last_name]))
+
     def __str__(self):
         return self.name
         # if len(self.email) > 36:

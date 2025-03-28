@@ -18,6 +18,7 @@ from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
 
 relations_params = [
+    "First Last name",
     "FireCrew",
     "MSPA issue",
     "MSPA exp",
@@ -212,6 +213,9 @@ def get_relations_rows(employee, field=None):
         if param == "Last modified name":
             relations_rows[param] = employee.last_modified_name
 
+        if param == "First Last name":
+            relations_rows[param] = employee.first_last_name
+
         if param == "Modified time in exc":
             relations_rows[param] = employee.last_modified_time.strftime("%m/%d/%Y %H:%M")
 
@@ -326,6 +330,7 @@ def get_relation_param_to_annotation():
         "Created in exc": None,
         "Updated": None,
         "first_name": None,
+        "First Last name": None,
         "MSPA issue": ("mspa_issue", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("issue_date")[:1],
                                               output_field=DateField())),
         "MSPA exp": ("mspa_exp", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("expiration_date")[:1],
