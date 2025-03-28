@@ -8,8 +8,8 @@ from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Employees_Parameters
-from company.utils.filters_emp import apply_employee_filters
+from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus
+from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows
 from core.models import Saved_Filter, Saved_Filter_Order
 
@@ -55,8 +55,10 @@ class CrewsManagementDataView(View):
         relation_map = get_relation_param_to_annotation()
 
         for filter_obj in filters:
+            if not filter_obj:
+                continue
             display_fields = filter_obj.columns
-            query_params = parse_qs(filter_obj.params)
+            params = filter_obj.params
             search_filters = Q(fire_crew__isnull=True)
             employees_qs = get_employees_all_prefetch_related().filter(search_filters).order_by("-id")
 
@@ -66,16 +68,15 @@ class CrewsManagementDataView(View):
                     alias, annotation = relation_map[field]
                     employees_qs = employees_qs.annotate(**{alias: annotation})
 
-            filter_field_date = query_params.get("field_date", [""])[0]
-            filter_field_str = query_params.get("field_str", [""])[0]
-            filter_from = query_params.get("filter_from", [""])[0]
-            filter_to = query_params.get("filter_to", [""])[0]
-            filter_str = query_params.get("filter_str", [""])[0]
 
-            if filter_field_date or filter_field_str:
-                employees_qs = apply_employee_filters(
-                    employees_qs, filter_field_date, filter_field_str, filter_from, filter_to, filter_str
-                )
+            str_filters = params.get("str", [])
+            date_filters = params.get("date", [])
+
+            # Фильтрация по указанному полю
+            for filter_i in str_filters:
+                employees_qs = apply_employee_filters_all_str(employees_qs, filter_i.get("field"), filter_i.get("value"), filter_i.get("operator"))
+            for filter_i in date_filters:
+                employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
 
             employees_qs = employees_qs.annotate(
                 dispatch_status=Subquery(

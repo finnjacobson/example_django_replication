@@ -131,8 +131,9 @@ a {
 
 #employees_table_wrapper {
     height: 100vh;
+    padding-top: 60px;
     display: flex;
-    padding-bottom: 226px;
+    padding-bottom: 115px;
     flex-direction: column;
 }
 
@@ -277,14 +278,56 @@ a {
     align-items: center;
     justify-content: flex-start;
     flex-wrap: wrap;
-    padding: 12px 20px;
-    background: #f8f9fa;
+    padding: 10px 20px 15px;
     border-radius: 8px;
     border: 1px solid #ddd;
     margin-bottom: 15px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     gap: 15px;
+    position: absolute;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    overflow: hidden;
+    height: 46px;
+    transition: height 0.3s ease;
+    background: #f8f9fa;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
+
+#filter-panel.open {
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.4);
+}
+
+#filter-panel .toggle-handle {
+    position: absolute;
+    bottom: 0;
+    height: 18px;
+    width: 4vw;
+    background: rgba(0, 0, 0, 0.05);
+    left: 46vw;
+    cursor: pointer;
+    border-radius: 10px 10px 0 0;
+}
+
+#filter-panel .toggle-handle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-left: 3px solid #aaaaaa;
+    border-bottom: 3px solid #aaaaaa;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    transition: transform 0.3s ease;
+}
+#filter-panel.open .toggle-handle::after {
+    transform: translate(-50%, -50%) rotate(135deg);
+}
+
+/*#filter-panel:hover {*/
+/*    height: auto;*/
+/*}*/
 
 .filter-header {
     font-size: 16px;
@@ -325,6 +368,10 @@ a {
     margin-bottom: 3px;
 }
 
+#filter-container{
+    min-height: 15px;
+    margin-bottom: 20px;
+}
 #apply-filters,
 #save-filter {
     white-space: nowrap;
@@ -346,10 +393,90 @@ a {
     background: #147d9b;
 }
 
+#filter-form input,
 #filter-form select{
     min-width: 240px;
     padding: 0 15px 0 5px;
     margin-right: 15px;
+    height: 25px;
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: bold;
+    color: #555;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background: #fdfdfd;
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px 0 #eee inset;
+    vertical-align: middle;
+}
+
+#filter-form input[type=date]{
+    min-width: 150px;
+}
+
+
+.filter-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+#filter-panel button {
+    width: inherit;
+    white-space: nowrap;
+    padding: 0 15px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #309bbf;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#filter-panel button:hover {
+    background: #147d9b;
+}
+
+#filter-panel button:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+#filter-panel #add-str-filter,
+#filter-panel #add-date-filter{
+    background: none;
+    color: #999999;
+}
+
+#filter-panel #add-str-filter:hover,
+#filter-panel #add-date-filter:hover{
+    color: #333333;
+}
+
+#filter-panel .submit-btn {
+    width: 155px;
+}
+
+#filter-panel #open-advanced-settings {
+    margin-left: 255px;
+    width: 130px;
+    background: #309bbf4d;
+    color: #555;
+}
+
+#filter-panel .remove {
+    padding: 0;
+    color: rgba(255, 0, 0, 0.34);
+    background: none;
+}
+
+#filter-panel .remove:hover {
+    color: rgba(255, 0, 0, 0.76);
+    background: none;
 }
 
 #open-advanced-settings{

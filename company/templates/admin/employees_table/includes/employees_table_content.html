@@ -1,32 +1,69 @@
-<div id="filter-panel">
+<div id="filter-panel" class="">
     <form method="GET" action="" id="filter-form" class="filter-content">
-        <div class="filter-panel">
-            <label for="field-str"></label>
-            <select id="field-str" name="field_str">
-                <option value="">-- Select field --</option>
-            </select>
+        <div class="toggle-handle" onclick="togglePanel()"></div>
+        <div id="filter-container"></div>
 
-            <label for="filter-str">Find:</label>
-            <input type="text" id="filter-str" name="filter_str">
-        </div>
-        <br>
-        <div class="filter-panel">
-            <label for="field-date"></label>
-            <select id="field-date" name="field_date">
-                <option value="">-- Select field --</option>
-            </select>
-
-            <label for="filter-from">From:</label>
-            <input type="text" id="filter-from" name="filter_from">
-
-            <label for="filter-to">To:</label>
-            <input type="text" id="filter-to" name="filter_to">
-
-            <button id="apply-filters" type="submit">Apply</button>
-            <button type="button" id="open-advanced-settings">Additional..</button>
-        </div>
+        <button type="button" id="add-str-filter">+ Text Filter</button>
+        <button type="button" id="add-date-filter">+ Date Filter</button>
+        <button type="button" id="open-advanced-settings">Additional..</button>
+        <button type="submit" class="submit-btn">Apply</button>
     </form>
 </div>
+
+<script>
+    // ===========================
+    // 🔽 TOGGLE FILTER PANEL
+    // ===========================
+    const panel = document.getElementById("filter-panel");
+    let isOpen = localStorage.getItem("panelOpen") === "true";
+
+    // Установка состояния при загрузке
+    if (isOpen) {
+        panel.classList.add("open");
+        panel.style.height = "auto";
+    } else {
+        panel.style.height = "46px";
+    }
+
+    function togglePanel() {
+        if (isOpen) {
+            // 1. Зафиксировать текущую высоту перед сворачиванием
+            panel.style.height = panel.scrollHeight + "px";
+
+            // 2. Принудительный reflow
+            panel.offsetHeight;
+
+            // 3. Сворачивание
+            panel.style.height = "46px";
+            panel.classList.remove("open");
+            panel.addEventListener("transitionend", onClose, {once: true});
+        } else {
+            // 1. Устанавливаем начальную высоту
+            panel.style.height = "46px";
+
+            // 2. Принудительный reflow
+            panel.offsetHeight;
+
+            // 3. Раскрываем до полной высоты
+            panel.style.height = panel.scrollHeight + "px";
+            panel.classList.add("open");
+
+            panel.addEventListener("transitionend", onOpen, {once: true});
+        }
+
+        isOpen = !isOpen;
+        localStorage.setItem("panelOpen", isOpen);
+    }
+
+    function onOpen() {
+        panel.style.height = "auto";
+    }
+
+    function onClose() {
+        panel.style.height = "46px";
+    }
+
+</script>
 
 <!-- 🔹 Modal Window for Additional Settings -->
 <div id="advanced-settings-modal" class="modal">
@@ -228,14 +265,15 @@
                 return;
             }
 
-            let params = new URLSearchParams(window.location.search).toString(); // Save only params
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.append("name", filterName);
 
             fetch("/admin/saved-filters/", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
+                    "Content-Type": "application/x-www-form-urlencoded",
                 },
-                body: JSON.stringify({name: filterName, params: params})
+                body: urlParams.toString()
             }).then(response => response.json())
                 .then(data => {
                     if (data.status === "success") {
@@ -273,6 +311,7 @@
                 <option value="icontains">contains</option>
                 <option value="not_icontains">not contains</option>
                 <option value="equals (case-insensitive)">equals</option>
+                <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
             </select>
             <input type="text" name="filter_str" placeholder="Value">
         `;

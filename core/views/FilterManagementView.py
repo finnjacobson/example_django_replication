@@ -7,6 +7,7 @@ from django.views import View
 from django.db import IntegrityError
 from django.views.decorators.csrf import csrf_exempt
 
+from company.views.EmployeesParametersAjaxView import get_date_filters, get_str_filters
 from core.models import Saved_Filter, Saved_Filter_Order
 
 
@@ -14,16 +15,36 @@ from core.models import Saved_Filter, Saved_Filter_Order
 @method_decorator(staff_member_required, name="dispatch")
 class FilterManagementView(View):
     def get(self, request, *args, **kwargs):
-        """ get saved filters """
-        filters = Saved_Filter.objects.values("id", "name", "params")
-        return JsonResponse(list(filters), safe=False)
+        """ Get saved filters with querystring-ready params """
+        filters = Saved_Filter.objects.all()
+        data = [
+            {
+                "id": f.id,
+                "name": f.name,
+                "params": f.get_query_string(),
+            }
+            for f in filters
+        ]
+        return JsonResponse(data, safe=False)
 
     def post(self, request, *args, **kwargs):
         """ Save new filter """
         try:
-            data = json.loads(request.body)
-            filter_name = data.get("name", "").strip()
-            params = data.get("params", "").strip()
+            filter_name = request.POST.get("name")
+
+            field_str = request.POST.getlist("field_str")
+            filter_str = request.POST.getlist("filter_str")
+            filter_operators = request.POST.getlist("filter_operator")
+
+            field_date = request.POST.getlist("field_date")
+            filter_from = request.POST.getlist("filter_from")
+            filter_to = request.POST.getlist("filter_to")
+
+            str_filters = get_str_filters(field_str, filter_str, filter_operators)
+            date_filters = get_date_filters(field_date, filter_from, filter_to)
+
+            params = {"str": str_filters, "date": date_filters}
+
 
             if not filter_name or not params:
                 return JsonResponse({"status": "error", "message": "Filter name and parameters are required"}, status=400)

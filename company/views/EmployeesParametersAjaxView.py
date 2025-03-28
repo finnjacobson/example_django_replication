@@ -13,7 +13,7 @@ from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, DateFi
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService
-from company.utils.filters_emp import apply_employee_filters
+from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
 
@@ -57,6 +57,20 @@ relations_params = [
     "Created in exc",
 ]
 
+
+def get_str_filters(field_str, filter_str, filter_operators):
+    str_filters = []
+    for field, value, operator in zip(field_str, filter_str, filter_operators):
+        if all([field, operator]):
+            str_filters.append({"field": field, "value": value, "operator": operator})
+    return str_filters
+
+def get_date_filters(field_date, filter_from, filter_to):
+    date_filters = []
+    for field, from_val, to_val in zip(field_date, filter_from, filter_to):
+        if field and (from_val or to_val):
+            date_filters.append({"field": field, "from": from_val or None, "to": to_val or None})
+    return date_filters
 
 def get_relations_rows(employee):
     relations_rows = {}
@@ -535,7 +549,7 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
 @method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
-        query_string = urlencode(request.GET)
+        query_string = urlencode(list(request.GET.lists()), doseq=True)
         url = reverse("employees_table_data")
         url_columns = reverse("employees_table_columns")
         url_for_fields = reverse("employees_table_filter_fields")
@@ -593,11 +607,19 @@ class EmployeesTableData(View):
             # search_value = request.POST.get("search[value]", "").strip()
             order_column_index = int(request.POST.get("order[0][column]", 0))
             order_dir = request.POST.get("order[0][dir]", None)
-            filter_field_date = request.GET.get("field_date", None)
-            filter_field_str = request.GET.get("field_str", None)
-            filter_from = request.GET.get("filter_from", None)
-            filter_to = request.GET.get("filter_to", None)
-            filter_str = request.GET.get("filter_str", None)
+
+            # ___
+            field_str = request.GET.getlist("field_str")
+            filter_str = request.GET.getlist("filter_str")
+            filter_operators = request.GET.getlist("filter_operator")
+
+            field_date = request.GET.getlist("field_date")
+            filter_from = request.GET.getlist("filter_from")
+            filter_to = request.GET.getlist("filter_to")
+
+            str_filters = get_str_filters(field_str, filter_str, filter_operators)
+            date_filters = get_date_filters(field_date, filter_from, filter_to)
+
 
             all_params = EmployeesService.get_fields_for_employee_table(user=request.user)
 
@@ -725,7 +747,10 @@ class EmployeesTableData(View):
 
                 # Custom filters
                 # Фильтрация по указанному полю
-                employees_qs = apply_employee_filters(employees_qs, filter_field_date, filter_field_str, filter_from, filter_to, filter_str)
+                for filter_i in str_filters:
+                    employees_qs = apply_employee_filters_all_str(employees_qs, filter_i.get("field"), filter_i.get("value"), filter_i.get("operator"))
+                for filter_i in date_filters:
+                    employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
 
                 total_records = Employees.objects.count()
                 filtered_records = employees_qs.count()

@@ -44,7 +44,7 @@ class CustomIndexDashboard(Dashboard):
         filter_links = [
             {
                 "title": f"{f.name}",
-                "url": reverse("employees_table") + f"?{f.params}",
+                "url": reverse("employees_table") + "?" + f.get_query_string(),
                 "external": False,
             }
             for f in saved_filters
