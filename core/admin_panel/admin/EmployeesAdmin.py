@@ -303,6 +303,7 @@ class InteractionInline(admin.TabularInline):
         "date",
         "notes",
         "negative_interaction",
+        "edit_link",
     )
     readonly_fields = (
         "notes",
