@@ -242,14 +242,14 @@ class CustomIndexDashboard(Dashboard):
             css_classes=["collapse closed grp-closed g-d-12"],
             children=[
                 {
+                    "title": _("Filters settings"),
+                    "url": reverse("admin:core_saved_filter_changelist"),
+                    "external": False,
+                },
+                {
                     'title': _('Update fields from Privser'),
                     'url': reverse('update_fields_from_privser'),
                     'external': False,
-                },
-                {
-                    "title": _("Filters"),
-                    "url": reverse("admin:core_saved_filter_changelist"),
-                    "external": False,
                 },
             ]
         ))
