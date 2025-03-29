@@ -1,13 +1,13 @@
 import json
 
-from django.db.models import Q, Subquery, OuterRef, CharField
+from django.db.models import Q, Subquery, OuterRef, CharField, DateField
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus
+from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, MSPA, Employees_Parameters
 from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date
 from company.views import EmployeesParametersAjaxView
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows
@@ -122,9 +122,11 @@ class CrewsManagementDataView(View):
                 "employees": [
                     {
                         "id": emp.id,
-                        "name": emp.name or emp.email,
-                        "email": emp.email[:36],
-                        "job_title": emp.job_title,
+                        "one": emp.first_last_name or emp.email,
+                        "two": emp.job_title,
+                        "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
+                        "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
+                        "five": emp.emt_value,
                         "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
                     }
                     for emp in Employees.objects
@@ -140,6 +142,25 @@ class CrewsManagementDataView(View):
                             DispatchingStatus.objects.filter(employee=OuterRef("pk"))
                             .order_by("-updated_at")
                             .values("dispatch_status")[:1],
+                            output_field=CharField()
+                        ),
+                        student_class_date=Subquery(
+                            Student.objects.filter(employee=OuterRef("pk"))
+                            .order_by("-updated_at")
+                            .values("training_class__date")[:1],
+                            output_field=DateField()
+                        ),
+                        mspa_expiration_date=Subquery(
+                            MSPA.objects.filter(employee=OuterRef("pk"))
+                            .order_by("-updated_at")
+                            .values("expiration_date")[:1],
+                            output_field=DateField()
+                        ),
+                        emt_value=Subquery(
+                            Employees_Parameters.objects.filter(
+                                employee=OuterRef("pk"),
+                                contacts_prop__property_name="EMT"
+                            ).order_by("-updated_at").values("value")[:1],
                             output_field=CharField()
                         )
                     ).filter(fire_crew=crew)

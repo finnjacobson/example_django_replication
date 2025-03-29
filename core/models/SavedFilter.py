@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.db import models
 
 def default_columns():
-    return ["Email", "job_title", "phone", "Dispatch Call Status"]
+    return ["First Last name", "job_title", "Dispatch Call Status", "Manifest"]
 class Saved_Filter(models.Model):
     name = models.CharField(max_length=255, unique=True)
     params = models.JSONField()

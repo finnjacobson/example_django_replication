@@ -18,6 +18,9 @@
 {% endblock %}
 
 {% block content %}
+    <a href="{% url "admin:company_firecrew_add" %}" class="add-crew">
+        ➕ Add Fire Crew
+    </a>
     <div id="loading-overlay">
         <div class="spinner"></div>
     </div>
@@ -26,13 +29,33 @@
         <div class="crew-container">
             {% for crew in crews %}
                 <div class="crew-zone" data-crew-id="{{ crew.id }}">
-                    <div class="crew-name">{{ crew.name }}</div>
+                    <a class="crew-name" target="_blank"
+                       href="{% url "employees_table" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}">{{ crew.name }}</a>
                     <span class="crew-counter">{{ crew.employees.count }}</span>
-                    <ul class="crew-list">
+                    <table class="crew-table">
+                        <thead class="crew-header">
+                        <tr>
+                            <th>Name</th>
+                            <th>Job title</th>
+                            <th>Sawyer (S-212)</th>
+                            <th>MSPA (Driver)</th>
+                            <th>EMT</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody class="crew-list">
                         {% for _ in ""|rjust:crew.employees.count %}
-                            <li></li>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
                         {% endfor %}
-                    </ul>
+                        </tbody>
+                    </table>
                 </div>
             {% endfor %}
         </div>
@@ -41,7 +64,7 @@
             {% for filter in filters %}
                 <div class="table-wrapper" data-filter-id="{{ filter.id }}">
                     <div class="table-header">
-                        <span class="filter-counter"></span>
+                        <span class="filter-counter">0</span>
                         <select class="employee-filter">
                             {% for f in filters_all %}
                                 <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>

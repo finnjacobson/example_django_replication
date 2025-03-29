@@ -34,6 +34,10 @@
                     th.textContent = field;
                     headerRow.appendChild(th);
                 });
+                
+                let th = document.createElement("th");
+                headerRow.appendChild(th);
+                    
 
                 // Отрисовываем строки
                 employeesData[filterId].forEach(employee => {
@@ -49,6 +53,16 @@
                         row.appendChild(cell);
                     });
 
+                    let cell = document.createElement("td");
+                    let editBtn = document.createElement("div");
+                    editBtn.textContent = "➜";
+                    editBtn.classList.add("edit-btn");
+                    editBtn.addEventListener("click", function () {
+                        editEmployeeById(employee.id);
+                    });
+                    cell.appendChild(editBtn);
+                    row.appendChild(cell);
+
                     row.addEventListener("dragstart", function (event) {
                         let clone = row.cloneNode(true);
                         clone.classList.add("dragging-clone");
@@ -62,9 +76,9 @@
                     tableBody.appendChild(row);
                 });
 
-                if (counter) {
-                    counter.textContent = filterCounts[filterId] || 0;
-                }
+                counter.textContent = filterCounts[filterId] || 0;
+            } else {
+                counter.textContent = "0";
             }
 
             enableSorting();
@@ -86,33 +100,69 @@
     function updateCrewZones(crewData) {
         document.querySelectorAll(".crew-zone").forEach(zone => {
             let crewId = zone.getAttribute("data-crew-id");
-            let list = zone.querySelector(".crew-list");
+            let tbody = zone.querySelector(".crew-list");
             let counter = zone.querySelector(".crew-counter");
+            let thead = zone.querySelector(".crew-header");
 
-            list.innerHTML = "";
+            tbody.innerHTML = "";
 
-            if (crewData && crewData[crewId]) {
-                crewData[crewId].employees.forEach(emp => {
-                    let li = document.createElement("li");
-                    li.textContent = emp.name;
-                    li.style.backgroundColor = emp.status_color || "white";
+            let employees = crewData?.[crewId]?.employees || [];
+            let count = employees.length;
 
-                    let removeBtn = document.createElement("button");
-                    removeBtn.textContent = "X";
-                    removeBtn.classList.add("remove-btn");
-                    removeBtn.addEventListener("click", function () {
-                        removeEmployeeFromCrew(emp.id);
-                    });
-
-                    li.appendChild(removeBtn);
-                    list.appendChild(li);
-                });
-                counter.textContent = crewData[crewId].employees.length;
-            } else {
-                counter.textContent = "0";
+            if (thead) {
+                thead.style.display = count > 0 ? "" : "none";
             }
+
+            employees.forEach(emp => {
+                let tr = document.createElement("tr");
+                tr.style.backgroundColor = emp.status_color || "white";
+
+                let oneTd = document.createElement("td");
+                oneTd.textContent = emp.one;
+
+                let twoTd = document.createElement("td");
+                twoTd.textContent = emp.two;
+
+                let threeTd = document.createElement("td");
+                threeTd.textContent = emp.three;
+
+                let fourTd = document.createElement("td");
+                fourTd.textContent = emp.four;
+
+                let fiveTd = document.createElement("td");
+                fiveTd.textContent = emp.five;
+
+                let actionTd = document.createElement("td");
+                let removeBtn = document.createElement("div");
+                removeBtn.textContent = "✕";
+                removeBtn.classList.add("remove-btn");
+                removeBtn.addEventListener("click", function () {
+                    removeEmployeeFromCrew(emp.id);
+                });
+                actionTd.appendChild(removeBtn);
+
+                let editBtn = document.createElement("div");
+                editBtn.textContent = "➜";
+                editBtn.classList.add("edit-btn");
+                editBtn.addEventListener("click", function () {
+                    editEmployeeById(emp.id);
+                });
+                actionTd.appendChild(editBtn);
+
+                tr.appendChild(oneTd);
+                tr.appendChild(twoTd);
+                tr.appendChild(threeTd);
+                tr.appendChild(fourTd);
+                tr.appendChild(fiveTd);
+                tr.appendChild(actionTd);
+
+                tbody.appendChild(tr);
+            });
+
+            counter.textContent = count;
         });
     }
+
 
     function applySearchFilters() {
         document.querySelectorAll(".table-search").forEach(input => {
@@ -140,6 +190,11 @@
                 updateCrewZones(data.crews);
             })
             .catch(error => console.error("Error removing employee:", error));
+    }
+
+    function editEmployeeById(employeeId) {
+        const url = `/admin/company/employees/${employeeId}/change/`;
+        window.open(url, "_blank");
     }
 
     function enableSorting() {

@@ -164,7 +164,7 @@ a {
     top: 0;
     right: 30px;
     cursor: pointer;
-    z-index: 10;
+    z-index: 1001;
 }
 
 .modal {
