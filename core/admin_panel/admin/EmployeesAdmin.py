@@ -13,6 +13,9 @@ from company.models.Employees import Employees, DispatchingStatus, MSPA, Identif
     EmploymentPacket, IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, FireRun, EmergencyContact
 
 
+# admin.StackedInline
+# admin.TabularInline
+
 # class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 #     def has_add_permission(self, request, obj=None):
 #         return False
@@ -35,7 +38,7 @@ from company.models.Employees import Employees, DispatchingStatus, MSPA, Identif
 #     # ordering = ["-updated_at"]
 
 
-class EmergencyContactInline(admin.TabularInline):
+class EmergencyContactInline(admin.StackedInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -61,10 +64,11 @@ class EmergencyContactInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class MSPAInline(admin.TabularInline):  # admin.StackedInline
+class MSPAInline(admin.StackedInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -94,7 +98,7 @@ class MSPAInline(admin.TabularInline):  # admin.StackedInline
     edit_link.short_description = ""
 
 
-class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
+class IdentificationDocumentsInline(admin.StackedInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -123,10 +127,11 @@ class IdentificationDocumentsInline(admin.TabularInline):  # admin.StackedInline
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
+class DispatchingStatusInline(admin.StackedInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -154,10 +159,11 @@ class DispatchingStatusInline(admin.TabularInline):  # admin.StackedInline
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline, если предпочитаешь
+class CompanyManifestInline(admin.StackedInline):
     model = CompanyManifest
     fields = (
         "date",
@@ -175,10 +181,11 @@ class CompanyManifestInline(admin.TabularInline):  # Или admin.StackedInline,
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class DrugTestInline(admin.TabularInline):
+class DrugTestInline(admin.StackedInline):
     model = DrugTest
     fields = (
         "date",
@@ -197,10 +204,11 @@ class DrugTestInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class NomexCheckOutInline(admin.TabularInline):
+class NomexCheckOutInline(admin.StackedInline):
     model = NomexCheckOut
     fields = (
         "date",
@@ -220,10 +228,11 @@ class NomexCheckOutInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class NomexCheckInInline(admin.TabularInline):
+class NomexCheckInInline(admin.StackedInline):
     model = NomexCheckIn
     fields = (
         "date",
@@ -243,10 +252,11 @@ class NomexCheckInInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class EmploymentPacketInline(admin.TabularInline):
+class EmploymentPacketInline(admin.StackedInline):
     model = EmploymentPacket
     fields = (
         "packet_name",
@@ -269,10 +279,11 @@ class EmploymentPacketInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class IQCCardInline(admin.TabularInline):
+class IQCCardInline(admin.StackedInline):
     model = IQCCard
     fields = (
         "position",
@@ -293,10 +304,11 @@ class IQCCardInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class InteractionInline(admin.TabularInline):
+class InteractionInline(admin.StackedInline):
     model = Interaction
     fields = (
         "type_of_interaction",
@@ -318,10 +330,11 @@ class InteractionInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class TaskBookInline(admin.TabularInline):
+class TaskBookInline(admin.StackedInline):
     model = TaskBook
     fields = (
         "type_of_taskbook",
@@ -346,11 +359,20 @@ class TaskBookInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class AvailabilityInline(admin.TabularInline):
+class AvailabilityInline(admin.StackedInline):
     model = Availability
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+    readonly_fields = (
+        "notes",
+        "edit_link"
+    )
+
     fields = (
         "availability_status",
         "date_of_change",
@@ -358,23 +380,17 @@ class AvailabilityInline(admin.TabularInline):
         "notes",
         "edit_link",
     )
-    readonly_fields = (
-        "notes",
-        "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    ordering = ["-updated_at"]
 
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class CurrentAssignedInline(admin.TabularInline):
+class CurrentAssignedInline(admin.StackedInline):
     model = CurrentAssigned
     fields = (
         "date",
@@ -392,10 +408,11 @@ class CurrentAssignedInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class CourseInline(admin.TabularInline):
+class CourseInline(admin.StackedInline):
     model = Course
     fields = (
         "training_type",
@@ -415,10 +432,11 @@ class CourseInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class TrainingClassInline(admin.TabularInline):
+class TrainingClassInline(admin.StackedInline):
     model = TrainingClass
     # fk_name = "employee"
     fields = (
@@ -444,10 +462,11 @@ class TrainingClassInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class StudentInline(admin.TabularInline):
+class StudentInline(admin.StackedInline):
     model = Student
     fields = (
         "test_score",
@@ -470,10 +489,11 @@ class StudentInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class RateOfPayInline(admin.TabularInline):
+class RateOfPayInline(admin.StackedInline):
     model = RateOfPay
     fields = (
         "base_rate",
@@ -495,10 +515,11 @@ class RateOfPayInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class FireInline(admin.TabularInline):
+class FireInline(admin.StackedInline):
     model = Fire
     fields = (
         "fire_number",
@@ -521,10 +542,11 @@ class FireInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
-class FireRunInline(admin.TabularInline):
+class FireRunInline(admin.StackedInline):
     model = FireRun
     fields = (
         "crew",
@@ -550,6 +572,7 @@ class FireRunInline(admin.TabularInline):
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
             return format_html('<a href="{}">{}</a>', url, "edit")
         return "-"
+
     edit_link.short_description = ""
 
 
@@ -566,10 +589,12 @@ class EmployeesStateFilter(admin.SimpleListFilter):
             return queryset.filter(type=self.value())
         return queryset
 
+
 def crew_list_display(obj):
     if not obj.fire_crew:
         return "No crew assigned"
     return f"<b>{obj.fire_crew.name}</b>"
+
 
 @admin.register(Employees)
 class EmployeesAdmin(admin.ModelAdmin):
@@ -613,24 +638,24 @@ class EmployeesAdmin(admin.ModelAdmin):
         return obj
 
     inlines = [
-        EmergencyContactInline,
-        MSPAInline,
-        IdentificationDocumentsInline,
-        DispatchingStatusInline,
-        CompanyManifestInline,
-        DrugTestInline,
-        NomexCheckOutInline,
-        NomexCheckInInline,
-        EmploymentPacketInline,
-        IQCCardInline,
-        InteractionInline,
-        TaskBookInline,
         AvailabilityInline,
-        CurrentAssignedInline,
         TrainingClassInline,
-        StudentInline,
-        RateOfPayInline,
+        CurrentAssignedInline,
+        DispatchingStatusInline,
+        DrugTestInline,
+        EmergencyContactInline,
+        EmploymentPacketInline,
         FireRunInline,
+        IdentificationDocumentsInline,
+        InteractionInline,
+        IQCCardInline,
+        CompanyManifestInline,
+        MSPAInline,
+        NomexCheckInInline,
+        NomexCheckOutInline,
+        RateOfPayInline,
+        StudentInline,
+        TaskBookInline,
         # EmployeesParametersInline,
     ]
 
