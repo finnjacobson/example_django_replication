@@ -892,6 +892,8 @@ class Availability(models.Model):
     date_of_expected_future_change = models.DateField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
+    travel_time = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    location = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
