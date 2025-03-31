@@ -4,9 +4,6 @@
 {#    <link rel='stylesheet' href="{% static 'datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">#}
 {#    <link rel='stylesheet' href="{% static 'datatables.net-buttons-bs/css/buttons.bootstrap.min.css' %}">#}
 
-{#    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>#}
-<script type="text/javascript" src="{% static 'jquery/js/jquery-3.6.0.min.js' %}"></script>
-
 {#    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>#}
 <script type="text/javascript" src="{% static 'dataTables/js/jquery.dataTables.min.js' %}"></script>
 
@@ -25,11 +22,11 @@
 </style>
 
 <script>
-    $(document).ready(function () {
+    grp.jQuery(document).ready(function () {
         let url = "{{ url|safe }}";
         let url_columns = "{{ url_columns|safe }}";
 
-        $.get(url_columns, function (json) {
+        grp.jQuery.get(url_columns, function (json) {
             let notEditableFields = json.not_editable_fields;
             let columns = json.data.map(key => ({
                 "data": key,
@@ -43,7 +40,7 @@
             }));
 
             // **Добавляем `tfoot` для фильтрации**
-            if ($("#employees_table tfoot").length === 0) {
+            if (grp.jQuery("#employees_table tfoot").length === 0) {
                 let filterRowHTML = "<tfoot><tr>";
                 columns.forEach(col => {
                     filterRowHTML += `<th><input type="text" class="column-search"
@@ -52,10 +49,10 @@
                         style="width: 100%; box-sizing: border-box;"></th>`;
                 });
                 filterRowHTML += "</tr></tfoot>";
-                $("#employees_table").append(filterRowHTML);
+                grp.jQuery("#employees_table").append(filterRowHTML);
             }
 
-            let table = $("#employees_table").DataTable({
+            let table = grp.jQuery("#employees_table").DataTable({
                 "processing": false,
                 "serverSide": true,
                 "ajax": {
@@ -63,8 +60,8 @@
                     "type": "POST",
                     "data": function (d) {
                         // Проходим по каждому полю фильтрации и добавляем в запрос
-                        $("#employees_table thead input.column-search").each(function (index) {
-                            d["columns[" + index + "][search][value]"] = $(this).val();
+                        grp.jQuery("#employees_table thead input.column-search").each(function (index) {
+                            d["columns[" + index + "][search][value]"] = grp.jQuery(this).val();
                         });
                     }
                 },
@@ -79,27 +76,27 @@
             });
 
             {% comment %}
-            $("#employees_table thead").on("keyup", "input.column-search", function () {
+            grp.jQuery("#employees_table thead").on("keyup", "input.column-search", function () {
                 table.draw();
             });
             {% endcomment %}
 
             // **Фильтрация по колонкам**
             {% comment %}
-            $("#employees_table tfoot").on("keyup change", ".column-search", function () {
+            grp.jQuery("#employees_table tfoot").on("keyup change", ".column-search", function () {
                 table.ajax.reload();
             });
             {% endcomment %}
 
-            $("#employees_table tbody").on("click", ".editable", function () {
-                var cell = $(this);
+            grp.jQuery("#employees_table tbody").on("click", ".editable", function () {
+                var cell = grp.jQuery(this);
 
                 if (cell.find("textarea").length > 0) {
                     return;
                 }
 
                 var originalValue = cell.text();
-                var input = $("<textarea class='edit-input'></textarea>").val(originalValue);
+                var input = grp.jQuery("<textarea class='edit-input'></textarea>").val(originalValue);
                 cell.html(input);
                 input.focus();
 
@@ -124,7 +121,7 @@
                 var employeeId = cell.data("employee");
                 var paramName = cell.data("param");
 
-                $.ajax({
+                grp.jQuery.ajax({
                     url: "{% url 'update_employee_parameter' %}",
                     type: "POST",
                     data: {
@@ -148,19 +145,19 @@
                 });
             }
 
-            if ($("#employees_table thead tr.filters").length === 0) {
-                let filterRow = $("#employees_table tfoot tr").clone().addClass("filters");
-                $("#employees_table thead").append(filterRow);
-                $("#employees_table tfoot").remove();
+            if (grp.jQuery("#employees_table thead tr.filters").length === 0) {
+                let filterRow = grp.jQuery("#employees_table tfoot tr").clone().addClass("filters");
+                grp.jQuery("#employees_table thead").append(filterRow);
+                grp.jQuery("#employees_table tfoot").remove();
             }
 
             // Добавляем обработчик ввода в поля поиска
-            $("#employees_table thead input.column-search").on("keyup change", function () {
-                let $this = $(this);
+            grp.jQuery("#employees_table thead input.column-search").on("keyup change", function () {
+                let $this = grp.jQuery(this);
                 let colIndex = $this.parent().index();
-                $("#employees_table thead input.column-search").each(function (i, el) {
+                grp.jQuery("#employees_table thead input.column-search").each(function (i, el) {
                     if (i !== colIndex) {
-                        $(el).val("");
+                        grp.jQuery(el).val("");
                         table.column(i).search("");
                     }
                 });

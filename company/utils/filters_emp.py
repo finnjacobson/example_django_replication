@@ -116,6 +116,12 @@ def apply_employee_filters_str(employees_qs, field, value, operator):
     elif field == "FireCrew":
         employees_qs = apply_op(employees_qs, "fire_crew__name")
 
+    elif field == "Availability status":
+        employees_qs = apply_op(employees_qs, "availability_entries__availability_status")
+
+    elif field == "Availability location":
+        employees_qs = apply_op(employees_qs, "availability_entries__location")
+
     else:
         is_str_field = Contacts_Prop.objects.filter(property_name=field, property_type="String").exists()
         if is_str_field:
@@ -167,9 +173,17 @@ def apply_employee_related_filters_date(employees_qs, field, from_val, to_val):
         if to_val:
             filters[f"{path}__lte"] = dt(to_val)
 
+    elif field == "Availability travel_time":
+        from decimal import Decimal, InvalidOperation
+        if from_val:
+            filters["availability_entries__travel_time__gte"] = Decimal(from_val)
+        if to_val:
+            filters["availability_entries__travel_time__lte"] = Decimal(to_val)
+
     if filters:
         return employees_qs.filter(**filters).distinct()
     return employees_qs
+
 
 
 def apply_employee_related_filters_str(employees_qs, field, value, operator):

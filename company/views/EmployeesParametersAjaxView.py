@@ -43,7 +43,9 @@ relations_params = [
     "IQC Pack Test",
     "IQC Position",
     "IQC Date",
-    "Availability",
+    "Availability status",
+    "Availability location",
+    "Availability travel_time",
     "Current Assigned Date",
     "Rate Of Pay Base",
     "Rate Of Pay Bonus",
@@ -176,10 +178,18 @@ def get_relations_rows(employee, field=None):
             relation_entry = employee.IQC_card[0] if employee.IQC_card else None
             relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
 
-        if param == "Availability":
+        if param == "Availability status":
             relation_entry = employee.availability[0] if employee.availability else None
             relations_rows[param] = AvailabilityStatus.get_status_value(
                 relation_entry.availability_status) if relation_entry and relation_entry.availability_status else ""
+
+        if param == "Availability location":
+            relation_entry = employee.availability[0] if employee.availability else None
+            relations_rows[param] = relation_entry.location if relation_entry and relation_entry.location else ""
+
+        if param == "Availability travel_time":
+            relation_entry = employee.availability[0] if employee.availability else None
+            relations_rows[param] = relation_entry.travel_time if relation_entry and relation_entry.travel_time else ""
 
         if param == "Current Assigned Date":
             relation_entry = employee.current_assigned[0] if employee.current_assigned else None
@@ -405,9 +415,18 @@ def get_relation_param_to_annotation():
         "IQC Date": ("iqc_date", Subquery(IQCCard.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
                                           output_field=DateField())),
 
-        "Availability": ("availability", Subquery(
+        "Availability status": ("availability_status", Subquery(
             Availability.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("availability_status")[:1],
             output_field=CharField())),
+
+        "Availability location": ("availability_location", Subquery(
+            Availability.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("location")[:1],
+            output_field=CharField())),
+
+        "Availability travel_time": ("availability_travel_time", Subquery(
+            Availability.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("travel_time")[:1],
+            output_field=FloatField())),
+
         "Current Assigned Date": ("assigned_date",
                                   Subquery(CurrentAssigned.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
                                            output_field=DateField())),
@@ -527,8 +546,14 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
     if order_column_name == "IQC Date":
         return employees_qs.order_by("iqc_date" if order_dir == "desc" else "-iqc_date")
 
-    if order_column_name == "Availability":
-        return employees_qs.order_by("availability" if order_dir == "desc" else "-availability")
+    if order_column_name == "Availability status":
+        return employees_qs.order_by("availability_status" if order_dir == "desc" else "-availability_status")
+
+    if order_column_name == "Availability location":
+        return employees_qs.order_by("availability_location" if order_dir == "desc" else "-availability_location")
+
+    if order_column_name == "Availability travel_time":
+        return employees_qs.order_by("availability_travel_time" if order_dir == "desc" else "-availability_travel_time")
 
     if order_column_name == "Current Assigned Date":
         return employees_qs.order_by("assigned_date" if order_dir == "desc" else "-assigned_date")
@@ -860,6 +885,7 @@ class EmployeesFilterFieldsView(View):
                 list(Contacts_Prop.objects.filter(property_type="SystemTime", visibility=True, param_mirror=False).values_list("property_name", flat=True))
                 +
                 [
+                    "Availability travel_time",
                     "Created",
                     "Created in exc",
                     "Modified time in exc",
@@ -899,7 +925,8 @@ class EmployeesFilterFieldsView(View):
                     "Employee Packet Name",
                     "IQC Pack Test",
                     "IQC Position",
-                    "Availability",
+                    "Availability location",
+                    "Availability status",
                     "Student Course",
                     "Rate Of Pay Base",
                     "Rate Of Pay Bonus",

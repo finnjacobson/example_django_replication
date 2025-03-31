@@ -332,18 +332,24 @@
                 .join("");
 
             div.innerHTML = `
-            <button type="button" class="remove">✕</button>
-            <select name="field_date">
-                <option value="">-- Date Field --</option>
-                ${dateOptions}
-            </select>
-            <input type="date" name="filter_from">
-            <input type="date" name="filter_to">
-        `;
+                <button type="button" class="remove">✕</button>
+                <select name="field_date">
+                    <option value="">-- Date Field --</option>
+                    ${dateOptions}
+                </select>
+                <input type="text" name="filter_from" placeholder="From" value="${fromVal}" autocomplete="off">
+                <input type="text" name="filter_to" placeholder="To" value="${toVal}" autocomplete="off">
+            `;
 
-            div.querySelector("select[name='field_date']").value = field;
-            div.querySelector("input[name='filter_from']").value = fromVal;
-            div.querySelector("input[name='filter_to']").value = toVal;
+            // Инициализируем datepicker для новых полей
+            setTimeout(() => {
+                grp.jQuery(div).find("input[name='filter_from'], input[name='filter_to']").datepicker({
+                    dateFormat: "yy-mm-dd",
+                    changeMonth: true,
+                    changeYear: true
+                });
+            }, 0);
+
             bindRemove(div);
             filterContainer.appendChild(div);
         };

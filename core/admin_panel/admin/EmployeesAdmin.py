@@ -374,6 +374,8 @@ class AvailabilityInline(admin.StackedInline):
         "availability_status",
         "date_of_change",
         "date_of_expected_future_change",
+        "location",
+        "travel_time",
         "notes",
         "edit_link",
     )
