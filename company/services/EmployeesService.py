@@ -1002,6 +1002,12 @@ class EmployeesService:
                         modified_by=modified_by,
                         updated_at=update_time
                     )
+                    if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and value:
+                        try:
+                            new_obj.value_date = datetime.datetime.strptime(value, contacts_prop_i.datetime_format)
+                        except (ValueError, TypeError):
+                            new_obj.value_date = None
+
                     new_params_obj.append(new_obj)
                     new_params_prop_to_val[contacts_prop_i] = value
 

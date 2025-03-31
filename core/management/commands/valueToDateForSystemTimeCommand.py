@@ -28,3 +28,16 @@ class Command(BaseCommand):
 
         print("END")
         exit()
+
+"""
+SELECT cp.property_name,
+       COUNT(ep.id)         AS total_with_value,
+       COUNT(ep.value_date) AS total_with_value_date
+FROM company_employees_parameters ep
+         JOIN exchange_contacts_prop cp ON ep.contacts_prop_id = cp.id
+WHERE cp.property_type = 'SystemTime'
+  AND ep.value IS NOT NULL
+  AND ep.value != ''
+GROUP BY cp.property_name
+ORDER BY total_with_value DESC;
+"""
