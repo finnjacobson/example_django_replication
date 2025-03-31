@@ -286,7 +286,8 @@
                     Chart.register(ChartDataLabels);
                     canvasElement.chartInstance = new Chart(ctx, {
                         type: chartType,
-                        data: {labels: ["Oct (prev)", "Nov (prev)", "Dec (prev)", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], datasets: datasets},
+                        {#data: {labels: ["Oct (prev)", "Nov (prev)", "Dec (prev)", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], datasets: datasets},#}
+                        data: {labels: ["Oct (prev)", "Nov (prev)", "Dec (prev)", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"], datasets: datasets},
                         options: chartOptions
                     });
                 })

@@ -242,13 +242,18 @@ class CustomIndexDashboard(Dashboard):
             css_classes=["collapse closed grp-closed g-d-12"],
             children=[
                 {
+                    'title': _('Update fields from Privser'),
+                    'url': reverse('update_fields_from_privser'),
+                    'external': False,
+                },
+                {
                     "title": _("Filters settings"),
                     "url": reverse("admin:core_saved_filter_changelist"),
                     "external": False,
                 },
                 {
-                    'title': _('Update fields from Privser'),
-                    'url': reverse('update_fields_from_privser'),
+                    'title': _('Metrics and charts'),
+                    'url': reverse('metrics_charts'),
                     'external': False,
                 },
             ]
@@ -260,20 +265,6 @@ class CustomIndexDashboard(Dashboard):
             collapsible=True,
             css_classes=("collapse closed grp-closed g-d-12",),
             models=("core.models.DocumentationPage.*",),
-        ))
-
-        # append another link list module for "support".
-        self.children.append(modules.LinkList(
-            _('Metrics and charts'),
-            column=3,
-            css_classes=["collapse closed grp-closed g-d-12"],
-            children=[
-                {
-                    'title': _('Charts settings'),
-                    'url': reverse('metrics_charts'),
-                    'external': False,
-                },
-            ]
         ))
 
         self.children.append(ChartModule())

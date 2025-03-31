@@ -128,8 +128,12 @@ def metrics_charts_data(request):
 
     response = None
     if data_type == "data":
+        for year in data_by_year:
+            data_by_year[year] = data_by_year[year][:-2]
         response = JsonResponse(data_by_year)
     if data_type == "cumulative":
+        for year in cumulative_data_by_year:
+            cumulative_data_by_year[year] = cumulative_data_by_year[year][:-2]
         response = JsonResponse(cumulative_data_by_year)
 
     patch_cache_control(response, public=True, max_age=60 * 60 * 2)
