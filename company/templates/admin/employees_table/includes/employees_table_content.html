@@ -341,14 +341,32 @@
                 <input type="text" name="filter_to" placeholder="To" value="${toVal}" autocomplete="off">
             `;
 
-            // Инициализируем datepicker для новых полей
-            setTimeout(() => {
-                grp.jQuery(div).find("input[name='filter_from'], input[name='filter_to']").datepicker({
-                    dateFormat: "yy-mm-dd",
-                    changeMonth: true,
-                    changeYear: true
-                });
-            }, 0);
+            // Инициализация datepicker — только если поле поддерживает дату
+            const initDatepicker = (selected) => {
+                const $inputs = grp.jQuery(div).find("input[name='filter_from'], input[name='filter_to']");
+                $inputs.datepicker("destroy");
+
+                if (![
+                    "Availability travel_time",
+                    "Rate Of Pay Base",
+                    "Rate Of Pay Bonus",
+                    "Rate Of Pay Office"
+                ].includes(selected)) {
+                    $inputs.datepicker({
+                        dateFormat: "yy-mm-dd",
+                        changeMonth: true,
+                        changeYear: true
+                    });
+                }
+            };
+
+            // Инициализируем на старте
+            setTimeout(() => initDatepicker(field), 0);
+
+            // Обработка при смене select
+            div.querySelector("select[name='field_date']").addEventListener("change", function () {
+                initDatepicker(this.value);
+            });
 
             bindRemove(div);
             filterContainer.appendChild(div);
