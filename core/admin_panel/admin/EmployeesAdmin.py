@@ -138,16 +138,15 @@ class DispatchingStatusInline(admin.StackedInline):
     model = DispatchingStatus
     fields = (
         "date",
-        "notes",
         "positive_interaction",
         "dispatch_status",
         "dispatch_category",
         "ETA",
         "location",
+        "notes",
         "edit_link",
     )
     readonly_fields = (
-        "notes",
         "edit_link",
     )
     extra = 0
@@ -313,12 +312,11 @@ class InteractionInline(admin.StackedInline):
     fields = (
         "type_of_interaction",
         "date",
-        "notes",
         "negative_interaction",
+        "notes",
         "edit_link",
     )
     readonly_fields = (
-        "notes",
         "edit_link",
     )
     extra = 0
@@ -369,8 +367,7 @@ class AvailabilityInline(admin.StackedInline):
     can_delete = True
     ordering = ["-updated_at"]
     readonly_fields = (
-        "notes",
-        "edit_link"
+        "edit_link",
     )
 
     fields = (

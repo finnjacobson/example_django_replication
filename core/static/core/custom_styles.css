@@ -1,10 +1,12 @@
-.field-updated_at_link a{
+.field-updated_at_link a {
     white-space: nowrap;
 }
-body.grp-change-form #grp-content-container>form, body.grp-change-form #grp-content-container>form>div {
+
+body.grp-change-form #grp-content-container > form, body.grp-change-form #grp-content-container > form > div {
     min-width: 100%;
 }
-.grp-group>h2{
+
+.grp-group > h2 {
     background-image: linear-gradient(#407588e3, #405e88e3);
     text-shadow: 0 1px 0 #3f4b74;
     color: beige;
@@ -13,4 +15,10 @@ body.grp-change-form #grp-content-container>form, body.grp-change-form #grp-cont
     font-variant: all-small-caps;
     padding: 0 10px 4px;
     line-height: 24px;
+}
+
+textarea.vLargeTextField {
+    height: 3em;
+    line-height: 1em;
+    overflow: hidden;
 }
