@@ -59,7 +59,7 @@ def apply_employee_filters_all_date(employees_qs, field, from_val, to_val):
 
 
 def apply_employee_filters_date(employees_qs, field, from_val, to_val):
-    if not field or (not from_val and not to_val):
+    if not field:
         return employees_qs
 
     if field in ["Updated", "Created", "Modified time in exc", "Created in exc", "updated_at", "datetime_created", "last_modified_time"]:
@@ -71,6 +71,9 @@ def apply_employee_filters_date(employees_qs, field, from_val, to_val):
             field = "last_modified_time"
         elif field == "Created in exc":
             field = "datetime_created"
+
+        if not from_val and not to_val:
+            return employees_qs.filter(**{f"{field}__isnull": True})
 
         filters = {}
         if from_val:
@@ -85,6 +88,13 @@ def apply_employee_filters_date(employees_qs, field, from_val, to_val):
 
     is_datetime_field = Contacts_Prop.objects.filter(property_name=field, property_type="SystemTime").exists()
     if is_datetime_field:
+        if not from_val and not to_val:
+            filtered_ids = Employees_Parameters.objects.filter(
+                contacts_prop__property_name=field,
+                value_date__isnull=True
+            ).values_list("employee_id", flat=True).distinct()
+            return employees_qs.filter(id__in=filtered_ids)
+
         from_val_date = make_aware(datetime.strptime(from_val, "%Y-%m-%d")) if from_val else None
         to_val_date = make_aware(datetime.strptime(to_val, "%Y-%m-%d")) if to_val else None
 
@@ -142,9 +152,9 @@ def apply_employee_filters_str(employees_qs, field, value, operator):
 
 
 def apply_employee_related_filters_date(employees_qs, field, from_val, to_val):
-    filters = {}
-    if not field or not (from_val or to_val):
-        return employees_qs
+    from decimal import Decimal
+    from django.db.models import Q
+    filters = Q()
 
     def dt(val):
         return datetime.strptime(val, "%Y-%m-%d").date()
@@ -166,23 +176,26 @@ def apply_employee_related_filters_date(employees_qs, field, from_val, to_val):
         "Student Class": "student_entries__training_class__date"
     }
 
-    if field in mapping:
+    if field == "Availability travel_time":
+        if not from_val and not to_val:
+            filters = Q(availability_entries__travel_time__isnull=True)
+        else:
+            if from_val:
+                filters &= Q(availability_entries__travel_time__gte=Decimal(from_val))
+            if to_val:
+                filters &= Q(availability_entries__travel_time__lte=Decimal(to_val))
+
+    elif field in mapping:
         path = mapping[field]
-        if from_val:
-            filters[f"{path}__gte"] = dt(from_val)
-        if to_val:
-            filters[f"{path}__lte"] = dt(to_val)
+        if not from_val and not to_val:
+            filters = Q(**{f"{path}__isnull": True})
+        else:
+            if from_val:
+                filters &= Q(**{f"{path}__gte": dt(from_val)})
+            if to_val:
+                filters &= Q(**{f"{path}__lte": dt(to_val)})
 
-    elif field == "Availability travel_time":
-        from decimal import Decimal, InvalidOperation
-        if from_val:
-            filters["availability_entries__travel_time__gte"] = Decimal(from_val)
-        if to_val:
-            filters["availability_entries__travel_time__lte"] = Decimal(to_val)
-
-    if filters:
-        return employees_qs.filter(**filters).distinct()
-    return employees_qs
+    return employees_qs.filter(filters).distinct() if filters else employees_qs
 
 
 

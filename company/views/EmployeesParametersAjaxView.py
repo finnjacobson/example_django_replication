@@ -71,7 +71,7 @@ def get_str_filters(field_str, filter_str, filter_operators):
 def get_date_filters(field_date, filter_from, filter_to):
     date_filters = []
     for field, from_val, to_val in zip(field_date, filter_from, filter_to):
-        if field and (from_val or to_val):
+        if field:
             date_filters.append({"field": field, "from": from_val or None, "to": to_val or None})
     return date_filters
 
