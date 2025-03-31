@@ -30,7 +30,7 @@ class ChartModule(DashboardModule):
 
 class CustomIndexDashboard(Dashboard):
     class Media:
-        js = ("jquery/js/jquery-3.6.0.min.js", "npm/chart.js")
+        # js = ("npm/chart.js")
         css = {
             "all": ("grappelli/css/custom_dashboard.css",)
         }

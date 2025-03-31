@@ -1,7 +1,4 @@
 {% load static %}
-
-<script type="text/javascript" src="{% static 'jquery/js/jquery-3.6.0.min.js' %}"></script>
-{#        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>#}
 <script type="text/javascript" src="{% static 'npm/chart.js' %}"></script>
 {#        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>#}
 <script type="text/javascript" src="{% static 'npm/chartjs-plugin-datalabels.js' %}"></script>
@@ -191,22 +188,22 @@
 
 
 <script>
-    $(document).ready(function () {
+    grp.jQuery(document).ready(function () {
         function updateChart(canvasElement) {
-            let chartId = $(canvasElement).data("chart-id");
-            let courseId = $("#courseSelect").val() || $(canvasElement).data("course-id") || "";
-            let yearFrom = $("#yearFromSelect").val() || $(canvasElement).data("year-from") || "";
-            let yearTo = $("#yearToSelect").val() || $(canvasElement).data("year-to") || "";
-            let chartType = $("#chartTypeSelect").val() || $(canvasElement).data("chart-type") || "bar";
-            let typeSelect = $("#typeSelect").val() || $(canvasElement).data("data-type") || "data";
+            let chartId = grp.jQuery(canvasElement).data("chart-id");
+            let courseId = grp.jQuery("#courseSelect").val() || grp.jQuery(canvasElement).data("course-id") || "";
+            let yearFrom = grp.jQuery("#yearFromSelect").val() || grp.jQuery(canvasElement).data("year-from") || "";
+            let yearTo = grp.jQuery("#yearToSelect").val() || grp.jQuery(canvasElement).data("year-to") || "";
+            let chartType = grp.jQuery("#chartTypeSelect").val() || grp.jQuery(canvasElement).data("chart-type") || "bar";
+            let typeSelect = grp.jQuery("#typeSelect").val() || grp.jQuery(canvasElement).data("data-type") || "data";
 
             // Если график временный, обновляем его параметры
             if (chartId === "temp") {
-                $(canvasElement).data("course-id", courseId);
-                $(canvasElement).data("year-from", yearFrom);
-                $(canvasElement).data("year-to", yearTo);
-                $(canvasElement).data("chart-type", chartType);
-                $(canvasElement).data("data-type", typeSelect);
+                grp.jQuery(canvasElement).data("course-id", courseId);
+                grp.jQuery(canvasElement).data("year-from", yearFrom);
+                grp.jQuery(canvasElement).data("year-to", yearTo);
+                grp.jQuery(canvasElement).data("chart-type", chartType);
+                grp.jQuery(canvasElement).data("data-type", typeSelect);
             }
 
             fetch(`/admin/metrics-charts-data/?course_id=${courseId}&year_from=${yearFrom}&year_to=${yearTo}&data_type=${typeSelect}`)
@@ -247,10 +244,10 @@
 
                     let chartTitle;
                     if (chartId === "temp") {
-                        let courseTitle = $("#courseSelect option:selected").text() || "All Courses";
+                        let courseTitle = grp.jQuery("#courseSelect option:selected").text() || "All Courses";
                         chartTitle = `${courseTitle} (${yearFrom} - ${yearTo})`;
                     } else {
-                        chartTitle = $(canvasElement).data("chart-name") || `Chart ${chartId}`;
+                        chartTitle = grp.jQuery(canvasElement).data("chart-name") || `Chart ${chartId}`;
                     }
 
                     let chartOptions = {
@@ -297,30 +294,30 @@
         }
 
         {% if not dashboard %}
-            $("#courseSelect, #yearFromSelect, #yearToSelect, #chartTypeSelect, #typeSelect").change(function () {
-                let tempChart = $("canvas[data-chart-id='temp']");
+            grp.jQuery("#courseSelect, #yearFromSelect, #yearToSelect, #chartTypeSelect, #typeSelect").change(function () {
+                let tempChart = grp.jQuery("canvas[data-chart-id='temp']");
                 if (tempChart.length > 0) {
                     updateChart(tempChart[0]);
                 }
             });
         {% endif %}
 
-        $("canvas[data-chart-id]").each(function () {
+        grp.jQuery("canvas[data-chart-id]").each(function () {
             updateChart(this);
         });
 
         {% if not dashboard %}
-            $("#saveChartBtn").click(function () {
-                let chartId = $("#chartId").val();
+            grp.jQuery("#saveChartBtn").click(function () {
+                let chartId = grp.jQuery("#chartId").val();
                 let chartData = {
                     chart_id: chartId ? chartId : null,
-                    course_id: $("#courseSelect").val() || null,
-                    year_from: $("#yearFromSelect").val() || null,
-                    year_to: $("#yearToSelect").val() || null,
-                    chart_type: $("#chartTypeSelect").val() || "bar",
-                    data_type: $("#typeSelect").val() || "data",
-                    display_order: $("#displayOrder").val() || 0,
-                    dashboard: $("#dashboardSelect").val() === "true"
+                    course_id: grp.jQuery("#courseSelect").val() || null,
+                    year_from: grp.jQuery("#yearFromSelect").val() || null,
+                    year_to: grp.jQuery("#yearToSelect").val() || null,
+                    chart_type: grp.jQuery("#chartTypeSelect").val() || "bar",
+                    data_type: grp.jQuery("#typeSelect").val() || "data",
+                    display_order: grp.jQuery("#displayOrder").val() || 0,
+                    dashboard: grp.jQuery("#dashboardSelect").val() === "true"
                 };
 
                 fetch("/admin/save-chart/", {
