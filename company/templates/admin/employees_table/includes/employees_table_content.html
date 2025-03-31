@@ -341,17 +341,13 @@
                 <input type="text" name="filter_to" placeholder="To" value="${toVal}" autocomplete="off">
             `;
 
-            // Инициализация datepicker — только если поле поддерживает дату
+            const select = div.querySelector("select[name='field_date']");
+            select.value = field;
             const initDatepicker = (selected) => {
                 const $inputs = grp.jQuery(div).find("input[name='filter_from'], input[name='filter_to']");
                 $inputs.datepicker("destroy");
 
-                if (![
-                    "Availability travel_time",
-                    "Rate Of Pay Base",
-                    "Rate Of Pay Bonus",
-                    "Rate Of Pay Office"
-                ].includes(selected)) {
+                if (!["Availability travel_time", "Rate Of Pay Base", "Rate Of Pay Bonus", "Rate Of Pay Office"].includes(selected)) {
                     $inputs.datepicker({
                         dateFormat: "yy-mm-dd",
                         changeMonth: true,
@@ -360,11 +356,10 @@
                 }
             };
 
-            // Инициализируем на старте
+            // Инициализируем с нужным значением
             setTimeout(() => initDatepicker(field), 0);
 
-            // Обработка при смене select
-            div.querySelector("select[name='field_date']").addEventListener("change", function () {
+            select.addEventListener("change", function () {
                 initDatepicker(this.value);
             });
 

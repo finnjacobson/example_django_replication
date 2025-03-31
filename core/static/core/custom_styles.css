@@ -22,3 +22,16 @@ textarea.vLargeTextField {
     line-height: 1em;
     overflow: hidden;
 }
+
+.ui-datepicker .ui-datepicker-prev,.ui-datepicker .ui-datepicker-next {
+    background-color: #ffffff01;
+}
+
+.ui-datepicker .ui-widget-header{
+    height: 32px;
+}
+
+.ui-datepicker .ui-datepicker-title select,
+.ui-datepicker .ui-datepicker-title select:focus {
+    padding-right: 18px;
+}
