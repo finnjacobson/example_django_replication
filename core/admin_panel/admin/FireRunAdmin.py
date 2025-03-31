@@ -28,7 +28,7 @@ class DayOnFireInline(admin.TabularInline):
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
     updated_at_link.short_description = "Updated At"
 

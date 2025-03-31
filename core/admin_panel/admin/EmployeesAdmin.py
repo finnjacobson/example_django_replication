@@ -62,7 +62,7 @@ class EmergencyContactInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -92,7 +92,7 @@ class MSPAInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -125,7 +125,7 @@ class IdentificationDocumentsInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -157,7 +157,7 @@ class DispatchingStatusInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -179,7 +179,7 @@ class CompanyManifestInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -202,7 +202,7 @@ class DrugTestInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -226,7 +226,7 @@ class NomexCheckOutInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -250,7 +250,7 @@ class NomexCheckInInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -277,7 +277,7 @@ class EmploymentPacketInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -302,7 +302,7 @@ class IQCCardInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -328,7 +328,7 @@ class InteractionInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -357,7 +357,7 @@ class TaskBookInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -384,7 +384,7 @@ class AvailabilityInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -406,7 +406,7 @@ class CurrentAssignedInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -430,7 +430,7 @@ class CourseInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -460,7 +460,7 @@ class TrainingClassInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -487,7 +487,7 @@ class StudentInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -513,7 +513,7 @@ class RateOfPayInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -540,7 +540,7 @@ class FireInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""
@@ -570,7 +570,7 @@ class FireRunInline(admin.StackedInline):
     def edit_link(self, instance):
         if instance.pk:
             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-            return format_html('<a href="{}">{}</a>', url, "edit")
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
         return "-"
 
     edit_link.short_description = ""

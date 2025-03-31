@@ -52,7 +52,7 @@ class FireCrewAdmin(admin.ModelAdmin):
             return "No employees assigned"
 
         employee_links = [
-            f'<a href="/admin/company/employees/{employee.id}/change/">{employee.email}</a>'
+            f'<a href="/admin/company/employees/{employee.id}/change/" target="_blank" rel="noreferrer noopener">{employee.email}</a>'
             for employee in employees
         ]
         return mark_safe("<br>".join(employee_links))

@@ -1,6 +1,9 @@
 from django.contrib import admin
-from exchange.models import Request_To_Exchange, Contacts_Prop_Logs
+from exchange.models import Request_To_Exchange
 from django.utils.html import format_html
+
+from exchange.models.ContactsPropLogs import Contacts_Prop_Logs
+
 
 class ContactsPropInline(admin.TabularInline):  #admin.StackedInline
     def has_add_permission(self, request, obj=None):
@@ -30,7 +33,7 @@ class RequestToExchangeAdmin(admin.ModelAdmin):
 
     def preview_link(self, obj):
         return format_html(
-            '<a target="_blank" class="button" href="/request/to/exchange/{}/preview">Preview</a>',
+            '<a target="_blank" rel="noreferrer noopener" class="button" href="/request/to/exchange/{}/preview">Preview</a>',
             obj.id
         )
     preview_link.short_description = "Preview"
