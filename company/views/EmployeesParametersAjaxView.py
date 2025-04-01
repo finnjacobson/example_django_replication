@@ -14,6 +14,7 @@ from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, DateFi
 from company.models import *
 from company.services.EmployeesService import EmployeesService
 from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date
+from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
 
@@ -68,6 +69,7 @@ def get_str_filters(field_str, filter_str, filter_operators):
             str_filters.append({"field": field, "value": value, "operator": operator})
     return str_filters
 
+
 def get_date_filters(field_date, filter_from, filter_to):
     date_filters = []
     for field, from_val, to_val in zip(field_date, filter_from, filter_to):
@@ -75,150 +77,154 @@ def get_date_filters(field_date, filter_from, filter_to):
             date_filters.append({"field": field, "from": from_val or None, "to": to_val or None})
     return date_filters
 
+
 def get_relations_rows(employee, field=None):
     relations_rows = {}
-    params = [field] if field else relations_params
+    # params = [field] if field else relations_params
+    if isinstance(field, list):
+        params = field
+    elif field:
+        params = [field]
+    else:
+        params = relations_params
 
     for param in params:
-
         if param == "FireCrew":
-            relations_rows[param] = employee.fire_crew.name if employee.fire_crew else None
+            relations_rows[param] = employee.fire_crew.name if employee.fire_crew else ""
 
         if param == "MSPA issue":
-            relation_entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = relation_entry.issue_date if relation_entry else ""
+            entry = employee.mspa[0] if employee.mspa else None
+            relations_rows[param] = entry.issue_date if entry else ""
 
         if param == "MSPA exp":
-            relation_entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = relation_entry.expiration_date if relation_entry else ""
+            entry = employee.mspa[0] if employee.mspa else None
+            relations_rows[param] = entry.expiration_date if entry else ""
 
         if param == "MSPA number":
-            relation_entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = relation_entry.MSPA_number if relation_entry else ""
+            entry = employee.mspa[0] if employee.mspa else None
+            relations_rows[param] = entry.MSPA_number if entry else ""
 
         if param == "Driver's License Exp":
-            relation_entry = employee.identification_documents[0] if employee.identification_documents else None
-            relations_rows[param] = relation_entry.expiration_date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.expiration_date else ""
+            entry = employee.identification_documents[0] if employee.identification_documents else None
+            relations_rows[param] = entry.expiration_date.strftime("%m/%d/%Y %H:%M") if entry and entry.expiration_date else ""
 
         if param == "Dispatch Call Status":
-            relation_entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            label, color = DispatchStatus.get_label_and_color(relation_entry.dispatch_status) if relation_entry and relation_entry.dispatch_status else (
-            None, None)
-            relations_rows[param] = label
+            entry = employee.dispatching_status[0] if employee.dispatching_status else None
+            label, _ = DispatchStatus.get_label_and_color(entry.dispatch_status) if entry and entry.dispatch_status else (None, None)
+            relations_rows[param] = label or ""
 
         if param == "Dispatch Date":
-            relation_entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
+            entry = employee.dispatching_status[0] if employee.dispatching_status else None
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Dispatch Category":
-            relation_entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = relation_entry.dispatch_category if relation_entry and relation_entry.dispatch_category else ""
+            entry = employee.dispatching_status[0] if employee.dispatching_status else None
+            relations_rows[param] = entry.dispatch_category if entry and entry.dispatch_category else ""
 
         if param == "Dispatch ETA":
-            relation_entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = relation_entry.ETA.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.ETA else ""
+            entry = employee.dispatching_status[0] if employee.dispatching_status else None
+            relations_rows[param] = entry.ETA.strftime("%m/%d/%Y %H:%M") if entry and entry.ETA else ""
 
         if param == "Manifest":
-            relation_entry = employee.manifest_entries[0] if employee.manifest_entries else None
-            relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
+            entry = employee.manifest_entries[0] if employee.manifest_entries else None
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Drug Test Date":
-            relation_entry = employee.drug_test[0] if employee.drug_test else None
-            relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
+            entry = employee.drug_test[0] if employee.drug_test else None
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Drug Test Result":
-            relation_entry = employee.drug_test[0] if employee.drug_test else None
-            relations_rows[param] = relation_entry.result if relation_entry and relation_entry.result else ""
+            entry = employee.drug_test[0] if employee.drug_test else None
+            relations_rows[param] = entry.result if entry and entry.result else ""
 
         if param == "Nomex In Date":
-            relation_entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
-            relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
+            entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Nomex In Pants":
-            relation_entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
-            relations_rows[param] = relation_entry.pants_serial_number if relation_entry and relation_entry.pants_serial_number else ""
+            entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
+            relations_rows[param] = entry.pants_serial_number if entry and entry.pants_serial_number else ""
 
         if param == "Nomex In Shirt":
-            relation_entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
-            relations_rows[param] = relation_entry.shirt_serial_number if relation_entry and relation_entry.shirt_serial_number else ""
+            entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
+            relations_rows[param] = entry.shirt_serial_number if entry and entry.shirt_serial_number else ""
 
         if param == "Nomex Out Date":
-            relation_entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
-            relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
+            entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Nomex Out Pants":
-            relation_entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
-            relations_rows[param] = relation_entry.pants_serial_number if relation_entry and relation_entry.pants_serial_number else ""
+            entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
+            relations_rows[param] = entry.pants_serial_number if entry and entry.pants_serial_number else ""
 
         if param == "Nomex Out Shirt":
-            relation_entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
-            relations_rows[param] = relation_entry.shirt_serial_number if relation_entry and relation_entry.shirt_serial_number else ""
+            entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
+            relations_rows[param] = entry.shirt_serial_number if entry and entry.shirt_serial_number else ""
 
         if param == "Employee Packet Name":
-            relation_entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = relation_entry.packet_name if relation_entry and relation_entry.packet_name else ""
+            entry = employee.employment_packet[0] if employee.employment_packet else None
+            relations_rows[param] = entry.packet_name if entry and entry.packet_name else ""
 
         if param == "Employee Packet Sent":
-            relation_entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = relation_entry.date_sent.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date_sent else ""
+            entry = employee.employment_packet[0] if employee.employment_packet else None
+            relations_rows[param] = entry.date_sent.strftime("%m/%d/%Y %H:%M") if entry and entry.date_sent else ""
 
         if param == "Employee Packet Signed":
-            relation_entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = relation_entry.date_signed.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date_signed else ""
+            entry = employee.employment_packet[0] if employee.employment_packet else None
+            relations_rows[param] = entry.date_signed.strftime("%m/%d/%Y %H:%M") if entry and entry.date_signed else ""
 
         if param == "IQC Pack Test":
-            relation_entry = employee.IQC_card[0] if employee.IQC_card else None
-            relations_rows[param] = relation_entry.pack_test if relation_entry and relation_entry.pack_test else ""
+            entry = employee.IQC_card[0] if employee.IQC_card else None
+            relations_rows[param] = entry.pack_test if entry and entry.pack_test else ""
 
         if param == "IQC Position":
-            relation_entry = employee.IQC_card[0] if employee.IQC_card else None
-            relations_rows[param] = relation_entry.position if relation_entry and relation_entry.position else ""
+            entry = employee.IQC_card[0] if employee.IQC_card else None
+            relations_rows[param] = entry.position if entry and entry.position else ""
 
         if param == "IQC Date":
-            relation_entry = employee.IQC_card[0] if employee.IQC_card else None
-            relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
+            entry = employee.IQC_card[0] if employee.IQC_card else None
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Availability status":
-            relation_entry = employee.availability[0] if employee.availability else None
-            relations_rows[param] = AvailabilityStatus.get_status_value(
-                relation_entry.availability_status) if relation_entry and relation_entry.availability_status else ""
+            entry = employee.availability[0] if employee.availability else None
+            relations_rows[param] = AvailabilityStatus.get_status_value(entry.availability_status) if entry and entry.availability_status else ""
 
         if param == "Availability location":
-            relation_entry = employee.availability[0] if employee.availability else None
-            relations_rows[param] = relation_entry.location if relation_entry and relation_entry.location else ""
+            entry = employee.availability[0] if employee.availability else None
+            relations_rows[param] = entry.location if entry and entry.location else ""
 
         if param == "Availability travel_time":
-            relation_entry = employee.availability[0] if employee.availability else None
-            relations_rows[param] = relation_entry.travel_time if relation_entry and relation_entry.travel_time else ""
+            entry = employee.availability[0] if employee.availability else None
+            relations_rows[param] = entry.travel_time if entry and entry.travel_time else ""
 
         if param == "Current Assigned Date":
-            relation_entry = employee.current_assigned[0] if employee.current_assigned else None
-            relations_rows[param] = relation_entry.date.strftime("%m/%d/%Y %H:%M") if relation_entry and relation_entry.date else ""
+            entry = employee.current_assigned[0] if employee.current_assigned else None
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Rate Of Pay Base":
-            relation_entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
-            relations_rows[param] = relation_entry.base_rate if relation_entry and relation_entry.base_rate else ""
+            entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
+            relations_rows[param] = entry.base_rate if entry and entry.base_rate else ""
 
         if param == "Rate Of Pay Bonus":
-            relation_entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
-            relations_rows[param] = relation_entry.bonus_rate if relation_entry and relation_entry.bonus_rate else ""
+            entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
+            relations_rows[param] = entry.bonus_rate if entry and entry.bonus_rate else ""
 
         if param == "Rate Of Pay Office":
-            relation_entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
-            relations_rows[param] = relation_entry.office_rate if relation_entry and relation_entry.office_rate else ""
+            entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
+            relations_rows[param] = entry.office_rate if entry and entry.office_rate else ""
 
         if param == "Student Test Score":
-            relation_entry = employee.student[0] if employee.student else None
-            relations_rows[param] = relation_entry.test_score if relation_entry and relation_entry.test_score else ""
+            entry = employee.student[0] if employee.student else None
+            relations_rows[param] = entry.test_score if entry and entry.test_score else ""
 
         if param == "Student Class":
-            relation_entry = employee.student[0] if employee.student else None
-            relations_rows[param] = relation_entry.training_class.date.strftime("%m/%d/%Y") if relation_entry and relation_entry.training_class.date else ""
+            entry = employee.student[0] if employee.student else None
+            relations_rows[param] = entry.training_class.date.strftime("%m/%d/%Y") if entry and entry.training_class and entry.training_class.date else ""
 
         if param == "Student Course":
-            relation_entry = employee.student[0] if employee.student else None
+            entry = employee.student[0] if employee.student else None
             relations_rows[
-                param] = relation_entry.training_class.course.training_type.name if relation_entry and relation_entry.training_class.course.training_type.name else ""
+                param] = entry.training_class.course.training_type.name if entry and entry.training_class and entry.training_class.course and entry.training_class.course.training_type else ""
 
         if param == "Last modified name":
             relations_rows[param] = employee.last_modified_name
@@ -227,16 +233,16 @@ def get_relations_rows(employee, field=None):
             relations_rows[param] = employee.first_last_name
 
         if param == "Modified time in exc":
-            relations_rows[param] = employee.last_modified_time.strftime("%m/%d/%Y %H:%M")
+            relations_rows[param] = employee.last_modified_time.strftime("%m/%d/%Y %H:%M") if employee.last_modified_time else ""
 
         if param == "Created in exc":
-            relations_rows[param] = employee.datetime_created.strftime("%m/%d/%Y %H:%M")
+            relations_rows[param] = employee.datetime_created.strftime("%m/%d/%Y %H:%M") if employee.datetime_created else ""
 
         if param == "Created":
-            relations_rows[param] = employee.created_at.strftime("%m/%d/%Y %H:%M")
+            relations_rows[param] = employee.created_at.strftime("%m/%d/%Y %H:%M") if employee.created_at else ""
 
         if param == "Updated":
-            relations_rows[param] = employee.updated_at.strftime("%m/%d/%Y %H:%M")
+            relations_rows[param] = employee.updated_at.strftime("%m/%d/%Y %H:%M") if employee.updated_at else ""
 
     return relations_rows
 
@@ -457,25 +463,25 @@ def get_relation_param_to_annotation():
 
 def get_order_employees_related(employees_qs, order_column_name, order_dir):
     if order_column_name == "id":
-        return employees_qs.order_by("id" if order_dir == "desc" else "-id")
+        return employees_qs.order_by("-id" if order_dir == "desc" else "id")
 
     if order_column_name == "FireCrew":
-        return employees_qs.order_by("fire_crew__name") if order_dir == "desc" else "-fire_crew__name"
+        return employees_qs.order_by("-fire_crew__name" if order_dir == "desc" else "fire_crew__name")
 
     if order_column_name == "Created":
-        return employees_qs.order_by("created_at" if order_dir == "desc" else "-created_at")
+        return employees_qs.order_by("-created_at" if order_dir == "desc" else "created_at")
 
     if order_column_name == "Last modified name":
-        return employees_qs.order_by("last_modified_name" if order_dir == "desc" else "-last_modified_name")
+        return employees_qs.order_by("-last_modified_name" if order_dir == "desc" else "last_modified_name")
 
     if order_column_name == "Modified time in exc":
-        return employees_qs.order_by("last_modified_time" if order_dir == "desc" else "-last_modified_time")
+        return employees_qs.order_by("-last_modified_time" if order_dir == "desc" else "last_modified_time")
 
     if order_column_name == "Created in exc":
-        return employees_qs.order_by("datetime_created" if order_dir == "desc" else "-datetime_created")
+        return employees_qs.order_by("-datetime_created" if order_dir == "desc" else "datetime_created")
 
     if order_column_name == "Updated":
-        return employees_qs.order_by("updated_at" if order_dir == "desc" else "-updated_at")
+        return employees_qs.order_by("-updated_at" if order_dir == "desc" else "updated_at")
 
     if order_column_name == "MSPA issue":
         return employees_qs.order_by("mspa_issue" if order_dir == "desc" else "-mspa_issue")
@@ -578,6 +584,7 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
 
     return employees_qs.order_by("-sorted_param" if order_dir == "desc" else "sorted_param")
 
+
 @method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
@@ -603,6 +610,7 @@ class EmployeesTableView(View):
             }
         )
 
+
 @method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableColumnsView(View):
     def dispatch(self, request, *args, **kwargs):
@@ -610,7 +618,8 @@ class EmployeesTableColumnsView(View):
         try:
             if obj_id:
                 main_columns = []
-                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user)
+                type_param = Type.EMPLOYEES_AJAX.name
+                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
                 all_columns = [col for col in all_columns + relations_params if col not in relations_params]
                 response = {
                     "data": all_columns,
@@ -618,7 +627,8 @@ class EmployeesTableColumnsView(View):
                 }
             else:
                 main_columns = ["-"]
-                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user)
+                type_param = Type.EMPLOYEES_AJAX.name
+                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
                 response = {
                     "data": all_columns,
                     "not_editable_fields": ["id", "-"] + relations_params,
@@ -626,6 +636,7 @@ class EmployeesTableColumnsView(View):
             return JsonResponse(response)
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
+
 
 @method_decorator(csrf_exempt, name="dispatch")
 @method_decorator(staff_member_required, name="dispatch")
@@ -804,8 +815,11 @@ class EmployeesTableData(View):
                 if obj_id:
                     del row["-"]
                 else:
-                    relations_rows = get_relations_rows(employee)
-                    row.update(relations_rows)
+                    # relations_rows = get_relations_rows(employee)
+                    # row.update(relations_rows)
+                    relations_rows = get_relations_rows(employee, field=None)
+                    filtered_relations = {k: v for k, v in relations_rows.items() if k in all_params}
+                    row.update(filtered_relations)
 
                 data.append(row)
 
@@ -876,6 +890,7 @@ def update_employee_parameter(request):
 
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})
+
 
 @method_decorator(staff_member_required, name="dispatch")
 class EmployeesFilterFieldsView(View):
