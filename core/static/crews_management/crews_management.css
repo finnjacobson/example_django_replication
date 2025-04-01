@@ -142,9 +142,14 @@
 }
 
 .crew-table th {
+    cursor: pointer;
     color: #405e88e3;
     border: none;
     font-family: cursive;
+}
+
+.crew-table th:last-child {
+    cursor: inherit;
 }
 
 .crew-table td:nth-last-child(2) {
