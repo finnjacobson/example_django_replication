@@ -71,14 +71,16 @@
         <span class="close-modal">&times;</span>
         <h5>Saved filters</h5>
 
-        <div class="filter-input-container">
-            <input type="text" id="filter-name" placeholder="Filter name">
-            <button type="button" id="save-filter">Save filter</button>
-        </div>
+        <div class="modal-body">
+            <div class="filter-input-container">
+                <input type="text" id="filter-name" placeholder="Filter name" autocomplete="off">
+                <button type="button" id="save-filter">Save filter</button>
+            </div>
 
-        <div id="saved-filters">
-            <label>Saved filters:</label>
-            <ul id="filters-list"></ul>
+            <div id="saved-filters">
+                <label>Saved filters:</label>
+                <ul id="filters-list"></ul>
+            </div>
         </div>
     </div>
 </div>
@@ -94,13 +96,14 @@
     <div class="modal-content">
         <span class="close-modal">&times;</span>
         <h5>Columns..</h5>
-        <div>
-            <button id="select-all">Select All</button>
-            <button id="deselect-all">Deselect All</button>
-            <button id="sort-alpha">Sort A-Z</button>
+        <div class="modal-body">
+            <div>
+                <button id="select-all">Select All</button>
+                <button id="deselect-all">Deselect All</button>
+                <button id="sort-alpha">Sort A-Z</button>
+            </div>
+            <ul id="contacts-list"></ul>
         </div>
-
-        <ul id="contacts-list"></ul>
     </div>
 </div>
 
@@ -164,7 +167,7 @@
                 }
             });
 
-            fetch("{% url "update_columns_settings" %}", {
+            fetch("{% url "update_columns_settings" %}?type=EMPLOYEES_AJAX", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -313,7 +316,7 @@
                 <option value="equals (case-insensitive)">equals</option>
                 <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
             </select>
-            <input type="text" name="filter_str" placeholder="Value">
+            <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
         `;
 
             div.querySelector("select[name='field_str']").value = field;
