@@ -52,7 +52,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         "new_value_updated",
         "modified_by",
         "created_at",
-        "updated_at",
+        # "updated_at",
         "status_code",
         "body",
     )
