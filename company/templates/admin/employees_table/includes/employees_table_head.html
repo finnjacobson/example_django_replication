@@ -26,145 +26,143 @@
 <script>
     grp.jQuery(document).ready(function () {
         let url = "{{ url|safe }}";
-        let url_columns = "{{ url_columns|safe }}";
+        let notEditableFields = {{ not_editable_fields|safe }};
+        let columnsData = {{ columns|safe }};
 
-        grp.jQuery.get(url_columns, function (json) {
-            let notEditableFields = json.not_editable_fields;
-            let columns = json.data.map(key => ({
-                "data": key,
-                "title": key,
-                "render": (data, type, row) => {
-                    let value = row[key] ?? "";
-                    return notEditableFields.includes(key)
-                        ? `<span class="param_field">${value}</span>`
-                        : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
-                }
-            }));
+        let columns = columnsData.map(key => ({
+            "data": key,
+            "title": key,
+            "render": (data, type, row) => {
+                let value = row[key] ?? "";
+                return notEditableFields.includes(key)
+                    ? `<span class="param_field">${value}</span>`
+                    : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
+            }
+        }));
 
-            // **Добавляем `tfoot` для фильтрации**
-            if (grp.jQuery("#employees_table tfoot").length === 0) {
-                let filterRowHTML = "<tfoot><tr>";
-                columns.forEach(col => {
-                    filterRowHTML += `<th><input type="text" class="column-search"
+        // **Добавляем `tfoot` для фильтрации**
+        if (grp.jQuery("#employees_table tfoot").length === 0) {
+            let filterRowHTML = "<tfoot><tr>";
+            columns.forEach(col => {
+                filterRowHTML += `<th><input type="text" class="column-search"
 {#                        placeholder="🔍 ${col.title}"#}
                         data-column="${col.data}"
                         style="width: 100%; box-sizing: border-box;"></th>`;
-                });
-                filterRowHTML += "</tr></tfoot>";
-                grp.jQuery("#employees_table").append(filterRowHTML);
+            });
+            filterRowHTML += "</tr></tfoot>";
+            grp.jQuery("#employees_table").append(filterRowHTML);
+        }
+
+        let table = grp.jQuery("#employees_table").DataTable({
+            "processing": false,
+            "serverSide": true,
+            "ajax": {
+                "url": url,
+                "type": "POST",
+                "data": function (d) {
+                    // Проходим по каждому полю фильтрации и добавляем в запрос
+                    grp.jQuery("#employees_table thead input.column-search").each(function (index) {
+                        d["columns[" + index + "][search][value]"] = grp.jQuery(this).val();
+                    });
+                }
+            },
+            "columns": columns,
+            "pagingType": "full_numbers",
+            "pageLength": 25,
+            {#"order": [[0, "desc"]],#}
+            "order": [],
+            "dom": '<"top"l>rt<"bottom"ip><"clear">',
+            "responsive": true,
+            "autoWidth": false
+        });
+
+        {% comment %}
+        grp.jQuery("#employees_table thead").on("keyup", "input.column-search", function () {
+            table.draw();
+        });
+        {% endcomment %}
+
+        // **Фильтрация по колонкам**
+        {% comment %}
+        grp.jQuery("#employees_table tfoot").on("keyup change", ".column-search", function () {
+            table.ajax.reload();
+        });
+        {% endcomment %}
+
+        grp.jQuery("#employees_table tbody").on("click", ".editable", function () {
+            var cell = grp.jQuery(this);
+
+            if (cell.find("textarea").length > 0) {
+                return;
             }
 
-            let table = grp.jQuery("#employees_table").DataTable({
-                "processing": false,
-                "serverSide": true,
-                "ajax": {
-                    "url": url,
-                    "type": "POST",
-                    "data": function (d) {
-                        // Проходим по каждому полю фильтрации и добавляем в запрос
-                        grp.jQuery("#employees_table thead input.column-search").each(function (index) {
-                            d["columns[" + index + "][search][value]"] = grp.jQuery(this).val();
-                        });
+            var originalValue = cell.text();
+            var input = grp.jQuery("<textarea class='edit-input'></textarea>").val(originalValue);
+            cell.html(input);
+            input.focus();
+
+            input.on("blur", function () {
+                var newValue = input.val();
+                if (newValue !== originalValue) {
+                    cell.text(newValue);
+                    updateParameter(cell, newValue);
+                } else {
+                    cell.text(originalValue);
+                }
+            });
+
+            input.on("keypress", function (e) {
+                if (e.which === 13) {
+                    input.blur();
+                }
+            });
+        });
+
+        function updateParameter(cell, newValue) {
+            var employeeId = cell.data("employee");
+            var paramName = cell.data("param");
+
+            grp.jQuery.ajax({
+                url: "{% url 'update_employee_parameter' %}",
+                type: "POST",
+                data: {
+                    id: employeeId,
+                    param_name: paramName,
+                    param_value: newValue,
+                },
+                success: function (response) {
+                    if (response.status !== "success") {
+                        alert("Ошибка: " + response.message);
+                    } else {
+                        let row = table.row(cell.closest("tr"));
+                        let rowData = row.data();
+                        rowData[paramName] = newValue;
+                        row.data(rowData);
                     }
                 },
-                "columns": columns,
-                "pagingType": "full_numbers",
-                "pageLength": 25,
-                {#"order": [[0, "desc"]],#}
-                "order": [],
-                "dom": '<"top"l>rt<"bottom"ip><"clear">',
-                "responsive": true,
-                "autoWidth": false
-            });
-
-            {% comment %}
-            grp.jQuery("#employees_table thead").on("keyup", "input.column-search", function () {
-                table.draw();
-            });
-            {% endcomment %}
-
-            // **Фильтрация по колонкам**
-            {% comment %}
-            grp.jQuery("#employees_table tfoot").on("keyup change", ".column-search", function () {
-                table.ajax.reload();
-            });
-            {% endcomment %}
-
-            grp.jQuery("#employees_table tbody").on("click", ".editable", function () {
-                var cell = grp.jQuery(this);
-
-                if (cell.find("textarea").length > 0) {
-                    return;
+                error: function () {
+                    alert("Ошибка на сервере.");
                 }
-
-                var originalValue = cell.text();
-                var input = grp.jQuery("<textarea class='edit-input'></textarea>").val(originalValue);
-                cell.html(input);
-                input.focus();
-
-                input.on("blur", function () {
-                    var newValue = input.val();
-                    if (newValue !== originalValue) {
-                        cell.text(newValue);
-                        updateParameter(cell, newValue);
-                    } else {
-                        cell.text(originalValue);
-                    }
-                });
-
-                input.on("keypress", function (e) {
-                    if (e.which === 13) {
-                        input.blur();
-                    }
-                });
             });
+        }
 
-            function updateParameter(cell, newValue) {
-                var employeeId = cell.data("employee");
-                var paramName = cell.data("param");
+        if (grp.jQuery("#employees_table thead tr.filters").length === 0) {
+            let filterRow = grp.jQuery("#employees_table tfoot tr").clone().addClass("filters");
+            grp.jQuery("#employees_table thead").append(filterRow);
+            grp.jQuery("#employees_table tfoot").remove();
+        }
 
-                grp.jQuery.ajax({
-                    url: "{% url 'update_employee_parameter' %}",
-                    type: "POST",
-                    data: {
-                        id: employeeId,
-                        param_name: paramName,
-                        param_value: newValue,
-                    },
-                    success: function (response) {
-                        if (response.status !== "success") {
-                            alert("Ошибка: " + response.message);
-                        } else {
-                            let row = table.row(cell.closest("tr"));
-                            let rowData = row.data();
-                            rowData[paramName] = newValue;
-                            row.data(rowData);
-                        }
-                    },
-                    error: function () {
-                        alert("Ошибка на сервере.");
-                    }
-                });
-            }
-
-            if (grp.jQuery("#employees_table thead tr.filters").length === 0) {
-                let filterRow = grp.jQuery("#employees_table tfoot tr").clone().addClass("filters");
-                grp.jQuery("#employees_table thead").append(filterRow);
-                grp.jQuery("#employees_table tfoot").remove();
-            }
-
-            // Добавляем обработчик ввода в поля поиска
-            grp.jQuery("#employees_table thead input.column-search").on("keyup change", function () {
-                let $this = grp.jQuery(this);
-                let colIndex = $this.parent().index();
-                grp.jQuery("#employees_table thead input.column-search").each(function (i, el) {
-                    if (i !== colIndex) {
-                        grp.jQuery(el).val("");
-                        table.column(i).search("");
-                    }
-                });
-                table.column(colIndex).search($this.val()).draw();
+        // Добавляем обработчик ввода в поля поиска
+        grp.jQuery("#employees_table thead input.column-search").on("keyup change", function () {
+            let $this = grp.jQuery(this);
+            let colIndex = $this.parent().index();
+            grp.jQuery("#employees_table thead input.column-search").each(function (i, el) {
+                if (i !== colIndex) {
+                    grp.jQuery(el).val("");
+                    table.column(i).search("");
+                }
             });
+            table.column(colIndex).search($this.val()).draw();
         });
     });
 

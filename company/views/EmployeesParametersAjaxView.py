@@ -465,6 +465,9 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
     if order_column_name == "id":
         return employees_qs.order_by("-id" if order_dir == "desc" else "id")
 
+    if order_column_name == "First Last name":
+        return employees_qs.order_by("-first_name" if order_dir == "desc" else "first_name")
+
     if order_column_name == "FireCrew":
         return employees_qs.order_by("-fire_crew__name" if order_dir == "desc" else "fire_crew__name")
 
@@ -590,53 +593,29 @@ class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
         query_string = urlencode(list(request.GET.lists()), doseq=True)
         url = reverse("employees_table_data")
-        url_columns = reverse("employees_table_columns")
         url_for_fields = reverse("employees_table_filter_fields")
-
+        type_param = Type.EMPLOYEES_AJAX.name
         title = "Employees"
+
+        all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+        all_columns = ["-"] + all_params
+        not_editable_fields = ["id", "-"]
+        # not_editable_fields = ["id", "-"] + relations_params
 
         if query_string:
             url = f"{url}?{query_string}"
-            url_columns = f"{url_columns}?{query_string}"
 
         return render(
             request,
             "admin/employees_table/employees_table_all_page.html",
             {
                 "url": url,
-                "url_columns": url_columns,
                 "url_for_fields": url_for_fields,
-                "title": title
+                "title": title,
+                "columns": all_columns,
+                "not_editable_fields": not_editable_fields,
             }
         )
-
-
-@method_decorator(staff_member_required, name="dispatch")
-class EmployeesTableColumnsView(View):
-    def dispatch(self, request, *args, **kwargs):
-        obj_id = request.GET.get("obj_id", None)
-        try:
-            if obj_id:
-                main_columns = []
-                type_param = Type.EMPLOYEES_AJAX.name
-                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
-                all_columns = [col for col in all_columns + relations_params if col not in relations_params]
-                response = {
-                    "data": all_columns,
-                    "not_editable_fields": ["id", "-"],
-                }
-            else:
-                main_columns = ["-"]
-                type_param = Type.EMPLOYEES_AJAX.name
-                all_columns = main_columns + EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
-                response = {
-                    "data": all_columns,
-                    "not_editable_fields": ["id", "-"] + relations_params,
-                }
-            return JsonResponse(response)
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
-
 
 @method_decorator(csrf_exempt, name="dispatch")
 @method_decorator(staff_member_required, name="dispatch")

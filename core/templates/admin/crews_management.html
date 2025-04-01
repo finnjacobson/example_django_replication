@@ -12,15 +12,32 @@
 
     <link rel="stylesheet" href="{% static 'crews_management/crews_management.css' %}">
     <script src="{% static 'crews_management/crews_management.js' %}"></script>
+    <script src="{% static 'crews_management/crews_modal.js' %}"></script>
 
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+
+    <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
 {% endblock %}
 
 {% block content %}
-    <a href="{% url "admin:company_firecrew_add" %}" class="add-crew">
-        ➕ Add Fire Crew
-    </a>
+    <a href="{% url "admin:company_firecrew_add" %}" class="add-crew">➕ Add Fire Crew</a>
+
+    <div id="crew-modal" class="modal crew-zone-style">
+        <div class="modal-content">
+            <span class="close-modal">×</span>
+            <h5 id="crew-modal-title"></h5>
+            <div class="modal-body">
+                <table class="crew-table">
+                    <thead class="crew-header"></thead>
+                    <tbody class="crew-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+
     <div id="loading-overlay">
         <div class="spinner"></div>
     </div>

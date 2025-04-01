@@ -153,7 +153,6 @@
             settingsModal.classList.remove("open");
             if (settingsChanged) {
                 saveSettings();
-                location.reload();
             }
         });
 
@@ -175,7 +174,10 @@
                 body: JSON.stringify({columns_settings: visibleFields})
             })
                 .then(response => response.json())
-                .then(data => console.log("Column settings updated"))
+                .then(data => {
+                    console.log("Column settings updated");
+                    location.reload();
+                })
                 .catch(error => console.error("Settings save error:", error));
         }
 

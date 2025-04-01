@@ -9,8 +9,7 @@ from django.utils.http import urlencode
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
 
-from company.models.Employees import Employees, DispatchingStatus, MSPA, IdentificationDocuments, CompanyManifest, DrugTest, NomexCheckOut, NomexCheckIn, \
-    EmploymentPacket, IQCCard, Interaction, TaskBook, Availability, CurrentAssigned, Course, TrainingClass, Student, RateOfPay, Fire, FireRun, EmergencyContact
+from company.models.Employees import *
 
 
 # admin.StackedInline
@@ -724,12 +723,21 @@ class EmployeesAdmin(admin.ModelAdmin):
         base_url = reverse("employees_table_data")
         query_params = urlencode({"obj_id": obj.id})
         base_url_full = f"{base_url}?{query_params}"
-        url_columns = reverse("employees_table_columns")
-        url_columns_full = f"{url_columns}?{query_params}"
+        #todo херня
+        from company.services.EmployeesService import EmployeesService
+        from core.models.FieldsSettings import Type
+        type_param = Type.EMPLOYEES_AJAX.name
+        all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+        all_columns = ["-"] + all_params
+        not_editable_fields = ["id", "-"]
 
         html_content = render_to_string(
             "admin/employees_table/employees_table_for_insertion_to_admin.html",
-            {"url": base_url_full, "url_columns": url_columns_full},
+            {
+                "url": base_url_full,
+                "columns": all_columns,
+                "not_editable_fields": not_editable_fields,
+            },
             request=request
         )
         return mark_safe(html_content)
