@@ -7,12 +7,17 @@ from django.views.decorators.csrf import csrf_exempt
 
 from company.services.EmployeesService import EmployeesService
 from core.models import Fields_Settings, Saved_Filter
+from core.models.FieldsSettings import Type
 
 
 @staff_member_required
 @csrf_exempt
 def update_columns_settings(request):
     if request.method == "POST":
+        type_param = request.GET.get("type")
+        if type_param not in Type.__members__:
+            return JsonResponse({"status": "error"}, status=400)
+
         data = json.loads(request.body)
         user = request.user
 
@@ -20,6 +25,7 @@ def update_columns_settings(request):
         if columns_settings:
             Fields_Settings.objects.update_or_create(
                 user=user,
+                type=type_param,
                 defaults={"fields": columns_settings}
             )
             return JsonResponse({"status": "success"})
@@ -29,7 +35,8 @@ def update_columns_settings(request):
 
 @staff_member_required
 def columns_settings_view_json(request):
-    user_fields = EmployeesService.get_fields_for_employee_table(user=request.user)
+    type_param = request.GET.get("type")
+    user_fields = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
     all_fields = EmployeesService.get_all_fields_for_employee_table()
 
 

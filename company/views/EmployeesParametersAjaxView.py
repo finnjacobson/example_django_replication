@@ -622,6 +622,7 @@ class EmployeesTableView(View):
 class EmployeesTableData(View):
     def dispatch(self, request, *args, **kwargs):
         obj_id = request.GET.get("obj_id", None)
+        type_param = request.GET.get("type", None)
         try:
             draw = int(request.POST.get("draw", 1))
             start = int(request.POST.get("start", 0))  # Сдвиг для пагинации
@@ -642,8 +643,9 @@ class EmployeesTableData(View):
             str_filters = get_str_filters(field_str, filter_str, filter_operators)
             date_filters = get_date_filters(field_date, filter_from, filter_to)
 
-
-            all_params = EmployeesService.get_fields_for_employee_table(user=request.user)
+            if not type_param:
+                type_param = Type.EMPLOYEES_AJAX.name
+            all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
 
             if obj_id:
                 employees_qs = [Employees.objects.prefetch_related(

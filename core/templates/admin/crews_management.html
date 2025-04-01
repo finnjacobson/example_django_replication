@@ -16,6 +16,7 @@
 
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+    <script type="text/javascript" src="{% static 'employees_table/js/Sortable.min.js' %}"></script>
 
     <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
 {% endblock %}
@@ -25,7 +26,8 @@
 
     <div id="crew-modal" class="modal crew-zone-style">
         <div class="modal-content">
-            <span class="close-modal">×</span>
+            <div id="open-settings">View settings..</div>
+            <span class="close-modal">&times;</span>
             <h5 id="crew-modal-title"></h5>
             <div class="modal-body">
                 <table class="crew-table">
@@ -35,6 +37,123 @@
             </div>
         </div>
     </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h5>Columns..</h5>
+            <div class="modal-body">
+                <div>
+                    <button id="select-all">Select All</button>
+                    <button id="deselect-all">Deselect All</button>
+                    <button id="sort-alpha">Sort A-Z</button>
+                </div>
+                <ul id="contacts-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+// 🔹 Column Settings
+        let settingsModal = document.getElementById("settings-modal");
+        let openSettingsBtn = document.getElementById("open-settings");
+        let closeSettingsBtn = settingsModal.querySelector(".close-modal");
+        let contactsList = document.getElementById("contacts-list");
+        let settingsChanged = false;
+
+        openSettingsBtn.addEventListener("click", function () {
+            fetch("{% url "columns_settings_json" %}?type=CREWS_ZONES_MODAL")
+                .then(response => response.json())
+                .then(data => {
+                    contactsList.innerHTML = "";
+                    data.forEach(setting => {
+                        let li = document.createElement("li");
+                        li.classList.add("contact-item");
+                        li.setAttribute("data-name", setting.field_name);
+                        li.innerHTML = `
+                    <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
+                    ${setting.field_name}
+                `;
+                        contactsList.appendChild(li);
+                    });
+
+                    new Sortable(contactsList, {
+                        animation: 150,
+                        onEnd: () => settingsChanged = true
+                    });
+
+                    document.querySelectorAll(".visibility-toggle").forEach(input => {
+                        input.addEventListener("change", () => {
+                            settingsChanged = true;
+                        });
+                    });
+
+                    settingsModal.classList.add("open");
+                })
+                .catch(error => console.error("Settings load error:", error));
+        });
+
+        closeSettingsBtn.addEventListener("click", function () {
+            settingsModal.classList.remove("open");
+            if (settingsChanged) {
+                saveSettings();
+            }
+        });
+
+        function saveSettings() {
+            let visibleFields = [];
+            document.querySelectorAll(".contact-item").forEach(item => {
+                let isChecked = item.querySelector(".visibility-toggle").checked;
+                let name = item.getAttribute("data-name");
+                if (isChecked) {
+                    visibleFields.push(name);
+                }
+            });
+
+            fetch("{% url "update_columns_settings" %}?type=CREWS_ZONES_MODAL", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({columns_settings: visibleFields})
+            })
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Column settings updated");
+                    location.reload();
+                })
+                .catch(error => console.error("Settings save error:", error));
+        }
+
+        document.getElementById("select-all").addEventListener("click", () => {
+            document.querySelectorAll(".visibility-toggle").forEach(input => {
+                input.checked = true;
+            });
+            settingsChanged = true;
+        });
+
+        document.getElementById("deselect-all").addEventListener("click", () => {
+            document.querySelectorAll(".visibility-toggle").forEach(input => {
+                input.checked = false;
+            });
+            settingsChanged = true;
+        });
+
+        document.getElementById("sort-alpha").addEventListener("click", () => {
+            const items = Array.from(contactsList.querySelectorAll(".contact-item"));
+            items.sort((a, b) => {
+                const nameA = a.getAttribute("data-name").toLowerCase();
+                const nameB = b.getAttribute("data-name").toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+
+            items.forEach(item => contactsList.appendChild(item));
+            settingsChanged = true;
+        });
+    });
+
+</script>
 
 
 
@@ -47,7 +166,9 @@
             {% for crew in crews %}
                 <div class="crew-zone" data-crew-id="{{ crew.id }}">
                     <a class="crew-name" target="_blank" rel="noreferrer noopener"
-                       href="{% url "employees_table" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}">{{ crew.name }}</a>
+                       href="{% url "employees_table" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}"
+                       data-content-employees="{% url "employees_table_data" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}&type=CREWS_ZONES_MODAL"
+                    >{{ crew.name }}</a>
                     <span class="crew-counter">{{ crew.employees.count }}</span>
                     <table class="crew-table">
                         <thead class="crew-header">

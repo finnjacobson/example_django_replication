@@ -202,6 +202,10 @@ function updateCrewZones(crewData) {
 
             let oneTd = document.createElement("td");
             oneTd.textContent = emp.one;
+            oneTd.classList.add("edit-one");
+            oneTd.addEventListener("click", function () {
+                editEmployeeById(emp.id);
+            });
 
             let twoTd = document.createElement("td");
             twoTd.textContent = emp.two;
@@ -224,13 +228,13 @@ function updateCrewZones(crewData) {
             });
             actionTd.appendChild(removeBtn);
 
-            let editBtn = document.createElement("div");
-            editBtn.textContent = "➜";
-            editBtn.classList.add("edit-btn");
-            editBtn.addEventListener("click", function () {
-                editEmployeeById(emp.id);
-            });
-            actionTd.appendChild(editBtn);
+            // let editBtn = document.createElement("div");
+            // editBtn.textContent = "➜";
+            // editBtn.classList.add("edit-btn");
+            // editBtn.addEventListener("click", function () {
+            //     editEmployeeById(emp.id);
+            // });
+            // actionTd.appendChild(editBtn);
 
             tr.appendChild(oneTd);
             tr.appendChild(twoTd);

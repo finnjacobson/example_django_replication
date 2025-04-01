@@ -35,7 +35,7 @@ Very crude template for displaying speaker settings via template
                 });
             });
 
-            fetch("{% url 'update_columns_settings' %}", {
+            fetch("{% url 'update_columns_settings' %}?type=EMPLOYEES_AJAX", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

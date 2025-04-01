@@ -11,7 +11,7 @@ from company.models.EmployeesParameters import Employees_Parameters
 from company.views import EmployeesParametersAjaxView
 from core.models import Employee_Last_Updates
 from core.models.EmployeeLastUpdates import ApiType
-from core.models.FieldsSettings import Fields_Settings
+from core.models.FieldsSettings import Fields_Settings, Type
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts_Prop
 from company.models.Employees import *
@@ -1499,8 +1499,10 @@ class EmployeesService:
         return sorted(columns, key=str.lower)
 
     @staticmethod
-    def get_fields_for_employee_table(user=None, force_visible=False):
-        columns = Fields_Settings.objects.filter(user=user).values_list("fields", flat=True).first()
+    def get_fields_for_employee_table(user=None, type_param=None):
+        if type_param not in Type.__members__:
+            raise
+        columns = Fields_Settings.objects.filter(user=user, type=type_param).values_list("fields", flat=True).first()
         if columns:
             return columns
 

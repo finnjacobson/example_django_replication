@@ -128,6 +128,19 @@
     padding-top: 15px;
 }
 
+#crew-modal #open-settings{
+    color: #ffffffba;
+    position: absolute;
+    right: 60px;
+    top: 10px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+#crew-modal #open-settings:hover{
+    color: #ffffff;
+}
+
 .crew-zone .crew-name,
 .crew-zone .filter-name {
     font-size: 13px;
@@ -208,6 +221,15 @@
     font-weight: bolder;
 }
 
+.edit-one {
+    cursor: pointer;
+    color: #309bbf;
+    transition: color 0.2s ease;
+}
+
+.edit-one:hover {
+    color: #257890;
+}
 
 /*.crew-zone .crew-name:hover{*/
 /*    text-shadow: 0 0 6px rgba(255, 255, 255, 0.3), 0 0 10px rgba(255, 255, 255, 0.2);*/

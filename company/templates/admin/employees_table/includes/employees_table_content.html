@@ -118,7 +118,7 @@
         let settingsChanged = false;
 
         openSettingsBtn.addEventListener("click", function () {
-            fetch("{% url "columns_settings_json" %}")
+            fetch("{% url "columns_settings_json" %}?type=EMPLOYEES_AJAX")
                 .then(response => response.json())
                 .then(data => {
                     contactsList.innerHTML = "";
