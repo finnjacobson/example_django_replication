@@ -17,49 +17,7 @@ from company.utils.filters_emp import apply_employee_filters_all_str, apply_empl
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
-
-relations_params = [
-    "First Last name",
-    "FireCrew",
-    "MSPA issue",
-    "MSPA exp",
-    "MSPA number",
-    "Driver's License Exp",
-    "Dispatch Call Status",
-    "Dispatch Date",
-    "Dispatch Category",
-    "Dispatch ETA",
-    "Manifest",
-    "Drug Test Date",
-    "Drug Test Result",
-    "Nomex In Date",
-    "Nomex In Pants",
-    "Nomex In Shirt",
-    "Nomex Out Date",
-    "Nomex Out Pants",
-    "Nomex Out Shirt",
-    "Employee Packet Name",
-    "Employee Packet Sent",
-    "Employee Packet Signed",
-    "IQC Pack Test",
-    "IQC Position",
-    "IQC Date",
-    "Availability status",
-    "Availability location",
-    "Availability travel_time",
-    "Current Assigned Date",
-    "Rate Of Pay Base",
-    "Rate Of Pay Bonus",
-    "Rate Of Pay Office",
-    "Student Test Score",
-    "Student Class",
-    "Student Course",
-    "Updated",
-    "Created",
-    "Last modified name",
-    "Modified time in exc",
-    "Created in exc",
-]
+from company.constants import RELATIONS_PARAMS
 
 
 def get_str_filters(field_str, filter_str, filter_operators):
@@ -80,13 +38,13 @@ def get_date_filters(field_date, filter_from, filter_to):
 
 def get_relations_rows(employee, field=None):
     relations_rows = {}
-    # params = [field] if field else relations_params
+    # params = [field] if field else RELATIONS_PARAMS
     if isinstance(field, list):
         params = field
     elif field:
         params = [field]
     else:
-        params = relations_params
+        params = RELATIONS_PARAMS
 
     for param in params:
         if param == "FireCrew":
@@ -600,7 +558,7 @@ class EmployeesTableView(View):
         all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
         all_columns = ["-"] + all_params
         not_editable_fields = ["id", "-"]
-        # not_editable_fields = ["id", "-"] + relations_params
+        # not_editable_fields = ["id", "-"] + RELATIONS_PARAMS
 
         if query_string:
             url = f"{url}?{query_string}"
@@ -659,7 +617,7 @@ class EmployeesTableData(View):
                 filtered_records = 1
             else:
                 if order_column_index is not None and order_dir is not None:
-                    all_columns = ["id"] + all_params + relations_params
+                    all_columns = ["id"] + all_params + RELATIONS_PARAMS
                     order_column_name = all_columns[order_column_index]
                     print("order_column_index", order_column_index)
                     print("order_column_name", order_column_name)
@@ -720,7 +678,7 @@ class EmployeesTableData(View):
                 if column_filters:
                     print("column_filters", column_filters)
                     search_filters = Q()
-                    all_columns = ["id"] + all_params + relations_params  # Все поля таблицы
+                    all_columns = ["id"] + all_params + RELATIONS_PARAMS  # Все поля таблицы
 
                     relation_map = get_relation_param_to_annotation()
 
@@ -809,7 +767,7 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "-"] + relations_params
+                "not_editable_fields": ["id", "-"] + RELATIONS_PARAMS
             }
 
             return JsonResponse(response)

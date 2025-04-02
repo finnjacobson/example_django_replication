@@ -8,7 +8,6 @@ from typing import Dict, Any, Optional
 from django.db import transaction, IntegrityError
 
 from company.models.EmployeesParameters import Employees_Parameters
-from company.views import EmployeesParametersAjaxView
 from core.models import Employee_Last_Updates
 from core.models.EmployeeLastUpdates import ApiType
 from core.models.FieldsSettings import Fields_Settings, Type
@@ -1495,7 +1494,8 @@ class EmployeesService:
     def get_all_fields_for_employee_table():
         contacts_prop_columns_list = list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True))
 
-        columns = contacts_prop_columns_list + EmployeesParametersAjaxView.relations_params
+        from company.constants import RELATIONS_PARAMS
+        columns = contacts_prop_columns_list + RELATIONS_PARAMS
         return sorted(columns, key=str.lower)
 
     @staticmethod

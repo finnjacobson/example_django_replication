@@ -48,6 +48,7 @@ class CrewsManagementView(View):
 @method_decorator(staff_member_required, name="dispatch")
 class CrewsManagementDataView(View):
     def get(self, request, *args, **kwargs):
+        from company.constants import RELATIONS_PARAMS
         filters = get_filters(request.user)
         employees_by_filter = {}
         filter_counts = {}
@@ -104,7 +105,7 @@ class CrewsManagementDataView(View):
                         row[field] = getattr(emp, alias, "")
                     # elif field in relations_data:
                     #     row[field] = relations_data[field]
-                    elif field in EmployeesParametersAjaxView.relations_params:
+                    elif field in RELATIONS_PARAMS:
                         relations_data = get_relations_rows(emp, field)
                         row[field] = relations_data[field]
                     elif field in param_dict:
