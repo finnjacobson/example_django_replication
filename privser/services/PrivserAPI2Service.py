@@ -45,7 +45,7 @@ class PrivserAPI2Service:
         # ]
         headers = dict(res.getheaders())
         daily_remaining = headers.get("x-ratelimit-daily-remaining", None)
-        print("x-ratelimit-daily-remaining:", daily_remaining)
+        # print("x-ratelimit-daily-remaining:", daily_remaining)
         daily_remaining_int = int(daily_remaining)
         if daily_remaining_int <= 0:
             raise Exception(f"daily_remaining = {daily_remaining_int}")
