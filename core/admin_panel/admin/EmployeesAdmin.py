@@ -750,7 +750,8 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "fields": (
                     ("fire_crew", "type", "refresh_link_exc",),
                     # "contact_id",
-                    # "properties", -- удалить из системы
+                    "document_preview",
+                    "document",
                     (
                         # "created_at",
                         "updated_at",
@@ -773,6 +774,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     readonly_fields = (
         # "email",
+        "document_preview",
         "refresh_link_exc",
         "contact_id",
         "last_modified_name",

@@ -180,6 +180,7 @@ class Employees(models.Model):
         related_name="employees"
     )
     is_manifested = models.BooleanField(default=False)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
 
     class Meta:
         verbose_name = "Employee"
@@ -201,6 +202,13 @@ class Employees(models.Model):
     @property
     def first_last_name(self):
         return " ".join(filter(None, [self.first_name, self.last_name]))
+
+    def document_preview(self):
+        if self.document:
+            return format_html('<img src="{}" style="height: 150px;" />', self.document.url)
+        return "No Image"
+
+    document_preview.short_description = "Preview"
 
     def __str__(self):
         return self.name
