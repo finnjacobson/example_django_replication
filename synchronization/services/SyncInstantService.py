@@ -1,8 +1,6 @@
 import time
 import traceback
 
-from django.core.exceptions import ObjectDoesNotExist
-
 from company.models import Employees
 from core.services.SanitazerService import SanitazerService
 from company.models.EmployeesParameters import Employees_Parameters
@@ -30,10 +28,7 @@ class SyncInstantService:
         if changed_properties_exchange is None:
             changed_properties_exchange = {}
         email = employee_obj.email
-        try:
-            contact_privser_obj = ContactsPrivser.objects.get(email=email)
-        except ObjectDoesNotExist:
-            contact_privser_obj = None
+        contact_privser_obj = ContactsPrivser.objects.get(email=email)
 
         if changed_properties_exchange:
             # -=
@@ -143,7 +138,7 @@ class SyncInstantService:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
                 if sync_logs_obj.status_code == sync_logs_obj.StatusCode.NEW:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.IN_PROGRESS
-                    # sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST #TODO
+                    # sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST
 
                 correct_status = SyncInstantService.get_correct_status(sync_logs_obj)
                 sync_logs_obj.status_code = correct_status
@@ -164,10 +159,14 @@ class SyncInstantService:
             changed_properties_privser = {}
         email = contact_privser_obj.email
 
-        try:
+        employee_obj = Employees.objects.filter(email=email).first()
+        if not employee_obj:
+            from exchange.services.ExchangeService import ExchangeService
+            from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
+            exc_contact = ExchangeService.create_contact_with_email(email_address=email) # создать в Exchange
+            ExchangeUpdatesService.do_update_from_exchange(exc_contacts=[exc_contact], ignore_diff_properties=True) # чтобы создать у нас в системе
             employee_obj = Employees.objects.filter(email=email).first()
-        except ObjectDoesNotExist:
-            employee_obj = None
+
 
         changed_properties_privser.pop('lastActivity', None)
         changed_properties_privser.pop('date_updated', None)
@@ -420,7 +419,6 @@ class SyncInstantService:
     def get_correct_status(sync_logs_obj: Sync_Parameters_Logs):
         # if not isinstance(sync_logs_obj, Sync_Parameters_Logs):
         #     raise TypeError(f"Invalid object type: {type(sync_logs_obj).__name__}")
-
 
         if not sync_logs_obj.contact_privser or not sync_logs_obj.employee:
             return sync_logs_obj.StatusCode.NO_CONTACT_LINK
