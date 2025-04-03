@@ -23,11 +23,11 @@ textarea.vLargeTextField {
     overflow: hidden;
 }
 
-.ui-datepicker .ui-datepicker-prev,.ui-datepicker .ui-datepicker-next {
+.ui-datepicker .ui-datepicker-prev, .ui-datepicker .ui-datepicker-next {
     background-color: #ffffff01;
 }
 
-.ui-datepicker .ui-widget-header{
+.ui-datepicker .ui-widget-header {
     height: 32px;
 }
 
@@ -50,6 +50,10 @@ textarea.vLargeTextField {
     padding-bottom: 1rem;
 }
 
-#employees_form .document_preview img{
+#employees_form .img-click {
     cursor: pointer;
+}
+
+#employees_form input[type=file] {
+    font-size: 12px;
 }

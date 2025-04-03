@@ -205,8 +205,8 @@ class Employees(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="height: 150px;" />', self.document.url)
-        return "No Image"
+            return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.document.url)
+        return format_html('<div class="img-click">No Image</div>')
 
     document_preview.short_description = "Photo"
 
