@@ -581,7 +581,6 @@ class EmployeesTableView(View):
 @method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableData(View):
     def dispatch(self, request, *args, **kwargs):
-        obj_id = request.GET.get("obj_id", None)
         type_param = request.GET.get("type", None)
         try:
             draw = int(request.POST.get("draw", 1))
@@ -607,127 +606,116 @@ class EmployeesTableData(View):
                 type_param = Type.EMPLOYEES_AJAX.name
             all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
 
-            if obj_id:
-                employees_qs = [Employees.objects.prefetch_related(
-                    Prefetch(
-                        "employees_parameters_entries",
-                        queryset=Employees_Parameters.objects.select_related("contacts_prop"),
-                        to_attr="parameters"
-                    )
-                ).get(id=obj_id)]
-                total_records = 1
-                filtered_records = 1
-            else:
-                if order_column_index is not None and order_dir is not None:
-                    all_columns = ["id"] + all_params + RELATIONS_PARAMS
-                    order_column_name = all_columns[order_column_index]
-                    print("order_column_index", order_column_index)
-                    print("order_column_name", order_column_name)
-                    print("order_dir", order_dir)
+            if order_column_index is not None and order_dir is not None:
+                all_columns = ["id"] + all_params + RELATIONS_PARAMS
+                order_column_name = all_columns[order_column_index]
+                print("order_column_index", order_column_index)
+                print("order_column_name", order_column_name)
+                print("order_dir", order_dir)
 
-                    relation_param_to_annotation = get_relation_param_to_annotation()
+                relation_param_to_annotation = get_relation_param_to_annotation()
 
-                    employees_qs = get_employees_all_prefetch_related()
+                employees_qs = get_employees_all_prefetch_related()
 
-                    # Для привязки анотаций связанных таблиц, по которым мы хотим сделать ордер
-                    if order_column_name in relation_param_to_annotation and relation_param_to_annotation[order_column_name]:
-                        alias, annotation = relation_param_to_annotation[order_column_name]
-                        employees_qs = employees_qs.annotate(**{alias: annotation})
+                # Для привязки анотаций связанных таблиц, по которым мы хотим сделать ордер
+                if order_column_name in relation_param_to_annotation and relation_param_to_annotation[order_column_name]:
+                    alias, annotation = relation_param_to_annotation[order_column_name]
+                    employees_qs = employees_qs.annotate(**{alias: annotation})
 
 
-                    # Для ордера по полям из таблицы параметров
-                    if order_column_name not in relation_param_to_annotation:
-                        # Получаем тип параметра напрямую
-                        param_type_subquery = Contacts_Prop.objects.filter(
-                            property_name=order_column_name
-                        ).values("property_type")[:1]
+                # Для ордера по полям из таблицы параметров
+                if order_column_name not in relation_param_to_annotation:
+                    # Получаем тип параметра напрямую
+                    param_type_subquery = Contacts_Prop.objects.filter(
+                        property_name=order_column_name
+                    ).values("property_type")[:1]
 
-                        # Подзапрос для получения значения
-                        value_subquery = Employees_Parameters.objects.filter(
-                            employee=OuterRef("pk"),
-                            contacts_prop__property_name=order_column_name
-                        ).values("value")[:1]
+                    # Подзапрос для получения значения
+                    value_subquery = Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name=order_column_name
+                    ).values("value")[:1]
 
-                        # Подзапрос для получения даты
-                        value_date_subquery = Employees_Parameters.objects.filter(
-                            employee=OuterRef("pk"),
-                            contacts_prop__property_name=order_column_name
-                        ).values("value_date")[:1]
+                    # Подзапрос для получения даты
+                    value_date_subquery = Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name=order_column_name
+                    ).values("value_date")[:1]
 
-                        # Выбираем, по чему сортировать — по строке или по дате
-                        employees_qs = employees_qs.annotate(
-                            param_type=Subquery(param_type_subquery),
-                            sorted_param=Case(
-                                When(param_type="SystemTime", then=Subquery(value_date_subquery)),
-                                default=Subquery(value_subquery),
-                                output_field=DateField()  # для строк, можно заменить на DateField для дат, если надо
-                            )
+                    # Выбираем, по чему сортировать — по строке или по дате
+                    employees_qs = employees_qs.annotate(
+                        param_type=Subquery(param_type_subquery),
+                        sorted_param=Case(
+                            When(param_type="SystemTime", then=Subquery(value_date_subquery)),
+                            default=Subquery(value_subquery),
+                            output_field=DateField()  # для строк, можно заменить на DateField для дат, если надо
                         )
+                    )
 
-                    employees_qs = get_order_employees_related(employees_qs, order_column_name, order_dir)
+                employees_qs = get_order_employees_related(employees_qs, order_column_name, order_dir)
 
-                else:
-                    print("order_by", "-updated_at")
-                    employees_qs = get_employees_all_prefetch_related()
-                    employees_qs = employees_qs.order_by("-updated_at")
+            else:
+                print("order_by", "-updated_at")
+                employees_qs = get_employees_all_prefetch_related()
+                employees_qs = employees_qs.order_by("-updated_at")
 
-                column_filters = {}
-                for i in range(len(request.POST)):
-                    column_name_key = f"columns[{i}][search][value]"
-                    if column_name_key in request.POST and request.POST[column_name_key].strip():
-                        column_filters[i] = request.POST[column_name_key].strip()
+            column_filters = {}
+            for i in range(len(request.POST)):
+                column_name_key = f"columns[{i}][search][value]"
+                if column_name_key in request.POST and request.POST[column_name_key].strip():
+                    column_filters[i] = request.POST[column_name_key].strip()
 
-                if column_filters:
-                    print("column_filters", column_filters)
-                    search_filters = Q()
-                    all_columns = ["id"] + all_params + RELATIONS_PARAMS  # Все поля таблицы
+            if column_filters:
+                print("column_filters", column_filters)
+                search_filters = Q()
+                all_columns = ["id"] + all_params + RELATIONS_PARAMS  # Все поля таблицы
 
-                    relation_map = get_relation_param_to_annotation()
+                relation_map = get_relation_param_to_annotation()
 
-                    for col_index, filter_value in column_filters.items():
-                        if col_index < len(all_columns):
-                            column_name = all_columns[col_index]
-                            print("search_by", column_name)
+                for col_index, filter_value in column_filters.items():
+                    if col_index < len(all_columns):
+                        column_name = all_columns[col_index]
+                        print("search_by", column_name)
 
-                            if column_name in [
-                                "id",
-                                "Created",
-                                "Last modified name",
-                                "Modified time in exc",
-                                "Created in exc",
-                                "Updated"
-                            ]:
-                                if column_name == "Updated":
-                                    employees_qs = employees_qs.annotate(updated_at_str=Cast("updated_at", output_field=CharField()))
-                                    search_filters &= Q(updated_at_str__icontains=filter_value)
-                                elif column_name == "Created":
-                                    employees_qs = employees_qs.annotate(created_at_str=Cast("created_at", output_field=CharField()))
-                                    search_filters &= Q(created_at_str__icontains=filter_value)
-                                elif column_name == "Last modified name":
-                                    search_filters &= Q(last_modified_name__icontains=filter_value)
-                                elif column_name == "Modified time in exc":
-                                    employees_qs = employees_qs.annotate(last_modified_time_str=Cast("created_at", output_field=CharField()))
-                                    search_filters &= Q(last_modified_time_str__icontains=filter_value)
-                                elif column_name == "Created in exc":
-                                    employees_qs = employees_qs.annotate(datetime_created_str=Cast("datetime_created", output_field=CharField()))
-                                    search_filters &= Q(datetime_created_str__icontains=filter_value)
-                                else:
-                                    search_filters &= Q(**{f"{column_name}__icontains": filter_value})
-
-                            # Поиск по связанным таблицам
-                            elif column_name in relation_map:
-                                alias, annotation = relation_map[column_name]
-                                if alias and annotation:
-                                    employees_qs = employees_qs.annotate(**{alias: annotation})
-                                    search_filters &= Q(**{f"{alias}__icontains": filter_value})
-                            # Поиск по таблице с параметрами
+                        if column_name in [
+                            "id",
+                            "Created",
+                            "Last modified name",
+                            "Modified time in exc",
+                            "Created in exc",
+                            "Updated"
+                        ]:
+                            if column_name == "Updated":
+                                employees_qs = employees_qs.annotate(updated_at_str=Cast("updated_at", output_field=CharField()))
+                                search_filters &= Q(updated_at_str__icontains=filter_value)
+                            elif column_name == "Created":
+                                employees_qs = employees_qs.annotate(created_at_str=Cast("created_at", output_field=CharField()))
+                                search_filters &= Q(created_at_str__icontains=filter_value)
+                            elif column_name == "Last modified name":
+                                search_filters &= Q(last_modified_name__icontains=filter_value)
+                            elif column_name == "Modified time in exc":
+                                employees_qs = employees_qs.annotate(last_modified_time_str=Cast("created_at", output_field=CharField()))
+                                search_filters &= Q(last_modified_time_str__icontains=filter_value)
+                            elif column_name == "Created in exc":
+                                employees_qs = employees_qs.annotate(datetime_created_str=Cast("datetime_created", output_field=CharField()))
+                                search_filters &= Q(datetime_created_str__icontains=filter_value)
                             else:
-                                search_filters &= Q(
-                                    employees_parameters_entries__contacts_prop__property_name=column_name,
-                                    employees_parameters_entries__value__icontains=filter_value
-                                )
+                                search_filters &= Q(**{f"{column_name}__icontains": filter_value})
 
-                    employees_qs = employees_qs.filter(search_filters).distinct()
+                        # Поиск по связанным таблицам
+                        elif column_name in relation_map:
+                            alias, annotation = relation_map[column_name]
+                            if alias and annotation:
+                                employees_qs = employees_qs.annotate(**{alias: annotation})
+                                search_filters &= Q(**{f"{alias}__icontains": filter_value})
+                        # Поиск по таблице с параметрами
+                        else:
+                            search_filters &= Q(
+                                employees_parameters_entries__contacts_prop__property_name=column_name,
+                                employees_parameters_entries__value__icontains=filter_value
+                            )
+
+                employees_qs = employees_qs.filter(search_filters).distinct()
 
                 # Custom filters
                 # Фильтрация по указанному полю
@@ -736,9 +724,9 @@ class EmployeesTableData(View):
                 for filter_i in date_filters:
                     employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
 
-                total_records = Employees.objects.count()
-                filtered_records = employees_qs.count()
-                employees_qs = employees_qs[start:start + length]
+            total_records = Employees.objects.count()
+            filtered_records = employees_qs.count()
+            employees_qs = employees_qs[start:start + length]
 
             data = []
             for employee in employees_qs:
@@ -753,14 +741,11 @@ class EmployeesTableData(View):
                 for param in all_params:
                     row[param] = param_dict.get(param, "")
 
-                if obj_id:
-                    del row["-"]
-                else:
-                    # relations_rows = get_relations_rows(employee)
-                    # row.update(relations_rows)
-                    relations_rows = get_relations_rows(employee, field=None)
-                    filtered_relations = {k: v for k, v in relations_rows.items() if k in all_params}
-                    row.update(filtered_relations)
+                # relations_rows = get_relations_rows(employee)
+                # row.update(relations_rows)
+                relations_rows = get_relations_rows(employee, field=None)
+                filtered_relations = {k: v for k, v in relations_rows.items() if k in all_params}
+                row.update(filtered_relations)
 
                 data.append(row)
 

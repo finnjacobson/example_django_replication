@@ -714,7 +714,6 @@ class EmployeesAdmin(admin.ModelAdmin):
     #     "last_modified_name",
     #     "last_modified_time",
     #     ("created_at", "updated_at"),
-    #     "employees_parameters_view",
     # ]
 
     def crew_list(self, obj):
@@ -723,28 +722,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         return obj.fire_crew.name
 
     crew_list.short_description = "Crew"
-
-    # def employees_parameters_view(self, obj, request):
-    #     base_url = reverse("employees_table_data")
-    #     query_params = urlencode({"obj_id": obj.id})
-    #     base_url_full = f"{base_url}?{query_params}"
-    #     from company.services.EmployeesService import EmployeesService
-    #     from core.models.FieldsSettings import Type
-    #     type_param = Type.EMPLOYEES_AJAX.name
-    #     all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
-    #     all_columns = ["-"] + all_params
-    #     not_editable_fields = ["id", "-"]
-    #
-    #     html_content = render_to_string(
-    #         "admin/employees_table/employees_table_for_insertion_to_admin.html",
-    #         {
-    #             "url": base_url_full,
-    #             "columns": all_columns,
-    #             "not_editable_fields": not_editable_fields,
-    #         },
-    #         request=request
-    #     )
-    #     return mark_safe(html_content)
 
     def employees_info_block_for_admin(self, obj, request):
         employee = Employees.objects.prefetch_related(
@@ -760,8 +737,6 @@ class EmployeesAdmin(admin.ModelAdmin):
             .values_list("id", "property_name", "property_type").order_by("property_name")
         )
 
-        print("all_params", all_params)
-
         data = get_employee_params_dict(employee, all_params)
 
         html_content = render_to_string(
@@ -773,10 +748,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             request=request
         )
 
-        print("data", data)
         return mark_safe(html_content)
-
-    # employees_parameters_view.short_description = "Employees Parameters"
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
@@ -798,12 +770,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         ]
 
         if obj:
-            # fieldsets.append((
-            #     None, {
-            #         "fields": (),
-            #         "description": self.employees_parameters_view(obj, request)
-            #     }
-            # ))
             fieldsets.append((
                 None, {
                     "fields": (),
@@ -822,7 +788,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         "datetime_created",
         "created_at",
         "updated_at",
-        # "employees_parameters_view",
     )
 
     # list_filter = ("status_code", "email")

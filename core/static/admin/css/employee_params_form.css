@@ -52,6 +52,7 @@
 
 #employee-info-form .datetimeshortcuts {
     padding-right: 18px;
+    display: none;
 }
 
 #employee-info-form .datetimeshortcuts a {
