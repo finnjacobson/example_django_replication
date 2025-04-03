@@ -45,3 +45,15 @@
     border: none;
     background: none;
 }
+
+#employee-info-form  table td * {
+    outline: none !important;
+}
+
+#employee-info-form .datetimeshortcuts {
+    padding-right: 18px;
+}
+
+#employee-info-form .datetimeshortcuts a {
+    display: none;
+}
