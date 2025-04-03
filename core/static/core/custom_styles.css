@@ -35,3 +35,21 @@ textarea.vLargeTextField {
 .ui-datepicker .ui-datepicker-title select:focus {
     padding-right: 18px;
 }
+
+#employees_form .document {
+    max-height: 0;
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    transition: padding 1s linear, max-height 1s linear;
+}
+
+#employees_form .document.open {
+    max-height: 200px; /* достаточно большая, чтобы влез весь контент */
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+#employees_form .document_preview img{
+    cursor: pointer;
+}

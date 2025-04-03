@@ -709,7 +709,6 @@ class EmployeesAdmin(admin.ModelAdmin):
     #     "email",
     #     "refresh_link_exc",
     #     "contact_id",
-    #     # "properties", -- удалить из системы
     #     "type",
     #     "last_modified_name",
     #     "last_modified_time",
@@ -805,4 +804,5 @@ class EmployeesAdmin(admin.ModelAdmin):
         js = (
             "grappelli/js/admin_breadcrumbs.js",
             "admin/js/employee_params_form.js",
+            "admin/js/employee_photo.js",
         )

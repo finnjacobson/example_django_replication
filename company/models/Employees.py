@@ -180,7 +180,7 @@ class Employees(models.Model):
         related_name="employees"
     )
     is_manifested = models.BooleanField(default=False)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True, verbose_name="Photo")
 
     class Meta:
         verbose_name = "Employee"
