@@ -1,4 +1,4 @@
-.employee-info-container {
+.employee-parameters-container {
     border: 1px solid #ddd;
     border-radius: 6px;
     padding: 16px;
@@ -9,34 +9,34 @@
     margin-bottom: 20px;
 }
 
-#employee-info-form {
+#employee-parameters-form {
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 12px 0;
 }
 
-#employee-info-form table {
+#employee-parameters-form table {
     border-collapse: collapse;
     width: 100%;
 }
 
-#employee-info-form table td {
+#employee-parameters-form table td {
     border: 1px solid #5d5d5d;
     padding: 0 20px;
     font-weight: 600;
     font-size: 12px;
 }
 
-#employee-info-form table td:last-child {
+#employee-parameters-form table td:last-child {
     padding: 0;
 }
 
-#employee-info-form input[type=text] {
+#employee-parameters-form input[type=text] {
     width: 100%;
 }
 
-#employee-info-form input {
+#employee-parameters-form input {
     width: auto;
     font-size: 12px;
     height: 22px;
@@ -46,15 +46,15 @@
     background: none;
 }
 
-#employee-info-form  table td * {
+#employee-parameters-form  table td * {
     outline: none !important;
 }
 
-#employee-info-form .datetimeshortcuts {
+#employee-parameters-form .datetimeshortcuts {
     padding-right: 18px;
     display: none;
 }
 
-#employee-info-form .datetimeshortcuts a {
+#employee-parameters-form .datetimeshortcuts a {
     display: none;
 }

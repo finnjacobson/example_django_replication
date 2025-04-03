@@ -722,7 +722,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     crew_list.short_description = "Crew"
 
-    def employees_info_block_for_admin(self, obj, request):
+    def employees_parameters_block_for_admin(self, obj, request):
         employee = Employees.objects.prefetch_related(
             Prefetch(
                 "employees_parameters_entries",
@@ -739,7 +739,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         data = get_employee_params_dict(employee, all_params)
 
         html_content = render_to_string(
-            "admin/employees/employees_info_block.html",
+            "admin/employees/employees_parameters_block.html",
             {
                 "employee_id": employee.id,
                 "data": data,
@@ -749,14 +749,24 @@ class EmployeesAdmin(admin.ModelAdmin):
 
         return mark_safe(html_content)
 
+    # def employees_info_block_for_admin(self, obj):
+    #     html_content = render_to_string(
+    #         "admin/employees/employees_info_block.html",
+    #         {
+    #             "employee": obj,
+    #         }
+    #     )
+    #     return mark_safe(html_content)
+    # employees_info_block_for_admin.short_description = "Card"
+
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
             (None, {
                 "fields": (
                     ("fire_crew", "type", "refresh_link_exc",),
-                    # "contact_id",
                     "document_preview",
                     "document",
+                    # "employees_info_block_for_admin",
                     (
                         # "created_at",
                         "updated_at",
@@ -772,7 +782,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             fieldsets.append((
                 None, {
                     "fields": (),
-                    "description": self.employees_info_block_for_admin(obj, request)
+                    "description": self.employees_parameters_block_for_admin(obj, request)
                 }
             ))
         return fieldsets
@@ -781,6 +791,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         # "email",
         "document_preview",
         "refresh_link_exc",
+        # "employees_info_block_for_admin",
         "contact_id",
         "last_modified_name",
         "last_modified_time",

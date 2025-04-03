@@ -7,7 +7,7 @@ grp.jQuery(document).ready(function () {
 
     grp.jQuery("#employees_form").on("submit", async function (e) {
         const form = this;
-        const paramForm = document.getElementById("employee-info-form");
+        const paramForm = document.getElementById("employee-parameters-form");
 
         if (!paramForm) return;  // стандартная отправка
 
@@ -46,7 +46,7 @@ grp.jQuery(document).ready(function () {
 
             form.submit();
         } catch (error) {
-            console.error("Failed to save employee-info-form:", error);
+            console.error("Failed to save employee-parameters-form:", error);
             alert("Failed to save Properties.");
         }
     });
