@@ -314,8 +314,8 @@ class MSPA(models.Model):
         on_delete=models.CASCADE,
         related_name="mspa_entries"
     )
-    issue_date = models.DateTimeField(blank=True, null=True)
-    expiration_date = models.DateTimeField(blank=True, null=True)
+    issue_date = models.DateField(blank=True, null=True)
+    expiration_date = models.DateField(blank=True, null=True)
     MSPA_number = models.CharField(max_length=255, blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
@@ -372,8 +372,8 @@ class IdentificationDocuments(models.Model):
         blank=False,
         null=False
     )
-    issue_date = models.DateTimeField(blank=True, null=True)
-    expiration_date = models.DateTimeField(blank=True, null=True)
+    issue_date = models.DateField(blank=True, null=True)
+    expiration_date = models.DateField(blank=True, null=True)
     number = models.CharField(max_length=255, blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     endorsement = models.CharField(max_length=255, blank=True, null=True)
@@ -583,7 +583,7 @@ class NomexCheckOut(models.Model):
         on_delete=models.CASCADE,
         related_name="nomex_checkout_entries"
     )
-    date = models.DateTimeField(blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
     pants_serial_number = models.CharField(max_length=255, blank=True, null=True)
     shirt_serial_number = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -626,7 +626,7 @@ class NomexCheckIn(models.Model):
         on_delete=models.CASCADE,
         related_name="nomex_checkin_entries"
     )
-    date = models.DateTimeField(blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
     pants_serial_number = models.CharField(max_length=255, blank=True, null=True)
     shirt_serial_number = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -670,8 +670,8 @@ class EmploymentPacket(models.Model):
         related_name="employment_packet_entries"
     )
     packet_name = models.CharField(max_length=255, blank=True, null=True)
-    date_sent = models.DateTimeField(blank=True, null=True)
-    date_signed = models.DateTimeField(blank=True, null=True)
+    date_sent = models.DateField(blank=True, null=True)
+    date_signed = models.DateField(blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -896,7 +896,7 @@ class Availability(models.Model):
         blank=True,
         null=True
     )
-    date_of_change = models.DateTimeField(blank=True, null=True)
+    date_of_change = models.DateField(blank=True, null=True)
     date_of_expected_future_change = models.DateField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
@@ -1420,7 +1420,7 @@ class Evaluation(models.Model):
         blank=True, null=True
     )
     rated_by = models.CharField(max_length=100, blank=True, null=True)
-    date = models.DateTimeField(blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
     hotline = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in Hotline],

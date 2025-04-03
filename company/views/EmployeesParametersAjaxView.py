@@ -37,6 +37,8 @@ def get_date_filters(field_date, filter_from, filter_to):
 
 
 def get_relations_rows(employee, field=None):
+    from zoneinfo import ZoneInfo
+    tz_la = ZoneInfo("America/Los_Angeles")
     relations_rows = {}
     # params = [field] if field else RELATIONS_PARAMS
     if isinstance(field, list):
@@ -52,11 +54,11 @@ def get_relations_rows(employee, field=None):
 
         if param == "MSPA issue":
             entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = entry.issue_date if entry else ""
+            relations_rows[param] = entry.issue_date.strftime("%m/%d/%Y") if entry and entry.issue_date else ""
 
         if param == "MSPA exp":
             entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = entry.expiration_date if entry else ""
+            relations_rows[param] = entry.expiration_date.strftime("%m/%d/%Y") if entry and entry.expiration_date else ""
 
         if param == "MSPA number":
             entry = employee.mspa[0] if employee.mspa else None
@@ -64,7 +66,7 @@ def get_relations_rows(employee, field=None):
 
         if param == "Driver's License Exp":
             entry = employee.identification_documents[0] if employee.identification_documents else None
-            relations_rows[param] = entry.expiration_date.strftime("%m/%d/%Y %H:%M") if entry and entry.expiration_date else ""
+            relations_rows[param] = entry.expiration_date.strftime("%m/%d/%Y") if entry and entry.expiration_date else ""
 
         if param == "Dispatch Call Status":
             entry = employee.dispatching_status[0] if employee.dispatching_status else None
@@ -73,7 +75,7 @@ def get_relations_rows(employee, field=None):
 
         if param == "Dispatch Date":
             entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+            relations_rows[param] = entry.date.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
 
         if param == "Dispatch Category":
             entry = employee.dispatching_status[0] if employee.dispatching_status else None
@@ -81,15 +83,15 @@ def get_relations_rows(employee, field=None):
 
         if param == "Dispatch ETA":
             entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = entry.ETA.strftime("%m/%d/%Y %H:%M") if entry and entry.ETA else ""
+            relations_rows[param] = entry.ETA.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry and entry.ETA else ""
 
         if param == "Manifest":
             entry = employee.manifest_entries[0] if employee.manifest_entries else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
 
         if param == "Drug Test Date":
             entry = employee.drug_test[0] if employee.drug_test else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
 
         if param == "Drug Test Result":
             entry = employee.drug_test[0] if employee.drug_test else None
@@ -97,7 +99,7 @@ def get_relations_rows(employee, field=None):
 
         if param == "Nomex In Date":
             entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
 
         if param == "Nomex In Pants":
             entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
@@ -109,7 +111,7 @@ def get_relations_rows(employee, field=None):
 
         if param == "Nomex Out Date":
             entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
 
         if param == "Nomex Out Pants":
             entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
@@ -125,11 +127,11 @@ def get_relations_rows(employee, field=None):
 
         if param == "Employee Packet Sent":
             entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = entry.date_sent.strftime("%m/%d/%Y %H:%M") if entry and entry.date_sent else ""
+            relations_rows[param] = entry.date_sent.strftime("%m/%d/%Y") if entry and entry.date_sent else ""
 
         if param == "Employee Packet Signed":
             entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = entry.date_signed.strftime("%m/%d/%Y %H:%M") if entry and entry.date_signed else ""
+            relations_rows[param] = entry.date_signed.strftime("%m/%d/%Y") if entry and entry.date_signed else ""
 
         if param == "IQC Pack Test":
             entry = employee.IQC_card[0] if employee.IQC_card else None
@@ -141,7 +143,7 @@ def get_relations_rows(employee, field=None):
 
         if param == "IQC Date":
             entry = employee.IQC_card[0] if employee.IQC_card else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
 
         if param == "Availability status":
             entry = employee.availability[0] if employee.availability else None
@@ -157,7 +159,7 @@ def get_relations_rows(employee, field=None):
 
         if param == "Current Assigned Date":
             entry = employee.current_assigned[0] if employee.current_assigned else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
 
         if param == "Rate Of Pay Base":
             entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
@@ -191,16 +193,16 @@ def get_relations_rows(employee, field=None):
             relations_rows[param] = employee.first_last_name
 
         if param == "Modified time in exc":
-            relations_rows[param] = employee.last_modified_time.strftime("%m/%d/%Y %H:%M") if employee.last_modified_time else ""
+            relations_rows[param] = employee.last_modified_time.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.last_modified_time else ""
 
         if param == "Created in exc":
-            relations_rows[param] = employee.datetime_created.strftime("%m/%d/%Y %H:%M") if employee.datetime_created else ""
+            relations_rows[param] = employee.datetime_created.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.datetime_created else ""
 
         if param == "Created":
-            relations_rows[param] = employee.created_at.strftime("%m/%d/%Y %H:%M") if employee.created_at else ""
+            relations_rows[param] = employee.created_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.created_at else ""
 
         if param == "Updated":
-            relations_rows[param] = employee.updated_at.strftime("%m/%d/%Y %H:%M") if employee.updated_at else ""
+            relations_rows[param] = employee.updated_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.updated_at else ""
 
     return relations_rows
 
