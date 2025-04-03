@@ -198,16 +198,36 @@ class SyncInstantService:
                     Q(privser_id=key) | Q(privser_name=key)
                 )
 
-                sync_logs_obj = Sync_Parameters_Logs.objects.create(
-                    email=email,
-                    employee=employee_obj,
-                    property_name=key,
-                    new_value=value,
-                    contact_privser=contact_privser_obj,
-                    source_system=System.privser.name,
-                    target_system=System.exchange.name,
-                    status_code=Sync_Parameters_Logs.StatusCode.NEW
-                )
+                try:
+                    sync_logs_obj = Sync_Parameters_Logs.objects.create(
+                        email=email,
+                        employee=employee_obj,
+                        property_name=key,
+                        new_value=value,
+                        contact_privser=contact_privser_obj,
+                        source_system=System.privser.name,
+                        target_system=System.exchange.name,
+                        status_code=Sync_Parameters_Logs.StatusCode.NEW
+                    )
+                except Exception:
+                    import re
+                    def remove_non_bmp_chars(text):
+                        if not isinstance(text, str):
+                            return text
+                        return re.sub(r"[\U00010000-\U0010FFFF]", "", text)
+
+                    value = remove_non_bmp_chars(str(value))
+                    sync_logs_obj = Sync_Parameters_Logs.objects.create(
+                        email=email,
+                        employee=employee_obj,
+                        property_name=key,
+                        new_value=value,
+                        contact_privser=contact_privser_obj,
+                        source_system=System.privser.name,
+                        target_system=System.exchange.name,
+                        status_code=Sync_Parameters_Logs.StatusCode.NEW
+                    )
+
                 error = []
                 if not custom_fields_obj.exists():
                     sync_logs_obj.body = {"error": f"Custom fields {key} not matched/linked"}
