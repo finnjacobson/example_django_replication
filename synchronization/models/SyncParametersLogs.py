@@ -33,28 +33,28 @@ class Sync_Parameters_Logs(models.Model):
     email = models.EmailField(max_length=255, unique=False)
     employee = models.ForeignKey(
         Employees,
-        on_delete=models.DO_NOTHING,
+        on_delete=models.SET_NULL,
         blank=True,
         null=True,
         related_name="sync_logs_employees"
     )
     contact_privser = models.ForeignKey(
         ContactsPrivser,
-        on_delete=models.DO_NOTHING,
+        on_delete=models.SET_NULL,
         blank=True,
         null=True,
         related_name="sync_logs_privser"
     )
     privser_custom_fields = models.ForeignKey(
         Custom_Fields,
-        on_delete=models.DO_NOTHING,
+        on_delete=models.SET_NULL,
         blank=True,
         null=True,
         related_name="sync_logs_parameters"
     )
     # contacts_prop = models.ForeignKey(
     #     Contacts_Prop,
-    #     on_delete=models.DO_NOTHING,
+    #     on_delete=models.SET_NULL,
     #     related_name="contacts_prop_entries",
     #     db_index=True,
     #     db_constraint=False,

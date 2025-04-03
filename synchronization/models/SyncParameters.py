@@ -9,7 +9,7 @@ class Sync_Parameters(models.Model):
     sync = models.ForeignKey(Sync, on_delete=models.CASCADE, related_name="sync_parameters")
     privser_custom_fields = models.ForeignKey(
         Custom_Fields,
-        on_delete=models.DO_NOTHING,
+        on_delete=models.SET_NULL,
         blank=True,
         null=True,
         related_name="sync_parameters"
