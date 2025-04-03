@@ -208,7 +208,7 @@ class Employees(models.Model):
             return format_html('<img src="{}" style="height: 150px;" />', self.document.url)
         return "No Image"
 
-    document_preview.short_description = "Preview"
+    document_preview.short_description = "Photo"
 
     def __str__(self):
         return self.name

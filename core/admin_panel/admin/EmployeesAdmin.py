@@ -1,15 +1,16 @@
 from django.contrib import admin
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils.html import format_html
-from django.utils.http import urlencode
 
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
 
+from company.models import Employees_Parameters
 from company.models.Employees import *
+
+from exchange.models import Contacts_Prop
 
 
 # admin.StackedInline
@@ -593,6 +594,10 @@ def crew_list_display(obj):
         return "No crew assigned"
     return f"<b>{obj.fire_crew.name}</b>"
 
+def get_employee_params_dict(employee, params):
+    param_dict = {p.contacts_prop.id: p.value for p in getattr(employee, "parameters", [])}
+    return {param: param_dict.get(param[0], "") for param in params}
+
 
 @admin.register(Employees)
 class EmployeesAdmin(admin.ModelAdmin):
@@ -636,6 +641,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         return obj
 
     inlines = [
+        # EmployeesParametersInline,
         AvailabilityInline,
         TrainingClassInline,
         CurrentAssignedInline,
@@ -654,7 +660,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         RateOfPayInline,
         StudentInline,
         TaskBookInline,
-        # EmployeesParametersInline,
     ]
 
     list_per_page = 100
@@ -719,27 +724,56 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     crew_list.short_description = "Crew"
 
-    def employees_parameters_view(self, obj, request):
-        base_url = reverse("employees_table_data")
-        query_params = urlencode({"obj_id": obj.id})
-        base_url_full = f"{base_url}?{query_params}"
-        #todo херня
-        from company.services.EmployeesService import EmployeesService
-        from core.models.FieldsSettings import Type
-        type_param = Type.EMPLOYEES_AJAX.name
-        all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
-        all_columns = ["-"] + all_params
-        not_editable_fields = ["id", "-"]
+    # def employees_parameters_view(self, obj, request):
+    #     base_url = reverse("employees_table_data")
+    #     query_params = urlencode({"obj_id": obj.id})
+    #     base_url_full = f"{base_url}?{query_params}"
+    #     from company.services.EmployeesService import EmployeesService
+    #     from core.models.FieldsSettings import Type
+    #     type_param = Type.EMPLOYEES_AJAX.name
+    #     all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+    #     all_columns = ["-"] + all_params
+    #     not_editable_fields = ["id", "-"]
+    #
+    #     html_content = render_to_string(
+    #         "admin/employees_table/employees_table_for_insertion_to_admin.html",
+    #         {
+    #             "url": base_url_full,
+    #             "columns": all_columns,
+    #             "not_editable_fields": not_editable_fields,
+    #         },
+    #         request=request
+    #     )
+    #     return mark_safe(html_content)
+
+    def employees_info_block_for_admin(self, obj, request):
+        employee = Employees.objects.prefetch_related(
+            Prefetch(
+                "employees_parameters_entries",
+                queryset=Employees_Parameters.objects.select_related("contacts_prop"),
+                to_attr="parameters"
+            )
+        ).get(id=obj.id)
+
+        all_params = list(
+            Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
+            .values_list("id", "property_name", "property_type").order_by("property_name")
+        )
+
+        print("all_params", all_params)
+
+        data = get_employee_params_dict(employee, all_params)
 
         html_content = render_to_string(
-            "admin/employees_table/employees_table_for_insertion_to_admin.html",
+            "admin/employees/employees_info_block.html",
             {
-                "url": base_url_full,
-                "columns": all_columns,
-                "not_editable_fields": not_editable_fields,
+                "employee_id": employee.id,
+                "data": data,
             },
             request=request
         )
+
+        print("data", data)
         return mark_safe(html_content)
 
     # employees_parameters_view.short_description = "Employees Parameters"
@@ -759,15 +793,21 @@ class EmployeesAdmin(admin.ModelAdmin):
                         "last_modified_time",
                         "datetime_created",
                     ),
-                )
+                ),
             }),
         ]
 
         if obj:
+            # fieldsets.append((
+            #     None, {
+            #         "fields": (),
+            #         "description": self.employees_parameters_view(obj, request)
+            #     }
+            # ))
             fieldsets.append((
                 None, {
                     "fields": (),
-                    "description": self.employees_parameters_view(obj, request)
+                    "description": self.employees_info_block_for_admin(obj, request)
                 }
             ))
         return fieldsets
@@ -794,6 +834,10 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "core/custom_styles.css",
                 "grappelli/css/admin_breadcrumbs.css",
                 # "core/custom_inline.css",
+                "admin/css/employee_params_form.css",
             )
         }
-        js = ("grappelli/js/admin_breadcrumbs.js",)
+        js = (
+            "grappelli/js/admin_breadcrumbs.js",
+            "admin/js/employee_params_form.js",
+        )

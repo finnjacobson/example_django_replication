@@ -39,6 +39,7 @@ from core.views.crews_management.CrewsManagement import (
     AssignEmployeeToCrewView,
     RemoveEmployeeFromCrewView,
 )
+from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
@@ -66,6 +67,7 @@ urlpatterns = [
     path('grappelli/', include('grappelli.urls')),
     path("test/", TestView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
+    path("admin/employees/update-parameters/", update_employee_parameters, name="update_employee_parameters"),
     path("admin/columns-settings/json/", columns_settings_view_json, name="columns_settings_json"),
     path("admin/update-columns-settings/", update_columns_settings, name="update_columns_settings"),
     path("admin/columns-settings/<int:filter_id>/columns/", columns_settings_for_filter, name="columns_settings_for_filter"),
