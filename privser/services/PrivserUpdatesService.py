@@ -99,8 +99,14 @@ class PrivserUpdatesService(PrivserService):
         last_modified_contacts = PrivserUpdatesService.get_last_modified_contacts_by_time(
             datetime_str_after=date_updated_str
         )
-
+        from privser.models import Contacts as ContactsPrivser
         for contact_i in last_modified_contacts:
+            contact_privser_instance = ContactsPrivser.objects.filter(contact_id=contact_i["id"]).first()
+
+            # Если не нашли, то применяем все diff_properties
+            if not contact_privser_instance:
+                ignore_diff_properties = False
+
             if task:
                 update_from_privser_task.apply_async(
                     kwargs={
