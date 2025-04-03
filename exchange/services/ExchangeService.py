@@ -1,3 +1,4 @@
+from django.utils.timezone import localtime
 from exchangelib import Credentials, Account, Configuration, ExtendedProperty, DELEGATE, Contact
 from decouple import config
 from exchangelib.errors import UnauthorizedError
@@ -146,6 +147,23 @@ class ExchangeService:
         except Exception as e:
             status = False
         return contact_exc, status
+
+    @staticmethod
+    def create_contact_with_email(email_address: str):
+        from exchangelib.indexed_properties import EmailAddress
+        from core.services.SanitazerService import SanitazerService
+        from django.utils import timezone
+        folder = ExchangeService.get_exchange_folder()
+        contact = Contact(
+            folder=folder,
+            email_addresses=[
+                EmailAddress(label="EmailAddress1", email=email_address)
+            ],
+            display_name=email_address,
+            last_modified_time = SanitazerService.datetime_to_ewsdatetime(localtime(timezone.now()))
+        )
+        contact.save()
+        return contact
 
     @staticmethod
     def find_fields_by_user(contact_exc):
