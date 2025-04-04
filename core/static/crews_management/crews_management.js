@@ -185,6 +185,8 @@ function updateCrewZones(crewData) {
         let crewId = zone.getAttribute("data-crew-id");
         let tbody = zone.querySelector(".crew-list");
         let counter = zone.querySelector(".crew-counter");
+        let counterForFFT1 = zone.querySelector(".crew-counter-fft1");
+        let fft1Count = 0;
         let thead = zone.querySelector(".crew-header");
 
         tbody.innerHTML = "";
@@ -209,6 +211,10 @@ function updateCrewZones(crewData) {
 
             let twoTd = document.createElement("td");
             twoTd.textContent = emp.two;
+
+            if (emp.two && emp.two.includes("FFT1")) {
+                fft1Count += 1;
+            }
 
             let threeTd = document.createElement("td");
             threeTd.textContent = emp.three;
@@ -247,6 +253,7 @@ function updateCrewZones(crewData) {
         });
 
         counter.textContent = count;
+        counterForFFT1.textContent = fft1Count;
     });
     enableCrewZoneSorting();
 }
