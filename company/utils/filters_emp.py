@@ -1,5 +1,5 @@
 from django.utils.timezone import make_aware
-from datetime import datetime
+from datetime import datetime, date, timedelta
 from django.db.models import Q
 
 from company.models import Employees_Parameters
@@ -56,6 +56,24 @@ def apply_employee_filters_all_date(employees_qs, field, from_val, to_val):
     employees_qs = apply_employee_filters_date(employees_qs=employees_qs, field=field, from_val=from_val, to_val=to_val)
     employees_qs = apply_employee_related_filters_date(employees_qs=employees_qs, field=field, from_val=from_val, to_val=to_val)
     return employees_qs
+
+def apply_employee_filters_all_relative(employees_qs, field, operator, days):
+    if not field or not operator or days is None:
+        return employees_qs
+
+    days = int(days)
+    today = date.today()
+    from_val = None
+    to_val = None
+
+    if operator == "more":
+        to_val = (today - timedelta(days=days)).isoformat()
+    elif operator == "less":
+        from_val = (today - timedelta(days=days)).isoformat()
+    else:
+        return employees_qs
+
+    return apply_employee_filters_all_date(employees_qs, field, from_val, to_val)
 
 
 def apply_employee_filters_date(employees_qs, field, from_val, to_val):

@@ -13,7 +13,7 @@ from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, DateFi
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService
-from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date
+from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date, apply_employee_filters_all_relative
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
@@ -34,6 +34,13 @@ def get_date_filters(field_date, filter_from, filter_to):
         if field:
             date_filters.append({"field": field, "from": from_val or None, "to": to_val or None})
     return date_filters
+
+def get_relative_filters(field_relative, relative_operators, relative_days):
+    relative_filters = []
+    for field, operator, days in zip(field_relative, relative_operators, relative_days):
+        if all([field, operator, days]):
+            relative_filters.append({"field": field, "operator": operator, "days": days})
+    return relative_filters
 
 
 def get_relations_rows(employee, field=None):
@@ -599,8 +606,13 @@ class EmployeesTableData(View):
             filter_from = request.GET.getlist("filter_from")
             filter_to = request.GET.getlist("filter_to")
 
+            field_relative = request.GET.getlist("field_relative_date")
+            relative_operators = request.GET.getlist("relative_operator")
+            relative_days = request.GET.getlist("relative_days")
+
             str_filters = get_str_filters(field_str, filter_str, filter_operators)
             date_filters = get_date_filters(field_date, filter_from, filter_to)
+            relative_filters = get_relative_filters(field_relative, relative_operators, relative_days)
 
             if not type_param:
                 type_param = Type.EMPLOYEES_AJAX.name
@@ -723,6 +735,8 @@ class EmployeesTableData(View):
                 employees_qs = apply_employee_filters_all_str(employees_qs, filter_i.get("field"), filter_i.get("value"), filter_i.get("operator"))
             for filter_i in date_filters:
                 employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
+            for filter_i in relative_filters:
+                employees_qs = apply_employee_filters_all_relative(employees_qs, filter_i.get("field"), filter_i.get("operator"), filter_i.get("days"))
 
             total_records = Employees.objects.count()
             filtered_records = employees_qs.count()

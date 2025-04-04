@@ -7,7 +7,7 @@ from django.views import View
 from django.db import IntegrityError
 from django.views.decorators.csrf import csrf_exempt
 
-from company.views.EmployeesParametersAjaxView import get_date_filters, get_str_filters
+from company.views.EmployeesParametersAjaxView import get_date_filters, get_str_filters, get_relative_filters
 from core.models import Saved_Filter, Saved_Filter_Order
 
 
@@ -40,10 +40,16 @@ class FilterManagementView(View):
             filter_from = request.POST.getlist("filter_from")
             filter_to = request.POST.getlist("filter_to")
 
+            field_relative = request.POST.getlist("field_relative_date")
+            relative_operators = request.POST.getlist("relative_operator")
+            relative_days = request.POST.getlist("relative_days")
+
+
             str_filters = get_str_filters(field_str, filter_str, filter_operators)
             date_filters = get_date_filters(field_date, filter_from, filter_to)
+            relative_filters = get_relative_filters(field_relative, relative_operators, relative_days)
 
-            params = {"str": str_filters, "date": date_filters}
+            params = {"str": str_filters, "date": date_filters, "relative": relative_filters}
 
 
             if not filter_name or not params:

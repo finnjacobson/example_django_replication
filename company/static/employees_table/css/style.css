@@ -342,13 +342,15 @@ a {
 }
 
 #filter-panel #add-str-filter,
-#filter-panel #add-date-filter{
+#filter-panel #add-date-filter,
+#filter-panel #add-relative-date-filter{
     background: none;
     color: #999999;
 }
 
 #filter-panel #add-str-filter:hover,
-#filter-panel #add-date-filter:hover{
+#filter-panel #add-date-filter:hover,
+#filter-panel #add-relative-date-filter:hover{
     color: #333333;
 }
 

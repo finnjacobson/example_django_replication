@@ -8,8 +8,7 @@ from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, MSPA, Employees_Parameters
-from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date
-from company.views import EmployeesParametersAjaxView
+from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date, apply_employee_filters_all_relative
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows
 from core.models import Saved_Filter, Saved_Filter_Order
 
@@ -72,12 +71,15 @@ class CrewsManagementDataView(View):
 
             str_filters = params.get("str", [])
             date_filters = params.get("date", [])
+            relative_filters = params.get("relative", [])
 
             # Фильтрация по указанному полю
             for filter_i in str_filters:
                 employees_qs = apply_employee_filters_all_str(employees_qs, filter_i.get("field"), filter_i.get("value"), filter_i.get("operator"))
             for filter_i in date_filters:
                 employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
+            for filter_i in relative_filters:
+                employees_qs = apply_employee_filters_all_relative(employees_qs, filter_i.get("field"), filter_i.get("operator"), filter_i.get("days"))
 
             employees_qs = employees_qs.annotate(
                 dispatch_status=Subquery(

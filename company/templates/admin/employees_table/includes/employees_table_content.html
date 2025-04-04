@@ -5,6 +5,7 @@
 
         <button type="button" id="add-str-filter">+ Text Filter</button>
         <button type="button" id="add-date-filter">+ Date Filter</button>
+        <button type="button" id="add-relative-date-filter">+ Relative Date Filter</button>
         <button type="button" id="open-advanced-settings">Additional..</button>
         <button type="submit" class="submit-btn">Apply</button>
     </form>
@@ -307,19 +308,19 @@
                 .join("");
 
             div.innerHTML = `
-            <button type="button" class="remove">✕</button>
-            <select name="field_str">
-                <option value="">-- Field --</option>
-                ${strOptions}
-            </select>
-            <select name="filter_operator">
-                <option value="icontains">contains</option>
-                <option value="not_icontains">not contains</option>
-                <option value="equals (case-insensitive)">equals</option>
-                <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
-            </select>
-            <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
-        `;
+                <button type="button" class="remove">✕</button>
+                <select name="field_str">
+                    <option value="">-- Field --</option>
+                    ${strOptions}
+                </select>
+                <select name="filter_operator">
+                    <option value="icontains">contains</option>
+                    <option value="not_icontains">not contains</option>
+                    <option value="equals (case-insensitive)">equals</option>
+                    <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
+                </select>
+                <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
+            `;
 
             div.querySelector("select[name='field_str']").value = field;
             div.querySelector("select[name='filter_operator']").value = operator;
@@ -372,12 +373,42 @@
             filterContainer.appendChild(div);
         };
 
-        function bindRemove(div) {
-            div.querySelector(".remove").addEventListener("click", () => div.remove());
-        }
+        const createRelativeDateFilter = (field = '', operator = 'more', days = '') => {
+            const div = document.createElement("div");
+            div.className = "filter-row";
+
+            const dateOptions = availableFieldsDate
+                .map(f => `<option value="${f}">${f}</option>`)
+                .join("");
+
+            div.innerHTML = `
+                <button type="button" class="remove">✕</button>
+                <select name="field_relative_date">
+                    <option value="">-- Date Field --</option>
+                    ${dateOptions}
+                </select>
+                <select name="relative_operator">
+                    <option value="more">older than N days</option>
+                    <option value="less">within last N days</option>
+                </select>
+                <input type="number" name="relative_days" placeholder="Days from now" min="0">
+            `;
+
+            div.querySelector("select[name='field_relative_date']").value = field;
+            div.querySelector("select[name='relative_operator']").value = operator;
+            div.querySelector("input[name='relative_days']").value = days;
+
+            bindRemove(div);
+            filterContainer.appendChild(div);
+        };
 
         document.getElementById("add-str-filter").addEventListener("click", () => createStrFilter());
         document.getElementById("add-date-filter").addEventListener("click", () => createDateFilter());
+        document.getElementById("add-relative-date-filter").addEventListener("click", () => createRelativeDateFilter());
+
+        function bindRemove(div) {
+            div.querySelector(".remove").addEventListener("click", () => div.remove());
+        }
 
         fetch(urlForFields)
             .then(response => response.json())
@@ -393,9 +424,13 @@
                 const dateFields = params.getAll("field_date");
                 const dateFrom = params.getAll("filter_from");
                 const dateTo = params.getAll("filter_to");
+                const relativeFields = params.getAll("field_relative_date");
+                const relativeOperators = params.getAll("relative_operator");
+                const relativeDays = params.getAll("relative_days");
 
                 strFields.forEach((f, i) => createStrFilter(f, strValues[i] || '', strOperators[i] || 'icontains'));
                 dateFields.forEach((f, i) => createDateFilter(f, dateFrom[i] || '', dateTo[i] || ''));
+                relativeFields.forEach((f, i) => createRelativeDateFilter(f, relativeOperators[i] || '', relativeDays[i] || ''));
             });
     });
 </script>

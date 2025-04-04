@@ -27,4 +27,9 @@ class Saved_Filter(models.Model):
             query_dict.append(("filter_from", f.get("from", "")))
             query_dict.append(("filter_to", f.get("to", "")))
 
+        for f in self.params.get("relative", []):
+            query_dict.append(("field_relative_date", f["field"]))
+            query_dict.append(("relative_operator", f.get("operator", "")))
+            query_dict.append(("relative_days", f.get("days", "")))
+
         return urlencode(query_dict, doseq=True)
