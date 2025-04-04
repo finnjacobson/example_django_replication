@@ -42,6 +42,7 @@ from .EvaluationAdmin import EvaluationAdmin
 from .DayOnFireAdmin import DayOnFireAdmin
 from .CrewTimeReportAdmin import CrewTimeReportAdmin
 from .SavedFilterAdmin import SavedFilterAdmin
+from .NotesAdmin import NotesAdmin
 
 
 from django.contrib import admin

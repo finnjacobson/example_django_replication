@@ -171,8 +171,10 @@ class PrivserUpdatesService(PrivserService):
         response = privser_api2_service.get_contacts_by_id(contact_id)
         fields_arr = PrivserService.get_all_fields_from_contact_response(response)
         response = privser_api2_service.get_all_notes(contact_id)
-        note_text = privser_service.all_notes_to_str_from_res(response)
-        fields_arr["Notes"] = note_text
+        # note_text = privser_service.all_notes_to_str_from_res(response)
+        # fields_arr["Notes"] = note_text
+        note_list = privser_service.all_notes_to_list_from_res(response)
+        fields_arr["Notes"] = note_list
         return PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     # @staticmethod

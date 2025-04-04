@@ -969,6 +969,35 @@ class CurrentAssigned(models.Model):
 
         return ", ".join(parts)
 
+class Notes(models.Model):
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="notes_entries"
+    )
+    body = models.TextField()
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = "Note"
+        verbose_name_plural = "Notes"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
+
+    def __str__(self):
+        if len(self.body) > 100:
+            return f"{self.body[:100]}..."
+        return self.body
+
 
 class TrainingType(models.Model):
     id = models.AutoField(primary_key=True)

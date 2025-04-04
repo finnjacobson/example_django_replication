@@ -361,6 +361,28 @@ class TaskBookInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
+class NotesInline(admin.StackedInline):
+    model = Notes
+    fields = (
+        "body",
+        "edit_link",
+    )
+    readonly_fields = (
+        "edit_link",
+    )
+    extra = 0
+    can_delete = True
+    ordering = ["-updated_at"]
+
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
+        return "-"
+
+    edit_link.short_description = ""
+
+
 class AvailabilityInline(admin.StackedInline):
     model = Availability
     extra = 0
@@ -660,6 +682,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         RateOfPayInline,
         StudentInline,
         TaskBookInline,
+        NotesInline,
     ]
 
     list_per_page = 100

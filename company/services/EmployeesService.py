@@ -660,6 +660,17 @@ class EmployeesService:
                 # "??": "document",
             },
         },
+        {
+            Notes: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "text_body": "body",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
         # we don't use it
         #     CurrentAssigned: {
         #         "date": "date"
