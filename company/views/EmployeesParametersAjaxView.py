@@ -717,12 +717,12 @@ class EmployeesTableData(View):
 
                 employees_qs = employees_qs.filter(search_filters).distinct()
 
-                # Custom filters
-                # Фильтрация по указанному полю
-                for filter_i in str_filters:
-                    employees_qs = apply_employee_filters_all_str(employees_qs, filter_i.get("field"), filter_i.get("value"), filter_i.get("operator"))
-                for filter_i in date_filters:
-                    employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
+            # Custom filters
+            # Фильтрация по указанному полю
+            for filter_i in str_filters:
+                employees_qs = apply_employee_filters_all_str(employees_qs, filter_i.get("field"), filter_i.get("value"), filter_i.get("operator"))
+            for filter_i in date_filters:
+                employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
 
             total_records = Employees.objects.count()
             filtered_records = employees_qs.count()
