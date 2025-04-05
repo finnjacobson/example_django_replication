@@ -1,6 +1,33 @@
 from django.contrib import admin
 from django.utils.safestring import mark_safe
-from company.models.Employees import FireCrew
+from company.models.Employees import FireCrew, FireCrewHistory
+
+
+class FireCrewHistoryInline(admin.TabularInline):
+    model = FireCrewHistory
+    extra = 0
+    can_delete = False
+    verbose_name_plural = "History"
+    show_change_link = False
+
+    list_display = (
+        "employee",
+        "modified_by",
+        "action",
+        "updated_at",
+    )
+    readonly_fields = (
+        "action",
+        "employee",
+        "modified_by",
+        "updated_at",
+    )
+
+    ordering = ("-updated_at",)
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
 
 @admin.register(FireCrew)
 class FireCrewAdmin(admin.ModelAdmin):
@@ -35,6 +62,7 @@ class FireCrewAdmin(admin.ModelAdmin):
     )
 
     list_filter = ("name",)
+    inlines = [FireCrewHistoryInline]
 
     def employee_count(self, obj):
         return obj.employees.count()

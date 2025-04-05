@@ -9,24 +9,24 @@ from core.utils import model_directory_path
 
 
 class DispatchStatus(Enum):
-    ACCEPTED_DISPATCH = ("Accepted Dispatch", "#0000ff24") #Blue
-    ARRIVED = ("Arrived", "#ffa50024") #Orange
-    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#a52a2a24") #Brown
-    CANCELED_DISPATCH = ("Canceled Dispatch", "#ff000024") #Red
-    CHECKED_IN = ("Checked in", "#00800024") #Green
-    DENIED_DISPATCH = ("Denied Dispatch", "#ff000024") #Red
-    IN_ROUTE = ("In Route", "#ffff0024") #Yellow
-    LEAVING_EARLY_IN_ROUTE = ("Leaving Early In Route", "#8b000024") #Dark Red
-    LEFT_EARLY = ("Left Early", "#8b000024") #Dark Red
-    MISSED_DISPATCH_CALL = ("Missed Dispatch Call", "#ffffff24") #White
-    NEEDS_REVIEW = ("Needs Review", "#ff000024") #Red
-    NOT_ELIGIBLE = ("Not Eligible", "#ff000024") #Red
-    NOT_ON_FIRE = ("Not On Fire", "#a52a2a24") #Brown
-    NOT_WORKING_THIS_SEASON = ("Not Working This Season", "#ff000024") #Red
-    ON_FIRE = ("On Fire", "#80808024") #Gray
-    RESTING = ("Resting", "#a52a2a24") #Brown
-    RNR = ("RnR", "#ffffff24") #White
-    TRANSFERRED_OUT = ("Transferred Out", "#ff000024") #Red
+    ACCEPTED_DISPATCH = ("Accepted Dispatch", "#0000ff24")  # Blue
+    ARRIVED = ("Arrived", "#ffa50024")  # Orange
+    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#a52a2a24")  # Brown
+    CANCELED_DISPATCH = ("Canceled Dispatch", "#ff000024")  # Red
+    CHECKED_IN = ("Checked in", "#00800024")  # Green
+    DENIED_DISPATCH = ("Denied Dispatch", "#ff000024")  # Red
+    IN_ROUTE = ("In Route", "#ffff0024")  # Yellow
+    LEAVING_EARLY_IN_ROUTE = ("Leaving Early In Route", "#8b000024")  # Dark Red
+    LEFT_EARLY = ("Left Early", "#8b000024")  # Dark Red
+    MISSED_DISPATCH_CALL = ("Missed Dispatch Call", "#ffffff24")  # White
+    NEEDS_REVIEW = ("Needs Review", "#ff000024")  # Red
+    NOT_ELIGIBLE = ("Not Eligible", "#ff000024")  # Red
+    NOT_ON_FIRE = ("Not On Fire", "#a52a2a24")  # Brown
+    NOT_WORKING_THIS_SEASON = ("Not Working This Season", "#ff000024")  # Red
+    ON_FIRE = ("On Fire", "#80808024")  # Gray
+    RESTING = ("Resting", "#a52a2a24")  # Brown
+    RNR = ("RnR", "#ffffff24")  # White
+    TRANSFERRED_OUT = ("Transferred Out", "#ff000024")  # Red
 
     @property
     def label(self):
@@ -56,6 +56,7 @@ class DispatchStatus(Enum):
         if status:
             return status.label, status.color
         return None, None
+
 
 class EmergencyContactType(Enum):
     ADDRESS = "Address"
@@ -136,6 +137,7 @@ class Hotline(Enum):
     LINE_CONSTRUCTION = "Line Construction"
     NA = "N/A"
 
+
 class IdentificationDocumentsType(Enum):
     DL = "Driver's License"
     MEDICAL_CARD = "Medical Card"
@@ -165,10 +167,10 @@ class Employees(models.Model):
     datetime_created = models.DateTimeField(blank=True, null=True)
     status_code = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     test = models.SmallIntegerField(default=0)
-    first_name = models.CharField(max_length=100, blank=True, null=True) # given_name
-    middle_name = models.CharField(max_length=100, blank=True, null=True) # middle_name
-    last_name = models.CharField(max_length=100, blank=True, null=True) # surname
-    job_title = models.CharField(max_length=100, blank=True, null=True) # job_title
+    first_name = models.CharField(max_length=100, blank=True, null=True)  # given_name
+    middle_name = models.CharField(max_length=100, blank=True, null=True)  # middle_name
+    last_name = models.CharField(max_length=100, blank=True, null=True)  # surname
+    job_title = models.CharField(max_length=100, blank=True, null=True)  # job_title
     phone = models.CharField(max_length=50, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -217,6 +219,24 @@ class Employees(models.Model):
         # return self.email
         # return self.email if self.email is not None else ""
 
+    def save(self, *args, **kwargs):
+        if self.pk:
+            old = Employees.objects.get(pk=self.pk)
+            if old.fire_crew_id != self.fire_crew_id:
+                if self.fire_crew:
+                    FireCrewHistory.objects.create(
+                        employee=self,
+                        firecrew=self.fire_crew,
+                        action=FireCrewHistory.Action.ADDED
+                    )
+                if old.fire_crew:
+                    FireCrewHistory.objects.create(
+                        employee=self,
+                        firecrew=old.fire_crew,
+                        action=FireCrewHistory.Action.REMOVED
+                    )
+        super().save(*args, **kwargs)
+
 
 class FireCrew(models.Model):
     id = models.AutoField(primary_key=True)
@@ -242,6 +262,45 @@ class FireCrew(models.Model):
         #     parts.append(f"Crew name: {self.name}")
         #
         # return ", ".join(parts) if parts else "FireCrew"
+
+
+class FireCrewHistory(models.Model):
+    class Action(models.TextChoices):
+        ADDED = "added", "Added"
+        REMOVED = "removed", "Removed"
+
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.SET_NULL,
+        related_name="firecrew_history_entries",
+        blank=True, null=True
+    )
+    firecrew = models.ForeignKey(
+        FireCrew,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="firecrew_history_entries"
+    )
+    action = models.CharField(
+        max_length=10,
+        choices=Action.choices
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = "Crew History"
+        verbose_name_plural = "Crew History"
+
+    def __str__(self):
+        return self.modified_by
 
 
 class ContactsExchange(Employees):
@@ -428,7 +487,8 @@ class DispatchingStatus(models.Model):
         related_name="dispatching_status_entries"
     )
     date = models.DateTimeField(blank=True, null=True)
-    time = models.CharField(max_length=50, blank=True, null=True) #We take this from the names of the columns in the Exchange (Just some additional information)
+    time = models.CharField(max_length=50, blank=True,
+                            null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     positive_interaction = models.BooleanField(default=False)
@@ -505,7 +565,7 @@ class CompanyManifest(models.Model):
         on_delete=models.CASCADE,
         related_name="company_manifest_entries"
     )
-    year = models.IntegerField(blank=True, null=True) #We take this from the names of the columns in the Exchange (Just some additional information)
+    year = models.IntegerField(blank=True, null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
     date = models.DateField()
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -968,6 +1028,7 @@ class CurrentAssigned(models.Model):
             parts.append(f"Date: {self.date}")
 
         return ", ".join(parts)
+
 
 class Notes(models.Model):
     id = models.AutoField(primary_key=True)
