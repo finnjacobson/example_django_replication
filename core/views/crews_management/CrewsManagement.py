@@ -1,6 +1,6 @@
 import json
 
-from django.db.models import Q, Subquery, OuterRef, CharField, DateField
+from django.db.models import Subquery, OuterRef, CharField, DateField
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
@@ -59,8 +59,9 @@ class CrewsManagementDataView(View):
                 continue
             display_fields = filter_obj.columns
             params = filter_obj.params
-            search_filters = Q(is_manifested=True) & Q(fire_crew__isnull=True)
-            employees_qs = get_employees_all_prefetch_related().filter(search_filters).order_by("-id")
+            employees_qs = get_employees_all_prefetch_related().filter(
+                is_manifested=True, fire_crew__isnull=True
+            ).order_by("-id")
 
             # аннотируем только нужные поля
             for field in display_fields:

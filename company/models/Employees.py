@@ -74,6 +74,7 @@ class EmergencyContactType(Enum):
 class InteractionType(Enum):
     CALLED_ANSWERED = "Called Answered"
     CALLED_NO_ANSWER = "Called No Answer"
+    CALLED_IN = "Called In"
     EMAIL_RECEIVED = "Email Received"
     EMAIL_SENT = "Email Sent"
     RECEIVED_TEXT = "Received Text"

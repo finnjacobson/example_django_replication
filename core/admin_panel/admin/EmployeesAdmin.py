@@ -16,7 +16,7 @@ from exchange.models import Contacts_Prop
 # admin.StackedInline
 # admin.TabularInline
 
-# class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
+# class EmployeesParametersInline(admin.TabularInline):
 #     def has_add_permission(self, request, obj=None):
 #         return False
 #
@@ -38,7 +38,7 @@ from exchange.models import Contacts_Prop
 #     # ordering = ["-updated_at"]
 
 
-class EmergencyContactInline(admin.StackedInline):
+class EmergencyContactInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -68,7 +68,7 @@ class EmergencyContactInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class MSPAInline(admin.StackedInline):
+class MSPAInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -98,7 +98,7 @@ class MSPAInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class IdentificationDocumentsInline(admin.StackedInline):
+class IdentificationDocumentsInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -131,7 +131,7 @@ class IdentificationDocumentsInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class DispatchingStatusInline(admin.StackedInline):
+class DispatchingStatusInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -162,7 +162,7 @@ class DispatchingStatusInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class CompanyManifestInline(admin.StackedInline):
+class CompanyManifestInline(admin.TabularInline):
     model = CompanyManifest
     fields = (
         "date",
@@ -184,7 +184,7 @@ class CompanyManifestInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class DrugTestInline(admin.StackedInline):
+class DrugTestInline(admin.TabularInline):
     model = DrugTest
     fields = (
         "date",
@@ -207,7 +207,7 @@ class DrugTestInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class NomexCheckOutInline(admin.StackedInline):
+class NomexCheckOutInline(admin.TabularInline):
     model = NomexCheckOut
     fields = (
         "date",
@@ -231,7 +231,7 @@ class NomexCheckOutInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class NomexCheckInInline(admin.StackedInline):
+class NomexCheckInInline(admin.TabularInline):
     model = NomexCheckIn
     fields = (
         "date",
@@ -255,7 +255,7 @@ class NomexCheckInInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class EmploymentPacketInline(admin.StackedInline):
+class EmploymentPacketInline(admin.TabularInline):
     model = EmploymentPacket
     fields = (
         "packet_name",
@@ -282,7 +282,7 @@ class EmploymentPacketInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class IQCCardInline(admin.StackedInline):
+class IQCCardInline(admin.TabularInline):
     model = IQCCard
     fields = (
         "position",
@@ -307,7 +307,7 @@ class IQCCardInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class InteractionInline(admin.StackedInline):
+class InteractionInline(admin.TabularInline):
     model = Interaction
     fields = (
         "type_of_interaction",
@@ -332,7 +332,7 @@ class InteractionInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class TaskBookInline(admin.StackedInline):
+class TaskBookInline(admin.TabularInline):
     model = TaskBook
     fields = (
         "type_of_taskbook",
@@ -361,7 +361,7 @@ class TaskBookInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class NotesInline(admin.StackedInline):
+class NotesInline(admin.TabularInline):
     model = Notes
     fields = (
         "body",
@@ -383,7 +383,7 @@ class NotesInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class AvailabilityInline(admin.StackedInline):
+class AvailabilityInline(admin.TabularInline):
     model = Availability
     extra = 0
     can_delete = True
@@ -411,7 +411,7 @@ class AvailabilityInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class CurrentAssignedInline(admin.StackedInline):
+class CurrentAssignedInline(admin.TabularInline):
     model = CurrentAssigned
     fields = (
         "date",
@@ -433,7 +433,7 @@ class CurrentAssignedInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class CourseInline(admin.StackedInline):
+class CourseInline(admin.TabularInline):
     model = Course
     fields = (
         "training_type",
@@ -457,7 +457,7 @@ class CourseInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class TrainingClassInline(admin.StackedInline):
+class TrainingClassInline(admin.TabularInline):
     model = TrainingClass
     # fk_name = "employee"
     fields = (
@@ -487,7 +487,7 @@ class TrainingClassInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class StudentInline(admin.StackedInline):
+class StudentInline(admin.TabularInline):
     model = Student
     fields = (
         "test_score",
@@ -514,7 +514,7 @@ class StudentInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class RateOfPayInline(admin.StackedInline):
+class RateOfPayInline(admin.TabularInline):
     model = RateOfPay
     fields = (
         "base_rate",
@@ -540,7 +540,7 @@ class RateOfPayInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class FireInline(admin.StackedInline):
+class FireInline(admin.TabularInline):
     model = Fire
     fields = (
         "fire_number",
@@ -567,7 +567,7 @@ class FireInline(admin.StackedInline):
     edit_link.short_description = ""
 
 
-class FireRunInline(admin.StackedInline):
+class FireRunInline(admin.TabularInline):
     model = FireRun
     fields = (
         "crew",
