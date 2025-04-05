@@ -186,7 +186,11 @@ function updateCrewZones(crewData) {
         let tbody = zone.querySelector(".crew-list");
         let counter = zone.querySelector(".crew-counter");
         let counterForFFT1 = zone.querySelector(".crew-counter-fft1");
+        let counterForMSPA = zone.querySelector(".crew-counter-mspa");
+        let counterForSaw = zone.querySelector(".crew-counter-saw");
         let fft1Count = 0;
+        let mspaCount = 0;
+        let sawCount = 0;
         let thead = zone.querySelector(".crew-header");
 
         tbody.innerHTML = "";
@@ -212,10 +216,6 @@ function updateCrewZones(crewData) {
             let twoTd = document.createElement("td");
             twoTd.textContent = emp.two;
 
-            if (emp.two && emp.two.includes("FFT1")) {
-                fft1Count += 1;
-            }
-
             let threeTd = document.createElement("td");
             threeTd.textContent = emp.three;
 
@@ -233,6 +233,16 @@ function updateCrewZones(crewData) {
                 removeEmployeeFromCrew(emp.id);
             });
             actionTd.appendChild(removeBtn);
+
+            if (emp.two && emp.two.includes("FFT1")) {
+                fft1Count += 1;
+            }
+            if (emp.three) {
+                sawCount += 1;
+            }
+            if (emp.fourTd) {
+                mspaCountCount += 1;
+            }
 
             // let editBtn = document.createElement("div");
             // editBtn.textContent = "➜";
@@ -254,6 +264,32 @@ function updateCrewZones(crewData) {
 
         counter.textContent = count;
         counterForFFT1.textContent = fft1Count;
+        counterForMSPA.textContent = mspaCount;
+        counterForSaw.textContent = sawCount;
+
+        if(count < 20){
+            counter.classList.add("red");
+        } else {
+            counter.classList.remove("red");
+        }
+
+        if(fft1Count < 3){
+            counterForFFT1.classList.add("red");
+        } else {
+            counterForFFT1.classList.remove("red");
+        }
+
+        if(mspaCount < 4){
+            counterForMSPA.classList.add("red");
+        } else {
+            counterForMSPA.classList.remove("red");
+        }
+
+        if(sawCount < 4){
+            counterForSaw.classList.add("red");
+        } else {
+            counterForSaw.classList.remove("red");
+        }
     });
     enableCrewZoneSorting();
 }
