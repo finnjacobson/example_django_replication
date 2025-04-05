@@ -119,55 +119,57 @@ class CrewsManagementDataView(View):
 
                 employees_by_filter[filter_obj.id].append(row)
 
+        from collections import defaultdict
+
+        employees_qs = (
+            Employees.objects
+            .select_related("fire_crew")
+            .annotate(
+                dispatch_status=Subquery(
+                    DispatchingStatus.objects.filter(employee=OuterRef("pk"))
+                    .order_by("-updated_at")
+                    .values("dispatch_status")[:1],
+                    output_field=CharField()
+                ),
+                student_class_date=Subquery(
+                    Student.objects.filter(employee=OuterRef("pk"))
+                    .order_by("-updated_at")
+                    .values("training_class__date")[:1],
+                    output_field=DateField()
+                ),
+                mspa_expiration_date=Subquery(
+                    MSPA.objects.filter(employee=OuterRef("pk"))
+                    .order_by("-updated_at")
+                    .values("expiration_date")[:1],
+                    output_field=DateField()
+                ),
+                emt_value=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="EMT"
+                    ).order_by("-updated_at").values("value")[:1],
+                    output_field=CharField()
+                )
+            )
+            .filter(fire_crew__isnull=False)
+        )
+
+        crew_map = defaultdict(list)
+        for emp in employees_qs:
+            crew_map[str(emp.fire_crew_id)].append({
+                "id": emp.id,
+                "one": emp.first_last_name or emp.email,
+                "two": emp.job_title,
+                "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
+                "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
+                "five": emp.emt_value,
+                "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
+            })
+
         crew_data = {
             str(crew.id): {
                 "name": crew.name,
-                "employees": [
-                    {
-                        "id": emp.id,
-                        "one": emp.first_last_name or emp.email,
-                        "two": emp.job_title,
-                        "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
-                        "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
-                        "five": emp.emt_value,
-                        "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
-                    }
-                    for emp in Employees.objects
-                    # .prefetch_related(
-                    #     Prefetch(
-                    #         "employees_parameters_entries",
-                    #         queryset=Employees_Parameters.objects.select_related("contacts_prop"),
-                    #         to_attr="parameters"
-                    #     )
-                    # )
-                    .annotate(
-                        dispatch_status=Subquery(
-                            DispatchingStatus.objects.filter(employee=OuterRef("pk"))
-                            .order_by("-updated_at")
-                            .values("dispatch_status")[:1],
-                            output_field=CharField()
-                        ),
-                        student_class_date=Subquery(
-                            Student.objects.filter(employee=OuterRef("pk"))
-                            .order_by("-updated_at")
-                            .values("training_class__date")[:1],
-                            output_field=DateField()
-                        ),
-                        mspa_expiration_date=Subquery(
-                            MSPA.objects.filter(employee=OuterRef("pk"))
-                            .order_by("-updated_at")
-                            .values("expiration_date")[:1],
-                            output_field=DateField()
-                        ),
-                        emt_value=Subquery(
-                            Employees_Parameters.objects.filter(
-                                employee=OuterRef("pk"),
-                                contacts_prop__property_name="EMT"
-                            ).order_by("-updated_at").values("value")[:1],
-                            output_field=CharField()
-                        )
-                    ).filter(fire_crew=crew)
-                ],
+                "employees": crew_map.get(str(crew.id), [])
             }
             for crew in FireCrew.objects.all()
         }

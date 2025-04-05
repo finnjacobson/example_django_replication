@@ -169,7 +169,7 @@
                        href="{% url "employees_table" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}"
                        data-content-employees="{% url "employees_table_data" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}&type=CREWS_ZONES_MODAL"
                     >{{ crew.name }}</a>
-                    <span class="crew-counter">{{ crew.employees.count }}</span>
+                    <span class="crew-counter">?</span>
                     <span class="crew-counter-fft1">0</span>
                     <table class="crew-table">
                         <thead class="crew-header">
@@ -183,16 +183,16 @@
                         </tr>
                         </thead>
                         <tbody class="crew-list">
-                        {% for _ in ""|rjust:crew.employees.count %}
-                            <tr>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                        {% endfor %}
+{#                        {% for _ in ""|rjust:crew.employees.count %}#}
+{#                            <tr>#}
+{#                                <td></td>#}
+{#                                <td></td>#}
+{#                                <td></td>#}
+{#                                <td></td>#}
+{#                                <td></td>#}
+{#                                <td></td>#}
+{#                            </tr>#}
+{#                        {% endfor %}#}
                         </tbody>
                     </table>
                 </div>
