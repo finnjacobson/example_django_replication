@@ -156,7 +156,9 @@ a {
 }
 
 #employees_table_length.dataTables_length select {
-    padding-top: 2px;
+    padding: 1px 1px 1px 10px;
+    font-weight: normal;
+    margin: 0 5px 0 5px;
 }
 
 #employees_table_filter.dataTables_filter {
