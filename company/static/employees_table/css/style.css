@@ -101,6 +101,7 @@ a {
     padding: 10px 30px 10px 20px;
     line-height: 0.5;
     color: #e5e5e5;
+    border-bottom: none;
 }
 
 #employees_table thead tr th:first-child * {
@@ -119,6 +120,7 @@ a {
     padding: 0 0 1px 1px;
     line-height: 0.5;
     color: #e5e5e5;
+    border-bottom: none;
 }
 
 #employees_table td {
@@ -151,6 +153,10 @@ a {
 
 #employees_table_length.dataTables_length {
     width: auto;
+}
+
+#employees_table_length.dataTables_length select {
+    padding-top: 2px;
 }
 
 #employees_table_filter.dataTables_filter {
