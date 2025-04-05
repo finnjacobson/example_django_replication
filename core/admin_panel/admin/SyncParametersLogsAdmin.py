@@ -123,4 +123,8 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         return queryset.filter(removed=False)
 
     class Media:
-        pass
+        css = {
+            "all": (
+                "admin/css/sync_parameters_logs.css",
+            )
+        }
