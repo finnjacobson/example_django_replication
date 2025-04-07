@@ -5,6 +5,7 @@ import traceback
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Any, Optional
 
+from django.contrib.auth.models import User
 from django.db import transaction, IntegrityError
 
 from company.models.EmployeesParameters import Employees_Parameters
@@ -1511,6 +1512,7 @@ class EmployeesService:
 
     @staticmethod
     def get_fields_for_employee_table(user=None, type_param=None):
+        user = User.objects.get(id=1)
         if type_param not in Type.__members__:
             raise
         columns = Fields_Settings.objects.filter(user=user, type=type_param).values_list("fields", flat=True).first()

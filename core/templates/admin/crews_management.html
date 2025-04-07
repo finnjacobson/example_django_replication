@@ -26,7 +26,9 @@
 
     <div id="crew-modal" class="modal crew-zone-style">
         <div class="modal-content">
-            <div id="open-settings">View settings..</div>
+            {% if request.user.is_superuser %}
+                <div id="open-settings">View settings..</div>
+            {% endif %}
             <span class="close-modal">&times;</span>
             <h5 id="crew-modal-title"></h5>
             <div class="modal-body">

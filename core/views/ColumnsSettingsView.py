@@ -2,6 +2,7 @@
 import json
 
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
@@ -15,11 +16,15 @@ from core.models.FieldsSettings import Type
 def update_columns_settings(request):
     if request.method == "POST":
         type_param = request.GET.get("type")
+        if not request.user.is_superuser:
+            return JsonResponse({"status": "Content for superuser only"}, status=400)
+
         if type_param not in Type.__members__:
             return JsonResponse({"status": "error"}, status=400)
 
         data = json.loads(request.body)
-        user = request.user
+        # user = request.user
+        user = User.objects.get(id=1)
 
         columns_settings = data.get("columns_settings", [])
         if columns_settings:
