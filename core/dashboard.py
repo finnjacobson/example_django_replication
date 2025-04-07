@@ -36,6 +36,7 @@ class CustomIndexDashboard(Dashboard):
         }
 
     def init_with_context(self, context):
+        user = context["request"].user
         # site_name = get_admin_site_name(context)
 
         saved_filters = Saved_Filter.objects.filter(dashboard=True).order_by("order")
@@ -236,28 +237,29 @@ class CustomIndexDashboard(Dashboard):
             models=("django.*",),
         ))
 
-        self.children.append(modules.LinkList(
-            _('Additional..'),
-            column=3,
-            css_classes=["collapse closed grp-closed g-d-12"],
-            children=[
-                {
-                    'title': _('Update fields from Privser'),
-                    'url': reverse('update_fields_from_privser'),
-                    'external': False,
-                },
-                {
-                    "title": _("Filters settings"),
-                    "url": reverse("admin:core_saved_filter_changelist"),
-                    "external": False,
-                },
-                {
-                    'title': _('Metrics and charts'),
-                    'url': reverse('metrics_charts'),
-                    'external': False,
-                },
-            ]
-        ))
+        if user.is_superuser:
+            self.children.append(modules.LinkList(
+                _('Additional..'),
+                column=3,
+                css_classes=["collapse closed grp-closed g-d-12"],
+                children=[
+                    {
+                        'title': _('Update fields from Privser'),
+                        'url': reverse('update_fields_from_privser'),
+                        'external': False,
+                    },
+                    {
+                        "title": _("Filters settings"),
+                        "url": reverse("admin:core_saved_filter_changelist"),
+                        "external": False,
+                    },
+                    {
+                        'title': _('Metrics and charts'),
+                        'url': reverse('metrics_charts'),
+                        'external': False,
+                    },
+                ]
+            ))
 
         self.children.append(modules.ModelList(
             _("Documentation"),
