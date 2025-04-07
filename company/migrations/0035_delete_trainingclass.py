@@ -7,7 +7,6 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('company', '0034_remove_trainingclass_course_and_more'),
-        ('training', '0002_course_trainingclass_alter_student_training_class'),
     ]
 
     operations = [

@@ -1074,7 +1074,6 @@ class TrainingType(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "training"
         verbose_name = "Class type"
         verbose_name_plural = "Class type"
 
@@ -1101,7 +1100,6 @@ class Course(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "training"
         verbose_name = "Course"
         verbose_name_plural = "Courses"
 
@@ -1155,7 +1153,6 @@ class TrainingClass(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "training"
         verbose_name = "Class"
         verbose_name_plural = "Classes"
         unique_together = ("course", "date")
@@ -1218,7 +1215,6 @@ class Student(models.Model):
         # managed = False
         # сохранить старую таблицу и просто изменить приложение, в котором модель отображается
         # db_table = 'old_app_mymodel'
-        app_label = "training"
         verbose_name = "Student"
         verbose_name_plural = "Students"
         indexes = [
@@ -1310,7 +1306,6 @@ class Fire(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "firecrew"
         verbose_name = "Fire"
         verbose_name_plural = "Fires"
 
@@ -1365,7 +1360,6 @@ class Crew(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "firecrew"
         verbose_name = "Crew"
         verbose_name_plural = "Crews"
         unique_together = ('fire', 'c_number')
@@ -1419,7 +1413,6 @@ class FireRun(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "firecrew"
         verbose_name = "Fire Run"
         verbose_name_plural = "Fire Run"
         indexes = [
@@ -1480,7 +1473,6 @@ class CrewTimeReport(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "firecrew"
         verbose_name = "Crew Time Report"
         verbose_name_plural = "Crew Time Reports"
 
@@ -1531,7 +1523,6 @@ class Evaluation(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "firecrew"
         verbose_name = "Evaluation"
         verbose_name_plural = "Evaluations"
 
@@ -1594,7 +1585,6 @@ class DayOnFire(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        app_label = "firecrew"
         verbose_name = "Day On Fire"
         verbose_name_plural = "Days On Fire"
 

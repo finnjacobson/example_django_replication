@@ -63,8 +63,6 @@ INSTALLED_APPS = [
     "privser",
     "synchronization",
     "paychex",
-    "training",
-    "firecrew",
     "markdownx",
     "debug_toolbar",
 ]

@@ -8,7 +8,6 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('company', '0073_notes'),
-        ('firecrew', '0014_alter_evaluation_date'),
     ]
 
     operations = [

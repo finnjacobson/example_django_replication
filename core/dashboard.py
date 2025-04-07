@@ -335,13 +335,4 @@ class CustomIndexDashboard(Dashboard):
 # 🔹 company.models.Employees.Availability
 # 🔹 company.models.Employees.CurrentAssigned
 # 🔹 company.models.Employees.RateOfPay
-# 🔹 training.models.Employees.Course
-# 🔹 training.models.Employees.TrainingClass
-# 🔹 training.models.Employees.Student
-# 🔹 firecrew.models.Employees.Fire
-# 🔹 firecrew.models.Employees.Crew
-# 🔹 firecrew.models.Employees.FireRun
-# 🔹 firecrew.models.Employees.Evaluation
-# 🔹 firecrew.models.Employees.DayOnFire
-# 🔹 firecrew.models.Employees.CrewTimeReport
 
