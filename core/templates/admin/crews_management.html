@@ -209,7 +209,9 @@
             {% for filter in filters %}
                 <div class="table-wrapper" data-filter-id="{{ filter.id }}">
                     <div class="table-header">
-                        <span class="filter-counter">0</span>
+                        <div class="counters">
+                            <span class="filter-counter">0</span>
+                        </div>
                         <select class="employee-filter">
                             {% for f in filters_all %}
                                 <option value="{{ f.id }}" {% if f.id == filter.id %}selected{% endif %}>
