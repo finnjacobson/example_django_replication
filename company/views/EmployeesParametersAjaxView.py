@@ -560,7 +560,6 @@ class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
         query_string = urlencode(list(request.GET.lists()), doseq=True)
         url = reverse("employees_table_data")
-        url_for_fields = reverse("employees_table_filter_fields")
         type_param = Type.EMPLOYEES_AJAX.name
         title = "Employees"
 
@@ -577,7 +576,7 @@ class EmployeesTableView(View):
             "admin/employees_table/employees_table.html",
             {
                 "url": url,
-                "url_for_fields": url_for_fields,
+                "fields": EmployeesService.get_employee_filter_fields(),
                 "title": title,
                 "columns": all_columns,
                 "not_editable_fields": not_editable_fields,
@@ -831,62 +830,3 @@ def update_employee_parameter(request):
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})
 
-
-@method_decorator(staff_member_required, name="dispatch")
-class EmployeesFilterFieldsView(View):
-    def get(self, request, *args, **kwargs):
-        # Получаем список доступных полей
-        fields_date = (
-                list(Contacts_Prop.objects.filter(property_type="SystemTime", visibility=True, param_mirror=False).values_list("property_name", flat=True))
-                +
-                [
-                    "Availability travel_time",
-                    "Created",
-                    "Created in exc",
-                    "Current Assigned Date",
-                    "Dispatch Date",
-                    "Dispatch ETA",
-                    "Driver's License Exp",
-                    "Drug Test Date",
-                    "Employee Packet Sent",
-                    "Employee Packet Signed",
-                    "IQC Date",
-                    "Manifest",
-                    "Modified time in exc",
-                    "MSPA exp",
-                    "MSPA issue",
-                    "Nomex In Date",
-                    "Nomex Out Date",
-                    "Rate Of Pay Base",
-                    "Rate Of Pay Bonus",
-                    "Rate Of Pay Office",
-                    "Student Class",
-                    "Student Test Score",
-                    "Updated",
-                ]
-
-        )
-        fields_str = (
-                list(Contacts_Prop.objects.filter(property_type="String", visibility=True, param_mirror=False).values_list("property_name", flat=True))
-                +
-                [
-                    "FireCrew",
-                    "Last modified name",
-                    "MSPA number",
-                    "Dispatch Call Status",
-                    "Dispatch Category",
-                    "Drug Test Result",
-                    "Nomex In Pants",
-                    "Nomex In Shirt",
-                    "Nomex Out Pants",
-                    "Nomex Out Shirt",
-                    "Employee Packet Name",
-                    "IQC Pack Test",
-                    "IQC Position",
-                    "Availability location",
-                    "Availability status",
-                    "Student Course",
-                ]
-
-        )
-        return JsonResponse({"fields_date": sorted(fields_date, key=str.lower), "fields_str": sorted(fields_str, key=str.lower)})

@@ -67,9 +67,9 @@ def apply_employee_filters_all_relative(employees_qs, field, operator, days):
     to_val = None
 
     if operator == "more":
-        to_val = (today - timedelta(days=days)).isoformat()
-    elif operator == "less":
         from_val = (today - timedelta(days=days)).isoformat()
+    elif operator == "less":
+        to_val = (today - timedelta(days=days)).isoformat()
     else:
         return employees_qs
 

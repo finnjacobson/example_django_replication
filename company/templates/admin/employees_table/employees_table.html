@@ -11,6 +11,10 @@
         #employees_table tfoot {
             display: none;
         }
+
+        #grp-content-title {
+            display: none;
+        }
     </style>
     <!-- Bootstrap 4 -->
     {#    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">#}
@@ -29,7 +33,9 @@
     {#    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>#}
     <script type="text/javascript" src="{% static 'employees_table/js/Sortable.min.js' %}"></script>
 
-    <link href="{% static 'employees_table/css/style.css' %}" rel="stylesheet"/>
+    <link href="{% static 'employees_table/css/table.css' %}" rel="stylesheet"/>
+    <link href="{% static 'employees_table/css/filter-panel.css' %}" rel="stylesheet"/>
+    <link href="{% static 'employees_table/css/inline.css' %}" rel="stylesheet"/>
     <link href="{% static 'core/custom_styles.css' %}" rel="stylesheet"/>
     <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
 
@@ -38,6 +44,8 @@
             let url = "{{ url|safe }}";
             let notEditableFields = {{ not_editable_fields|safe }};
             let columnsData = {{ columns|safe }};
+            let savedLength = localStorage.getItem("employeesPageLength");
+            let defaultLength = savedLength ? parseInt(savedLength) : 50;
 
             let columns = columnsData.map(key => ({
                 "data": key,
@@ -78,12 +86,17 @@
                 },
                 "columns": columns,
                 "pagingType": "full_numbers",
-                "pageLength": 25,
+                "pageLength": defaultLength,
+                "lengthMenu": [10, 25, 50, 100],
                 {#"order": [[0, "desc"]],#}
                 "order": [],
                 "dom": '<"top"l>rt<"bottom"ip><"clear">',
                 "responsive": true,
                 "autoWidth": false
+            });
+
+            table.on("length.dt", function (e, settings, len) {
+                localStorage.setItem("employeesPageLength", len);
             });
 
             {% comment %}
@@ -250,26 +263,27 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-// 🔹 Column Settings
-            let settingsModal = document.getElementById("settings-modal");
-            let openSettingsBtn = document.getElementById("open-settings");
-            let closeSettingsBtn = settingsModal.querySelector(".close-modal");
-            let contactsList = document.getElementById("contacts-list");
+            // ========== SETTINGS MODAL ==========
+
+            const settingsModal = document.getElementById("settings-modal");
+            const openSettingsBtn = document.getElementById("open-settings");
+            const closeSettingsBtn = settingsModal.querySelector(".close-modal");
+            const contactsList = document.getElementById("contacts-list");
             let settingsChanged = false;
 
-            openSettingsBtn.addEventListener("click", function () {
-                fetch("{% url "columns_settings_json" %}?type=EMPLOYEES_AJAX")
-                    .then(response => response.json())
+            openSettingsBtn.addEventListener("click", () => {
+                fetch("{% url 'columns_settings_json' %}?type=EMPLOYEES_AJAX")
+                    .then(res => res.json())
                     .then(data => {
                         contactsList.innerHTML = "";
                         data.forEach(setting => {
-                            let li = document.createElement("li");
+                            const li = document.createElement("li");
                             li.classList.add("contact-item");
-                            li.setAttribute("data-name", setting.field_name);
+                            li.dataset.name = setting.field_name;
                             li.innerHTML = `
-                    <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
-                    ${setting.field_name}
-                `;
+                            <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
+                            ${setting.field_name}
+                        `;
                             contactsList.appendChild(li);
                         });
 
@@ -279,111 +293,87 @@
                         });
 
                         document.querySelectorAll(".visibility-toggle").forEach(input => {
-                            input.addEventListener("change", () => {
-                                settingsChanged = true;
-                            });
+                            input.addEventListener("change", () => settingsChanged = true);
                         });
 
                         settingsModal.classList.add("open");
                     })
-                    .catch(error => console.error("Settings load error:", error));
+                    .catch(err => console.error("Settings load error:", err));
             });
 
-            closeSettingsBtn.addEventListener("click", function () {
+            closeSettingsBtn.addEventListener("click", () => {
                 settingsModal.classList.remove("open");
-                if (settingsChanged) {
-                    saveSettings();
-                }
+                if (settingsChanged) saveSettings();
             });
 
             function saveSettings() {
-                let visibleFields = [];
-                document.querySelectorAll(".contact-item").forEach(item => {
-                    let isChecked = item.querySelector(".visibility-toggle").checked;
-                    let name = item.getAttribute("data-name");
-                    if (isChecked) {
-                        visibleFields.push(name);
-                    }
-                });
+                const visibleFields = Array.from(document.querySelectorAll(".contact-item"))
+                    .filter(item => item.querySelector(".visibility-toggle").checked)
+                    .map(item => item.dataset.name);
 
-                fetch("{% url "update_columns_settings" %}?type=EMPLOYEES_AJAX", {
+                fetch("{% url 'update_columns_settings' %}?type=EMPLOYEES_AJAX", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
+                    headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({columns_settings: visibleFields})
                 })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log("Column settings updated");
-                        location.reload();
-                    })
-                    .catch(error => console.error("Settings save error:", error));
+                    .then(res => res.json())
+                    .then(() => location.reload())
+                    .catch(err => console.error("Settings save error:", err));
             }
 
             document.getElementById("select-all").addEventListener("click", () => {
-                document.querySelectorAll(".visibility-toggle").forEach(input => {
-                    input.checked = true;
-                });
+                document.querySelectorAll(".visibility-toggle").forEach(i => i.checked = true);
                 settingsChanged = true;
             });
 
             document.getElementById("deselect-all").addEventListener("click", () => {
-                document.querySelectorAll(".visibility-toggle").forEach(input => {
-                    input.checked = false;
-                });
+                document.querySelectorAll(".visibility-toggle").forEach(i => i.checked = false);
                 settingsChanged = true;
             });
 
             document.getElementById("sort-alpha").addEventListener("click", () => {
                 const items = Array.from(contactsList.querySelectorAll(".contact-item"));
-                items.sort((a, b) => {
-                    const nameA = a.getAttribute("data-name").toLowerCase();
-                    const nameB = b.getAttribute("data-name").toLowerCase();
-                    return nameA.localeCompare(nameB);
-                });
-
-                items.forEach(item => contactsList.appendChild(item));
+                items.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name));
+                items.forEach(i => contactsList.appendChild(i));
                 settingsChanged = true;
             });
 
+            // ========== SAVED FILTERS MODAL ==========
 
-            // 🔹 Filters
-            let filtersModal = document.getElementById("advanced-settings-modal");
-            let openFiltersBtn = document.getElementById("open-advanced-settings");
-            let closeFiltersBtn = filtersModal.querySelector(".close-modal");
-            let filtersList = document.getElementById("filters-list");
-            let saveFilterBtn = document.getElementById("save-filter");
-            let filterNameInput = document.getElementById("filter-name");
+            const filtersModal = document.getElementById("advanced-settings-modal");
+            const openFiltersBtn = document.getElementById("open-advanced-settings");
+            const closeFiltersBtn = filtersModal.querySelector(".close-modal");
+            const filtersList = document.getElementById("filters-list");
+            const saveFilterBtn = document.getElementById("save-filter");
+            const filterNameInput = document.getElementById("filter-name");
 
-            openFiltersBtn.addEventListener("click", function () {
+            openFiltersBtn.addEventListener("click", () => {
                 fetch("/admin/saved-filters/")
-                    .then(response => response.json())
+                    .then(res => res.json())
                     .then(data => {
                         filtersList.innerHTML = "";
                         data.forEach(filter => {
-                            let li = document.createElement("li");
+                            const li = document.createElement("li");
                             li.classList.add("filter-item");
-                            li.setAttribute("data-id", filter.id);
+                            li.dataset.id = filter.id;
                             li.innerHTML = `
-                        <button class="delete-filter">⛌</button>
-                        <a href="?${filter.params}" class="filter-name">${filter.name}</a>
-                    `;
+                            <button class="delete-filter">⛌</button>
+                            <a href="?${filter.params}" class="filter-name">${filter.name}</a>
+                        `;
                             filtersList.appendChild(li);
                         });
 
-                        document.querySelectorAll(".delete-filter").forEach(button => {
-                            button.addEventListener("click", function () {
-                                let filterItem = this.closest(".filter-item");
-                                let filterId = filterItem.getAttribute("data-id");
+                        filtersList.querySelectorAll(".delete-filter").forEach(btn => {
+                            btn.addEventListener("click", function () {
+                                const filterItem = this.closest(".filter-item");
+                                const filterId = filterItem.dataset.id;
 
                                 fetch("/admin/saved-filters/", {
                                     method: "DELETE",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                    },
+                                    headers: {"Content-Type": "application/json"},
                                     body: JSON.stringify({id: filterId})
-                                }).then(response => response.json())
+                                })
+                                    .then(res => res.json())
                                     .then(data => {
                                         if (data.status === "success") {
                                             filterItem.remove();
@@ -395,63 +385,52 @@
                         });
 
                         filtersModal.classList.add("open");
-                    })
-                    .catch(error => console.error("Filter load error:", error));
+                    });
             });
 
-            closeFiltersBtn.addEventListener("click", function () {
+            closeFiltersBtn.addEventListener("click", () => {
                 filtersModal.classList.remove("open");
             });
 
-            saveFilterBtn.addEventListener("click", function () {
-                let filterName = filterNameInput.value.trim();
-                if (!filterName) {
-                    alert("Enter filter name!");
-                    return;
-                }
+            saveFilterBtn.addEventListener("click", () => {
+                const filterName = filterNameInput.value.trim();
+                if (!filterName) return alert("Enter filter name!");
 
                 const urlParams = new URLSearchParams(window.location.search);
                 urlParams.append("name", filterName);
 
                 fetch("/admin/saved-filters/", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded",
-                    },
+                    headers: {"Content-Type": "application/x-www-form-urlencoded"},
                     body: urlParams.toString()
-                }).then(response => response.json())
+                })
+                    .then(res => res.json())
                     .then(data => {
-                        if (data.status === "success") {
-                            location.reload();
-                        } else {
-                            alert("Filter save error");
-                        }
+                        if (data.status === "success") location.reload();
+                        else alert("Filter save error");
                     });
             });
-        });
 
-        // 🔹 Filter Panel
-        document.addEventListener("DOMContentLoaded", function () {
+            // ========== FILTER PANEL ==========
+
             const filterContainer = document.getElementById("filter-container");
-            const urlForFields = "{{ url_for_fields|safe }}";
+            const fieldsFromServer = {{ fields|safe }};
+            const availableFieldsStr = fieldsFromServer.fields_str || [];
+            const availableFieldsDate = fieldsFromServer.fields_date || [];
 
-            let availableFieldsStr = [];
-            let availableFieldsDate = [];
+            const getOptions = list =>
+                list.map(f => `<option value="${f}">${f}</option>`).join("");
 
-            const createStrFilter = (field = '', value = '', operator = 'icontains') => {
+            const bindRemove = div => {
+                div.querySelector(".remove").addEventListener("click", () => div.remove());
+            };
+
+            const createStrFilter = (field = "", value = "", operator = "icontains") => {
                 const div = document.createElement("div");
                 div.className = "filter-row";
-
-                const strOptions = availableFieldsStr
-                    .map(f => `<option value="${f}">${f}</option>`)
-                    .join("");
-
                 div.innerHTML = `
                 <button type="button" class="remove">✕</button>
-                <select name="field_str">
-                    <option value="">-- Field --</option>
-                    ${strOptions}
-                </select>
+                <select name="field_str"><option value="">-- Field --</option>${getOptions(availableFieldsStr)}</select>
                 <select name="filter_operator">
                     <option value="icontains">contains</option>
                     <option value="not_icontains">not contains</option>
@@ -460,7 +439,6 @@
                 </select>
                 <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
             `;
-
                 div.querySelector("select[name='field_str']").value = field;
                 div.querySelector("select[name='filter_operator']").value = operator;
                 div.querySelector("input[name='filter_str']").value = value;
@@ -468,26 +446,19 @@
                 filterContainer.appendChild(div);
             };
 
-            const createDateFilter = (field = '', fromVal = '', toVal = '') => {
+            const createDateFilter = (field = "", fromVal = "", toVal = "") => {
                 const div = document.createElement("div");
                 div.className = "filter-row";
-
-                const dateOptions = availableFieldsDate
-                    .map(f => `<option value="${f}">${f}</option>`)
-                    .join("");
-
                 div.innerHTML = `
                 <button type="button" class="remove">✕</button>
-                <select name="field_date">
-                    <option value="">-- Date Field --</option>
-                    ${dateOptions}
-                </select>
+                <select name="field_date"><option value="">-- Date Field --</option>${getOptions(availableFieldsDate)}</select>
                 <input type="text" name="filter_from" placeholder="From" value="${fromVal}" autocomplete="off">
                 <input type="text" name="filter_to" placeholder="To" value="${toVal}" autocomplete="off">
             `;
 
                 const select = div.querySelector("select[name='field_date']");
                 select.value = field;
+
                 const initDatepicker = (selected) => {
                     const $inputs = grp.jQuery(div).find("input[name='filter_from'], input[name='filter_to']");
                     $inputs.datepicker("destroy");
@@ -501,9 +472,7 @@
                     }
                 };
 
-                // Инициализируем с нужным значением
                 setTimeout(() => initDatepicker(field), 0);
-
                 select.addEventListener("change", function () {
                     initDatepicker(this.value);
                 });
@@ -512,31 +481,21 @@
                 filterContainer.appendChild(div);
             };
 
-            const createRelativeDateFilter = (field = '', operator = 'more', days = '') => {
+            const createRelativeDateFilter = (field = "", operator = "more", days = "") => {
                 const div = document.createElement("div");
                 div.className = "filter-row";
-
-                const dateOptions = availableFieldsDate
-                    .map(f => `<option value="${f}">${f}</option>`)
-                    .join("");
-
                 div.innerHTML = `
                 <button type="button" class="remove">✕</button>
-                <select name="field_relative_date">
-                    <option value="">-- Date Field --</option>
-                    ${dateOptions}
-                </select>
+                <select name="field_relative_date"><option value="">-- Date Field --</option>${getOptions(availableFieldsDate)}</select>
                 <select name="relative_operator">
-                    <option value="more">more</option>
-                    <option value="less">less</option>
+                    <option value="more">older than (N days)</option>
+                    <option value="less">within last (N days)</option>
                 </select>
                 <input type="number" name="relative_days" placeholder="Days from now" min="0">
             `;
-
                 div.querySelector("select[name='field_relative_date']").value = field;
                 div.querySelector("select[name='relative_operator']").value = operator;
                 div.querySelector("input[name='relative_days']").value = days;
-
                 bindRemove(div);
                 filterContainer.appendChild(div);
             };
@@ -545,32 +504,21 @@
             document.getElementById("add-date-filter").addEventListener("click", () => createDateFilter());
             document.getElementById("add-relative-date-filter").addEventListener("click", () => createRelativeDateFilter());
 
-            function bindRemove(div) {
-                div.querySelector(".remove").addEventListener("click", () => div.remove());
-            }
+            // Восстановление фильтров из URL
+            const params = new URLSearchParams(window.location.search);
+            const strFields = params.getAll("field_str");
+            const strValues = params.getAll("filter_str");
+            const strOperators = params.getAll("filter_operator");
+            const dateFields = params.getAll("field_date");
+            const dateFrom = params.getAll("filter_from");
+            const dateTo = params.getAll("filter_to");
+            const relativeFields = params.getAll("field_relative_date");
+            const relativeOperators = params.getAll("relative_operator");
+            const relativeDays = params.getAll("relative_days");
 
-            fetch(urlForFields)
-                .then(response => response.json())
-                .then(data => {
-                    availableFieldsStr = data.fields_str || [];
-                    availableFieldsDate = data.fields_date || [];
-
-                    // После загрузки полей — восстанавливаем из URL
-                    const params = new URLSearchParams(window.location.search);
-                    const strFields = params.getAll("field_str");
-                    const strValues = params.getAll("filter_str");
-                    const strOperators = params.getAll("filter_operator");
-                    const dateFields = params.getAll("field_date");
-                    const dateFrom = params.getAll("filter_from");
-                    const dateTo = params.getAll("filter_to");
-                    const relativeFields = params.getAll("field_relative_date");
-                    const relativeOperators = params.getAll("relative_operator");
-                    const relativeDays = params.getAll("relative_days");
-
-                    strFields.forEach((f, i) => createStrFilter(f, strValues[i] || '', strOperators[i] || 'icontains'));
-                    dateFields.forEach((f, i) => createDateFilter(f, dateFrom[i] || '', dateTo[i] || ''));
-                    relativeFields.forEach((f, i) => createRelativeDateFilter(f, relativeOperators[i] || '', relativeDays[i] || ''));
-                });
+            strFields.forEach((f, i) => createStrFilter(f, strValues[i] || "", strOperators[i] || "icontains"));
+            dateFields.forEach((f, i) => createDateFilter(f, dateFrom[i] || "", dateTo[i] || ""));
+            relativeFields.forEach((f, i) => createRelativeDateFilter(f, relativeOperators[i] || "more", relativeDays[i] || ""));
         });
     </script>
 

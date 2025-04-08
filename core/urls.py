@@ -9,8 +9,7 @@ from django.views.generic import RedirectView
 # from core.admin_panel.views.logs import logs_view
 # from core.admin_panel.views.docs_old import docs_view
 from core.admin_panel.views.documentation import documentation_view
-from company.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableData, update_employee_parameter, \
-    EmployeesFilterFieldsView
+from company.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableData, update_employee_parameter
 from core.views.FilterManagementView import FilterManagementView, FilterManagementOrderView
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
@@ -59,7 +58,6 @@ urlpatterns = [
     path("admin/saved-filters/", FilterManagementView.as_view(), name="saved_filters"),
     path("admin/saved-filters-order/", FilterManagementOrderView.as_view(), name="saved_filters_order"),
     path("admin/employees-table/", EmployeesTableView.as_view(), name="employees_table"),
-    path("admin/employees-table/filter-fields", EmployeesFilterFieldsView.as_view(), name="employees_table_filter_fields"),
     path("admin/employees-table/data/", EmployeesTableData.as_view(), name="employees_table_data"),
     path("admin/employees-table/update/", update_employee_parameter, name="update_employee_parameter"),
 
