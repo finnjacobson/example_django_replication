@@ -198,9 +198,7 @@
             <div class="toggle-handle" onclick="togglePanel()"></div>
             <div id="filter-container"></div>
 
-            <button type="button" id="add-str-filter">+ Text Filter</button>
-            <button type="button" id="add-date-filter">+ Date Filter</button>
-            <button type="button" id="add-relative-date-filter">+ Relative Date Filter</button>
+            <button type="button" id="add-filter">+ Add Filter</button>
             <button type="button" id="open-advanced-settings">Additional..</button>
             <button type="submit" class="submit-btn">Apply</button>
         </form>
@@ -410,116 +408,148 @@
                         else alert("Filter save error");
                     });
             });
+        });
+    </script>
 
-            // ========== FILTER PANEL ==========
 
+    // ========== FILTER PANEL ==========
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
             const filterContainer = document.getElementById("filter-container");
-            const fieldsFromServer = {{ fields|safe }};
-            const availableFieldsStr = fieldsFromServer.fields_str || [];
-            const availableFieldsDate = fieldsFromServer.fields_date || [];
+            const fields = {{ fields|safe }};
+            const availableFieldsStr = fields.fields_str || [];
+            const availableFieldsDate = fields.fields_date || [];
 
-            const getOptions = list =>
-                list.map(f => `<option value="${f}">${f}</option>`).join("");
-
-            const bindRemove = div => {
-                div.querySelector(".remove").addEventListener("click", () => div.remove());
-            };
-
-            const createStrFilter = (field = "", value = "", operator = "icontains") => {
+            document.getElementById("add-filter").addEventListener("click", () => {
                 const div = document.createElement("div");
                 div.className = "filter-row";
+
+                const allFields = [...availableFieldsStr, ...availableFieldsDate]
+                    .map(f => `<option value="${f}">${f}</option>`).join("");
+
                 div.innerHTML = `
-                <button type="button" class="remove">✕</button>
-                <select name="field_str"><option value="">-- Field --</option>${getOptions(availableFieldsStr)}</select>
-                <select name="filter_operator">
-                    <option value="icontains">contains</option>
-                    <option value="not_icontains">not contains</option>
-                    <option value="equals (case-insensitive)">equals</option>
-                    <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
-                </select>
-                <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
-            `;
-                div.querySelector("select[name='field_str']").value = field;
-                div.querySelector("select[name='filter_operator']").value = operator;
-                div.querySelector("input[name='filter_str']").value = value;
+            <button type="button" class="remove">✕</button>
+            <select name="field_any" class="field-selector">
+                <option value="">-- Select Field --</option>
+                ${allFields}
+            </select>
+            <div class="filter-options"></div>
+        `;
+
                 bindRemove(div);
                 filterContainer.appendChild(div);
-            };
 
-            const createDateFilter = (field = "", fromVal = "", toVal = "") => {
-                const div = document.createElement("div");
-                div.className = "filter-row";
-                div.innerHTML = `
-                <button type="button" class="remove">✕</button>
-                <select name="field_date"><option value="">-- Date Field --</option>${getOptions(availableFieldsDate)}</select>
-                <input type="text" name="filter_from" placeholder="From" value="${fromVal}" autocomplete="off">
-                <input type="text" name="filter_to" placeholder="To" value="${toVal}" autocomplete="off">
-            `;
-
-                const select = div.querySelector("select[name='field_date']");
-                select.value = field;
-
-                const initDatepicker = (selected) => {
-                    const $inputs = grp.jQuery(div).find("input[name='filter_from'], input[name='filter_to']");
-                    $inputs.datepicker("destroy");
-
-                    if (!["Availability travel_time", "Rate Of Pay Base", "Rate Of Pay Bonus", "Rate Of Pay Office"].includes(selected)) {
-                        $inputs.datepicker({
-                            dateFormat: "yy-mm-dd",
-                            changeMonth: true,
-                            changeYear: true
-                        });
-                    }
-                };
-
-                setTimeout(() => initDatepicker(field), 0);
+                const select = div.querySelector(".field-selector");
                 select.addEventListener("change", function () {
-                    initDatepicker(this.value);
+                    const field = this.value;
+                    const isDate = availableFieldsDate.includes(field);
+                    const filterOptions = div.querySelector(".filter-options");
+                    filterOptions.innerHTML = "";
+
+                    if (isDate) {
+                        filterOptions.innerHTML = `
+                    <select name="date_operator">
+                        <option value="range">range</option>
+                        <option value="more">more</option>
+                        <option value="less">less</option>
+                        <option value="is empty">is empty</option>
+                        <option value="is not empty">is not empty</option>
+                    </select>
+                    <div class="date-inputs"></div>
+                `;
+
+                        const opSelect = filterOptions.querySelector("select[name='date_operator']");
+                        const inputContainer = filterOptions.querySelector(".date-inputs");
+
+                        const updateInputs = () => {
+                            const op = opSelect.value;
+                            inputContainer.innerHTML = "";
+
+                            if (op === "range") {
+                                inputContainer.innerHTML = `
+                            <input type="text" name="filter_from" placeholder="From" autocomplete="off">
+                            <input type="text" name="filter_to" placeholder="To" autocomplete="off">
+                        `;
+                                grp.jQuery(inputContainer).find("input").datepicker({dateFormat: "yy-mm-dd"});
+                            } else if (["more", "less"].includes(op)) {
+                                inputContainer.innerHTML = `<input type="number" name="relative_days" placeholder="Days from now" min="0">`;
+                            }
+                        };
+
+                        opSelect.addEventListener("change", updateInputs);
+                        updateInputs();
+                    } else {
+                        filterOptions.innerHTML = `
+                    <select name="filter_operator">
+                        <option value="icontains">contains</option>
+                        <option value="not_icontains">not contains</option>
+                        <option value="equals (case-insensitive)">equals</option>
+                        <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
+                    </select>
+                    <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
+                `;
+                    }
                 });
+            });
 
-                bindRemove(div);
-                filterContainer.appendChild(div);
-            };
+            function bindRemove(div) {
+                div.querySelector(".remove").addEventListener("click", () => div.remove());
+            }
 
-            const createRelativeDateFilter = (field = "", operator = "more", days = "") => {
-                const div = document.createElement("div");
-                div.className = "filter-row";
-                div.innerHTML = `
-                <button type="button" class="remove">✕</button>
-                <select name="field_relative_date"><option value="">-- Date Field --</option>${getOptions(availableFieldsDate)}</select>
-                <select name="relative_operator">
-                    <option value="more">older than (N days)</option>
-                    <option value="less">within last (N days)</option>
-                </select>
-                <input type="number" name="relative_days" placeholder="Days from now" min="0">
-            `;
-                div.querySelector("select[name='field_relative_date']").value = field;
-                div.querySelector("select[name='relative_operator']").value = operator;
-                div.querySelector("input[name='relative_days']").value = days;
-                bindRemove(div);
-                filterContainer.appendChild(div);
-            };
-
-            document.getElementById("add-str-filter").addEventListener("click", () => createStrFilter());
-            document.getElementById("add-date-filter").addEventListener("click", () => createDateFilter());
-            document.getElementById("add-relative-date-filter").addEventListener("click", () => createRelativeDateFilter());
 
             // Восстановление фильтров из URL
-            const params = new URLSearchParams(window.location.search);
-            const strFields = params.getAll("field_str");
-            const strValues = params.getAll("filter_str");
-            const strOperators = params.getAll("filter_operator");
-            const dateFields = params.getAll("field_date");
-            const dateFrom = params.getAll("filter_from");
-            const dateTo = params.getAll("filter_to");
-            const relativeFields = params.getAll("field_relative_date");
-            const relativeOperators = params.getAll("relative_operator");
-            const relativeDays = params.getAll("relative_days");
+            const allParams = Array.from(new URLSearchParams(window.location.search).entries());
+            const fieldGroups = [];
 
-            strFields.forEach((f, i) => createStrFilter(f, strValues[i] || "", strOperators[i] || "icontains"));
-            dateFields.forEach((f, i) => createDateFilter(f, dateFrom[i] || "", dateTo[i] || ""));
-            relativeFields.forEach((f, i) => createRelativeDateFilter(f, relativeOperators[i] || "more", relativeDays[i] || ""));
+            let current = {};
+            for (const [key, value] of allParams) {
+                if (key === "field_any") {
+                    if (Object.keys(current).length > 0) fieldGroups.push(current);
+                    current = {field: value};
+                } else if (key === "filter_operator") {
+                    current.operator = value;
+                } else if (key === "filter_str") {
+                    current.value = value;
+                } else if (key === "date_operator") {
+                    current.operator = value;
+                } else if (key === "filter_from") {
+                    current.from = value;
+                } else if (key === "filter_to") {
+                    current.to = value;
+                } else if (key === "relative_days") {
+                    current.days = value;
+                }
+            }
+            if (Object.keys(current).length > 0) fieldGroups.push(current);
+
+
+            for (const group of fieldGroups) {
+                document.getElementById("add-filter").click();
+                const last = filterContainer.lastElementChild;
+                const select = last.querySelector("select[name='field_any']");
+                select.value = group.field;
+                select.dispatchEvent(new Event("change"));
+
+                const isDate = availableFieldsDate.includes(group.field);
+                if (!isDate) {
+                    last.querySelector("select[name='filter_operator']").value = group.operator || "icontains";
+                    last.querySelector("input[name='filter_str']").value = group.value || "";
+                } else {
+                    const opSelect = last.querySelector("select[name='date_operator']");
+                    opSelect.value = group.operator || "range";
+                    opSelect.dispatchEvent(new Event("change"));
+
+                    if (group.operator === "range") {
+                        last.querySelector("input[name='filter_from']").value = group.from || "";
+                        last.querySelector("input[name='filter_to']").value = group.to || "";
+                    } else if (["more", "less"].includes(group.operator)) {
+                        last.querySelector("input[name='relative_days']").value = group.days || "";
+                    }
+                }
+            }
+
         });
+
     </script>
 
     <!-- 🔹 Modal Window for Additional Settings -->
