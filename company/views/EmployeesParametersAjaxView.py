@@ -574,7 +574,7 @@ class EmployeesTableView(View):
 
         return render(
             request,
-            "admin/employees_table/employees_table_all_page.html",
+            "admin/employees_table/employees_table.html",
             {
                 "url": url,
                 "url_for_fields": url_for_fields,

@@ -1,0 +1,621 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrahead %}
+    {{ block.super }}
+    <style>
+        html, body {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #employees_table tfoot {
+            display: none;
+        }
+    </style>
+    <!-- Bootstrap 4 -->
+    {#    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">#}
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet"/>
+
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+    {#<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>#}
+    {#<script src="https://cdn.datatables.net/1.13.11/js/jquery.dataTables.min.js"></script>#}
+    <script type="text/javascript" src="{% static 'dataTables/js/11311/jquery.dataTables.min.js' %}"></script>
+
+    <!-- DataTables Bootstrap 4 -->
+    {#    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap4.min.js"></script>#}
+    {#<link rel="stylesheet" href="https://cdn.datatables.net/1.13.11/css/jquery.dataTables.min.css">#}
+    <link href="{% static 'dataTables/css/11311/jquery.dataTables.min.css' %}" rel="stylesheet"/>
+    {#    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>#}
+    <script type="text/javascript" src="{% static 'employees_table/js/Sortable.min.js' %}"></script>
+
+    <link href="{% static 'employees_table/css/style.css' %}" rel="stylesheet"/>
+    <link href="{% static 'core/custom_styles.css' %}" rel="stylesheet"/>
+    <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
+
+    <script>
+        grp.jQuery(document).ready(function () {
+            let url = "{{ url|safe }}";
+            let notEditableFields = {{ not_editable_fields|safe }};
+            let columnsData = {{ columns|safe }};
+
+            let columns = columnsData.map(key => ({
+                "data": key,
+                "title": key,
+                "render": (data, type, row) => {
+                    let value = row[key] ?? "";
+                    return notEditableFields.includes(key)
+                        ? `<span class="param_field">${value}</span>`
+                        : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
+                }
+            }));
+
+            // **Добавляем `tfoot` для фильтрации**
+            if (grp.jQuery("#employees_table tfoot").length === 0) {
+                let filterRowHTML = "<tfoot><tr>";
+                columns.forEach(col => {
+                    filterRowHTML += `<th><input type="text" class="column-search"
+{#                        placeholder="🔍 ${col.title}"#}
+                        data-column="${col.data}"
+                        style="width: 100%; box-sizing: border-box;"></th>`;
+                });
+                filterRowHTML += "</tr></tfoot>";
+                grp.jQuery("#employees_table").append(filterRowHTML);
+            }
+
+            let table = grp.jQuery("#employees_table").DataTable({
+                "processing": false,
+                "serverSide": true,
+                "ajax": {
+                    "url": url,
+                    "type": "POST",
+                    "data": function (d) {
+                        // Проходим по каждому полю фильтрации и добавляем в запрос
+                        grp.jQuery("#employees_table thead input.column-search").each(function (index) {
+                            d["columns[" + index + "][search][value]"] = grp.jQuery(this).val();
+                        });
+                    }
+                },
+                "columns": columns,
+                "pagingType": "full_numbers",
+                "pageLength": 25,
+                {#"order": [[0, "desc"]],#}
+                "order": [],
+                "dom": '<"top"l>rt<"bottom"ip><"clear">',
+                "responsive": true,
+                "autoWidth": false
+            });
+
+            {% comment %}
+            grp.jQuery("#employees_table thead").on("keyup", "input.column-search", function () {
+                table.draw();
+            });
+            {% endcomment %}
+
+            // **Фильтрация по колонкам**
+            {% comment %}
+            grp.jQuery("#employees_table tfoot").on("keyup change", ".column-search", function () {
+                table.ajax.reload();
+            });
+            {% endcomment %}
+
+            grp.jQuery("#employees_table tbody").on("click", ".editable", function () {
+                var cell = grp.jQuery(this);
+
+                if (cell.find("textarea").length > 0) {
+                    return;
+                }
+
+                var originalValue = cell.text();
+                var input = grp.jQuery("<textarea class='edit-input'></textarea>").val(originalValue);
+                cell.html(input);
+                input.focus();
+
+                input.on("blur", function () {
+                    var newValue = input.val();
+                    if (newValue !== originalValue) {
+                        cell.text(newValue);
+                        updateParameter(cell, newValue);
+                    } else {
+                        cell.text(originalValue);
+                    }
+                });
+
+                input.on("keypress", function (e) {
+                    if (e.which === 13) {
+                        input.blur();
+                    }
+                });
+            });
+
+            function updateParameter(cell, newValue) {
+                var employeeId = cell.data("employee");
+                var paramName = cell.data("param");
+
+                grp.jQuery.ajax({
+                    url: "{% url 'update_employee_parameter' %}",
+                    type: "POST",
+                    data: {
+                        id: employeeId,
+                        param_name: paramName,
+                        param_value: newValue,
+                    },
+                    success: function (response) {
+                        if (response.status !== "success") {
+                            alert("Ошибка: " + response.message);
+                        } else {
+                            let row = table.row(cell.closest("tr"));
+                            let rowData = row.data();
+                            rowData[paramName] = newValue;
+                            row.data(rowData);
+                        }
+                    },
+                    error: function () {
+                        alert("Ошибка на сервере.");
+                    }
+                });
+            }
+
+            if (grp.jQuery("#employees_table thead tr.filters").length === 0) {
+                let filterRow = grp.jQuery("#employees_table tfoot tr").clone().addClass("filters");
+                grp.jQuery("#employees_table thead").append(filterRow);
+                grp.jQuery("#employees_table tfoot").remove();
+            }
+
+            // Добавляем обработчик ввода в поля поиска
+            grp.jQuery("#employees_table thead input.column-search").on("keyup change", function () {
+                let $this = grp.jQuery(this);
+                let colIndex = $this.parent().index();
+                grp.jQuery("#employees_table thead input.column-search").each(function (i, el) {
+                    if (i !== colIndex) {
+                        grp.jQuery(el).val("");
+                        table.column(i).search("");
+                    }
+                });
+                table.column(colIndex).search($this.val()).draw();
+            });
+        });
+
+    </script>
+{% endblock %}
+
+{% block content %}
+    <div id="filter-panel" class="">
+        <form method="GET" action="" id="filter-form" class="filter-content">
+            <div class="toggle-handle" onclick="togglePanel()"></div>
+            <div id="filter-container"></div>
+
+            <button type="button" id="add-str-filter">+ Text Filter</button>
+            <button type="button" id="add-date-filter">+ Date Filter</button>
+            <button type="button" id="add-relative-date-filter">+ Relative Date Filter</button>
+            <button type="button" id="open-advanced-settings">Additional..</button>
+            <button type="submit" class="submit-btn">Apply</button>
+        </form>
+    </div>
+
+    <script>
+        // ===========================
+        // 🔽 TOGGLE FILTER PANEL
+        // ===========================
+        const panel = document.getElementById("filter-panel");
+        let isOpen = localStorage.getItem("panelOpen") === "true";
+
+        // Установка состояния при загрузке
+        if (isOpen) {
+            panel.classList.add("open");
+            panel.style.height = "auto";
+        } else {
+            panel.style.height = "46px";
+        }
+
+        function togglePanel() {
+            if (isOpen) {
+                // 1. Зафиксировать текущую высоту перед сворачиванием
+                panel.style.height = panel.scrollHeight + "px";
+
+                // 2. Принудительный reflow
+                panel.offsetHeight;
+
+                // 3. Сворачивание
+                panel.style.height = "46px";
+                panel.classList.remove("open");
+                panel.addEventListener("transitionend", onClose, {once: true});
+            } else {
+                // 1. Устанавливаем начальную высоту
+                panel.style.height = "46px";
+
+                // 2. Принудительный reflow
+                panel.offsetHeight;
+
+                // 3. Раскрываем до полной высоты
+                panel.style.height = panel.scrollHeight + "px";
+                panel.classList.add("open");
+
+                panel.addEventListener("transitionend", onOpen, {once: true});
+            }
+
+            isOpen = !isOpen;
+            localStorage.setItem("panelOpen", isOpen);
+        }
+
+        function onOpen() {
+            panel.style.height = "auto";
+        }
+
+        function onClose() {
+            panel.style.height = "46px";
+        }
+
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+// 🔹 Column Settings
+            let settingsModal = document.getElementById("settings-modal");
+            let openSettingsBtn = document.getElementById("open-settings");
+            let closeSettingsBtn = settingsModal.querySelector(".close-modal");
+            let contactsList = document.getElementById("contacts-list");
+            let settingsChanged = false;
+
+            openSettingsBtn.addEventListener("click", function () {
+                fetch("{% url "columns_settings_json" %}?type=EMPLOYEES_AJAX")
+                    .then(response => response.json())
+                    .then(data => {
+                        contactsList.innerHTML = "";
+                        data.forEach(setting => {
+                            let li = document.createElement("li");
+                            li.classList.add("contact-item");
+                            li.setAttribute("data-name", setting.field_name);
+                            li.innerHTML = `
+                    <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
+                    ${setting.field_name}
+                `;
+                            contactsList.appendChild(li);
+                        });
+
+                        new Sortable(contactsList, {
+                            animation: 150,
+                            onEnd: () => settingsChanged = true
+                        });
+
+                        document.querySelectorAll(".visibility-toggle").forEach(input => {
+                            input.addEventListener("change", () => {
+                                settingsChanged = true;
+                            });
+                        });
+
+                        settingsModal.classList.add("open");
+                    })
+                    .catch(error => console.error("Settings load error:", error));
+            });
+
+            closeSettingsBtn.addEventListener("click", function () {
+                settingsModal.classList.remove("open");
+                if (settingsChanged) {
+                    saveSettings();
+                }
+            });
+
+            function saveSettings() {
+                let visibleFields = [];
+                document.querySelectorAll(".contact-item").forEach(item => {
+                    let isChecked = item.querySelector(".visibility-toggle").checked;
+                    let name = item.getAttribute("data-name");
+                    if (isChecked) {
+                        visibleFields.push(name);
+                    }
+                });
+
+                fetch("{% url "update_columns_settings" %}?type=EMPLOYEES_AJAX", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({columns_settings: visibleFields})
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log("Column settings updated");
+                        location.reload();
+                    })
+                    .catch(error => console.error("Settings save error:", error));
+            }
+
+            document.getElementById("select-all").addEventListener("click", () => {
+                document.querySelectorAll(".visibility-toggle").forEach(input => {
+                    input.checked = true;
+                });
+                settingsChanged = true;
+            });
+
+            document.getElementById("deselect-all").addEventListener("click", () => {
+                document.querySelectorAll(".visibility-toggle").forEach(input => {
+                    input.checked = false;
+                });
+                settingsChanged = true;
+            });
+
+            document.getElementById("sort-alpha").addEventListener("click", () => {
+                const items = Array.from(contactsList.querySelectorAll(".contact-item"));
+                items.sort((a, b) => {
+                    const nameA = a.getAttribute("data-name").toLowerCase();
+                    const nameB = b.getAttribute("data-name").toLowerCase();
+                    return nameA.localeCompare(nameB);
+                });
+
+                items.forEach(item => contactsList.appendChild(item));
+                settingsChanged = true;
+            });
+
+
+            // 🔹 Filters
+            let filtersModal = document.getElementById("advanced-settings-modal");
+            let openFiltersBtn = document.getElementById("open-advanced-settings");
+            let closeFiltersBtn = filtersModal.querySelector(".close-modal");
+            let filtersList = document.getElementById("filters-list");
+            let saveFilterBtn = document.getElementById("save-filter");
+            let filterNameInput = document.getElementById("filter-name");
+
+            openFiltersBtn.addEventListener("click", function () {
+                fetch("/admin/saved-filters/")
+                    .then(response => response.json())
+                    .then(data => {
+                        filtersList.innerHTML = "";
+                        data.forEach(filter => {
+                            let li = document.createElement("li");
+                            li.classList.add("filter-item");
+                            li.setAttribute("data-id", filter.id);
+                            li.innerHTML = `
+                        <button class="delete-filter">⛌</button>
+                        <a href="?${filter.params}" class="filter-name">${filter.name}</a>
+                    `;
+                            filtersList.appendChild(li);
+                        });
+
+                        document.querySelectorAll(".delete-filter").forEach(button => {
+                            button.addEventListener("click", function () {
+                                let filterItem = this.closest(".filter-item");
+                                let filterId = filterItem.getAttribute("data-id");
+
+                                fetch("/admin/saved-filters/", {
+                                    method: "DELETE",
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({id: filterId})
+                                }).then(response => response.json())
+                                    .then(data => {
+                                        if (data.status === "success") {
+                                            filterItem.remove();
+                                        } else {
+                                            alert("Deletion error");
+                                        }
+                                    });
+                            });
+                        });
+
+                        filtersModal.classList.add("open");
+                    })
+                    .catch(error => console.error("Filter load error:", error));
+            });
+
+            closeFiltersBtn.addEventListener("click", function () {
+                filtersModal.classList.remove("open");
+            });
+
+            saveFilterBtn.addEventListener("click", function () {
+                let filterName = filterNameInput.value.trim();
+                if (!filterName) {
+                    alert("Enter filter name!");
+                    return;
+                }
+
+                const urlParams = new URLSearchParams(window.location.search);
+                urlParams.append("name", filterName);
+
+                fetch("/admin/saved-filters/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: urlParams.toString()
+                }).then(response => response.json())
+                    .then(data => {
+                        if (data.status === "success") {
+                            location.reload();
+                        } else {
+                            alert("Filter save error");
+                        }
+                    });
+            });
+        });
+
+        // 🔹 Filter Panel
+        document.addEventListener("DOMContentLoaded", function () {
+            const filterContainer = document.getElementById("filter-container");
+            const urlForFields = "{{ url_for_fields|safe }}";
+
+            let availableFieldsStr = [];
+            let availableFieldsDate = [];
+
+            const createStrFilter = (field = '', value = '', operator = 'icontains') => {
+                const div = document.createElement("div");
+                div.className = "filter-row";
+
+                const strOptions = availableFieldsStr
+                    .map(f => `<option value="${f}">${f}</option>`)
+                    .join("");
+
+                div.innerHTML = `
+                <button type="button" class="remove">✕</button>
+                <select name="field_str">
+                    <option value="">-- Field --</option>
+                    ${strOptions}
+                </select>
+                <select name="filter_operator">
+                    <option value="icontains">contains</option>
+                    <option value="not_icontains">not contains</option>
+                    <option value="equals (case-insensitive)">equals</option>
+                    <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
+                </select>
+                <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
+            `;
+
+                div.querySelector("select[name='field_str']").value = field;
+                div.querySelector("select[name='filter_operator']").value = operator;
+                div.querySelector("input[name='filter_str']").value = value;
+                bindRemove(div);
+                filterContainer.appendChild(div);
+            };
+
+            const createDateFilter = (field = '', fromVal = '', toVal = '') => {
+                const div = document.createElement("div");
+                div.className = "filter-row";
+
+                const dateOptions = availableFieldsDate
+                    .map(f => `<option value="${f}">${f}</option>`)
+                    .join("");
+
+                div.innerHTML = `
+                <button type="button" class="remove">✕</button>
+                <select name="field_date">
+                    <option value="">-- Date Field --</option>
+                    ${dateOptions}
+                </select>
+                <input type="text" name="filter_from" placeholder="From" value="${fromVal}" autocomplete="off">
+                <input type="text" name="filter_to" placeholder="To" value="${toVal}" autocomplete="off">
+            `;
+
+                const select = div.querySelector("select[name='field_date']");
+                select.value = field;
+                const initDatepicker = (selected) => {
+                    const $inputs = grp.jQuery(div).find("input[name='filter_from'], input[name='filter_to']");
+                    $inputs.datepicker("destroy");
+
+                    if (!["Availability travel_time", "Rate Of Pay Base", "Rate Of Pay Bonus", "Rate Of Pay Office"].includes(selected)) {
+                        $inputs.datepicker({
+                            dateFormat: "yy-mm-dd",
+                            changeMonth: true,
+                            changeYear: true
+                        });
+                    }
+                };
+
+                // Инициализируем с нужным значением
+                setTimeout(() => initDatepicker(field), 0);
+
+                select.addEventListener("change", function () {
+                    initDatepicker(this.value);
+                });
+
+                bindRemove(div);
+                filterContainer.appendChild(div);
+            };
+
+            const createRelativeDateFilter = (field = '', operator = 'more', days = '') => {
+                const div = document.createElement("div");
+                div.className = "filter-row";
+
+                const dateOptions = availableFieldsDate
+                    .map(f => `<option value="${f}">${f}</option>`)
+                    .join("");
+
+                div.innerHTML = `
+                <button type="button" class="remove">✕</button>
+                <select name="field_relative_date">
+                    <option value="">-- Date Field --</option>
+                    ${dateOptions}
+                </select>
+                <select name="relative_operator">
+                    <option value="more">more</option>
+                    <option value="less">less</option>
+                </select>
+                <input type="number" name="relative_days" placeholder="Days from now" min="0">
+            `;
+
+                div.querySelector("select[name='field_relative_date']").value = field;
+                div.querySelector("select[name='relative_operator']").value = operator;
+                div.querySelector("input[name='relative_days']").value = days;
+
+                bindRemove(div);
+                filterContainer.appendChild(div);
+            };
+
+            document.getElementById("add-str-filter").addEventListener("click", () => createStrFilter());
+            document.getElementById("add-date-filter").addEventListener("click", () => createDateFilter());
+            document.getElementById("add-relative-date-filter").addEventListener("click", () => createRelativeDateFilter());
+
+            function bindRemove(div) {
+                div.querySelector(".remove").addEventListener("click", () => div.remove());
+            }
+
+            fetch(urlForFields)
+                .then(response => response.json())
+                .then(data => {
+                    availableFieldsStr = data.fields_str || [];
+                    availableFieldsDate = data.fields_date || [];
+
+                    // После загрузки полей — восстанавливаем из URL
+                    const params = new URLSearchParams(window.location.search);
+                    const strFields = params.getAll("field_str");
+                    const strValues = params.getAll("filter_str");
+                    const strOperators = params.getAll("filter_operator");
+                    const dateFields = params.getAll("field_date");
+                    const dateFrom = params.getAll("filter_from");
+                    const dateTo = params.getAll("filter_to");
+                    const relativeFields = params.getAll("field_relative_date");
+                    const relativeOperators = params.getAll("relative_operator");
+                    const relativeDays = params.getAll("relative_days");
+
+                    strFields.forEach((f, i) => createStrFilter(f, strValues[i] || '', strOperators[i] || 'icontains'));
+                    dateFields.forEach((f, i) => createDateFilter(f, dateFrom[i] || '', dateTo[i] || ''));
+                    relativeFields.forEach((f, i) => createRelativeDateFilter(f, relativeOperators[i] || '', relativeDays[i] || ''));
+                });
+        });
+    </script>
+
+    <!-- 🔹 Modal Window for Additional Settings -->
+    <div id="advanced-settings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h5>Saved filters</h5>
+
+            <div class="modal-body">
+                <div class="filter-input-container">
+                    <input type="text" id="filter-name" placeholder="Filter name" autocomplete="off">
+                    <button type="button" id="save-filter">Save filter</button>
+                </div>
+
+                <div id="saved-filters">
+                    <label>Saved filters:</label>
+                    <ul id="filters-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if request.user.is_superuser %}
+        <div id="open-settings">View settings..</div>
+    {% endif %}
+
+    <table id="employees_table" class="display">
+        <thead></thead>
+        <tbody></tbody>
+    </table>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h5>Columns..</h5>
+            <div class="modal-body">
+                <div>
+                    <button id="select-all">Select All</button>
+                    <button id="deselect-all">Deselect All</button>
+                    <button id="sort-alpha">Sort A-Z</button>
+                </div>
+                <ul id="contacts-list"></ul>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
