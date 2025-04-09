@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.test import RequestFactory
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -45,7 +47,7 @@ class CustomIndexDashboard(Dashboard):
         filter_links = [
             {
                 "title": f"{f.name}",
-                "url": reverse("employees_table") + "?" + f.get_query_string(),
+                "url": reverse("employees_table") + "?" + urlencode(f.params),
                 "external": False,
             }
             for f in saved_filters
