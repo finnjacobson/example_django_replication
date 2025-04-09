@@ -1,4 +1,5 @@
 import traceback
+from collections import defaultdict
 from urllib.parse import urlencode
 
 from django.contrib.admin.views.decorators import staff_member_required
@@ -13,34 +14,26 @@ from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, DateFi
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService
-from company.utils.filters_emp import apply_employee_filters_all_str, apply_employee_filters_all_date, apply_employee_filters_all_relative
+from company.utils.filters_emp import apply_all_filters_with_or
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
 from company.constants import RELATIONS_PARAMS
 
 
-def get_str_filters(field_str, filter_str, filter_operators):
-    str_filters = []
-    for field, value, operator in zip(field_str, filter_str, filter_operators):
-        if all([field, operator]):
-            str_filters.append({"field": field, "value": value, "operator": operator})
-    return str_filters
+def parse_or_filter_groups(request_items):
+    grouped = defaultdict(lambda: defaultdict(dict))
 
+    for key, value in request_items:
+        if "__" not in key:
+            continue
+        base, group_row = key.rsplit("__", 1)
+        if "_" not in group_row:
+            continue
+        group, row = map(int, group_row.split("_"))
+        grouped[group][row][base] = value
 
-def get_date_filters(field_date, filter_from, filter_to):
-    date_filters = []
-    for field, from_val, to_val in zip(field_date, filter_from, filter_to):
-        if field:
-            date_filters.append({"field": field, "from": from_val or None, "to": to_val or None})
-    return date_filters
-
-def get_relative_filters(field_relative, relative_operators, relative_days):
-    relative_filters = []
-    for field, operator, days in zip(field_relative, relative_operators, relative_days):
-        if all([field, operator, days]):
-            relative_filters.append({"field": field, "operator": operator, "days": days})
-    return relative_filters
+    return [list(rows.values()) for rows in grouped.values()]
 
 
 def get_relations_rows(employee, field=None):
@@ -72,7 +65,7 @@ def get_relations_rows(employee, field=None):
             relations_rows[param] = entry.MSPA_number if entry else ""
 
         if param == "Driver's License Exp":
-            entry = employee.identification_documents[0] if employee.identification_documents else None
+            entry = employee.identification_documents_dl[0] if employee.identification_documents_dl else None
             relations_rows[param] = entry.expiration_date.strftime("%m/%d/%Y") if entry and entry.expiration_date else ""
 
         if param == "Dispatch Call Status":
@@ -228,8 +221,8 @@ def get_employees_all_prefetch_related():
         ),
         Prefetch(
             "identification_documents_entries",
-            queryset=IdentificationDocuments.objects.filter(type=IdentificationDocumentsType.DL).order_by("-updated_at"),
-            to_attr="identification_documents"
+            queryset=IdentificationDocuments.objects.filter(type=IdentificationDocumentsType.DL.name).order_by("-updated_at"),
+            to_attr="identification_documents_dl"
         ),
         Prefetch(
             "dispatching_status_entries",
@@ -322,7 +315,7 @@ def get_relation_param_to_annotation():
                                                 output_field=CharField())),
 
         "Driver's License Exp": ("dl_exp", Subquery(
-            IdentificationDocuments.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("expiration_date")[:1],
+            IdentificationDocuments.objects.filter(employee=OuterRef("pk"), type=IdentificationDocumentsType.DL.name).order_by("-updated_at").values("expiration_date")[:1],
             output_field=DateField())),
 
         "Dispatch Call Status": ("dispatch_status", Subquery(
@@ -559,9 +552,13 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
 class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
         query_string = urlencode(list(request.GET.lists()), doseq=True)
+        f_name = request.GET.get("f_name", None)
         url = reverse("employees_table_data")
         type_param = Type.EMPLOYEES_AJAX.name
         title = "Employees"
+
+        if f_name:
+            title = f"{title}, filter: {f_name}"
 
         all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
         all_columns = ["-"] + all_params
@@ -583,6 +580,7 @@ class EmployeesTableView(View):
             }
         )
 
+
 @method_decorator(csrf_exempt, name="dispatch")
 @method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableData(View):
@@ -597,21 +595,7 @@ class EmployeesTableData(View):
             order_dir = request.POST.get("order[0][dir]", None)
 
             # ___
-            field_str = request.GET.getlist("field_str")
-            filter_str = request.GET.getlist("filter_str")
-            filter_operators = request.GET.getlist("filter_operator")
-
-            field_date = request.GET.getlist("field_date")
-            filter_from = request.GET.getlist("filter_from")
-            filter_to = request.GET.getlist("filter_to")
-
-            field_relative = request.GET.getlist("field_relative_date")
-            relative_operators = request.GET.getlist("relative_operator")
-            relative_days = request.GET.getlist("relative_days")
-
-            str_filters = get_str_filters(field_str, filter_str, filter_operators)
-            date_filters = get_date_filters(field_date, filter_from, filter_to)
-            relative_filters = get_relative_filters(field_relative, relative_operators, relative_days)
+            or_filter_groups = parse_or_filter_groups(request.GET.items())
 
             if not type_param:
                 type_param = Type.EMPLOYEES_AJAX.name
@@ -632,7 +616,6 @@ class EmployeesTableData(View):
                 if order_column_name in relation_param_to_annotation and relation_param_to_annotation[order_column_name]:
                     alias, annotation = relation_param_to_annotation[order_column_name]
                     employees_qs = employees_qs.annotate(**{alias: annotation})
-
 
                 # Для ордера по полям из таблицы параметров
                 if order_column_name not in relation_param_to_annotation:
@@ -730,12 +713,7 @@ class EmployeesTableData(View):
 
             # Custom filters
             # Фильтрация по указанному полю
-            for filter_i in str_filters:
-                employees_qs = apply_employee_filters_all_str(employees_qs, filter_i.get("field"), filter_i.get("value"), filter_i.get("operator"))
-            for filter_i in date_filters:
-                employees_qs = apply_employee_filters_all_date(employees_qs, filter_i.get("field"), filter_i.get("from"), filter_i.get("to"))
-            for filter_i in relative_filters:
-                employees_qs = apply_employee_filters_all_relative(employees_qs, filter_i.get("field"), filter_i.get("operator"), filter_i.get("days"))
+            employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
 
             total_records = Employees.objects.count()
             filtered_records = employees_qs.count()
@@ -829,4 +807,3 @@ def update_employee_parameter(request):
 
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})
-

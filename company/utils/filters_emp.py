@@ -56,40 +56,53 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
     return employees_qs.filter(or_query).distinct()
 
 
-def apply_operator_logic(qs, field_path, value, operator):
+def apply_operator_logic(qs, field_path, value, operator, prop_name=None):
     value = value or ""
-    print("dddddd", field_path, value, operator)
-    # пустой icontains не имеет смысла — пропускаем
+    prop_name = prop_name or (field_path if "__" not in field_path else field_path.split("__")[0])
+
+    if operator in ["is empty", "is not empty"]:
+        if not prop_name:
+            prop_name = field_path if "__" not in field_path else field_path.split("__")[0]
+
+        # только реальные id из QS
+        qs_ids = set(qs.values_list("id", flat=True))
+
+        # только те, у кого prop задан и не пустой
+        test_props = Contacts_Prop.objects.filter(property_name=prop_name)
+        existing_ids = set(
+            Employees_Parameters.objects.filter(
+                contacts_prop__property_name=prop_name
+            ).exclude(Q(value__isnull=True) | Q(value=""))
+            .values_list("employee", flat=True).distinct()
+        )
+
+        if operator == "is empty":
+            final_ids = qs_ids - existing_ids
+        else:
+            final_ids = qs_ids & existing_ids
+
+        return qs.filter(id__in=final_ids)
+
     if operator == "icontains" and value == "":
         return qs
 
-    # not_icontains с пустым значением — вернуть только тех, у кого не пусто и не null
     if operator == "not_icontains" and value == "":
         return qs.filter(~Q(**{f"{field_path}": ""}) & ~Q(**{f"{field_path}__isnull": True}))
 
-    if operator in ["is empty", "is not empty"]:
-        # field_path тут не годится, нужно просто имя поля из Contacts_Prop
-        prop_name = field_path if "__" not in field_path else field_path.split("__")[0]
-        existing_ids = Employees_Parameters.objects.filter(
-            contacts_prop__property_name=prop_name
-        ).values_list("employee_id", flat=True)
-
-        if operator == "is empty":
-            print("QS count:", qs.count())
-            print("Filtered count:", qs.filter(Q(**{f"{field_path}": ""}) | Q(**{f"{field_path}__isnull": True})).count())
-            print("SQL:", qs.filter(Q(**{f"{field_path}": ""}) | Q(**{f"{field_path}__isnull": True})).query)
-            return qs.exclude(id__in=existing_ids)
-        else:
-            return qs.filter(id__in=existing_ids)
-
-    # equals с пустым значением — включаем пустые и null
     if value == "":
-        if operator == "not_icontains":
-            return qs.exclude(Q(**{f"{field_path}__icontains": ""}) | Q(**{f"{field_path}__isnull": True}))
-        elif operator in ["equals", "equals (case-insensitive)"]:
+        if operator in ["equals", "equals (case-insensitive)"]:
             return qs.filter(Q(**{f"{field_path}": ""}) | Q(**{f"{field_path}__isnull": True}))
-        else:
-            return qs  # все остальные — ничего не фильтруем
+        return qs
+
+    if operator == "not_icontains":
+        return qs.exclude(**{f"{field_path}__icontains": value})
+    elif operator == "equals":
+        return qs.filter(**{f"{field_path}__exact": value})
+    elif operator == "equals (case-insensitive)":
+        return qs.filter(**{f"{field_path}__iexact": value})
+    else:
+        return qs.filter(**{f"{field_path}__{operator}": value})
+
 
     # множественные значения
     # if operator == "equals one of (comma-separated)":
@@ -100,17 +113,6 @@ def apply_operator_logic(qs, field_path, value, operator):
     #     for val in values:
     #         q |= Q(**{f"{field_path}__iexact": val})
     #     return qs.filter(q)
-
-    # обычные значения
-    if operator == "not_icontains":
-        return qs.exclude(**{f"{field_path}__icontains": value})
-    elif operator == "equals":
-        # не используем. SQL делает выборку без чувствительности к регистру
-        return qs.filter(**{f"{field_path}__exact": value})
-    elif operator == "equals (case-insensitive)":
-        return qs.filter(**{f"{field_path}__iexact": value})
-    else:
-        return qs.filter(**{f"{field_path}__{operator}": value})
 
 
 def apply_employee_filters_all_str(employees_qs, field, value, operator):
@@ -183,7 +185,7 @@ def apply_employee_filters_date(employees_qs, field, from_val, to_val, operator=
                 all_ids = employees_qs.values_list("id", flat=True)
                 with_param_ids = Employees_Parameters.objects.filter(
                     contacts_prop__property_name=field
-                ).exclude(value_date__isnull=True).values_list("employee_id", flat=True)
+                ).exclude(value_date__isnull=True).values_list("employee", flat=True)
                 without_param_ids = set(all_ids) - set(with_param_ids)
                 return employees_qs.filter(id__in=without_param_ids)
 
@@ -191,7 +193,7 @@ def apply_employee_filters_date(employees_qs, field, from_val, to_val, operator=
                 ids = Employees_Parameters.objects.filter(
                     contacts_prop__property_name=field,
                     value_date__isnull=False
-                ).values_list("employee_id", flat=True).distinct()
+                ).values_list("employee", flat=True).distinct()
                 return employees_qs.filter(id__in=ids)
 
             from_val_date = make_aware(datetime.strptime(from_val, "%Y-%m-%d")) if from_val else None
@@ -206,7 +208,7 @@ def apply_employee_filters_date(employees_qs, field, from_val, to_val, operator=
             if to_val_date:
                 filters["value_date__lte"] = to_val_date
 
-            filtered_ids = Employees_Parameters.objects.filter(**filters).values_list("employee_id", flat=True).distinct()
+            filtered_ids = Employees_Parameters.objects.filter(**filters).values_list("employee", flat=True).distinct()
             employees_qs = employees_qs.filter(id__in=filtered_ids)
 
     return employees_qs
@@ -235,8 +237,8 @@ def apply_employee_filters_str(employees_qs, field, value, operator):
         is_str_field = Contacts_Prop.objects.filter(property_name=field, property_type="String").exists()
         if is_str_field:
             filtered_ids = Employees_Parameters.objects.filter(contacts_prop__property_name=field)
-            filtered_ids = apply_operator_logic(filtered_ids, "value", value, operator)
-            filtered_ids = filtered_ids.values_list("employee_id", flat=True).distinct()
+            filtered_ids = apply_operator_logic(filtered_ids, "value", value, operator, prop_name=field)
+            filtered_ids = filtered_ids.values_list("employee", flat=True).distinct()
 
             if operator == "equals" and value == "":
                 employees_qs = employees_qs.exclude(

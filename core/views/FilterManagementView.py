@@ -7,7 +7,6 @@ from django.views import View
 from django.db import IntegrityError
 from django.views.decorators.csrf import csrf_exempt
 
-from company.views.EmployeesParametersAjaxView import get_date_filters, get_str_filters, get_relative_filters
 from core.models import Saved_Filter, Saved_Filter_Order
 
 
@@ -21,7 +20,7 @@ class FilterManagementView(View):
             {
                 "id": f.id,
                 "name": f.name,
-                "params": f.get_query_string(),
+                "params": f.params,
             }
             for f in filters
         ]
@@ -31,34 +30,15 @@ class FilterManagementView(View):
         """ Save new filter """
         try:
             filter_name = request.POST.get("name")
-
-            field_str = request.POST.getlist("field_str")
-            filter_str = request.POST.getlist("filter_str")
-            filter_operators = request.POST.getlist("filter_operator")
-
-            field_date = request.POST.getlist("field_date")
-            filter_from = request.POST.getlist("filter_from")
-            filter_to = request.POST.getlist("filter_to")
-
-            field_relative = request.POST.getlist("field_relative_date")
-            relative_operators = request.POST.getlist("relative_operator")
-            relative_days = request.POST.getlist("relative_days")
-
-
-            str_filters = get_str_filters(field_str, filter_str, filter_operators)
-            date_filters = get_date_filters(field_date, filter_from, filter_to)
-            relative_filters = get_relative_filters(field_relative, relative_operators, relative_days)
-
-            params = {"str": str_filters, "date": date_filters, "relative": relative_filters}
-
-
-            if not filter_name or not params:
+            or_filter_groups = {k: v for k, v in request.POST.items() if "__" in k}
+            or_filter_groups['f_name'] = filter_name
+            if not filter_name or not or_filter_groups:
                 return JsonResponse({"status": "error", "message": "Filter name and parameters are required"}, status=400)
 
             if Saved_Filter.objects.filter(name=filter_name).exists():
                 return JsonResponse({"status": "error", "message": "A filter with this name already exists"}, status=400)
 
-            Saved_Filter.objects.create(name=filter_name, params=params)
+            Saved_Filter.objects.create(name=filter_name, params=or_filter_groups)
             return JsonResponse({"status": "success"})
 
         except json.JSONDecodeError:

@@ -193,16 +193,25 @@
 {% endblock %}
 
 {% block content %}
-    <div id="filter-panel" class="">
-        <form method="GET" action="" id="filter-form" class="filter-content">
+
+
+
+
+
+    <div id="filter-panel">
+        <form method="GET" id="filter-form" class="filter-content">
             <div class="toggle-handle" onclick="togglePanel()"></div>
             <div id="filter-container"></div>
-
-            <button type="button" id="add-filter">+ Add Filter</button>
             <button type="button" id="open-advanced-settings">Additional..</button>
-            <button type="submit" class="submit-btn">Apply</button>
+            <button type="button" class="submit-btn">Apply</button>
         </form>
+        <button type="button" id="add-or-group">+ Add OR Group</button>
     </div>
+
+
+
+
+
 
     <script>
         // ===========================
@@ -413,42 +422,41 @@
 
 
     // ========== FILTER PANEL ==========
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const filterContainer = document.getElementById("filter-container");
-            const fields = {{ fields|safe }};
-            const availableFieldsStr = fields.fields_str || [];
-            const availableFieldsDate = fields.fields_date || [];
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const filterContainer = document.getElementById("filter-container");
+    const fields = {{ fields|safe }};
+    const availableFieldsStr = fields.fields_str || [];
+    const availableFieldsDate = fields.fields_date || [];
 
-            document.getElementById("add-filter").addEventListener("click", () => {
-                const div = document.createElement("div");
-                div.className = "filter-row";
+    function createEmptyFilterRow(groupIndex, rowIndex) {
+        const div = document.createElement("div");
+        div.className = "filter-row";
 
-                const allFields = [...availableFieldsStr, ...availableFieldsDate]
-                    .map(f => `<option value="${f}">${f}</option>`).join("");
+        const allFields = [...availableFieldsStr, ...availableFieldsDate]
+            .map(f => `<option value="${f}">${f}</option>`).join("");
 
-                div.innerHTML = `
+        div.innerHTML = `
             <button type="button" class="remove">✕</button>
-            <select name="field_any" class="field-selector">
+            <select name="field_any__${groupIndex}_${rowIndex}" class="field-selector">
                 <option value="">-- Select Field --</option>
                 ${allFields}
             </select>
             <div class="filter-options"></div>
         `;
 
-                bindRemove(div);
-                filterContainer.appendChild(div);
+        bindRemove(div);
 
-                const select = div.querySelector(".field-selector");
-                select.addEventListener("change", function () {
-                    const field = this.value;
-                    const isDate = availableFieldsDate.includes(field);
-                    const filterOptions = div.querySelector(".filter-options");
-                    filterOptions.innerHTML = "";
+        const select = div.querySelector(".field-selector");
+        select.addEventListener("change", function () {
+            const field = this.value;
+            const isDate = availableFieldsDate.includes(field);
+            const filterOptions = div.querySelector(".filter-options");
+            filterOptions.innerHTML = "";
 
-                    if (isDate) {
-                        filterOptions.innerHTML = `
-                    <select name="date_operator">
+            if (isDate) {
+                filterOptions.innerHTML = `
+                    <select name="date_operator__${groupIndex}_${rowIndex}">
                         <option value="range">range</option>
                         <option value="more">more</option>
                         <option value="less">less</option>
@@ -458,99 +466,196 @@
                     <div class="date-inputs"></div>
                 `;
 
-                        const opSelect = filterOptions.querySelector("select[name='date_operator']");
-                        const inputContainer = filterOptions.querySelector(".date-inputs");
+                const opSelect = filterOptions.querySelector("select");
+                const inputContainer = filterOptions.querySelector(".date-inputs");
 
-                        const updateInputs = () => {
-                            const op = opSelect.value;
-                            inputContainer.innerHTML = "";
-
-                            if (op === "range") {
-                                inputContainer.innerHTML = `
-                            <input type="text" name="filter_from" placeholder="From" autocomplete="off">
-                            <input type="text" name="filter_to" placeholder="To" autocomplete="off">
+                const updateInputs = () => {
+                    const op = opSelect.value;
+                    inputContainer.innerHTML = "";
+                    if (op === "range") {
+                        inputContainer.innerHTML = `
+                            <input type="text" name="filter_from__${groupIndex}_${rowIndex}" placeholder="From">
+                            <input type="text" name="filter_to__${groupIndex}_${rowIndex}" placeholder="To">
                         `;
-                                grp.jQuery(inputContainer).find("input").datepicker({dateFormat: "yy-mm-dd"});
-                            } else if (["more", "less"].includes(op)) {
-                                inputContainer.innerHTML = `<input type="number" name="relative_days" placeholder="Days from now" min="0">`;
-                            }
-                        };
+                        grp.jQuery(inputContainer).find("input").datepicker({dateFormat: "yy-mm-dd"});
+                    } else if (["more", "less"].includes(op)) {
+                        inputContainer.innerHTML = `<input type="number" name="relative_days__${groupIndex}_${rowIndex}" placeholder="Days from now">`;
+                    }
+                };
 
-                        opSelect.addEventListener("change", updateInputs);
-                        updateInputs();
-                    } else {
-                        filterOptions.innerHTML = `
-                    <select name="filter_operator">
+                opSelect.addEventListener("change", updateInputs);
+                updateInputs();
+            } else {
+                filterOptions.innerHTML = `
+                    <select name="filter_operator__${groupIndex}_${rowIndex}">
                         <option value="icontains">contains</option>
                         <option value="not_icontains">not contains</option>
                         <option value="equals (case-insensitive)">equals</option>
-                        <option value="equals one of (comma-separated)">equals one of (comma-separated)</option>
+                        <option style="display: none" value="equals one of (comma-separated)">equals one of (comma-separated)</option>
+                        <option value="is empty">is empty</option>
+                        <option value="is not empty">is not empty</option>
                     </select>
-                    <input type="text" name="filter_str" placeholder="Value" autocomplete="off">
+                    <input type="text" name="filter_str__${groupIndex}_${rowIndex}" placeholder="Value">
                 `;
-                    }
-                });
-            });
-
-            function bindRemove(div) {
-                div.querySelector(".remove").addEventListener("click", () => div.remove());
             }
-
-
-            // Восстановление фильтров из URL
-            const allParams = Array.from(new URLSearchParams(window.location.search).entries());
-            const fieldGroups = [];
-
-            let current = {};
-            for (const [key, value] of allParams) {
-                if (key === "field_any") {
-                    if (Object.keys(current).length > 0) fieldGroups.push(current);
-                    current = {field: value};
-                } else if (key === "filter_operator") {
-                    current.operator = value;
-                } else if (key === "filter_str") {
-                    current.value = value;
-                } else if (key === "date_operator") {
-                    current.operator = value;
-                } else if (key === "filter_from") {
-                    current.from = value;
-                } else if (key === "filter_to") {
-                    current.to = value;
-                } else if (key === "relative_days") {
-                    current.days = value;
-                }
-            }
-            if (Object.keys(current).length > 0) fieldGroups.push(current);
-
-
-            for (const group of fieldGroups) {
-                document.getElementById("add-filter").click();
-                const last = filterContainer.lastElementChild;
-                const select = last.querySelector("select[name='field_any']");
-                select.value = group.field;
-                select.dispatchEvent(new Event("change"));
-
-                const isDate = availableFieldsDate.includes(group.field);
-                if (!isDate) {
-                    last.querySelector("select[name='filter_operator']").value = group.operator || "icontains";
-                    last.querySelector("input[name='filter_str']").value = group.value || "";
-                } else {
-                    const opSelect = last.querySelector("select[name='date_operator']");
-                    opSelect.value = group.operator || "range";
-                    opSelect.dispatchEvent(new Event("change"));
-
-                    if (group.operator === "range") {
-                        last.querySelector("input[name='filter_from']").value = group.from || "";
-                        last.querySelector("input[name='filter_to']").value = group.to || "";
-                    } else if (["more", "less"].includes(group.operator)) {
-                        last.querySelector("input[name='relative_days']").value = group.days || "";
-                    }
-                }
-            }
-
         });
 
-    </script>
+        return div;
+    }
+
+    function bindRemove(div) {
+        div.querySelector(".remove").addEventListener("click", () => div.remove());
+    }
+
+    function addFilterGroup(autoAdd = true) {
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "filter-group";
+        groupDiv.innerHTML = `
+            <div class="group-controls">
+                <button type="button" class="add-filter">+ Filter</button>
+                <button type="button" class="remove-group">✕</button>
+            </div>
+            <div class="group-body"></div>
+        `;
+        filterContainer.appendChild(groupDiv);
+
+        const groupBody = groupDiv.querySelector(".group-body");
+        const groupIndex = [...filterContainer.querySelectorAll(".filter-group")].indexOf(groupDiv);
+
+        groupDiv.querySelector(".add-filter").addEventListener("click", () => {
+            const rowIndex = groupBody.querySelectorAll(".filter-row").length;
+            const row = createEmptyFilterRow(groupIndex, rowIndex);
+            groupBody.appendChild(row);
+        });
+
+        groupDiv.querySelector(".remove-group").addEventListener("click", () => groupDiv.remove());
+
+        if (autoAdd) groupDiv.querySelector(".add-filter").click();
+
+        return groupDiv;
+    }
+
+    document.getElementById("add-or-group").addEventListener("click", () => addFilterGroup());
+
+    document.querySelector(".submit-btn").addEventListener("click", function () {
+        const form = document.createElement("form");
+        form.method = "GET";
+        form.style.display = "none";
+
+        const groups = document.querySelectorAll(".filter-group");
+        groups.forEach((group, groupIndex) => {
+            const rows = group.querySelectorAll(".filter-row");
+            rows.forEach((row, rowIndex) => {
+                const elements = row.querySelectorAll("select, input");
+                elements.forEach(el => {
+                    const hidden = document.createElement("input");
+                    hidden.type = "hidden";
+                    hidden.name = el.name;
+                    hidden.value = el.value;
+                    form.appendChild(hidden);
+                });
+            });
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const grouped = {};
+
+    for (const [key, value] of params.entries()) {
+        const match = key.match(/^(.+)__(\d+)_(\d+)$/);
+        if (!match) continue;
+        const [_, base, gIndex, rIndex] = match;
+        grouped[gIndex] = grouped[gIndex] || {};
+        grouped[gIndex][rIndex] = grouped[gIndex][rIndex] || {};
+        grouped[gIndex][rIndex][base] = value;
+    }
+
+    for (const [gIndex, rows] of Object.entries(grouped)) {
+        const group = addFilterGroup(false);
+        const groupBody = group.querySelector(".group-body");
+
+        const sortedRowIndexes = Object.keys(rows).sort((a, b) => +a - +b);
+        sortedRowIndexes.forEach(rIndex => {
+            const data = rows[rIndex];
+            const row = createEmptyFilterRow(gIndex, rIndex);
+            groupBody.appendChild(row);
+
+            const field = data["field_any"];
+            if (!field) return;
+            const select = row.querySelector(".field-selector");
+            select.value = field;
+            select.dispatchEvent(new Event("change"));
+
+            const isDate = availableFieldsDate.includes(field);
+            if (!isDate) {
+                if (data["filter_operator"]) {
+                    row.querySelector(`select[name="filter_operator__${gIndex}_${rIndex}"]`).value = data["filter_operator"];
+                }
+                if (data["filter_str"]) {
+                    row.querySelector(`input[name="filter_str__${gIndex}_${rIndex}"]`).value = data["filter_str"];
+                }
+            } else {
+                const opSel = row.querySelector(`select[name="date_operator__${gIndex}_${rIndex}"]`);
+                if (data["date_operator"]) {
+                    opSel.value = data["date_operator"];
+                    opSel.dispatchEvent(new Event("change"));
+                }
+                if (data["filter_from"]) {
+                    row.querySelector(`input[name="filter_from__${gIndex}_${rIndex}"]`).value = data["filter_from"];
+                }
+                if (data["filter_to"]) {
+                    row.querySelector(`input[name="filter_to__${gIndex}_${rIndex}"]`).value = data["filter_to"];
+                }
+                if (data["relative_days"]) {
+                    row.querySelector(`input[name="relative_days__${gIndex}_${rIndex}"]`).value = data["relative_days"];
+                }
+            }
+        });
+    }
+});
+</script>
+
+
+
+
+    <!-- 🔹 Modal filter-drawer -->
+    {#    <div class="clear">Clear all filters</div>#}
+    {##}
+    {##}
+    {#    {% for group in filters_data %}#}
+    {#        <div class="filter-group">#}
+    {#            {% for f in group %}#}
+    {#                <div class="filter-item">#}
+    {#                    <div>#}
+    {#                        <span class="filter-label">{{ f.field }}: {{ f.operator }}</span>#}
+    {#                        <div class="filter-value">{{ f.value }}</div>#}
+    {#                    </div>#}
+    {#                    <div>#}
+    {#                        🖉 🗑#}
+    {#                    </div>#}
+    {#                </div>#}
+    {#                {% if not forloop.last %}#}
+    {#                    <div class="and-divider">AND</div>#}
+    {#                {% endif %}#}
+    {#            {% endfor %}#}
+    {#        </div>#}
+    {#        {% if not forloop.last %}#}
+    {#            <div class="or-divider"><span>OR</span></div>#}
+    {#        {% endif %}#}
+    {#    {% endfor %}#}
+    {##}
+    {##}
+    {#    <div class="actions">#}
+    {#        <button>💾 Save</button>#}
+    {#        <button>Save as new</button>#}
+    {#        <button>Undo unsaved</button>#}
+    {#    </div>#}
+
+
+
 
     <!-- 🔹 Modal Window for Additional Settings -->
     <div id="advanced-settings-modal" class="modal">
