@@ -213,38 +213,32 @@
 document.addEventListener("DOMContentLoaded", function () {
     const filterContainer = document.getElementById("filter-container");
     const fields = {{ fields|safe }};
-    const availableFieldsStr = fields.fields_str || [];
-    const availableFieldsDate = fields.fields_date || [];
 
     function createEmptyFilterRow(groupIndex, rowIndex) {
         const div = document.createElement("div");
         div.className = "filter-row";
 
-        const allFields = [...availableFieldsStr, ...availableFieldsDate]
-            .map(f => `<option value="${f}">${f}</option>`).join("");
-
         div.innerHTML = `
             <button type="button" class="remove">✕</button>
-            <select class="field-selector">
-                <option value="">-- Select Field --</option>
-                ${allFields}
+            <input type="text" name="f__${groupIndex}_${rowIndex}__field" placeholder="field (e.g. fire_crew__name)">
+            <select name="f__${groupIndex}_${rowIndex}__type" class="filter-type">
+                <option value="str">str</option>
+                <option value="date">date</option>
             </select>
             <div class="filter-options"></div>
         `;
 
         bindRemove(div);
 
-        const select = div.querySelector(".field-selector");
-        select.addEventListener("change", function () {
-            const field = this.value;
-            const isDate = availableFieldsDate.includes(field);
-            const filterOptions = div.querySelector(".filter-options");
+        const typeSelect = div.querySelector(".filter-type");
+        const filterOptions = div.querySelector(".filter-options");
+
+        const updateOptions = () => {
+            const ftype = typeSelect.value;
             filterOptions.innerHTML = "";
 
-            if (isDate) {
+            if (ftype === "date") {
                 filterOptions.innerHTML = `
-                    <input type="hidden" name="f__${groupIndex}_${rowIndex}__type" value="date">
-                    <input type="hidden" name="f__${groupIndex}_${rowIndex}__field" value="${field}">
                     <select name="f__${groupIndex}_${rowIndex}__operator" class="operator">
                         <option value="range">range</option>
                         <option value="more">more</option>
@@ -254,7 +248,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     </select>
                     <div class="value-inputs"></div>
                 `;
-
                 const opSelect = filterOptions.querySelector(".operator");
                 const valueInputs = filterOptions.querySelector(".value-inputs");
 
@@ -276,20 +269,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 updateDateInputs();
             } else {
                 filterOptions.innerHTML = `
-                    <input type="hidden" name="f__${groupIndex}_${rowIndex}__type" value="str">
-                    <input type="hidden" name="f__${groupIndex}_${rowIndex}__field" value="${field}">
                     <select name="f__${groupIndex}_${rowIndex}__operator">
                         <option value="icontains">contains</option>
                         <option value="not_icontains">not contains</option>
-                        <option value="equals (case-insensitive)">equals</option>
-                        <option style="display: none" value="equals one of (comma-separated)">equals one of (comma-separated)</option>
+                        <option value="equals">equals</option>
                         <option value="is empty">is empty</option>
                         <option value="is not empty">is not empty</option>
                     </select>
                     <input type="text" name="f__${groupIndex}_${rowIndex}__value" placeholder="Value">
                 `;
             }
-        });
+        };
+
+        typeSelect.addEventListener("change", updateOptions);
+        updateOptions();
 
         return div;
     }
@@ -376,33 +369,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const field = data["field"];
             if (!field) return;
-            const select = row.querySelector(".field-selector");
-            select.value = field;
-            select.dispatchEvent(new Event("change"));
+            const fieldInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__field"]`);
+            const typeSelect = row.querySelector(`select[name="f__${gIndex}_${rIndex}__type"]`);
+            const filterOptions = row.querySelector(".filter-options");
 
-            const isDate = availableFieldsDate.includes(field);
-            if (!isDate) {
-                if (data["operator"]) {
-                    row.querySelector(`select[name="f__${gIndex}_${rIndex}__operator"]`).value = data["operator"];
-                }
-                if (data["value"]) {
-                    row.querySelector(`input[name="f__${gIndex}_${rIndex}__value"]`).value = data["value"];
-                }
-            } else {
-                const opSel = row.querySelector(`select[name="f__${gIndex}_${rIndex}__operator"]`);
-                if (data["operator"]) {
-                    opSel.value = data["operator"];
-                    opSel.dispatchEvent(new Event("change"));
-                }
-                if (data["value_from"]) {
-                    row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_from"]`).value = data["value_from"];
-                }
-                if (data["value_to"]) {
-                    row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_to"]`).value = data["value_to"];
-                }
-                if (data["value"]) {
-                    row.querySelector(`input[name="f__${gIndex}_${rIndex}__value"]`).value = data["value"];
-                }
+            if (fieldInput && typeSelect) {
+                fieldInput.value = data["field"] || "";
+                typeSelect.value = data["type"] || "str";
+                typeSelect.dispatchEvent(new Event("change"));
+
+                const operator = data["operator"] || "";
+                const value = data["value"] || "";
+                const value_from = data["value_from"] || "";
+                const value_to = data["value_to"] || "";
+
+                const operatorSelect = filterOptions.querySelector(`select[name="f__${gIndex}_${rIndex}__operator"]`);
+                const valueInput = filterOptions.querySelector(`input[name="f__${gIndex}_${rIndex}__value"]`);
+                const fromInput = filterOptions.querySelector(`input[name="f__${gIndex}_${rIndex}__value_from"]`);
+                const toInput = filterOptions.querySelector(`input[name="f__${gIndex}_${rIndex}__value_to"]`);
+
+                if (operatorSelect) operatorSelect.value = operator;
+                if (valueInput) valueInput.value = value;
+                if (fromInput) fromInput.value = value_from;
+                if (toInput) toInput.value = value_to;
+
+                if (operatorSelect) operatorSelect.dispatchEvent(new Event("change"));
             }
         });
     }
