@@ -1,6 +1,26 @@
 from datetime import date, timedelta
 from django.db.models import Q
 
+def get_latest_field_alias(field_name):
+    latest_fields_map = {
+        "identification_documents_entries__expiration_date": "dl_exp",
+        "mspa_entries__expiration_date": "mspa_exp",
+        "mspa_entries__issue_date": "mspa_issue",
+        "dispatching_status_entries__date": "dispatch_date",
+        "dispatching_status_entries__ETA": "dispatch_eta",
+        "drug_test_entries__date": "drug_test_date",
+        "nomex_checkin_entries__date": "nomex_in_date",
+        "nomex_checkout_entries__date": "nomex_out_date",
+        "employment_packet_entries__date_sent": "packet_sent",
+        "employment_packet_entries__date_signed": "packet_signed",
+        "IQC_card_entries__date": "iqc_date",
+        "current_assigned_entries__date": "assigned_date",
+        "company_manifest_entries__date": "manifest_date",
+        "student_entries__training_class__date": "student_class_date",
+    }
+    return latest_fields_map.get(field_name)
+
+
 def apply_all_filters_with_or(employees_qs, or_filter_groups):
     print("or_filter_groups", or_filter_groups)
     if not or_filter_groups:
@@ -16,31 +36,14 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
             value = filter_dict.get("value")
             from_val = filter_dict.get("value_from")
             to_val = filter_dict.get("value_to")
-            use_latest = filter_dict.get("latest") == "1"
-
-            if use_latest:
-                annotated_fields_map = {
-                    "identification_documents_entries__expiration_date": "dl_exp",
-                    "mspa_entries__expiration_date": "mspa_exp",
-                    "mspa_entries__issue_date": "mspa_issue",
-                    "dispatching_status_entries__date": "dispatch_date",
-                    "dispatching_status_entries__ETA": "dispatch_eta",
-                    "drug_test_entries__date": "drug_test_date",
-                    "nomex_checkin_entries__date": "nomex_in_date",
-                    "nomex_checkout_entries__date": "nomex_out_date",
-                    "employment_packet_entries__date_sent": "packet_sent",
-                    "employment_packet_entries__date_signed": "packet_signed",
-                    "IQC_card_entries__date": "iqc_date",
-                    "current_assigned_entries__date": "assigned_date",
-                    "company_manifest_entries__date": "manifest_date",
-                    "student_entries__training_class__date": "student_class_date",
-                }
-                if field not in annotated_fields_map:
-                    continue
-                field = annotated_fields_map[field]
 
             if not field or not operator:
                 continue
+
+            # Автоматическая замена на latest-аннотацию
+            if get_latest_field_alias(field):
+                field = get_latest_field_alias(field)
+
 
             if operator == "range":
                 if from_val:
@@ -73,10 +76,7 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
 
                 filter_expr = {f"{field}__{lookup}": value}
                 if operator == "not_icontains":
-                    qs = (qs.exclude(Q(**filter_expr))
-                          # .exclude(Q(**{f"{field}__isnull": True}))
-                          # .exclude(Q(**{f"{field}": ""}))
-                          )
+                    qs = qs.exclude(Q(**filter_expr))
                 else:
                     qs = qs.filter(**filter_expr)
 
@@ -87,4 +87,3 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
     print("OR final count", final_qs.count())
     print("Query", final_qs.query)
     return final_qs
-

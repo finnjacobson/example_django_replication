@@ -10,7 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, MSPA, Employees_Parameters
 from company.utils.filters_emp import apply_all_filters_with_or
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows, \
-    parse_or_filter_groups
+    parse_or_filter_groups, annotate_employees_qs_for_latest_fields
 from core.models import Saved_Filter, Saved_Filter_Order
 
 
@@ -23,7 +23,7 @@ def get_filters(user):
         filters_dict = {str(f.id): f for f in filters_queryset}
         default_filter = next(iter(filters_dict.values()), None)
         ordered_filters = [filters_dict.get(str(i), default_filter) for i in ids]
-        return (ordered_filters[:4] + [default_filter] * 4)[:4]
+        return (ordered_filters[:4] + [default_filter] * 3)[:4]
 
     return list(Saved_Filter.objects.all()[:4])
 
@@ -73,6 +73,7 @@ class CrewsManagementDataView(View):
             or_filter_groups = parse_or_filter_groups(params.items())
 
             # Фильтрация по указанному полю
+            employees_qs = annotate_employees_qs_for_latest_fields(employees_qs, or_filter_groups)
             employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
 
             employees_qs = employees_qs.annotate(

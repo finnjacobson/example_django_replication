@@ -14,7 +14,7 @@ from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, DateFi
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService
-from company.utils.filters_emp import apply_all_filters_with_or
+from company.utils.filters_emp import apply_all_filters_with_or, get_latest_field_alias
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
@@ -22,34 +22,63 @@ from company.constants import RELATIONS_PARAMS
 
 
 def parse_or_filter_groups(request_items):
+    print("request_items", request_items)
     grouped = {}
-
     for key, value in request_items:
-        match = re.match(r"^f__(\d+)_(\d+)__(\w+)$", key)
+        match = re.match(r"^f__(\d+)_(\d+)__(.+)$", key)
         if not match:
             continue
-        g_idx, r_idx, param = match.groups()
-        grouped.setdefault(g_idx, {}).setdefault(r_idx, {})[param] = value
+        g_index, r_index, field_key = match.groups()
+        grouped.setdefault(int(g_index), {}).setdefault(int(r_index), {})[field_key] = value
 
-    or_filter_groups = []
+    result = []
+    for group_rows in grouped.values():
+        group = []
+        for row_data in group_rows.values():
+            field = row_data.get("field")
+            operator = row_data.get("operator")
+            value = row_data.get("value", "")
+            value_from = row_data.get("value_from", "")
+            value_to = row_data.get("value_to", "")
 
-    for group in sorted(grouped.keys(), key=int):
-        rows = grouped[group]
-        group_rows = []
-        for row in sorted(rows.keys(), key=int):
-            raw = rows[row]
-            parsed = {
-                "field": raw.get("field", ""),
-                "type": raw.get("type", ""),
-                "operator": raw.get("operator", ""),
-                "value": raw.get("value", ""),
-                "value_from": raw.get("value_from", ""),
-                "value_to": raw.get("value_to", ""),
-            }
-            group_rows.append(parsed)
-        or_filter_groups.append(group_rows)
+            group.append({
+                "field": field,
+                "operator": operator,
+                "value": value,
+                "value_from": value_from,
+                "value_to": value_to,
+            })
+        result.append(group)
+    return result
 
-    return or_filter_groups
+def annotate_employees_qs_for_latest_fields(qs, or_filter_groups):
+    annotations = {}
+    relation_map = get_relation_param_to_annotation()
+
+    for group in or_filter_groups:
+        for f in group:
+            field = f.get("field")
+            use_latest = get_latest_field_alias(field) is not None
+            if not field or not use_latest:
+                continue
+
+            alias = get_latest_field_alias(field)
+            if not alias:
+                continue
+
+            # Фикс: найти по алиасу
+            relation = next((v for k, v in relation_map.items() if v and v[0] == alias), None)
+            if not relation:
+                continue
+
+            annotations[alias] = relation[1]
+
+    if annotations:
+        print("APPLY ANNOTATIONS:", list(annotations.keys()))
+        qs = qs.annotate(**annotations)
+
+    return qs
+
 
 
 def get_relations_rows(employee, field=None):
@@ -729,6 +758,7 @@ class EmployeesTableData(View):
 
             # Custom filters
             # Фильтрация по указанному полю
+            employees_qs = annotate_employees_qs_for_latest_fields(employees_qs, or_filter_groups)
             employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
 
             total_records = Employees.objects.count()
