@@ -1,4 +1,5 @@
 import json
+from urllib.parse import urlencode
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
@@ -20,7 +21,7 @@ class FilterManagementView(View):
             {
                 "id": f.id,
                 "name": f.name,
-                "params": f.params,
+                "params": urlencode(f.params),
             }
             for f in filters
         ]
@@ -30,7 +31,7 @@ class FilterManagementView(View):
         """ Save new filter """
         try:
             filter_name = request.POST.get("name")
-            or_filter_groups = {k: v for k, v in request.POST.items() if "__" in k}
+            or_filter_groups = {k: v for k, v in request.POST.items() if "f_" in k}
             or_filter_groups['f_name'] = filter_name
             if not filter_name or not or_filter_groups:
                 return JsonResponse({"status": "error", "message": "Filter name and parameters are required"}, status=400)

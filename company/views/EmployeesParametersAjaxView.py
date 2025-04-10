@@ -1,5 +1,5 @@
+import re
 import traceback
-from collections import defaultdict
 from urllib.parse import urlencode
 
 from django.contrib.admin.views.decorators import staff_member_required
@@ -22,18 +22,34 @@ from company.constants import RELATIONS_PARAMS
 
 
 def parse_or_filter_groups(request_items):
-    grouped = defaultdict(lambda: defaultdict(dict))
+    grouped = {}
 
     for key, value in request_items:
-        if "__" not in key:
+        match = re.match(r"^f__(\d+)_(\d+)__(\w+)$", key)
+        if not match:
             continue
-        base, group_row = key.rsplit("__", 1)
-        if "_" not in group_row:
-            continue
-        group, row = map(int, group_row.split("_"))
-        grouped[group][row][base] = value
+        g_idx, r_idx, param = match.groups()
+        grouped.setdefault(g_idx, {}).setdefault(r_idx, {})[param] = value
 
-    return [list(rows.values()) for rows in grouped.values()]
+    or_filter_groups = []
+
+    for group in sorted(grouped.keys(), key=int):
+        rows = grouped[group]
+        group_rows = []
+        for row in sorted(rows.keys(), key=int):
+            raw = rows[row]
+            parsed = {
+                "field": raw.get("field", ""),
+                "type": raw.get("type", ""),
+                "operator": raw.get("operator", ""),
+                "value": raw.get("value", ""),
+                "value_from": raw.get("value_from", ""),
+                "value_to": raw.get("value_to", ""),
+            }
+            group_rows.append(parsed)
+        or_filter_groups.append(group_rows)
+
+    return or_filter_groups
 
 
 def get_relations_rows(employee, field=None):
