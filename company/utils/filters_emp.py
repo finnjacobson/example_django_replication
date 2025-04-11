@@ -117,8 +117,8 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
         return employees_qs
 
     from company.views.EmployeesParametersAjaxView import get_all_filterable_fields_info
-    main_fields, rel_fields, _ = get_all_filterable_fields_info(Employees, max_depth=100)
-    rel_prefixes = {f["path"].rsplit("__", 1)[0] for f in rel_fields}
+    fields = get_all_filterable_fields_info(Employees, max_depth=100)
+    rel_prefixes = {f["path"].rsplit("__", 1)[0] for f in fields}
 
     or_query = Q()
 
@@ -140,7 +140,6 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
 
         if parameters_filters:
             qs = filter_employees_by_exact_parameters(qs, [parameters_filters])
-            print("EMPLOYEES_PARAMETERS EXISTS:", qs.query)
 
         for prefix, filters in other_filters_grouped.items():
             if prefix in rel_prefixes:
