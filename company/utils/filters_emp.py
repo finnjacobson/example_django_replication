@@ -109,6 +109,52 @@ def filter_employees_by_exact_parameters(qs, filters):
 
     return qs.filter(conditions)
 
+def filter_employees_fields(qs, filters):
+    from django.db.models import Q
+
+    condition = Q()
+
+    for f in filters:
+        field = f["field"].replace("employees__", "", 1)
+        operator = f.get("operator")
+        value = f.get("value")
+        from_val = f.get("value_from")
+        to_val = f.get("value_to")
+
+        if not field or not operator:
+            continue
+
+        if operator == "range":
+            if from_val:
+                condition &= Q(**{f"{field}__gte": from_val})
+            if to_val:
+                condition &= Q(**{f"{field}__lte": to_val})
+        elif operator in ["more", "less"]:
+            delta = int(value or 0)
+            cmp_date = date.today() + timedelta(days=delta)
+            op = "gte" if operator == "more" else "lte"
+            condition &= Q(**{f"{field}__{op}": cmp_date})
+        elif operator == "is empty":
+            condition &= Q(**{f"{field}__isnull": True}) | Q(**{f"{field}": ""})
+        elif operator == "is not empty":
+            condition &= ~Q(**{f"{field}__isnull": True}) & ~Q(**{f"{field}": ""})
+        else:
+            lookup = {
+                "icontains": "icontains",
+                "not_icontains": "icontains",
+                "equals": "exact",
+                "equals (case-insensitive)": "iexact"
+            }.get(operator)
+            if not lookup:
+                continue
+            filter_expr = {f"{field}__{lookup}": value}
+            if operator == "not_icontains":
+                condition &= ~Q(**filter_expr)
+            else:
+                condition &= Q(**filter_expr)
+
+    return qs.filter(condition)
+
 
 def apply_all_filters_with_or(employees_qs, or_filter_groups):
     print("or_filter_groups", or_filter_groups)
@@ -124,6 +170,7 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
 
     for group in or_filter_groups:
         qs = employees_qs
+        employees_filters = []
         parameters_filters = []
         other_filters_grouped = defaultdict(list)
 
@@ -132,11 +179,16 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
             if not field:
                 continue
 
-            if field.startswith("employees_parameters_entries__"):
+            if field.startswith("employees__"):
+                employees_filters.append(f)
+            elif field.startswith("employees_parameters_entries__"):
                 parameters_filters.append(f)
             else:
                 prefix = field.rsplit("__", 1)[0] if "__" in field else field
                 other_filters_grouped[prefix].append(f)
+
+        if employees_filters:
+            qs = filter_employees_fields(qs, employees_filters)
 
         if parameters_filters:
             qs = filter_employees_by_exact_parameters(qs, [parameters_filters])
@@ -187,6 +239,6 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
         or_query |= Q(id__in=qs.values("id"))
 
     employees_qs = employees_qs.filter(or_query).distinct()
-    print("employees_qs.count", employees_qs.count())
-    print("employees_qs", employees_qs.query)
+    # print("employees_qs.count", employees_qs.count())
+    # print("employees_qs", employees_qs.query)
     return employees_qs
