@@ -74,7 +74,7 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_mod
 
 def filter_employees_by_parameters_combined(qs, filters):
     print("!!!_filter_employees_by_parameters_combined")
-    combined_q = Q()
+    subquery_q = Q()
     for f in filters:
         field = f["field"].replace("employees_parameters_entries__", "")
         operator = f.get("operator")
@@ -84,18 +84,18 @@ def filter_employees_by_parameters_combined(qs, filters):
 
         if operator == "range":
             if from_val:
-                combined_q &= Q(**{f"{field}__gte": from_val})
+                subquery_q &= Q(**{f"{field}__gte": from_val})
             if to_val:
-                combined_q &= Q(**{f"{field}__lte": to_val})
+                subquery_q &= Q(**{f"{field}__lte": to_val})
         elif operator in ["more", "less"]:
             delta = int(value or 0)
             cmp_date = date.today() + timedelta(days=delta)
             op = "gte" if operator == "more" else "lte"
-            combined_q &= Q(**{f"{field}__" + op: cmp_date})
+            subquery_q &= Q(**{f"{field}__" + op: cmp_date})
         elif operator == "is empty":
-            combined_q &= Q(**{f"{field}__isnull": True}) | Q(**{f"{field}": ""})
+            subquery_q &= Q(**{f"{field}__isnull": True}) | Q(**{f"{field}": ""})
         elif operator == "is not empty":
-            combined_q &= ~Q(**{f"{field}__isnull": True}) & ~Q(**{f"{field}": ""})
+            subquery_q &= ~Q(**{f"{field}__isnull": True}) & ~Q(**{f"{field}": ""})
         else:
             lookup = {
                 "icontains": "icontains",
@@ -107,16 +107,18 @@ def filter_employees_by_parameters_combined(qs, filters):
                 continue
             expr = Q(**{f"{field}__{lookup}": value})
             if operator == "not_icontains":
-                combined_q &= ~expr
+                subquery_q &= ~expr
             else:
-                combined_q &= expr
+                subquery_q &= expr
 
-    return qs.filter(
-        Q(id__in=Employees_Parameters.objects
-            .select_related("contacts_prop")
-            .filter(combined_q)
-            .values_list("employee_id", flat=True))
+    filtered_parameters = Employees_Parameters.objects.select_related("contacts_prop").filter(
+        subquery_q,
+        employee_id=OuterRef("pk")
     )
+
+    return qs.filter(Exists(filtered_parameters))
+
+
 
 
 
