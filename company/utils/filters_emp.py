@@ -5,22 +5,18 @@ from company.models import Employees
 
 
 def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, rel_fields, root_model):
-    rel_paths = {f["path"] for f in rel_fields}
-    if not any(f["path"].startswith(related_prefix) for f in rel_fields):
-        return qs
-
     *relation_parts, _ = related_prefix.split("__")
-    try:
-        model = root_model
-        for part in relation_parts:
-            model = model._meta.get_field(part).related_model
-    except Exception:
-        return qs
+    # try:
+    model = root_model
+    for part in relation_parts:
+        model = model._meta.get_field(part).related_model
+    # except Exception:
+    #     return qs
 
-    try:
-        related_model = model._meta.get_field(related_prefix.split("__")[-1]).related_model
-    except Exception:
-        return qs
+    # try:
+    related_model = model._meta.get_field(related_prefix.split("__")[-1]).related_model
+    # except Exception:
+    #     return qs
 
     reverse_field = None
     for f in related_model._meta.get_fields():
