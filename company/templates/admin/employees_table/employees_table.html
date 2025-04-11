@@ -225,7 +225,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect) {
         const selectedPrefix = prefixSelect.value;
-        subfieldSelect.innerHTML = '<option value="">Выберите поле</option>';
+        subfieldSelect.innerHTML = '<option value=""></option>';
 
         if (selectedPrefix && groupedFields[selectedPrefix]) {
             groupedFields[selectedPrefix].forEach(function (field) {
@@ -245,13 +245,13 @@ document.addEventListener("DOMContentLoaded", function () {
         div.innerHTML = `
             <button type="button" class="remove">✕</button>
             <select class="prefix-select">
-                <option value="">Выберите префикс</option>
+                <option value=""></option>
                 {% for prefix in grouped_fields.keys %}
                     <option value="{{ prefix }}">{{ prefix }}</option>
                 {% endfor %}
             </select>
             <select class="subfield-select">
-                <option value="">Выберите поле</option>
+                <option value=""></option>
             </select>
             <input type="hidden" name="f__${groupIndex}_${rowIndex}__field" class="field-input">
             <select name="f__${groupIndex}_${rowIndex}__type" class="filter-type">
