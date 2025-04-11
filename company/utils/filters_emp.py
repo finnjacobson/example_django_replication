@@ -4,19 +4,13 @@ from django.db.models import Q, OuterRef, Subquery, ForeignKey, OneToOneField, M
 from company.models import Employees
 
 
-def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, rel_fields, root_model):
+def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_model):
     *relation_parts, _ = related_prefix.split("__")
-    # try:
     model = root_model
     for part in relation_parts:
         model = model._meta.get_field(part).related_model
-    # except Exception:
-    #     return qs
 
-    # try:
     related_model = model._meta.get_field(related_prefix.split("__")[-1]).related_model
-    # except Exception:
-    #     return qs
 
     reverse_field = None
     for f in related_model._meta.get_fields():
@@ -48,7 +42,7 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, rel_fiel
             delta = int(value or 0)
             cmp_date = date.today() + timedelta(days=delta)
             op = "gte" if operator == "more" else "lte"
-            subquery_filter &= Q(**{f"{target}__{op}": cmp_date})
+            subquery_filter &= Q(**{f"{target}__" + op: cmp_date})
         elif operator == "is empty":
             subquery_filter &= Q(**{f"{target}__isnull": True}) | Q(**{f"{target}": ""})
         elif operator == "is not empty":
@@ -101,7 +95,7 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
 
         for prefix, filters in grouped.items():
             if prefix in rel_prefixes:
-                qs = annotate_with_filtered_latest_subquery(qs, filters, prefix, rel_fields, Employees)
+                qs = annotate_with_filtered_latest_subquery(qs, filters, prefix, Employees)
 
             for f in filters:
                 field = f.get("field")
