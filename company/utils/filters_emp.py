@@ -72,58 +72,45 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_mod
     return qs.annotate(**annotations)
 
 
-def filter_employees_by_parameters_combined(qs, filters):
-    print("!!!_filter_employees_by_parameters_combined")
-    subquery_q = Q()
-    for f in filters:
-        field = f["field"].replace("employees_parameters_entries__", "")
-        operator = f.get("operator")
-        value = f.get("value")
-        from_val = f.get("value_from")
-        to_val = f.get("value_to")
+def filter_employees_by_exact_parameters(qs, filters):
+    from django.db.models import Q, OuterRef, Exists
+    from company.models import Employees_Parameters
 
-        if operator == "range":
-            if from_val:
-                subquery_q &= Q(**{f"{field}__gte": from_val})
-            if to_val:
-                subquery_q &= Q(**{f"{field}__lte": to_val})
-        elif operator in ["more", "less"]:
-            delta = int(value or 0)
-            cmp_date = date.today() + timedelta(days=delta)
-            op = "gte" if operator == "more" else "lte"
-            subquery_q &= Q(**{f"{field}__" + op: cmp_date})
-        elif operator == "is empty":
-            subquery_q &= Q(**{f"{field}__isnull": True}) | Q(**{f"{field}": ""})
-        elif operator == "is not empty":
-            subquery_q &= ~Q(**{f"{field}__isnull": True}) & ~Q(**{f"{field}": ""})
-        else:
-            lookup = {
-                "icontains": "icontains",
-                "not_icontains": "icontains",
-                "equals": "exact",
-                "equals (case-insensitive)": "iexact"
-            }.get(operator)
-            if not lookup:
+    print("filters", filters)
+    conditions = Q()
+
+    for group in filters:
+        prop_name = None
+        val = None
+
+        for f in group:
+            field = f["field"]
+            if not field.startswith("employees_parameters_entries__"):
                 continue
-            expr = Q(**{f"{field}__{lookup}": value})
-            if operator == "not_icontains":
-                subquery_q &= ~expr
-            else:
-                subquery_q &= expr
 
-    filtered_parameters = Employees_Parameters.objects.select_related("contacts_prop").filter(
-        subquery_q,
-        employee_id=OuterRef("pk")
-    )
+            param_field = field.split("__")[-1]
+            if param_field == "property_name":
+                prop_name = f["value"]
+            elif param_field == "value":
+                val = f["value"]
 
-    return qs.filter(Exists(filtered_parameters))
+        if prop_name is None or val is None:
+            continue
 
+        matching_params = Employees_Parameters.objects.filter(
+            employee_id=OuterRef("pk"),
+            contacts_prop__property_name=prop_name,
+            value__icontains=val
+        )
 
+        conditions |= Exists(matching_params)
 
-
+    return qs.filter(conditions)
 
 
 def apply_all_filters_with_or(employees_qs, or_filter_groups):
+    print("or_filter_groups", or_filter_groups)
+
     if not or_filter_groups:
         return employees_qs
 
@@ -134,22 +121,25 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
     or_query = Q()
 
     for group in or_filter_groups:
+        employees_params_filters = [f for f in group if f.get("field", "").startswith("employees_parameters_entries__")]
+        other_filters = [f for f in group if not f.get("field", "").startswith("employees_parameters_entries__")]
+
+        qs = employees_qs
+
+        if employees_params_filters:
+            qs = filter_employees_by_exact_parameters(qs, [employees_params_filters])
+            print("EMPLOYEES_PARAMETERS EXISTS:", qs.query)
+
         grouped = defaultdict(list)
-        for f in group:
+        for f in other_filters:
             field = f.get("field")
             if not field:
                 continue
             prefix = field.rsplit("__", 1)[0] if "__" in field else field
             grouped[prefix].append(f)
 
-        qs = employees_qs
-
         for prefix, filters in grouped.items():
-            if prefix == "employees_parameters_entries":
-                qs = filter_employees_by_parameters_combined(qs, filters)
-                print("EMPLOYEES_PARAMETERS EXISTS:", qs.query)
-                continue
-            elif prefix in rel_prefixes:
+            if prefix in rel_prefixes:
                 qs = annotate_with_filtered_latest_subquery(qs, filters, prefix, Employees)
 
             for f in filters:
