@@ -73,10 +73,8 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_mod
 
 
 def filter_employees_by_exact_parameters(qs, filters):
-    from django.db.models import Q, OuterRef, Exists
-    from company.models import Employees_Parameters
+    from django.db.models import Exists
 
-    print("filters", filters)
     conditions = Q()
 
     for group in filters:
@@ -88,13 +86,17 @@ def filter_employees_by_exact_parameters(qs, filters):
             if not field.startswith("employees_parameters_entries__"):
                 continue
 
-            param_field = field.split("__")[-1]
+            parts = field.split("__")
+            if len(parts) < 2:
+                continue
+
+            param_field = parts[-1]
             if param_field == "property_name":
                 prop_name = f["value"]
             elif param_field == "value":
                 val = f["value"]
 
-        if prop_name is None or val is None:
+        if not prop_name or not val:
             continue
 
         matching_params = Employees_Parameters.objects.filter(
@@ -121,24 +123,26 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
     or_query = Q()
 
     for group in or_filter_groups:
-        employees_params_filters = [f for f in group if f.get("field", "").startswith("employees_parameters_entries__")]
-        other_filters = [f for f in group if not f.get("field", "").startswith("employees_parameters_entries__")]
-
         qs = employees_qs
+        parameters_filters = []
+        other_filters_grouped = defaultdict(list)
 
-        if employees_params_filters:
-            qs = filter_employees_by_exact_parameters(qs, [employees_params_filters])
-            print("EMPLOYEES_PARAMETERS EXISTS:", qs.query)
-
-        grouped = defaultdict(list)
-        for f in other_filters:
+        for f in group:
             field = f.get("field")
             if not field:
                 continue
-            prefix = field.rsplit("__", 1)[0] if "__" in field else field
-            grouped[prefix].append(f)
 
-        for prefix, filters in grouped.items():
+            if field.startswith("employees_parameters_entries__"):
+                parameters_filters.append(f)
+            else:
+                prefix = field.rsplit("__", 1)[0] if "__" in field else field
+                other_filters_grouped[prefix].append(f)
+
+        if parameters_filters:
+            qs = filter_employees_by_exact_parameters(qs, [parameters_filters])
+            print("EMPLOYEES_PARAMETERS EXISTS:", qs.query)
+
+        for prefix, filters in other_filters_grouped.items():
             if prefix in rel_prefixes:
                 qs = annotate_with_filtered_latest_subquery(qs, filters, prefix, Employees)
 
