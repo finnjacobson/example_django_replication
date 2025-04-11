@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from collections import defaultdict
-from django.db.models import Q, OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel
-from company.models import Employees
+from django.db.models import Q, OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel, Exists
+from company.models import Employees, Employees_Parameters
 
 
 def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_model):
@@ -72,6 +72,55 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_mod
     return qs.annotate(**annotations)
 
 
+def filter_employees_by_parameters_combined(qs, filters):
+    print("!!!_filter_employees_by_parameters_combined")
+    combined_q = Q()
+    for f in filters:
+        field = f["field"].replace("employees_parameters_entries__", "")
+        operator = f.get("operator")
+        value = f.get("value")
+        from_val = f.get("value_from")
+        to_val = f.get("value_to")
+
+        if operator == "range":
+            if from_val:
+                combined_q &= Q(**{f"{field}__gte": from_val})
+            if to_val:
+                combined_q &= Q(**{f"{field}__lte": to_val})
+        elif operator in ["more", "less"]:
+            delta = int(value or 0)
+            cmp_date = date.today() + timedelta(days=delta)
+            op = "gte" if operator == "more" else "lte"
+            combined_q &= Q(**{f"{field}__" + op: cmp_date})
+        elif operator == "is empty":
+            combined_q &= Q(**{f"{field}__isnull": True}) | Q(**{f"{field}": ""})
+        elif operator == "is not empty":
+            combined_q &= ~Q(**{f"{field}__isnull": True}) & ~Q(**{f"{field}": ""})
+        else:
+            lookup = {
+                "icontains": "icontains",
+                "not_icontains": "icontains",
+                "equals": "exact",
+                "equals (case-insensitive)": "iexact"
+            }.get(operator)
+            if not lookup:
+                continue
+            expr = Q(**{f"{field}__{lookup}": value})
+            if operator == "not_icontains":
+                combined_q &= ~expr
+            else:
+                combined_q &= expr
+
+    return qs.filter(
+        Q(id__in=Employees_Parameters.objects
+            .select_related("contacts_prop")
+            .filter(combined_q)
+            .values_list("employee_id", flat=True))
+    )
+
+
+
+
 def apply_all_filters_with_or(employees_qs, or_filter_groups):
     if not or_filter_groups:
         return employees_qs
@@ -94,7 +143,11 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
         qs = employees_qs
 
         for prefix, filters in grouped.items():
-            if prefix in rel_prefixes:
+            if prefix == "employees_parameters_entries":
+                qs = filter_employees_by_parameters_combined(qs, filters)
+                print("EMPLOYEES_PARAMETERS EXISTS:", qs.query)
+                continue
+            elif prefix in rel_prefixes:
                 qs = annotate_with_filtered_latest_subquery(qs, filters, prefix, Employees)
 
             for f in filters:
@@ -138,4 +191,7 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
 
         or_query |= Q(id__in=qs.values("id"))
 
-    return employees_qs.filter(or_query).distinct()
+    employees_qs = employees_qs.filter(or_query).distinct()
+    print("employees_qs.count", employees_qs.count())
+    print("employees_qs", employees_qs.query)
+    return employees_qs
