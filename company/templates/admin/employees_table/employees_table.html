@@ -213,7 +213,32 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const filterContainer = document.getElementById("filter-container");
-    const fields = {{ fields|safe }};
+    const groupedFields = {{ grouped_fields|safe }};
+    {#const fields = {{ fields|safe }};#}
+
+    function updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect) {
+        const selectedPrefix = prefixSelect.value;
+        subfieldSelect.innerHTML = '<option value="">Выберите поле</option>';
+
+        if (selectedPrefix && groupedFields[selectedPrefix]) {
+            groupedFields[selectedPrefix].forEach(function (field) {
+                const option = document.createElement("option");
+                option.value = field.full;
+                option.textContent = field.field;
+                option.dataset.type = field.type;
+                subfieldSelect.appendChild(option);
+            });
+        }
+
+        subfieldSelect.onchange = function () {
+            const selectedOption = this.options[this.selectedIndex];
+            const fieldType = selectedOption.dataset.type;
+            fieldInput.value = selectedOption.value;
+            typeSelect.value = fieldType;
+            typeSelect.dispatchEvent(new Event("change"));
+        };
+    }
+
 
     function createEmptyFilterRow(groupIndex, rowIndex) {
         const div = document.createElement("div");
@@ -221,7 +246,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         div.innerHTML = `
             <button type="button" class="remove">✕</button>
-            <input type="text" name="f__${groupIndex}_${rowIndex}__field" placeholder="field (e.g. fire_crew__name)">
+            <select class="prefix-select">
+                <option value="">Выберите префикс</option>
+                {% for prefix in grouped_fields.keys %}
+                    <option value="{{ prefix }}">{{ prefix }}</option>
+                {% endfor %}
+            </select>
+            <select class="subfield-select">
+                <option value="">Выберите поле</option>
+            </select>
+            <input type="hidden" name="f__${groupIndex}_${rowIndex}__field" class="field-input">
             <select name="f__${groupIndex}_${rowIndex}__type" class="filter-type">
                 <option value="str">str</option>
                 <option value="date">date</option>
@@ -229,10 +263,17 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="filter-options"></div>
         `;
 
-        bindRemove(div);
-
+        const prefixSelect = div.querySelector(".prefix-select");
+        const subfieldSelect = div.querySelector(".subfield-select");
+        const fieldInput = div.querySelector(".field-input");
         const typeSelect = div.querySelector(".filter-type");
         const filterOptions = div.querySelector(".filter-options");
+
+        prefixSelect.addEventListener("change", () =>
+            updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect)
+        );
+
+        bindRemove(div);
 
         const updateOptions = () => {
             const ftype = typeSelect.value;
@@ -399,6 +440,29 @@ document.addEventListener("DOMContentLoaded", function () {
                     }, 0);
                 }
             }, 0);
+
+            const prefixSelect = row.querySelector(".prefix-select");
+            const subfieldSelect = row.querySelector(".subfield-select");
+
+            // Найдём префикс из field, выставим
+            const parts = field.split("__");
+            const prefix = parts[0];
+
+            if (groupedFields[prefix]) {
+                prefixSelect.value = prefix;
+                updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect);
+                // Принудительно дождись options
+                setTimeout(() => {
+                    const option = [...subfieldSelect.options].find(o => o.value === field);
+                    if (option) {
+                        subfieldSelect.value = option.value;
+                        option.selected = true;
+                        fieldInput.value = option.value;
+                        typeSelect.value = option.dataset.type;
+                        typeSelect.dispatchEvent(new Event("change"));
+                    }
+                }, 0);
+            }
         });
     }
 });

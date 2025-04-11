@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from django.db.models import Q
 
 def get_latest_field_alias(field_name):
+    # TODO это для определения фильтра по последнему ссвежему значению..
     latest_fields_map = {
         "identification_documents_entries__expiration_date": "dl_exp",
         "mspa_entries__expiration_date": "mspa_exp",
@@ -41,8 +42,9 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
                 continue
 
             # Автоматическая замена на latest-аннотацию
-            if get_latest_field_alias(field):
-                field = get_latest_field_alias(field)
+            latest_field_alias = get_latest_field_alias(field)
+            if latest_field_alias:
+                field = latest_field_alias
 
 
             if operator == "range":
