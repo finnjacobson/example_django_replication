@@ -1,25 +1,49 @@
 from datetime import date, timedelta
 from django.db.models import Q
 
-def get_latest_field_alias(field_name):
-    # TODO это для определения фильтра по последнему ссвежему значению..
-    latest_fields_map = {
-        "identification_documents_entries__expiration_date": "dl_exp",
-        "mspa_entries__expiration_date": "mspa_exp",
-        "mspa_entries__issue_date": "mspa_issue",
-        "dispatching_status_entries__date": "dispatch_date",
-        "dispatching_status_entries__ETA": "dispatch_eta",
-        "drug_test_entries__date": "drug_test_date",
-        "nomex_checkin_entries__date": "nomex_in_date",
-        "nomex_checkout_entries__date": "nomex_out_date",
-        "employment_packet_entries__date_sent": "packet_sent",
-        "employment_packet_entries__date_signed": "packet_signed",
-        "IQC_card_entries__date": "iqc_date",
-        "current_assigned_entries__date": "assigned_date",
-        "company_manifest_entries__date": "manifest_date",
-        "student_entries__training_class__date": "student_class_date",
-    }
-    return latest_fields_map.get(field_name)
+from django.db.models import OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel
+from company.models import Employees
+
+def annotate_qs_with_latest_related_fields(qs, used_fields, rel_fields, root_model):
+    rel_paths = {f["path"] for f in rel_fields}
+    annotations = {}
+
+    for path in used_fields:
+        if path not in rel_paths:
+            continue
+
+        *relation_parts, target_field = path.split("__")
+        if not relation_parts:
+            continue
+
+        try:
+            model = root_model
+            for part in relation_parts:
+                model = model._meta.get_field(part).related_model
+        except Exception:
+            continue
+
+        reverse_field = None
+        for f in model._meta.get_fields():
+            if isinstance(f, (ForeignKey, OneToOneField)) and f.related_model == root_model:
+                reverse_field = f.name
+                break
+            elif isinstance(f, ManyToOneRel) and f.related_model == root_model:
+                reverse_field = f.get_accessor_name()
+                break
+
+        if not reverse_field:
+            continue
+
+        annotations[path] = Subquery(
+            model.objects
+            .filter(**{reverse_field: OuterRef("pk")})
+            .order_by("-updated_at")
+            .values(target_field)[:1]
+        )
+
+    return qs.annotate(**annotations)
+
 
 
 def apply_all_filters_with_or(employees_qs, or_filter_groups):
@@ -27,25 +51,24 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
     if not or_filter_groups:
         return employees_qs
 
+    used_fields = {f["field"] for group in or_filter_groups for f in group if "field" in f}
+    from company.views.EmployeesParametersAjaxView import get_all_filterable_fields_info
+    main_fields, rel_fields, aaaaaa = get_all_filterable_fields_info(Employees, max_depth=100)
+    employees_qs = annotate_qs_with_latest_related_fields(employees_qs, used_fields, rel_fields, Employees)
+
     or_query = Q()
 
     for group in or_filter_groups:
         qs = employees_qs
-        for filter_dict in group:
-            field = filter_dict.get("field")
-            operator = filter_dict.get("operator")
-            value = filter_dict.get("value")
-            from_val = filter_dict.get("value_from")
-            to_val = filter_dict.get("value_to")
+        for f in group:
+            field = f.get("field")
+            operator = f.get("operator")
+            value = f.get("value")
+            from_val = f.get("value_from")
+            to_val = f.get("value_to")
 
             if not field or not operator:
                 continue
-
-            # Автоматическая замена на latest-аннотацию
-            latest_field_alias = get_latest_field_alias(field)
-            if latest_field_alias:
-                field = latest_field_alias
-
 
             if operator == "range":
                 if from_val:
@@ -82,8 +105,7 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
                 else:
                     qs = qs.filter(**filter_expr)
 
-        and_query = Q(id__in=qs.values("id"))
-        or_query |= and_query
+        or_query |= Q(id__in=qs.values("id"))
 
     final_qs = employees_qs.filter(or_query).distinct()
     print("OR final count", final_qs.count())
