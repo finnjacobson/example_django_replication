@@ -634,7 +634,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related(
-            "emergency_contact_entries_as_employee",
+            "emergency_contact_entries",
             "mspa_entries",
             "identification_documents_entries",
             "dispatching_status_entries",
