@@ -317,7 +317,7 @@ class EmergencyContact(models.Model):
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="emergency_contact_entries_as_employee"
+        related_name="emergency_contact_entries"
     )
     relationship = models.ForeignKey(
         Employees,
