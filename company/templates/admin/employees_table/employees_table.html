@@ -214,14 +214,13 @@
 document.addEventListener("DOMContentLoaded", function () {
     const filterContainer = document.getElementById("filter-container");
     const groupedFields = {{ grouped_fields|safe }};
-    {#const fields = {{ fields|safe }};#}
 
-    function updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect) {
+    function updateSubfields(prefixSelect, subfieldSelect) {
         const selectedPrefix = prefixSelect.value;
         subfieldSelect.innerHTML = '<option value="">Выберите поле</option>';
 
         if (selectedPrefix && groupedFields[selectedPrefix]) {
-            groupedFields[selectedPrefix].forEach(function (field) {
+            groupedFields[selectedPrefix].forEach(field => {
                 const option = document.createElement("option");
                 option.value = field.full;
                 option.textContent = field.field;
@@ -229,16 +228,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 subfieldSelect.appendChild(option);
             });
         }
-
-        subfieldSelect.onchange = function () {
-            const selectedOption = this.options[this.selectedIndex];
-            const fieldType = selectedOption.dataset.type;
-            fieldInput.value = selectedOption.value;
-            typeSelect.value = fieldType;
-            typeSelect.dispatchEvent(new Event("change"));
-        };
     }
-
 
     function createEmptyFilterRow(groupIndex, rowIndex) {
         const div = document.createElement("div");
@@ -270,10 +260,16 @@ document.addEventListener("DOMContentLoaded", function () {
         const filterOptions = div.querySelector(".filter-options");
 
         prefixSelect.addEventListener("change", () =>
-            updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect)
+            updateSubfields(prefixSelect, subfieldSelect)
         );
 
-        bindRemove(div);
+        subfieldSelect.addEventListener("change", () => {
+            const selectedOption = subfieldSelect.options[subfieldSelect.selectedIndex];
+            if (!selectedOption) return;
+            fieldInput.value = selectedOption.value;
+            typeSelect.value = selectedOption.dataset.type;
+            typeSelect.dispatchEvent(new Event("change"));
+        });
 
         const updateOptions = () => {
             const ftype = typeSelect.value;
@@ -326,6 +322,7 @@ document.addEventListener("DOMContentLoaded", function () {
         typeSelect.addEventListener("change", updateOptions);
         updateOptions();
 
+        bindRemove(div);
         return div;
     }
 
@@ -339,8 +336,8 @@ document.addEventListener("DOMContentLoaded", function () {
         groupDiv.innerHTML = `
             <div class="group-body"></div>
             <div class="group-controls">
-                <div class="add-filter"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"></path></svg> AND</div>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true" class="remove-group"><path stroke-linecap="round" stroke-linejoin="round" d="M16 6v-.8c0-1.12 0-1.68-.218-2.108a2 2 0 00-.874-.874C14.48 2 13.92 2 12.8 2h-1.6c-1.12 0-1.68 0-2.108.218a2 2 0 00-.874.874C8 3.52 8 4.08 8 5.2V6M3 6h18m-2 0v11.2c0 1.68 0 2.52-.327 3.162a3 3 0 01-1.311 1.311C16.72 22 15.88 22 14.2 22H9.8c-1.68 0-2.52 0-3.162-.327a3 3 0 01-1.311-1.311C5 19.72 5 18.88 5 17.2V6"></path></svg>
+                <div class="add-filter"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"/></svg> AND</div>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" class="remove-group"><path stroke-linecap="round" stroke-linejoin="round" d="M16 6v-.8c0-1.12 0-1.68-.218-2.108a2 2 0 00-.874-.874C14.48 2 13.92 2 12.8 2h-1.6c-1.12 0-1.68 0-2.108.218a2 2 0 00-.874.874C8 3.52 8 4.08 8 5.2V6M3 6h18m-2 0v11.2c0 1.68 0 2.52-.327 3.162a3 3 0 01-1.311 1.311C16.72 22 15.88 22 14.2 22H9.8c-1.68 0-2.52 0-3.162-.327a3 3 0 01-1.311-1.311C5 19.72 5 18.88 5 17.2V6"/></svg>
             </div>
         `;
         filterContainer.appendChild(groupDiv);
@@ -444,14 +441,13 @@ document.addEventListener("DOMContentLoaded", function () {
             const prefixSelect = row.querySelector(".prefix-select");
             const subfieldSelect = row.querySelector(".subfield-select");
 
-            // Найдём префикс из field, выставим
             const parts = field.split("__");
             const prefix = parts[0];
 
             if (groupedFields[prefix]) {
                 prefixSelect.value = prefix;
-                updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect);
-                // Принудительно дождись options
+                updateSubfields(prefixSelect, subfieldSelect);
+
                 setTimeout(() => {
                     const option = [...subfieldSelect.options].find(o => o.value === field);
                     if (option) {
