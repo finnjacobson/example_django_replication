@@ -211,9 +211,17 @@
     </div>
 
 <script>
+
+
 document.addEventListener("DOMContentLoaded", function () {
     const filterContainer = document.getElementById("filter-container");
     const groupedFields = {{ grouped_fields|safe }};
+
+    function normalizeType(type) {
+        if (["datetime", "date"].includes(type)) return "date";
+        if (["string", "str"].includes(type)) return "str";
+        return type;
+    }
 
     function updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect) {
         const selectedPrefix = prefixSelect.value;
@@ -224,7 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const option = document.createElement("option");
                 option.value = field.full;
                 option.textContent = field.field;
-                option.dataset.type = field.type;
+                option.dataset.type = normalizeType(field.type);
                 subfieldSelect.appendChild(option);
             });
         }
@@ -259,11 +267,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const typeSelect = div.querySelector(".filter-type");
         const filterOptions = div.querySelector(".filter-options");
 
-        // один раз при создании
         subfieldSelect.addEventListener("change", () => {
             const selectedOption = subfieldSelect.options[subfieldSelect.selectedIndex];
             if (selectedOption) {
-                const fieldType = selectedOption.dataset.type;
+                const fieldType = normalizeType(selectedOption.dataset.type);
                 fieldInput.value = selectedOption.value;
                 typeSelect.value = fieldType;
                 typeSelect.dispatchEvent(new Event("change"));
@@ -411,7 +418,8 @@ document.addEventListener("DOMContentLoaded", function () {
             groupBody.appendChild(row);
 
             const field = data["field"] || "";
-            const type = data["type"] === "datetime" ? "date" : (data["type"] || "str");
+            const rawType = data["type"] || "str";
+            const type = normalizeType(rawType);
             const operator = data["operator"] || "";
             const value = data["value"] || "";
             const value_from = data["value_from"] || "";
@@ -422,9 +430,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             fieldInput.value = field;
             typeSelect.value = type;
-            if ("type" in data) {
-                typeSelect.disabled = true;
-            }
+            typeSelect.disabled = true;
             typeSelect.dispatchEvent(new Event("change"));
 
             setTimeout(() => {
@@ -458,9 +464,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     const option = [...subfieldSelect.options].find(o => o.value === field);
                     if (option) {
                         subfieldSelect.value = option.value;
-                        option.selected = true;
                         fieldInput.value = option.value;
-                        typeSelect.value = option.dataset.type;
+                        typeSelect.value = normalizeType(option.dataset.type);
                         typeSelect.dispatchEvent(new Event("change"));
                     }
                 }, 0);
@@ -468,6 +473,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
+
+
+
+
 </script>
 
 
