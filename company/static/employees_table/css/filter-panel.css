@@ -233,6 +233,9 @@
     min-width: 150px;
 }
 
+#filter-form .filter-type {
+    display: none;
+}
 #filter-form .filter-type,
 #filter-form .filter-options select,
 #filter-form .operator{
