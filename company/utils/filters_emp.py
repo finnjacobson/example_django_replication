@@ -5,6 +5,18 @@ from company.models import Employees, Employees_Parameters
 
 
 def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_model):
+    """
+    Annotates the given queryset `qs` with values from a related model,
+    based on the provided `filters` applied to the related records.
+
+    The relation is resolved dynamically using the `related_prefix` path from `root_model`.
+
+    If multiple related records match the filters, the annotation will use only
+    the **latest** one (based on `updated_at` descending order).
+
+    For each filter in `filters`, an annotation is added with the latest matching
+    value from the related model field.
+    """
     *relation_parts, _ = related_prefix.split("__")
     model = root_model
     for part in relation_parts:
@@ -73,13 +85,12 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_mod
 
 
 def filter_employees_by_exact_parameters(qs, filters):
-    from django.db.models import Exists
-
     conditions = Q()
 
     for group in filters:
         prop_name = None
         val = None
+        operator = "icontains"  # fallback
 
         for f in group:
             field = f["field"]
@@ -95,14 +106,22 @@ def filter_employees_by_exact_parameters(qs, filters):
                 prop_name = f["value"]
             elif param_field == "value":
                 val = f["value"]
+                operator = f.get("operator", "icontains")  # получаем operator именно от value
 
         if not prop_name or not val:
             continue
 
+        lookup = {
+            "icontains": "icontains",
+            "not_icontains": "icontains",  # обработка исключения пока не нужна
+            "equals": "exact",
+            "equals (case-insensitive)": "iexact"
+        }.get(operator, "icontains")
+
         matching_params = Employees_Parameters.objects.filter(
             employee_id=OuterRef("pk"),
             contacts_prop__property_name=prop_name,
-            value__icontains=val
+            **{f"value__{lookup}": val}
         )
 
         conditions |= Exists(matching_params)
@@ -110,8 +129,6 @@ def filter_employees_by_exact_parameters(qs, filters):
     return qs.filter(conditions)
 
 def filter_employees_fields(qs, filters):
-    from django.db.models import Q
-
     condition = Q()
 
     for f in filters:
