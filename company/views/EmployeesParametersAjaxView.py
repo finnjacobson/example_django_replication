@@ -26,6 +26,24 @@ from company.constants import RELATIONS_PARAMS
 from django.db.models import ForeignKey, OneToOneField, ManyToOneRel
 
 
+def get_value_suggestions():
+    cache_key = "value_suggestions"
+    value_suggestions = cache.get(cache_key)
+
+    if value_suggestions is None:
+        value_suggestions = {
+            "dispatching_status_entries__dispatch_status": [status.name for status in DispatchStatus],
+            "emergency_contact_entries__type": [status.name for status in EmergencyContactType],
+            "interaction_entries__type_of_interaction": [status.name for status in InteractionType],
+            "task_book_entries__type_of_taskbook": [status.name for status in TaskBookType],
+            "availability_entries__availability_status": [status.name for status in AvailabilityStatus],
+            "employees__type": [status.name for status in EmployeeType],
+            "identification_documents_entries__type": [status.name for status in IdentificationDocumentsType],
+            "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
+        }
+        cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h
+    return value_suggestions
+
 def get_cached_grouped_fields():
     cache_key = "grouped_fields_employees"
     grouped = cache.get(cache_key)
@@ -715,8 +733,6 @@ class EmployeesTableView(View):
         if query_string:
             url = f"{url}?{query_string}"
 
-        grouped_fields = get_cached_grouped_fields()
-
         return render(
             request,
             "admin/employees_table/employees_table.html",
@@ -725,7 +741,8 @@ class EmployeesTableView(View):
                 # "fields": EmployeesService.get_employee_filter_fields(),
                 "title": title,
                 "columns": all_columns,
-                "grouped_fields": grouped_fields,
+                "grouped_fields": get_cached_grouped_fields(),
+                "value_suggestions": get_value_suggestions(),
                 "not_editable_fields": not_editable_fields,
             }
         )

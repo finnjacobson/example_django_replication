@@ -265,6 +265,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const typeSelect = div.querySelector(".filter-type");
         const filterOptions = div.querySelector(".filter-options");
 
+        const availableSuggestions = {{ value_suggestions|safe }};
+
         subfieldSelect.addEventListener("change", () => {
             const selectedOption = subfieldSelect.options[subfieldSelect.selectedIndex];
             if (selectedOption) {
@@ -304,18 +306,24 @@ document.addEventListener("DOMContentLoaded", function () {
                     valueInputs.innerHTML = "";
                     if (op === "range") {
                         valueInputs.innerHTML = `
-                            <input type="text" name="f__${groupIndex}_${rowIndex}__value_from" placeholder="From">
-                            <input type="text" name="f__${groupIndex}_${rowIndex}__value_to" placeholder="To">
+                            <input type="text" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value_from" placeholder="From">
+                            <input type="text" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value_to" placeholder="To">
                         `;
                         grp.jQuery(valueInputs).find("input").datepicker({ dateFormat: "yy-mm-dd" });
                     } else if (["more", "less"].includes(op)) {
-                        valueInputs.innerHTML = `<input type="number" name="f__${groupIndex}_${rowIndex}__value" placeholder="Days from now">`;
+                        valueInputs.innerHTML = `<input type="number" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value" placeholder="Days from now">`;
                     }
                 };
 
                 opSelect.addEventListener("change", updateDateInputs);
                 updateDateInputs();
+
             } else {
+                const datalistId = `suggestions_f__${groupIndex}_${rowIndex}`;
+                const currentField = fieldInput.value;
+
+                const suggestions = availableSuggestions[currentField] || [];
+
                 filterOptions.innerHTML = `
                     <select name="f__${groupIndex}_${rowIndex}__operator">
                         <option value="icontains">contains</option>
@@ -324,7 +332,11 @@ document.addEventListener("DOMContentLoaded", function () {
                         <option value="is empty">is empty</option>
                         <option value="is not empty">is not empty</option>
                     </select>
-                    <input type="text" name="f__${groupIndex}_${rowIndex}__value" placeholder="Value">
+                    <input type="text" name="f__${groupIndex}_${rowIndex}__value"
+                        autocomplete="off"
+                        placeholder="Value"
+                        ${suggestions.length ? `list="${datalistId}"` : ""}>
+                    ${suggestions.length ? `<datalist id="${datalistId}">${suggestions.map(v => `<option value="${v}">`).join("")}</datalist>` : ""}
                 `;
             }
         };
@@ -463,7 +475,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     if (option) {
                         subfieldSelect.value = option.value;
                         fieldInput.value = option.value;
-                        typeSelect.value = normalizeType(option.dataset.type);
+                        typeSelect.value = option.dataset.type;
                         typeSelect.dispatchEvent(new Event("change"));
                     }
                 }, 0);
