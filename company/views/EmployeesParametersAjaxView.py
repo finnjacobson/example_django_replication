@@ -1,8 +1,10 @@
 import re
 import traceback
+from collections import defaultdict
 from urllib.parse import urlencode
 
 from django.contrib.admin.views.decorators import staff_member_required
+from django.core.cache import cache
 from django.db.models.functions import Cast
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -10,19 +12,147 @@ from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, DateField, CharField, FloatField
+from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, \
+    BooleanField, DecimalField
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService
-from company.utils.filters_emp import apply_all_filters_with_or, get_latest_field_alias
+from company.utils.filters_emp import apply_all_filters_with_or
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
 from company.constants import RELATIONS_PARAMS
 
+from django.db.models import ForeignKey, OneToOneField, ManyToOneRel
+
+
+def get_cached_grouped_fields():
+    cache_key = "grouped_fields_employees"
+    grouped = cache.get(cache_key)
+
+    if grouped is None:
+        fields = get_all_filterable_fields_info(Employees, max_depth=100)
+        # grouped = dict(sorted(group_rel_fields_by_prefix(fields).items()))
+        grouped_raw = group_rel_fields_by_prefix(fields)
+        grouped = {
+            key: sorted(value_list, key=lambda x: x["full"])
+            for key, value_list in sorted(grouped_raw.items())
+        }
+        cache.set(cache_key, grouped, timeout=60 * 60 * 2)  # 2h
+
+    return grouped
+
+
+def group_rel_fields_by_prefix(rel_fields):
+    grouped = defaultdict(list)
+
+    for item in rel_fields:
+        name = item["name"]
+        path = item["path"]
+        field_type = item["type"]
+
+        parts = path.split("__")
+        if len(parts) < 2:
+            continue
+        prefix = parts[0]
+        suffix = "__".join(parts[1:])
+        grouped[prefix].append({
+            "prefix": prefix,
+            "field": suffix,
+            "type": field_type,
+            "full": path,
+            "name": name,
+        })
+
+    return dict(grouped)
+
+
+def get_all_filterable_fields_info(root_model, max_depth=2):
+    cache_key = "all_filterable_fields_info"
+    fields = cache.get(cache_key)
+
+    if fields is None:
+        excluded_substrings = [
+            # "employees_parameters_entries",
+            "custom_fields",
+            "request_to_exchange",
+            "request_to_privser",
+            "sync_employees",
+            "sync_logs_employees",
+            "request_from_privser",
+            "firecrew_history_entries",
+            "entries_as_instructor",
+            "emergency_contact_entries_as_relationship",
+            "__modified_by",
+            "__id",
+        ]
+
+        fields = []
+
+        def get_field_type(field):
+            if isinstance(field, (CharField, TextField)):
+                return "str"
+            elif isinstance(field, DateField) and not isinstance(field, DateTimeField):
+                return "date"
+            elif isinstance(field, DateTimeField):
+                return "date"
+            elif isinstance(field, IntegerField):
+                return "str"
+            elif isinstance(field, BooleanField):
+                return "str"
+            elif isinstance(field, DecimalField):
+                return "str"
+            return None
+
+        def walk(model, path="", depth=0, visited=None):
+            if visited is None:
+                visited = set()
+            if depth > max_depth or model in visited:
+                return
+            visited.add(model)
+            for field in model._meta.get_fields():
+                field_type = get_field_type(field)
+                # Прямые фильтруемые поля
+                if field_type:
+                    full_path = f"{path}__{field.name}" if path else field.name
+                    if any(exclude in full_path for exclude in excluded_substrings):
+                        continue
+                    if depth == 0:
+                        fields.append({
+                            "path": f"employees__{full_path}",
+                            "type": field_type,
+                            "name": model._meta.verbose_name,
+                            # "one_to_many": False,
+                            # "depth": depth
+                        })
+                    else:
+                        fields.append({
+                            "path": full_path,
+                            "type": field_type,
+                            "name": model._meta.verbose_name,
+                            # "one_to_many": False,
+                            # "depth": depth
+                        })
+
+                # Прямые связи (ForeignKey, OneToOne)
+                elif isinstance(field, (ForeignKey, OneToOneField)):
+                    related_model = field.related_model
+                    new_path = f"{path}__{field.name}" if path else field.name
+                    walk(related_model, new_path, depth + 1, visited.copy())
+
+                # Обратные связи (ManyToOneRel)
+                elif isinstance(field, ManyToOneRel):
+                    related_model = field.related_model
+                    related_name = field.get_accessor_name()
+                    new_path = f"{path}__{related_name}" if path else related_name
+                    walk(related_model, new_path, depth + 1, visited.copy())
+
+        walk(root_model)
+        cache.set(cache_key, fields, timeout=60 * 60 * 1)  # 1h
+    return fields
+
 
 def parse_or_filter_groups(request_items):
-    print("request_items", request_items)
     grouped = {}
     for key, value in request_items:
         match = re.match(r"^f__(\d+)_(\d+)__(.+)$", key)
@@ -50,35 +180,6 @@ def parse_or_filter_groups(request_items):
             })
         result.append(group)
     return result
-
-def annotate_employees_qs_for_latest_fields(qs, or_filter_groups):
-    annotations = {}
-    relation_map = get_relation_param_to_annotation()
-
-    for group in or_filter_groups:
-        for f in group:
-            field = f.get("field")
-            use_latest = get_latest_field_alias(field) is not None
-            if not field or not use_latest:
-                continue
-
-            alias = get_latest_field_alias(field)
-            if not alias:
-                continue
-
-            # Фикс: найти по алиасу
-            relation = next((v for k, v in relation_map.items() if v and v[0] == alias), None)
-            if not relation:
-                continue
-
-            annotations[alias] = relation[1]
-
-    if annotations:
-        print("APPLY ANNOTATIONS:", list(annotations.keys()))
-        qs = qs.annotate(**annotations)
-
-    return qs
-
 
 
 def get_relations_rows(employee, field=None):
@@ -360,7 +461,8 @@ def get_relation_param_to_annotation():
                                                 output_field=CharField())),
 
         "Driver's License Exp": ("dl_exp", Subquery(
-            IdentificationDocuments.objects.filter(employee=OuterRef("pk"), type=IdentificationDocumentsType.DL.name).order_by("-updated_at").values("expiration_date")[:1],
+            IdentificationDocuments.objects.filter(employee=OuterRef("pk"), type=IdentificationDocumentsType.DL.name).order_by("-updated_at").values(
+                "expiration_date")[:1],
             output_field=DateField())),
 
         "Dispatch Call Status": ("dispatch_status", Subquery(
@@ -613,14 +715,17 @@ class EmployeesTableView(View):
         if query_string:
             url = f"{url}?{query_string}"
 
+        grouped_fields = get_cached_grouped_fields()
+
         return render(
             request,
             "admin/employees_table/employees_table.html",
             {
                 "url": url,
-                "fields": EmployeesService.get_employee_filter_fields(),
+                # "fields": EmployeesService.get_employee_filter_fields(),
                 "title": title,
                 "columns": all_columns,
+                "grouped_fields": grouped_fields,
                 "not_editable_fields": not_editable_fields,
             }
         )
@@ -758,8 +863,9 @@ class EmployeesTableData(View):
 
             # Custom filters
             # Фильтрация по указанному полю
-            employees_qs = annotate_employees_qs_for_latest_fields(employees_qs, or_filter_groups)
             employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
+
+            # print("employees_qs", employees_qs.query)
 
             total_records = Employees.objects.count()
             filtered_records = employees_qs.count()
