@@ -25,15 +25,25 @@ def get_filters(user):
 
         if len(ordered_filters) < 4:
             missing = 4 - len(ordered_filters)
-            extra_filters = (
+            extra_filters = list(
                 Saved_Filter.objects.exclude(id__in=[int(i) for i in ids])
                 .order_by("-id")[:missing]
             )
             ordered_filters.extend(extra_filters)
 
+            if ordered_filters:
+                last = ordered_filters[-1]
+                while len(ordered_filters) < 4:
+                    ordered_filters.append(last)
+
         return ordered_filters[:4]
 
-    return list(Saved_Filter.objects.all().order_by("-id")[:4])
+    base = list(Saved_Filter.objects.order_by("-id")[:4])
+    if not base:
+        return []
+    while len(base) < 4:
+        base.append(base[-1])
+    return base
 
 
 @method_decorator(staff_member_required, name="dispatch")
