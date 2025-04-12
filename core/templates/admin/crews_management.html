@@ -168,8 +168,8 @@
             {% for crew in crews %}
                 <div class="crew-zone" data-crew-id="{{ crew.id }}">
                     <a class="crew-name" target="_blank" rel="noreferrer noopener"
-                       href="{% url "employees_table" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}"
-                       data-content-employees="{% url "employees_table_data" %}?field_str=FireCrew&filter_operator=equals+(case-insensitive)&filter_str={{ crew.name }}&type=CREWS_ZONES_MODAL"
+                       href="{% url "employees_table" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}"
+                       data-content-employees="{% url "employees_table_data" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}&type=CREWS_ZONES_MODAL"
                     >{{ crew.name }}</a>
                     <div class="counters">
                         <span class="crew-counter-fft1">?</span>
