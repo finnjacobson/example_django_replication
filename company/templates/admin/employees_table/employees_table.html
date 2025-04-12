@@ -35,7 +35,6 @@
 
     <link href="{% static 'employees_table/css/table.css' %}" rel="stylesheet"/>
     <link href="{% static 'employees_table/css/filter-panel.css' %}" rel="stylesheet"/>
-    <link href="{% static 'employees_table/css/inline.css' %}" rel="stylesheet"/>
     <link href="{% static 'core/custom_styles.css' %}" rel="stylesheet"/>
     <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
 
@@ -237,7 +236,6 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
     }
-
     function createEmptyFilterRow(groupIndex, rowIndex) {
         const div = document.createElement("div");
         div.className = "filter-row";
@@ -438,18 +436,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (operatorSelect) {
                     operatorSelect.value = operator;
                     operatorSelect.dispatchEvent(new Event("change"));
-
-                    setTimeout(() => {
-                        const valueInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value"]`);
-                        const fromInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_from"]`);
-                        const toInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_to"]`);
-
-                        if (valueInput) valueInput.value = value;
-                        if (fromInput) fromInput.value = value_from;
-                        if (toInput) toInput.value = value_to;
-                    }, 0);
                 }
-            }, 0);
+
+                setTimeout(() => {
+                    const valueInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value"]`);
+                    const fromInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_from"]`);
+                    const toInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_to"]`);
+
+                    if (valueInput) valueInput.value = value;
+                    if (fromInput) fromInput.value = value_from;
+                    if (toInput) toInput.value = value_to;
+                }, 10);
+            }, 10);
 
             const prefixSelect = row.querySelector(".prefix-select");
             const subfieldSelect = row.querySelector(".subfield-select");
@@ -667,43 +665,6 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     </script>
-
-
-    <!-- 🔹 Modal filter-drawer -->
-    {#    <div class="clear">Clear all filters</div>#}
-    {##}
-    {##}
-    {#    {% for group in filters_data %}#}
-    {#        <div class="filter-group">#}
-    {#            {% for f in group %}#}
-    {#                <div class="filter-item">#}
-    {#                    <div>#}
-    {#                        <span class="filter-label">{{ f.field }}: {{ f.operator }}</span>#}
-    {#                        <div class="filter-value">{{ f.value }}</div>#}
-    {#                    </div>#}
-    {#                    <div>#}
-    {#                        🖉 🗑#}
-    {#                    </div>#}
-    {#                </div>#}
-    {#                {% if not forloop.last %}#}
-    {#                    <div class="and-divider">AND</div>#}
-    {#                {% endif %}#}
-    {#            {% endfor %}#}
-    {#        </div>#}
-    {#        {% if not forloop.last %}#}
-    {#            <div class="or-divider"><span>OR</span></div>#}
-    {#        {% endif %}#}
-    {#    {% endfor %}#}
-    {##}
-    {##}
-    {#    <div class="actions">#}
-    {#        <button>💾 Save</button>#}
-    {#        <button>Save as new</button>#}
-    {#        <button>Undo unsaved</button>#}
-    {#    </div>#}
-
-
-
 
     <!-- 🔹 Modal Window for Additional Settings -->
     <div id="advanced-settings-modal" class="modal">
