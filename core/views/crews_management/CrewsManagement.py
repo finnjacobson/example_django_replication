@@ -80,7 +80,7 @@ class CrewsManagementDataView(View):
             params = filter_obj.params
             employees_qs = get_employees_all_prefetch_related().filter(
                 is_manifested=True, fire_crew__isnull=True
-            ).order_by("-id")
+            ).order_by("-updated_at")
 
             # аннотируем только нужные поля
             for field in display_fields:
