@@ -65,9 +65,7 @@ def group_rel_fields_by_prefix(rel_fields):
     grouped = defaultdict(list)
 
     for item in rel_fields:
-        name = item["name"]
         path = item["path"]
-        field_type = item["type"]
 
         parts = path.split("__")
         if len(parts) < 2:
@@ -77,9 +75,11 @@ def group_rel_fields_by_prefix(rel_fields):
         grouped[prefix].append({
             "prefix": prefix,
             "field": suffix,
-            "type": field_type,
+            "type": item["type"],
             "full": path,
-            "name": name,
+            "name": item["name"],
+            "model": item["model"],
+            "app": item["app"],
         })
 
     return dict(grouped)
@@ -142,6 +142,8 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
                             "name": model._meta.verbose_name,
                             # "one_to_many": False,
                             # "depth": depth
+                            "model": model.__name__,
+                            "app": model._meta.app_label,
                         })
                     else:
                         fields.append({
@@ -150,6 +152,8 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
                             "name": model._meta.verbose_name,
                             # "one_to_many": False,
                             # "depth": depth
+                            "model": model.__name__,
+                            "app": model._meta.app_label,
                         })
 
                 # Прямые связи (ForeignKey, OneToOne)
@@ -471,6 +475,11 @@ def get_relation_param_to_annotation():
         "Updated": None,
         "first_name": None,
         "First Last name": None,
+        "Driver's License Exp": ("dl_exp", Subquery(
+            IdentificationDocuments.objects.filter(employee=OuterRef("pk"), type=IdentificationDocumentsType.DL.name).order_by("-updated_at").values(
+                "expiration_date")[:1],
+            output_field=DateField())),
+
         "MSPA issue": ("mspa_issue", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("issue_date")[:1],
                                               output_field=DateField())),
         "MSPA exp": ("mspa_exp", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("expiration_date")[:1],
@@ -478,10 +487,6 @@ def get_relation_param_to_annotation():
         "MSPA number": ("mspa_number", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("MSPA_number")[:1],
                                                 output_field=CharField())),
 
-        "Driver's License Exp": ("dl_exp", Subquery(
-            IdentificationDocuments.objects.filter(employee=OuterRef("pk"), type=IdentificationDocumentsType.DL.name).order_by("-updated_at").values(
-                "expiration_date")[:1],
-            output_field=DateField())),
 
         "Dispatch Call Status": ("dispatch_status", Subquery(
             DispatchingStatus.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("dispatch_status")[:1],
@@ -738,7 +743,6 @@ class EmployeesTableView(View):
             "admin/employees_table/employees_table.html",
             {
                 "url": url,
-                # "fields": EmployeesService.get_employee_filter_fields(),
                 "title": title,
                 "columns": all_columns,
                 "grouped_fields": get_cached_grouped_fields(),
