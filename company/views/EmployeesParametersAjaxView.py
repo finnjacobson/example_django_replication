@@ -81,6 +81,7 @@ def get_cached_grouped_fields_for_relations():
             "FireCrew",
             "Contacts_Prop",
             "IdentificationDocuments",
+            "Student",
         }
 
         fields = get_all_filterable_fields_info(Employees, max_depth=5)
@@ -133,6 +134,27 @@ def get_cached_grouped_fields_for_relations():
                     "name": f"Identification Documents {doc_type.name}",
                     "name_full": f"Identification Documents {doc_type.name} {field_name}",
                     "model": "IdentificationDocuments",
+                    "app": "company",
+                })
+
+        # Custom handle TrainingType
+        type_fields = [
+            ("training_class__date", "date"),
+            ("test_score", "str"),
+        ]
+
+        for trainingtype in TrainingType.objects.all():
+            prefix = f"trainingtype_{trainingtype.id}_entries"
+            for field_name, field_type in type_fields:
+                full = f"{prefix}__{field_name}"
+                grouped["Student"].append({
+                    "prefix": prefix,
+                    "field": field_name,
+                    "type": field_type,
+                    "full": full,
+                    "name": f"Course {trainingtype.name}",
+                    "name_full": f"Course {trainingtype.name} {field_name}",
+                    "model": "Student",
                     "app": "company",
                 })
 
@@ -353,7 +375,7 @@ def get_relations_rows(employee, field=None):
 
         entry = entries[0]
 
-        for part in subfield.split("."):
+        for part in subfield.split("__"):
             entry = getattr(entry, part, None)
             if entry is None:
                 break
@@ -403,6 +425,18 @@ def get_employees_all_prefetch_related():
                         to_attr=f"{prefix}_rel"
                     )
                 )
+            elif prefix.startswith("trainingtype_") and prefix.endswith("_entries"):
+                training_type_id = int(prefix.split("_")[1])
+                queryset = Student.objects.filter(
+                    training_class__course__training_type__id=training_type_id
+                ).order_by("-updated_at")
+                prefetches.append(
+                    Prefetch(
+                        "student_entries",
+                        queryset=queryset,
+                        to_attr=f"{prefix}_rel"
+                    )
+                )
             else:
                 model_class = apps.get_model(app, model_name)
                 prefetches.append(
@@ -433,6 +467,10 @@ def get_relation_param_to_annotation():
             if item["prefix"].startswith("identification_documents_entries_"):
                 doc_type = item["prefix"].split("identification_documents_entries_")[1]
                 filters &= Q(type=doc_type)
+
+            if item["prefix"].startswith("trainingtype_") and item["prefix"].endswith("_entries"):
+                training_type_id = int(item["prefix"].split("_")[1])
+                filters &= Q(training_class__course__training_type__id=training_type_id)
 
             subquery = Subquery(
                 model_class.objects.filter(filters)
