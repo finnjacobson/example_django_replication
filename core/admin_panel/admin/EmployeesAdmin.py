@@ -498,7 +498,6 @@ class StudentInline(admin.TabularInline):
     )
     readonly_fields = (
         "document_preview",
-        "training_class",
         "edit_link",
     )
     extra = 0

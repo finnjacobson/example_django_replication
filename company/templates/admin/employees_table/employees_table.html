@@ -554,6 +554,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         new Sortable(contactsList, {
                             animation: 150,
+                            scroll: true,
+                            scrollSensitivity: 80,
+                            scrollSpeed: 100,
                             onEnd: () => settingsChanged = true
                         });
 
