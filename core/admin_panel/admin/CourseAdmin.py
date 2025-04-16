@@ -1,13 +1,24 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
 from company.models.Employees import Course, TrainingClass
 
 
 class TrainingClassInline(admin.TabularInline):
+    show_change_link = False
     model = TrainingClass
+
+    def edit_link(self, instance):
+        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.date.strftime("%m/%d/%Y"))
+
+    edit_link.short_description = "class"
+
     fields = (
         # "updated_at_link",
-        "date",
+        # "date",
+        "edit_link",
         "instructor",
         "course",
         "test_score",
@@ -16,7 +27,8 @@ class TrainingClassInline(admin.TabularInline):
         # "modified_by",
     )
     readonly_fields = (
-        "date",
+        # "date",
+        "edit_link",
         "instructor",
         # "updated_at_link",
         "modified_by",

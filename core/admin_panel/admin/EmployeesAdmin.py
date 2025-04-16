@@ -490,19 +490,28 @@ class TrainingClassInline(admin.TabularInline):
 class StudentInline(admin.TabularInline):
     model = Student
     fields = (
-        "test_score",
+        "get_training_type_name",
         "training_class",
+        "test_score",
         # "document",
         "document_preview",
         "edit_link",
     )
     readonly_fields = (
+        "get_training_type_name",
+        "training_class",
         "document_preview",
         "edit_link",
     )
     extra = 0
     can_delete = True
     ordering = ["-updated_at"]
+
+    def get_training_type_name(self, instance):
+        url = reverse("admin:%s_%s_change" % (Course._meta.app_label, Course._meta.model_name), args=[instance.training_class.course.pk])
+        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.training_class.course.training_type.name)
+
+    get_training_type_name.short_description = "Course"
 
     def edit_link(self, instance):
         if instance.pk:

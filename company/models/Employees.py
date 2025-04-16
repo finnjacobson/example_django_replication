@@ -214,7 +214,7 @@ class Employees(models.Model):
     document_preview.short_description = "Photo"
 
     def __str__(self):
-        return self.name
+        return self.name or self.email or "-"
         # if len(self.email) > 36:
         #     return f"{self.email[:36]}..."
         # return self.email

@@ -4,6 +4,7 @@ from company.models.Employees import TrainingClass, Student
 
 
 class StudentInline(admin.TabularInline):
+    show_change_link = False
     model = Student
     fields = (
         # "updated_at_link",

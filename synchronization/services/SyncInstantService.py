@@ -159,6 +159,7 @@ class SyncInstantService:
             changed_properties_privser = {}
         email = contact_privser_obj.email
 
+        # Creating a new user in the system
         employee_obj = Employees.objects.filter(email=email).first()
         if not employee_obj:
             from exchange.services.ExchangeService import ExchangeService
