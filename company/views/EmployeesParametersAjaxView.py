@@ -80,17 +80,19 @@ def get_cached_grouped_fields_for_relations():
             "Employees",
             "FireCrew",
             "Contacts_Prop",
+            "IdentificationDocuments",
         }
 
         fields = get_all_filterable_fields_info(Employees, max_depth=5)
 
         grouped = defaultdict(list)
+
         for item in fields:
             model = item["model"]
-            if model in EXCLUDED_MODEL:
+            path = item["path"]
+            if model in EXCLUDED_MODEL or path.startswith("identification_documents_entries__"):
                 continue
 
-            path = item["path"]
             prefix = path.split("__")[0]
             suffix = "__".join(path.split("__")[1:])
 
@@ -107,6 +109,32 @@ def get_cached_grouped_fields_for_relations():
                 "model": model,
                 "app": item["app"],
             })
+
+        # Custom handle IdentificationDocuments
+        from company.models import IdentificationDocumentsType
+        # Динамическая генерация по типам документов
+        document_fields = [
+            ("issue_date", "date"),
+            ("expiration_date", "date"),
+            ("number", "str"),
+            ("endorsement", "str"),
+            ("restriction", "str"),
+        ]
+
+        for doc_type in IdentificationDocumentsType:
+            prefix = f"identification_documents_entries_{doc_type.name}"
+            for field_name, field_type in document_fields:
+                full = f"{prefix}__{field_name}"
+                grouped["IdentificationDocuments"].append({
+                    "prefix": prefix,
+                    "field": field_name,
+                    "type": field_type,
+                    "full": full,
+                    "name": f"Identification Documents {doc_type.name}",
+                    "name_full": f"Identification Documents {doc_type.name} {field_name}",
+                    "model": "IdentificationDocuments",
+                    "app": "company",
+                })
 
         cache.set(cache_key, grouped, timeout=60 * 60 * 2)
 
@@ -289,7 +317,7 @@ def get_relations_rows(employee, field=None):
             ftype = item["type"]
             FIELD_MAPPER[name] = (attr, subfield, ftype)
 
-
+    # Прямая информация
     DIRECT_FIELDS = {
         "Fire Crew": lambda e: e.fire_crew.name if e.fire_crew else "",
         "Last modified name": lambda e: e.last_modified_name,
@@ -320,6 +348,13 @@ def get_relations_rows(employee, field=None):
         attr, subfield, ftype, *extra = FIELD_MAPPER[param]
         entries = getattr(employee, attr, [])
         entry = entries[0] if entries else None
+        attr, subfield, ftype = FIELD_MAPPER[param]
+        entries = getattr(employee, attr, None)
+        if not entries:
+            result[param] = ""
+            continue
+
+        entry = entries[0]
         value = ""
 
         if entry:
@@ -327,14 +362,12 @@ def get_relations_rows(employee, field=None):
                 entry = getattr(entry, part) if entry else None
 
 
-            if ftype == "datetime":
-                value = entry.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry else ""
-            elif ftype == "date":
-                value = entry.strftime("%m/%d/%Y") if entry else ""
-            elif ftype == "choice" and extra:
-                value = extra[0](entry)[0] if entry else ""
-            else:
-                value = entry if entry else ""
+        if ftype == "datetime":
+            value = entry.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry else ""
+        elif ftype == "date":
+            value = entry.strftime("%m/%d/%Y") if entry else ""
+        else:
+            value = entry if entry else ""
 
         result[param] = value
 
@@ -352,33 +385,37 @@ def get_employees_all_prefetch_related():
     prefetches = []
 
     grouped = get_cached_grouped_fields_for_relations()
+    added_prefixes = set()
 
     for field_group in grouped.values():
-        if not field_group:
-            continue
+        for item in field_group:
+            prefix = item["prefix"]
+            model_name = item["model"]
+            app = item["app"]
 
-        prefix = field_group[0]["prefix"]
-        model_name = field_group[0]["model"]
-        app = field_group[0]["app"]
+            if prefix in added_prefixes:
+                continue
+            added_prefixes.add(prefix)
 
-        #TODO сделать для ID, Курсов
-        if prefix == "identification_documents_entries1111":
-            prefetches.append(
-                Prefetch(
-                    prefix,
-                    queryset=IdentificationDocuments.objects.filter(type=IdentificationDocumentsType.DL.name).order_by("-updated_at"),
-                    to_attr="identification_documents_dldddd"
+            if prefix.startswith("identification_documents_entries_"):
+                doc_type = prefix.split("identification_documents_entries_")[1]
+                queryset = IdentificationDocuments.objects.filter(type=doc_type).order_by("-updated_at")
+                prefetches.append(
+                    Prefetch(
+                        "identification_documents_entries",
+                        queryset=queryset,
+                        to_attr=f"{prefix}_rel"
+                    )
                 )
-            )
-        else:
-            model_class = apps.get_model(app, model_name)
-            prefetches.append(
-                Prefetch(
-                    prefix,
-                    queryset=model_class.objects.order_by("-updated_at"),
-                    to_attr=f"{prefix}_rel"
+            else:
+                model_class = apps.get_model(app, model_name)
+                prefetches.append(
+                    Prefetch(
+                        prefix,
+                        queryset=model_class.objects.order_by("-updated_at"),
+                        to_attr=f"{prefix}_rel"
+                    )
                 )
-            )
 
     employees_qs = employees_qs.prefetch_related(*prefetches)
     return employees_qs
@@ -427,8 +464,14 @@ def get_relation_param_to_annotation():
             field_type = item["type"]
             alias = item["full"].replace("__", "_")
             model_class = apps.get_model(item["app"], item["model"])
+
+            filters = Q(employee=OuterRef("pk"))
+            if item["prefix"].startswith("identification_documents_entries_"):
+                doc_type = item["prefix"].split("identification_documents_entries_")[1]
+                filters &= Q(type=doc_type)
+
             subquery = Subquery(
-                model_class.objects.filter(employee=OuterRef("pk"))
+                model_class.objects.filter(filters)
                 .order_by("-updated_at")
                 .values(item["field"])[:1],
                 output_field=(
