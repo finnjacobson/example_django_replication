@@ -29,6 +29,8 @@ SECRET_KEY = "django-insecure-*c5#jqyx=sjk=5y*zvl3t28472!fm9lxtjc9tz2b)zy2!rg8ko
 # SECURITY WARNING: don"t run with debug turned on in production!
 DEBUG = os.getenv("DEBUG") == "True"
 
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 4000
+
 # ALLOWED_HOSTS = []
 ALLOWED_HOSTS = ["*"]
 LANGUAGE_CODE = "en-us"

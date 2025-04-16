@@ -180,7 +180,7 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
         return employees_qs
 
     from company.views.EmployeesParametersAjaxView import get_all_filterable_fields_info
-    fields = get_all_filterable_fields_info(Employees, max_depth=100)
+    fields = get_all_filterable_fields_info(Employees, max_depth=5)
     rel_prefixes = {f["path"].rsplit("__", 1)[0] for f in fields}
 
     or_query = Q()
