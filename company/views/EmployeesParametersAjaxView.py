@@ -3,6 +3,7 @@ import traceback
 from collections import defaultdict
 from urllib.parse import urlencode
 
+from django.apps import apps
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.cache import cache
 from django.db.models.functions import Cast
@@ -12,8 +13,7 @@ from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, \
-    BooleanField, DecimalField
+from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, BooleanField, DecimalField
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService
@@ -21,7 +21,6 @@ from company.utils.filters_emp import apply_all_filters_with_or
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
-from company.constants import RELATIONS_PARAMS
 
 from django.db.models import ForeignKey, OneToOneField, ManyToOneRel
 
@@ -40,17 +39,86 @@ def get_value_suggestions():
             "employees__type": [status.name for status in EmployeeType],
             "identification_documents_entries__type": [status.name for status in IdentificationDocumentsType],
             "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
+            "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True)),
         }
         cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h
     return value_suggestions
+
+
+def get_relations_params():
+    # добавление в колонки
+    grouped = get_cached_grouped_fields_for_relations()
+    relations_params = [item["name_full"] for group in grouped.values() for item in group]
+    relations_params += [
+        "Created",
+        "Created in exc",
+        "Fire Crew",
+        "First Last name",
+        "Last modified name",
+        "Modified time in exc",
+        "Updated",
+    ]
+    return relations_params
+
+
+def get_cached_grouped_fields_for_relations():
+    cache_key = "grouped_fields_for_relations"
+    grouped = cache.get(cache_key)
+
+    if grouped is None:
+        EXCLUDED_MODEL = {
+            "EmergencyContact",
+            "TrainingClass",
+            "TrainingType",
+            "Course",
+            "CrewTimeReport",
+            "Evaluation",
+            "Crew",
+            "Fire",
+            "DayOnFire",
+            "Employees_Parameters",
+            "Employees",
+            "FireCrew",
+            "Contacts_Prop",
+        }
+
+        fields = get_all_filterable_fields_info(Employees, max_depth=5)
+
+        grouped = defaultdict(list)
+        for item in fields:
+            model = item["model"]
+            if model in EXCLUDED_MODEL:
+                continue
+
+            path = item["path"]
+            prefix = path.split("__")[0]
+            suffix = "__".join(path.split("__")[1:])
+
+            if suffix == "updated_at":
+                continue
+
+            grouped[model].append({
+                "prefix": prefix,
+                "field": suffix,
+                "type": item["type"],
+                "full": path,
+                "name": item["name"],
+                "name_full": f"{item['name']} {suffix}",
+                "model": model,
+                "app": item["app"],
+            })
+
+        cache.set(cache_key, grouped, timeout=60 * 60 * 2)
+
+    return grouped
+
 
 def get_cached_grouped_fields():
     cache_key = "grouped_fields_employees"
     grouped = cache.get(cache_key)
 
     if grouped is None:
-        fields = get_all_filterable_fields_info(Employees, max_depth=100)
-        # grouped = dict(sorted(group_rel_fields_by_prefix(fields).items()))
+        fields = get_all_filterable_fields_info(Employees, max_depth=5)
         grouped_raw = group_rel_fields_by_prefix(fields)
         grouped = {
             key: sorted(value_list, key=lambda x: x["full"])
@@ -78,6 +146,7 @@ def group_rel_fields_by_prefix(rel_fields):
             "type": item["type"],
             "full": path,
             "name": item["name"],
+            "name_full": f"{item["name"]} {suffix}",
             "model": item["model"],
             "app": item["app"],
         })
@@ -113,7 +182,7 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
             elif isinstance(field, DateField) and not isinstance(field, DateTimeField):
                 return "date"
             elif isinstance(field, DateTimeField):
-                return "date"
+                return "datetime"
             elif isinstance(field, IntegerField):
                 return "str"
             elif isinstance(field, BooleanField):
@@ -205,264 +274,114 @@ def parse_or_filter_groups(request_items):
 
 
 def get_relations_rows(employee, field=None):
+    # вывод для внешнего вида в таблицу
     from zoneinfo import ZoneInfo
     tz_la = ZoneInfo("America/Los_Angeles")
-    relations_rows = {}
-    # params = [field] if field else RELATIONS_PARAMS
+
+    FIELD_MAPPER = {}
+
+    grouped = get_cached_grouped_fields_for_relations()
+    for group in grouped.values():
+        for item in group:
+            name = item["name_full"]
+            attr = f"{item['prefix']}_rel"
+            subfield = item["field"]
+            ftype = item["type"]
+            FIELD_MAPPER[name] = (attr, subfield, ftype)
+
+
+    DIRECT_FIELDS = {
+        "Fire Crew": lambda e: e.fire_crew.name if e.fire_crew else "",
+        "Last modified name": lambda e: e.last_modified_name,
+        "First Last name": lambda e: e.first_last_name,
+        "Modified time in exc": lambda e: e.last_modified_time.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.last_modified_time else "",
+        "Created in exc": lambda e: e.datetime_created.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.datetime_created else "",
+        "Created": lambda e: e.created_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.created_at else "",
+        "Updated": lambda e: e.updated_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.updated_at else "",
+    }
+
     if isinstance(field, list):
         params = field
     elif field:
         params = [field]
     else:
-        params = RELATIONS_PARAMS
+        params = get_relations_params()
+
+    result = {}
 
     for param in params:
-        if param == "FireCrew":
-            relations_rows[param] = employee.fire_crew.name if employee.fire_crew else ""
+        if param in DIRECT_FIELDS:
+            result[param] = DIRECT_FIELDS[param](employee)
+            continue
 
-        if param == "MSPA issue":
-            entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = entry.issue_date.strftime("%m/%d/%Y") if entry and entry.issue_date else ""
+        if param not in FIELD_MAPPER:
+            continue
 
-        if param == "MSPA exp":
-            entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = entry.expiration_date.strftime("%m/%d/%Y") if entry and entry.expiration_date else ""
+        attr, subfield, ftype, *extra = FIELD_MAPPER[param]
+        entries = getattr(employee, attr, [])
+        entry = entries[0] if entries else None
+        value = ""
 
-        if param == "MSPA number":
-            entry = employee.mspa[0] if employee.mspa else None
-            relations_rows[param] = entry.MSPA_number if entry else ""
+        if entry:
+            for part in subfield.split("."):
+                entry = getattr(entry, part) if entry else None
 
-        if param == "Driver's License Exp":
-            entry = employee.identification_documents_dl[0] if employee.identification_documents_dl else None
-            relations_rows[param] = entry.expiration_date.strftime("%m/%d/%Y") if entry and entry.expiration_date else ""
 
-        if param == "Dispatch Call Status":
-            entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            label, _ = DispatchStatus.get_label_and_color(entry.dispatch_status) if entry and entry.dispatch_status else (None, None)
-            relations_rows[param] = label or ""
+            if ftype == "datetime":
+                value = entry.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry else ""
+            elif ftype == "date":
+                value = entry.strftime("%m/%d/%Y") if entry else ""
+            elif ftype == "choice" and extra:
+                value = extra[0](entry)[0] if entry else ""
+            else:
+                value = entry if entry else ""
 
-        if param == "Dispatch Date":
-            entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = entry.date.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry and entry.date else ""
+        result[param] = value
 
-        if param == "Dispatch Category":
-            entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = entry.dispatch_category if entry and entry.dispatch_category else ""
-
-        if param == "Dispatch ETA":
-            entry = employee.dispatching_status[0] if employee.dispatching_status else None
-            relations_rows[param] = entry.ETA.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry and entry.ETA else ""
-
-        if param == "Manifest":
-            entry = employee.manifest_entries[0] if employee.manifest_entries else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
-
-        if param == "Drug Test Date":
-            entry = employee.drug_test[0] if employee.drug_test else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
-
-        if param == "Drug Test Result":
-            entry = employee.drug_test[0] if employee.drug_test else None
-            relations_rows[param] = entry.result if entry and entry.result else ""
-
-        if param == "Nomex In Date":
-            entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
-
-        if param == "Nomex In Pants":
-            entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
-            relations_rows[param] = entry.pants_serial_number if entry and entry.pants_serial_number else ""
-
-        if param == "Nomex In Shirt":
-            entry = employee.nomex_checkin[0] if employee.nomex_checkin else None
-            relations_rows[param] = entry.shirt_serial_number if entry and entry.shirt_serial_number else ""
-
-        if param == "Nomex Out Date":
-            entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
-
-        if param == "Nomex Out Pants":
-            entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
-            relations_rows[param] = entry.pants_serial_number if entry and entry.pants_serial_number else ""
-
-        if param == "Nomex Out Shirt":
-            entry = employee.nomex_checkout[0] if employee.nomex_checkout else None
-            relations_rows[param] = entry.shirt_serial_number if entry and entry.shirt_serial_number else ""
-
-        if param == "Employee Packet Name":
-            entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = entry.packet_name if entry and entry.packet_name else ""
-
-        if param == "Employee Packet Sent":
-            entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = entry.date_sent.strftime("%m/%d/%Y") if entry and entry.date_sent else ""
-
-        if param == "Employee Packet Signed":
-            entry = employee.employment_packet[0] if employee.employment_packet else None
-            relations_rows[param] = entry.date_signed.strftime("%m/%d/%Y") if entry and entry.date_signed else ""
-
-        if param == "IQC Pack Test":
-            entry = employee.IQC_card[0] if employee.IQC_card else None
-            relations_rows[param] = entry.pack_test if entry and entry.pack_test else ""
-
-        if param == "IQC Position":
-            entry = employee.IQC_card[0] if employee.IQC_card else None
-            relations_rows[param] = entry.position if entry and entry.position else ""
-
-        if param == "IQC Date":
-            entry = employee.IQC_card[0] if employee.IQC_card else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
-
-        if param == "Availability status":
-            entry = employee.availability[0] if employee.availability else None
-            relations_rows[param] = AvailabilityStatus.get_status_value(entry.availability_status) if entry and entry.availability_status else ""
-
-        if param == "Availability location":
-            entry = employee.availability[0] if employee.availability else None
-            relations_rows[param] = entry.location if entry and entry.location else ""
-
-        if param == "Availability travel_time":
-            entry = employee.availability[0] if employee.availability else None
-            relations_rows[param] = entry.travel_time if entry and entry.travel_time else ""
-
-        if param == "Current Assigned Date":
-            entry = employee.current_assigned[0] if employee.current_assigned else None
-            relations_rows[param] = entry.date.strftime("%m/%d/%Y") if entry and entry.date else ""
-
-        if param == "Rate Of Pay Base":
-            entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
-            relations_rows[param] = entry.base_rate if entry and entry.base_rate else ""
-
-        if param == "Rate Of Pay Bonus":
-            entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
-            relations_rows[param] = entry.bonus_rate if entry and entry.bonus_rate else ""
-
-        if param == "Rate Of Pay Office":
-            entry = employee.rate_of_pay[0] if employee.rate_of_pay else None
-            relations_rows[param] = entry.office_rate if entry and entry.office_rate else ""
-
-        if param == "Student Test Score":
-            entry = employee.student[0] if employee.student else None
-            relations_rows[param] = entry.test_score if entry and entry.test_score else ""
-
-        if param == "Student Class":
-            entry = employee.student[0] if employee.student else None
-            relations_rows[param] = entry.training_class.date.strftime("%m/%d/%Y") if entry and entry.training_class and entry.training_class.date else ""
-
-        if param == "Student Course":
-            entry = employee.student[0] if employee.student else None
-            relations_rows[
-                param] = entry.training_class.course.training_type.name if entry and entry.training_class and entry.training_class.course and entry.training_class.course.training_type else ""
-
-        if param == "Last modified name":
-            relations_rows[param] = employee.last_modified_name
-
-        if param == "First Last name":
-            relations_rows[param] = employee.first_last_name
-
-        if param == "Modified time in exc":
-            relations_rows[param] = employee.last_modified_time.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.last_modified_time else ""
-
-        if param == "Created in exc":
-            relations_rows[param] = employee.datetime_created.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.datetime_created else ""
-
-        if param == "Created":
-            relations_rows[param] = employee.created_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.created_at else ""
-
-        if param == "Updated":
-            relations_rows[param] = employee.updated_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if employee.updated_at else ""
-
-    return relations_rows
+    return result
 
 
 def get_employees_all_prefetch_related():
-    return Employees.objects.prefetch_related(
+    employees_qs = Employees.objects.prefetch_related(
         Prefetch(
             "employees_parameters_entries",
             queryset=Employees_Parameters.objects.select_related("contacts_prop"),
             to_attr="parameters"
-        ),
-        Prefetch(
-            "mspa_entries",
-            queryset=MSPA.objects.order_by("-updated_at"),
-            to_attr="mspa"
-        ),
-        Prefetch(
-            "identification_documents_entries",
-            queryset=IdentificationDocuments.objects.filter(type=IdentificationDocumentsType.DL.name).order_by("-updated_at"),
-            to_attr="identification_documents_dl"
-        ),
-        Prefetch(
-            "dispatching_status_entries",
-            queryset=DispatchingStatus.objects.order_by("-updated_at"),
-            to_attr="dispatching_status"
-        ),
-        Prefetch(
-            "company_manifest_entries",
-            queryset=CompanyManifest.objects.order_by("-updated_at"),
-            to_attr="manifest_entries"
-        ),
-        Prefetch(
-            "drug_test_entries",
-            queryset=DrugTest.objects.order_by("-updated_at"),
-            to_attr="drug_test"
-        ),
-        Prefetch(
-            "nomex_checkout_entries",
-            queryset=NomexCheckOut.objects.order_by("-updated_at"),
-            to_attr="nomex_checkout"
-        ),
-        Prefetch(
-            "nomex_checkin_entries",
-            queryset=NomexCheckIn.objects.order_by("-updated_at"),
-            to_attr="nomex_checkin"
-        ),
-        Prefetch(
-            "employment_packet_entries",
-            queryset=EmploymentPacket.objects.order_by("-updated_at"),
-            to_attr="employment_packet"
-        ),
-        Prefetch(
-            "IQC_card_entries",
-            queryset=IQCCard.objects.order_by("-updated_at"),
-            to_attr="IQC_card"
-        ),
-        # Prefetch(
-        #     "interaction_entries",
-        #     queryset=Interaction.objects.order_by("-updated_at"),
-        #     to_attr="interaction"
-        # ),
-        # Prefetch(
-        #     "task_book_entries",
-        #     queryset=TaskBook.objects.order_by("-updated_at"),
-        #     to_attr="task_book"
-        # ),
-        Prefetch(
-            "availability_entries",
-            queryset=Availability.objects.order_by("-updated_at"),
-            to_attr="availability"
-        ),
-        Prefetch(
-            "current_assigned_entries",
-            queryset=CurrentAssigned.objects.order_by("-updated_at"),
-            to_attr="current_assigned"
-        ),
-        Prefetch(
-            "rate_of_pay_entries",
-            queryset=RateOfPay.objects.order_by("-updated_at"),
-            to_attr="rate_of_pay"
-        ),
-        # Prefetch(
-        #     "fire_run_entries",
-        #     queryset=FireRun.objects.order_by("-updated_at"),
-        #     to_attr="fire_run"
-        # ),
-        Prefetch(
-            "student_entries",
-            queryset=Student.objects.order_by("-updated_at"),
-            to_attr="student"
-        ),
+        )
     )
+    prefetches = []
+
+    grouped = get_cached_grouped_fields_for_relations()
+
+    for field_group in grouped.values():
+        if not field_group:
+            continue
+
+        prefix = field_group[0]["prefix"]
+        model_name = field_group[0]["model"]
+        app = field_group[0]["app"]
+
+        #TODO сделать для ID, Курсов
+        if prefix == "identification_documents_entries1111":
+            prefetches.append(
+                Prefetch(
+                    prefix,
+                    queryset=IdentificationDocuments.objects.filter(type=IdentificationDocumentsType.DL.name).order_by("-updated_at"),
+                    to_attr="identification_documents_dldddd"
+                )
+            )
+        else:
+            model_class = apps.get_model(app, model_name)
+            prefetches.append(
+                Prefetch(
+                    prefix,
+                    queryset=model_class.objects.order_by("-updated_at"),
+                    to_attr=f"{prefix}_rel"
+                )
+            )
+
+    employees_qs = employees_qs.prefetch_related(*prefetches)
+    return employees_qs
 
 
 def get_relation_param_to_annotation():
@@ -501,219 +420,50 @@ def get_relation_param_to_annotation():
                          Subquery(DispatchingStatus.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("ETA")[:1],
                                   output_field=DateField())),
 
-        "Manifest": ("manifest_date",
-                     Subquery(CompanyManifest.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
-                              output_field=DateField())),
+    grouped = get_cached_grouped_fields_for_relations()
 
-        "Drug Test Date": ("drug_test_date",
-                           Subquery(DrugTest.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
-                                    output_field=DateField())),
-        "Drug Test Result": ("drug_test_result",
-                             Subquery(DrugTest.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("result")[:1],
-                                      output_field=CharField())),
-
-        "Nomex In Date": ("nomex_in_date",
-                          Subquery(NomexCheckIn.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
-                                   output_field=DateField())),
-        "Nomex In Pants": ("nomex_in_pants", Subquery(
-            NomexCheckIn.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("pants_serial_number")[:1],
-            output_field=CharField())),
-        "Nomex In Shirt": ("nomex_in_shirt", Subquery(
-            NomexCheckIn.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("shirt_serial_number")[:1],
-            output_field=CharField())),
-
-        "Nomex Out Date": ("nomex_out_date",
-                           Subquery(NomexCheckOut.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
-                                    output_field=DateField())),
-        "Nomex Out Pants": ("nomex_out_pants", Subquery(
-            NomexCheckOut.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("pants_serial_number")[:1],
-            output_field=CharField())),
-        "Nomex Out Shirt": ("nomex_out_shirt", Subquery(
-            NomexCheckOut.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("shirt_serial_number")[:1],
-            output_field=CharField())),
-
-        "Employee Packet Name": ("packet_name", Subquery(
-            EmploymentPacket.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("packet_name")[:1],
-            output_field=CharField())),
-        "Employee Packet Sent": ("packet_sent", Subquery(
-            EmploymentPacket.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date_sent")[:1],
-            output_field=DateField())),
-        "Employee Packet Signed": ("packet_signed", Subquery(
-            EmploymentPacket.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date_signed")[:1],
-            output_field=DateField())),
-
-        "IQC Pack Test": ("iqc_pack_test",
-                          Subquery(IQCCard.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("pack_test")[:1],
-                                   output_field=CharField())),
-        "IQC Position": ("iqc_position",
-                         Subquery(IQCCard.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("position")[:1],
-                                  output_field=CharField())),
-        "IQC Date": ("iqc_date", Subquery(IQCCard.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
-                                          output_field=DateField())),
-
-        "Availability status": ("availability_status", Subquery(
-            Availability.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("availability_status")[:1],
-            output_field=CharField())),
-
-        "Availability location": ("availability_location", Subquery(
-            Availability.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("location")[:1],
-            output_field=CharField())),
-
-        "Availability travel_time": ("availability_travel_time", Subquery(
-            Availability.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("travel_time")[:1],
-            output_field=FloatField())),
-
-        "Current Assigned Date": ("assigned_date",
-                                  Subquery(CurrentAssigned.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
-                                           output_field=DateField())),
-
-        "Rate Of Pay Base": ("rate_base",
-                             Subquery(RateOfPay.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("base_rate")[:1],
-                                      output_field=FloatField())),
-        "Rate Of Pay Bonus": ("rate_bonus",
-                              Subquery(RateOfPay.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("bonus_rate")[:1],
-                                       output_field=FloatField())),
-        "Rate Of Pay Office": ("rate_office",
-                               Subquery(RateOfPay.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("office_rate")[:1],
-                                        output_field=FloatField())),
-
-        "Student Test Score": ("student_score",
-                               Subquery(Student.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("test_score")[:1],
-                                        output_field=FloatField())),
-        "Student Class": ("student_class_date",
-                          Subquery(Student.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("training_class__date")[:1],
-                                   output_field=DateField())),
-        "Student Course": ("student_course_name", Subquery(
-            Student.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("training_class__course__training_type__name")[:1],
-            output_field=CharField())),
-    }
+    for group in grouped.values():
+        for item in group:
+            field_type = item["type"]
+            alias = item["full"].replace("__", "_")
+            model_class = apps.get_model(item["app"], item["model"])
+            subquery = Subquery(
+                model_class.objects.filter(employee=OuterRef("pk"))
+                .order_by("-updated_at")
+                .values(item["field"])[:1],
+                output_field=(
+                    DateField() if field_type == "date" else
+                    DateTimeField() if field_type == "datetime" else
+                    FloatField() if field_type == "float" else
+                    CharField()
+                )
+            )
+            relation_param_to_annotation[item["name_full"]] = (alias, subquery)
 
     return relation_param_to_annotation
 
 
 def get_order_employees_related(employees_qs, order_column_name, order_dir):
-    if order_column_name == "id":
-        return employees_qs.order_by("-id" if order_dir == "desc" else "id")
+    # order
+    manual = {
+        "id": "id",
+        "First Last name": "first_name",
+        "Fire Crew": "fire_crew__name",
+        "Created": "created_at",
+        "Last modified name": "last_modified_name",
+        "Modified time in exc": "last_modified_time",
+        "Created in exc": "datetime_created",
+        "Updated": "updated_at",
+    }
 
-    if order_column_name == "First Last name":
-        return employees_qs.order_by("-first_name" if order_dir == "desc" else "first_name")
+    if order_column_name in manual:
+        field = manual[order_column_name]
+        return employees_qs.order_by(f"-{field}" if order_dir == "desc" else field)
 
-    if order_column_name == "FireCrew":
-        return employees_qs.order_by("-fire_crew__name" if order_dir == "desc" else "fire_crew__name")
-
-    if order_column_name == "Created":
-        return employees_qs.order_by("-created_at" if order_dir == "desc" else "created_at")
-
-    if order_column_name == "Last modified name":
-        return employees_qs.order_by("-last_modified_name" if order_dir == "desc" else "last_modified_name")
-
-    if order_column_name == "Modified time in exc":
-        return employees_qs.order_by("-last_modified_time" if order_dir == "desc" else "last_modified_time")
-
-    if order_column_name == "Created in exc":
-        return employees_qs.order_by("-datetime_created" if order_dir == "desc" else "datetime_created")
-
-    if order_column_name == "Updated":
-        return employees_qs.order_by("-updated_at" if order_dir == "desc" else "updated_at")
-
-    if order_column_name == "MSPA issue":
-        return employees_qs.order_by("mspa_issue" if order_dir == "desc" else "-mspa_issue")
-
-    if order_column_name == "MSPA exp":
-        return employees_qs.order_by("mspa_exp" if order_dir == "desc" else "-mspa_exp")
-
-    if order_column_name == "MSPA number":
-        return employees_qs.order_by("mspa_number" if order_dir == "desc" else "-mspa_number")
-
-    if order_column_name == "Driver's License Exp":
-        return employees_qs.order_by("dl_exp" if order_dir == "desc" else "-dl_exp")
-
-    if order_column_name == "Dispatch Call Status":
-        return employees_qs.order_by("dispatch_status" if order_dir == "desc" else "-dispatch_status")
-
-    if order_column_name == "Dispatch Date":
-        return employees_qs.order_by("dispatch_date" if order_dir == "desc" else "-dispatch_date")
-
-    if order_column_name == "Dispatch Category":
-        return employees_qs.order_by("dispatch_category" if order_dir == "desc" else "-dispatch_category")
-
-    if order_column_name == "Dispatch ETA":
-        return employees_qs.order_by("dispatch_eta" if order_dir == "desc" else "-dispatch_eta")
-
-    if order_column_name == "Manifest":
-        return employees_qs.order_by("manifest_date" if order_dir == "desc" else "-manifest_date")
-
-    if order_column_name == "Drug Test Date":
-        return employees_qs.order_by("drug_test_date" if order_dir == "desc" else "-drug_test_date")
-
-    if order_column_name == "Drug Test Result":
-        return employees_qs.order_by("drug_test_result" if order_dir == "desc" else "-drug_test_result")
-
-    if order_column_name == "Nomex In Date":
-        return employees_qs.order_by("nomex_in_date" if order_dir == "desc" else "-nomex_in_date")
-
-    if order_column_name == "Nomex In Pants":
-        return employees_qs.order_by("nomex_in_pants" if order_dir == "desc" else "-nomex_in_pants")
-
-    if order_column_name == "Nomex In Shirt":
-        return employees_qs.order_by("nomex_in_shirt" if order_dir == "desc" else "-nomex_in_shirt")
-
-    if order_column_name == "Nomex Out Date":
-        return employees_qs.order_by("nomex_out_date" if order_dir == "desc" else "-nomex_out_date")
-
-    if order_column_name == "Nomex Out Pants":
-        return employees_qs.order_by("nomex_out_pants" if order_dir == "desc" else "-nomex_out_pants")
-
-    if order_column_name == "Nomex Out Shirt":
-        return employees_qs.order_by("nomex_out_shirt" if order_dir == "desc" else "-nomex_out_shirt")
-
-    if order_column_name == "Employee Packet Name":
-        return employees_qs.order_by("packet_name" if order_dir == "desc" else "-packet_name")
-
-    if order_column_name == "Employee Packet Sent":
-        return employees_qs.order_by("packet_sent" if order_dir == "desc" else "-packet_sent")
-
-    if order_column_name == "Employee Packet Signed":
-        return employees_qs.order_by("packet_signed" if order_dir == "desc" else "-packet_signed")
-
-    if order_column_name == "IQC Pack Test":
-        return employees_qs.order_by("iqc_pack_test" if order_dir == "desc" else "-iqc_pack_test")
-
-    if order_column_name == "IQC Position":
-        return employees_qs.order_by("iqc_position" if order_dir == "desc" else "-iqc_position")
-
-    if order_column_name == "IQC Date":
-        return employees_qs.order_by("iqc_date" if order_dir == "desc" else "-iqc_date")
-
-    if order_column_name == "Availability status":
-        return employees_qs.order_by("availability_status" if order_dir == "desc" else "-availability_status")
-
-    if order_column_name == "Availability location":
-        return employees_qs.order_by("availability_location" if order_dir == "desc" else "-availability_location")
-
-    if order_column_name == "Availability travel_time":
-        return employees_qs.order_by("availability_travel_time" if order_dir == "desc" else "-availability_travel_time")
-
-    if order_column_name == "Current Assigned Date":
-        return employees_qs.order_by("assigned_date" if order_dir == "desc" else "-assigned_date")
-
-    if order_column_name == "Rate Of Pay Base":
-        return employees_qs.order_by("rate_base" if order_dir == "desc" else "-rate_base")
-
-    if order_column_name == "Rate Of Pay Bonus":
-        return employees_qs.order_by("rate_bonus" if order_dir == "desc" else "-rate_bonus")
-
-    if order_column_name == "Rate Of Pay Office":
-        return employees_qs.order_by("rate_office" if order_dir == "desc" else "-rate_office")
-
-    if order_column_name == "Student Test Score":
-        return employees_qs.order_by("student_score" if order_dir == "desc" else "-student_score")
-
-    if order_column_name == "Student Class":
-        return employees_qs.order_by("student_class_date" if order_dir == "desc" else "-student_class_date")
-
-    if order_column_name == "Student Course":
-        return employees_qs.order_by("student_course_name" if order_dir == "desc" else "-student_course_name")
+    relation_map = get_relation_param_to_annotation()
+    if order_column_name in relation_map and relation_map[order_column_name]:
+        alias, _ = relation_map[order_column_name]
+        return employees_qs.order_by(f"-{alias}" if order_dir == "desc" else alias)
 
     return employees_qs.order_by("-sorted_param" if order_dir == "desc" else "sorted_param")
 
@@ -733,7 +483,6 @@ class EmployeesTableView(View):
         all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
         all_columns = ["-"] + all_params
         not_editable_fields = ["id", "-"]
-        # not_editable_fields = ["id", "-"] + RELATIONS_PARAMS
 
         if query_string:
             url = f"{url}?{query_string}"
@@ -773,7 +522,7 @@ class EmployeesTableData(View):
             all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
 
             if order_column_index is not None and order_dir is not None:
-                all_columns = ["id"] + all_params + RELATIONS_PARAMS
+                all_columns = ["id"] + all_params + get_relations_params()
                 order_column_name = all_columns[order_column_index]
                 print("order_column_index", order_column_index)
                 print("order_column_name", order_column_name)
@@ -833,7 +582,7 @@ class EmployeesTableData(View):
             if column_filters:
                 print("column_filters", column_filters)
                 search_filters = Q()
-                all_columns = ["id"] + all_params + RELATIONS_PARAMS  # Все поля таблицы
+                all_columns = ["id"] + all_params + get_relations_params()
 
                 relation_map = get_relation_param_to_annotation()
 
@@ -844,6 +593,7 @@ class EmployeesTableData(View):
 
                         if column_name in [
                             "id",
+                            "Fire Crew",
                             "Created",
                             "Last modified name",
                             "Modified time in exc",
@@ -864,6 +614,9 @@ class EmployeesTableData(View):
                             elif column_name == "Created in exc":
                                 employees_qs = employees_qs.annotate(datetime_created_str=Cast("datetime_created", output_field=CharField()))
                                 search_filters &= Q(datetime_created_str__icontains=filter_value)
+                            elif column_name == "Fire Crew":
+                                employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
+                                search_filters &= Q(fire_crew_str__icontains=filter_value)
                             else:
                                 search_filters &= Q(**{f"{column_name}__icontains": filter_value})
 
@@ -918,7 +671,7 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "-"] + RELATIONS_PARAMS
+                "not_editable_fields": ["id", "-"] + get_relations_params()
             }
 
             return JsonResponse(response)
@@ -940,20 +693,6 @@ def update_employee_parameter(request):
 
     try:
         contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
-        # param, created = Employees_Parameters.objects.get_or_create(
-        #     employee_id=employee_id,
-        #     contacts_prop=contacts_prop_obj,
-        #     # contacts_prop__property_name=param_name,
-        #     defaults={
-        #         # "contacts_prop__property_name": param_name,
-        #         "contacts_prop": contacts_prop_obj,
-        #         "value": param_value
-        #     }
-        # )
-        #
-        # if not created:
-        #     param.value = param_value
-        #     param.save()
 
         employee = Employees.objects.get(id=employee_id)
         # employee.last_modified_time = datetime.now().astimezone()
