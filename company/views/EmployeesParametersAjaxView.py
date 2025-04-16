@@ -345,9 +345,6 @@ def get_relations_rows(employee, field=None):
         if param not in FIELD_MAPPER:
             continue
 
-        attr, subfield, ftype, *extra = FIELD_MAPPER[param]
-        entries = getattr(employee, attr, [])
-        entry = entries[0] if entries else None
         attr, subfield, ftype = FIELD_MAPPER[param]
         entries = getattr(employee, attr, None)
         if not entries:
@@ -355,12 +352,11 @@ def get_relations_rows(employee, field=None):
             continue
 
         entry = entries[0]
-        value = ""
 
-        if entry:
-            for part in subfield.split("."):
-                entry = getattr(entry, part) if entry else None
-
+        for part in subfield.split("."):
+            entry = getattr(entry, part, None)
+            if entry is None:
+                break
 
         if ftype == "datetime":
             value = entry.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if entry else ""
@@ -422,40 +418,8 @@ def get_employees_all_prefetch_related():
 
 
 def get_relation_param_to_annotation():
-    relation_param_to_annotation = {
-        "FireCrew": None,
-        "Created": None,
-        "Last modified name": None,
-        "Modified time in exc": None,
-        "Created in exc": None,
-        "Updated": None,
-        "first_name": None,
-        "First Last name": None,
-        "Driver's License Exp": ("dl_exp", Subquery(
-            IdentificationDocuments.objects.filter(employee=OuterRef("pk"), type=IdentificationDocumentsType.DL.name).order_by("-updated_at").values(
-                "expiration_date")[:1],
-            output_field=DateField())),
-
-        "MSPA issue": ("mspa_issue", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("issue_date")[:1],
-                                              output_field=DateField())),
-        "MSPA exp": ("mspa_exp", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("expiration_date")[:1],
-                                          output_field=DateField())),
-        "MSPA number": ("mspa_number", Subquery(MSPA.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("MSPA_number")[:1],
-                                                output_field=CharField())),
-
-
-        "Dispatch Call Status": ("dispatch_status", Subquery(
-            DispatchingStatus.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("dispatch_status")[:1],
-            output_field=CharField())),
-        "Dispatch Date": ("dispatch_date",
-                          Subquery(DispatchingStatus.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("date")[:1],
-                                   output_field=DateField())),
-        "Dispatch Category": ("dispatch_category", Subquery(
-            DispatchingStatus.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("dispatch_category")[:1],
-            output_field=CharField())),
-        "Dispatch ETA": ("dispatch_eta",
-                         Subquery(DispatchingStatus.objects.filter(employee=OuterRef("pk")).order_by("-updated_at").values("ETA")[:1],
-                                  output_field=DateField())),
+    # annotation для запроса в бд
+    relation_param_to_annotation = {}
 
     grouped = get_cached_grouped_fields_for_relations()
 
