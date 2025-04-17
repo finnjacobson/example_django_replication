@@ -209,39 +209,39 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
 
         for prefix, filters in other_filters_grouped.items():
             # только для student_entries__training_class
-            if prefix.startswith("student_entries__training_class"):
-                for f in filters:
+            if any(f["field"].startswith("student_entries__") for f in group):
+                subquery = Student.objects.filter(employee=OuterRef("pk")).select_related("training_class__course__training_type")
+                filters_for_subquery = Q()
+
+                for f in group:
                     field = f["field"]
                     operator = f.get("operator")
                     value = f.get("value")
                     from_val = f.get("value_from")
                     to_val = f.get("value_to")
-                    annotation_name = field
-                    target = field.replace("student_entries__", "")
 
-                    subquery = Subquery(
-                        Student.objects
-                        .filter(employee=OuterRef("pk"))
-                        .select_related("training_class")
-                        .order_by("-updated_at")
-                        .values(target)[:1]
-                    )
-                    qs = qs.annotate(**{annotation_name: subquery})
+                    if not field or not operator:
+                        continue
+
+                    if not field.startswith("student_entries__"):
+                        continue
+
+                    target = field.replace("student_entries__", "")
 
                     if operator == "range":
                         if from_val:
-                            qs = qs.filter(**{f"{annotation_name}__gte": from_val})
+                            filters_for_subquery &= Q(**{f"{target}__gte": from_val})
                         if to_val:
-                            qs = qs.filter(**{f"{annotation_name}__lte": to_val})
+                            filters_for_subquery &= Q(**{f"{target}__lte": to_val})
                     elif operator in ["more", "less"]:
                         delta = int(value or 0)
                         cmp_date = date.today() + timedelta(days=delta)
                         op = "gte" if operator == "more" else "lte"
-                        qs = qs.filter(**{f"{annotation_name}__{op}": cmp_date})
+                        filters_for_subquery &= Q(**{f"{target}__{op}": cmp_date})
                     elif operator == "is empty":
-                        qs = qs.exclude(**{f"{annotation_name}__isnull": False}).exclude(**{f"{annotation_name}": ""})
+                        filters_for_subquery &= ~Q(**{f"{target}__isnull": False}) & ~Q(**{f"{target}": ""})
                     elif operator == "is not empty":
-                        qs = qs.filter(**{f"{annotation_name}__isnull": False}).exclude(**{f"{annotation_name}": ""})
+                        filters_for_subquery &= Q(**{f"{target}__isnull": False}) & ~Q(**{f"{target}": ""})
                     else:
                         lookup = {
                             "icontains": "icontains",
@@ -250,9 +250,14 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
                             "equals (case-insensitive)": "iexact"
                         }.get(operator)
                         if lookup:
-                            expr = {f"{annotation_name}__{lookup}": value}
-                            qs = qs.exclude(Q(**expr)) if operator == "not_icontains" else qs.filter(**expr)
-                continue
+                            expr = Q(**{f"{target}__{lookup}": value})
+                            filters_for_subquery &= ~expr if operator == "not_icontains" else expr
+
+                if not filters_for_subquery:
+                    continue
+
+                qs = employees_qs.filter(Exists(subquery.filter(filters_for_subquery)))
+                or_query |= Q(id__in=qs.values("id"))
 
             # для всего остального
             if prefix in rel_prefixes:
@@ -299,3 +304,54 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
     # print("employees_qs.count", employees_qs.count())
     # print("employees_qs", employees_qs.query)
     return employees_qs
+
+
+# if prefix.startswith("student_entries__"):
+#     qs = qs.filter(
+#         Exists(
+#             Student.objects
+#             .filter(employee=OuterRef("pk"))
+#             .select_related("training_class__course__training_type")
+#             .filter(
+#                 training_class__course__training_type__name="RT-130",
+#                 training_class__date__gte="2014-04-01",
+#                 training_class__date__lte="2023-09-01"
+#             )
+#         )
+#     )
+#     continue
+
+
+# SELECT DISTINCT company_employees.id,
+#                 company_employees.email,
+#                 company_employees.type,
+#                 company_employees.contact_id,
+#                 company_employees.last_modified_name,
+#                 company_employees.last_modified_time,
+#                 company_employees.datetime_created,
+#                 company_employees.status_code,
+#                 company_employees.test,
+#                 company_employees.first_name,
+#                 company_employees.middle_name,
+#                 company_employees.last_name,
+#                 company_employees.job_title,
+#                 company_employees.phone,
+#                 company_employees.updated_at,
+#                 company_employees.created_at,
+#                 company_employees.fire_crew_id,
+#                 company_employees.is_manifested,
+#                 company_employees.document
+# FROM company_employees
+# WHERE company_employees.id IN (SELECT V0.id
+#                                FROM company_employees V0
+#                                WHERE (
+#                                          EXISTS (SELECT 1
+#                                                  FROM company_student U0
+#                                                           INNER JOIN company_trainingclass U2 ON U0.training_class_id = U2.id
+#                                                           INNER JOIN company_course U3 ON U2.course_id = U3.id
+#                                                           INNER JOIN company_trainingtype U4 ON U3.training_type_id = U4.id
+#                                                  WHERE U0.employee_id = V0.id
+#                                                    AND U4.name = "RT-130"
+#                                                    AND U2.date BETWEEN "2014-04-01" AND "2023-09-01")
+#                                          ))
+# ORDER BY company_employees.updated_at DESC
