@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from collections import defaultdict
 from django.db.models import Q, OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel, Exists
-from company.models import Employees, Employees_Parameters
+from company.models import Employees, Employees_Parameters, Student
 
 
 def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_model):
@@ -71,16 +71,13 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_mod
             subquery_filter &= Q(**{f"{target}__{lookup}": value})
 
     for f in filters:
-        target = f["field"].split("__")[-1]
-        annotation_name = f["field"]
-        annotations[annotation_name] = Subquery(
-            related_model.objects
-            .filter(**{reverse_field: OuterRef("pk")})
-            .filter(subquery_filter)
-            .order_by("-updated_at")
-            .values(target)[:1]
-        )
-
+        full_field = f["field"]
+        target = full_field.replace(f"{related_prefix}__", "")
+        annotation_name = full_field
+        queryset = related_model.objects.filter(**{reverse_field: OuterRef("pk")}).filter(subquery_filter).order_by("-updated_at")
+        if "__" in target:
+            queryset = queryset.select_related("__".join(target.split("__")[:-1]))
+        annotations[annotation_name] = Subquery(queryset.values(target)[:1])
     return qs.annotate(**annotations)
 
 
@@ -211,6 +208,53 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
             qs = filter_employees_by_exact_parameters(qs, [parameters_filters])
 
         for prefix, filters in other_filters_grouped.items():
+            # только для student_entries__training_class
+            if prefix.startswith("student_entries__training_class"):
+                for f in filters:
+                    field = f["field"]
+                    operator = f.get("operator")
+                    value = f.get("value")
+                    from_val = f.get("value_from")
+                    to_val = f.get("value_to")
+                    annotation_name = field
+                    target = field.replace("student_entries__", "")
+
+                    subquery = Subquery(
+                        Student.objects
+                        .filter(employee=OuterRef("pk"))
+                        .select_related("training_class")
+                        .order_by("-updated_at")
+                        .values(target)[:1]
+                    )
+                    qs = qs.annotate(**{annotation_name: subquery})
+
+                    if operator == "range":
+                        if from_val:
+                            qs = qs.filter(**{f"{annotation_name}__gte": from_val})
+                        if to_val:
+                            qs = qs.filter(**{f"{annotation_name}__lte": to_val})
+                    elif operator in ["more", "less"]:
+                        delta = int(value or 0)
+                        cmp_date = date.today() + timedelta(days=delta)
+                        op = "gte" if operator == "more" else "lte"
+                        qs = qs.filter(**{f"{annotation_name}__{op}": cmp_date})
+                    elif operator == "is empty":
+                        qs = qs.exclude(**{f"{annotation_name}__isnull": False}).exclude(**{f"{annotation_name}": ""})
+                    elif operator == "is not empty":
+                        qs = qs.filter(**{f"{annotation_name}__isnull": False}).exclude(**{f"{annotation_name}": ""})
+                    else:
+                        lookup = {
+                            "icontains": "icontains",
+                            "not_icontains": "icontains",
+                            "equals": "exact",
+                            "equals (case-insensitive)": "iexact"
+                        }.get(operator)
+                        if lookup:
+                            expr = {f"{annotation_name}__{lookup}": value}
+                            qs = qs.exclude(Q(**expr)) if operator == "not_icontains" else qs.filter(**expr)
+                continue
+
+            # для всего остального
             if prefix in rel_prefixes:
                 qs = annotate_with_filtered_latest_subquery(qs, filters, prefix, Employees)
 
@@ -245,13 +289,9 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
                         "equals": "exact",
                         "equals (case-insensitive)": "iexact"
                     }.get(operator)
-                    if not lookup:
-                        continue
-                    filter_expr = {f"{field}__{lookup}": value}
-                    if operator == "not_icontains":
-                        qs = qs.exclude(Q(**filter_expr))
-                    else:
-                        qs = qs.filter(**filter_expr)
+                    if lookup:
+                        expr = {f"{field}__{lookup}": value}
+                        qs = qs.exclude(Q(**expr)) if operator == "not_icontains" else qs.filter(**expr)
 
         or_query |= Q(id__in=qs.values("id"))
 

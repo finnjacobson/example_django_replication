@@ -2,20 +2,6 @@
 {% load static %}
 {% block extrahead %}
     {{ block.super }}
-    <style>
-        html, body {
-            width: 100%;
-            overflow: hidden;
-        }
-
-        #employees_table tfoot {
-            display: none;
-        }
-
-        #grp-content-title {
-            display: none;
-        }
-    </style>
     <!-- Bootstrap 4 -->
     {#    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">#}
     <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet"/>
@@ -71,7 +57,7 @@
             }
 
             let table = grp.jQuery("#employees_table").DataTable({
-                "processing": false,
+                "processing": true,
                 "serverSide": true,
                 "ajax": {
                     "url": url,

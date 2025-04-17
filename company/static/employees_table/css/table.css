@@ -1,3 +1,16 @@
+html, body {
+    width: 100%;
+    overflow: hidden;
+}
+
+#employees_table tfoot {
+    /*display: none;*/
+}
+
+#grp-content-title {
+    display: none;
+}
+
 #grp-content-container {
     position: relative;
 }
