@@ -216,7 +216,8 @@ document.addEventListener("DOMContentLoaded", function () {
             groupedFields[selectedPrefix].forEach(function (field) {
                 const option = document.createElement("option");
                 option.value = field.full;
-                option.textContent = field.field;
+                {#option.textContent = field.field;#}
+                option.textContent = field.field_trans;
                 option.dataset.type = normalizeType(field.type);
                 subfieldSelect.appendChild(option);
             });
@@ -230,8 +231,8 @@ document.addEventListener("DOMContentLoaded", function () {
             <button type="button" class="remove">✕</button>
             <select class="prefix-select">
                 <option value=""></option>
-                {% for prefix in grouped_fields.keys %}
-                    <option value="{{ prefix }}">{{ prefix }}</option>
+                {% for key, items in grouped_fields.items %}
+                    <option value="{{ key }}">{{ items.0.prefix_trans }}</option>
                 {% endfor %}
             </select>
             <select class="subfield-select">

@@ -18,6 +18,7 @@ from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatF
 from company.models import *
 from company.services.EmployeesService import EmployeesService
 from company.utils.filters_emp import apply_all_filters_with_or
+from company.utils.trans import trans
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
@@ -44,12 +45,10 @@ def get_value_suggestions():
         cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h
     return value_suggestions
 
-
+#3
 def get_relations_params():
     # добавление в колонки
-    grouped = get_cached_grouped_fields_for_relations()
-    relations_params = [item["name_full"] for group in grouped.values() for item in group]
-    relations_params += [
+    add = [
         "Created",
         "Created in exc",
         "Fire Crew",
@@ -58,9 +57,16 @@ def get_relations_params():
         "Modified time in exc",
         "Updated",
     ]
-    return relations_params
+    grouped = get_cached_grouped_fields_for_relations()
+    relations_params = [item["name_full"] for group in grouped.values() for item in group]
+    relations_params += add
 
+    add_trans = [trans(x) for x in add]
+    relations_params_trans = [item["name_full_trans"] for group in grouped.values() for item in group]
+    relations_params_trans += add_trans
+    return relations_params, relations_params_trans
 
+#2
 def get_cached_grouped_fields_for_relations():
     cache_key = "grouped_fields_for_relations"
     grouped = cache.get(cache_key)
@@ -103,10 +109,12 @@ def get_cached_grouped_fields_for_relations():
             grouped[model].append({
                 "prefix": prefix,
                 "field": suffix,
+                "field_trans": trans(suffix),
                 "type": item["type"],
                 "full": path,
                 "name": item["name"],
                 "name_full": f"{item['name']} {suffix}",
+                "name_full_trans": f"{trans(item['name'])} {trans(suffix)}",
                 "model": model,
                 "app": item["app"],
             })
@@ -129,10 +137,12 @@ def get_cached_grouped_fields_for_relations():
                 grouped["IdentificationDocuments"].append({
                     "prefix": prefix,
                     "field": field_name,
+                    "field_trans": trans(field_name),
                     "type": field_type,
                     "full": full,
                     "name": f"Identification Documents {doc_type.name}",
                     "name_full": f"Identification Documents {doc_type.name} {field_name}",
+                    "name_full_trans": f"{trans('Identification Documents')} {trans(doc_type.name)} {trans(field_name)}",
                     "model": "IdentificationDocuments",
                     "app": "company",
                 })
@@ -150,10 +160,12 @@ def get_cached_grouped_fields_for_relations():
                 grouped["Student"].append({
                     "prefix": prefix,
                     "field": field_name,
+                    "field_trans": trans(field_name),
                     "type": field_type,
                     "full": full,
                     "name": f"Course {trainingtype.name}",
                     "name_full": f"Course {trainingtype.name} {field_name}",
+                    "name_full_trans": f"{trans('Course')}{trans(trainingtype.name)} {trans(field_name)}",
                     "model": "Student",
                     "app": "company",
                 })
@@ -162,7 +174,7 @@ def get_cached_grouped_fields_for_relations():
 
     return grouped
 
-
+#2
 def get_cached_grouped_fields():
     cache_key = "grouped_fields_employees"
     grouped = cache.get(cache_key)
@@ -171,7 +183,7 @@ def get_cached_grouped_fields():
         fields = get_all_filterable_fields_info(Employees, max_depth=5)
         grouped_raw = group_rel_fields_by_prefix(fields)
         grouped = {
-            key: sorted(value_list, key=lambda x: x["full"])
+            key: sorted(value_list, key=lambda x: x["field_trans"])
             for key, value_list in sorted(grouped_raw.items())
         }
         cache.set(cache_key, grouped, timeout=60 * 60 * 2)  # 2h
@@ -192,18 +204,21 @@ def group_rel_fields_by_prefix(rel_fields):
         suffix = "__".join(parts[1:])
         grouped[prefix].append({
             "prefix": prefix,
+            "prefix_trans": trans(prefix),
             "field": suffix,
+            "field_trans": trans(suffix),
             "type": item["type"],
             "full": path,
             "name": item["name"],
             "name_full": f"{item["name"]} {suffix}",
+            "name_full_trans": f"{trans(item["name"])} {trans(suffix)}",
             "model": item["model"],
             "app": item["app"],
         })
 
     return dict(grouped)
 
-
+#1
 def get_all_filterable_fields_info(root_model, max_depth=2):
     cache_key = "all_filterable_fields_info"
     fields = cache.get(cache_key)
@@ -322,7 +337,7 @@ def parse_or_filter_groups(request_items):
         result.append(group)
     return result
 
-
+#3
 def get_relations_rows(employee, field=None):
     # вывод для внешнего вида в таблицу
     from zoneinfo import ZoneInfo
@@ -333,11 +348,10 @@ def get_relations_rows(employee, field=None):
     grouped = get_cached_grouped_fields_for_relations()
     for group in grouped.values():
         for item in group:
-            name = item["name_full"]
             attr = f"{item['prefix']}_rel"
             subfield = item["field"]
             ftype = item["type"]
-            FIELD_MAPPER[name] = (attr, subfield, ftype)
+            FIELD_MAPPER[item["name_full"]] = (attr, subfield, ftype)
 
     # Прямая информация
     DIRECT_FIELDS = {
@@ -351,15 +365,15 @@ def get_relations_rows(employee, field=None):
     }
 
     if isinstance(field, list):
-        params = field
+        relations_params = field
     elif field:
-        params = [field]
+        relations_params = [field]
     else:
-        params = get_relations_params()
+        relations_params, relations_params_trans = get_relations_params()
 
     result = {}
 
-    for param in params:
+    for param in relations_params:
         if param in DIRECT_FIELDS:
             result[param] = DIRECT_FIELDS[param](employee)
             continue
@@ -391,7 +405,7 @@ def get_relations_rows(employee, field=None):
 
     return result
 
-
+#3
 def get_employees_all_prefetch_related():
     employees_qs = Employees.objects.prefetch_related(
         Prefetch(
@@ -566,8 +580,9 @@ class EmployeesTableData(View):
                 type_param = Type.EMPLOYEES_AJAX.name
             all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
 
+            relations_params, relations_params_trans = get_relations_params()
             if order_column_index is not None and order_dir is not None:
-                all_columns = ["id"] + all_params + get_relations_params()
+                all_columns = ["id"] + all_params + relations_params
                 order_column_name = all_columns[order_column_index]
                 print("order_column_index", order_column_index)
                 print("order_column_name", order_column_name)
@@ -624,10 +639,11 @@ class EmployeesTableData(View):
                 if column_name_key in request.POST and request.POST[column_name_key].strip():
                     column_filters[i] = request.POST[column_name_key].strip()
 
+            relations_params, relations_params_trans = get_relations_params()
             if column_filters:
                 print("column_filters", column_filters)
                 search_filters = Q()
-                all_columns = ["id"] + all_params + get_relations_params()
+                all_columns = ["id"] + all_params + relations_params
 
                 relation_map = get_relation_param_to_annotation()
 
@@ -684,7 +700,14 @@ class EmployeesTableData(View):
             # Фильтрация по указанному полю
             employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
 
-            # print("employees_qs", employees_qs.query)
+            print(employees_qs.query)
+
+            # from django.db import connection
+            #
+            # list(employees_qs)
+            #
+            # for i, q in enumerate(connection.queries):
+            #     print(f"{i}: {q['sql']}")
 
             total_records = Employees.objects.count()
             filtered_records = employees_qs.count()
@@ -711,12 +734,13 @@ class EmployeesTableData(View):
 
                 data.append(row)
 
+            relations_params, relations_params_trans = get_relations_params()
             response = {
                 "draw": draw,
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "-"] + get_relations_params()
+                "not_editable_fields": ["id", "-"] + relations_params
             }
 
             return JsonResponse(response)
@@ -727,6 +751,7 @@ class EmployeesTableData(View):
             return JsonResponse({"error": str(e)}, status=500)
 
 
+#TODO есть аналогичный метод.. Проверить с ним.. Один удалить ...
 @csrf_exempt  # Отключает CSRF для тестов (можно передавать CSRF-токен в `POST`)
 def update_employee_parameter(request):
     if request.method != "POST":

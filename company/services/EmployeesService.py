@@ -1507,7 +1507,8 @@ class EmployeesService:
         contacts_prop_columns_list = list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True))
 
         from company.views.EmployeesParametersAjaxView import get_relations_params
-        columns = contacts_prop_columns_list + get_relations_params()
+        relations_params, relations_params_trans = get_relations_params()
+        columns = contacts_prop_columns_list + relations_params
         return sorted(columns, key=str.lower)
 
     @staticmethod
