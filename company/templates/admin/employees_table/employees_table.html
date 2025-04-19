@@ -189,6 +189,7 @@
                 <div id="add-or-group"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"></path></svg> OR</div>
                 <div class="controls">
                     <button type="button" id="open-advanced-settings">Additional..</button>
+                    <button type="button" id="view-sql-query">View SQL</button>
                     <button type="button" class="submit-btn">APPLY</button>
                 </div>
             </form>
@@ -197,8 +198,47 @@
 
 <script>
 
-
 document.addEventListener("DOMContentLoaded", function () {
+    {#получаем sql query#}
+    document.getElementById("view-sql-query").addEventListener("click", () => {
+        const baseUrl = new URL("{% url 'employees_table_data' %}", window.location.origin);
+
+        const groups = document.querySelectorAll(".filter-group");
+        groups.forEach((group, groupIndex) => {
+            const rows = group.querySelectorAll(".filter-row");
+            rows.forEach((row, rowIndex) => {
+                const elements = row.querySelectorAll("select, input");
+                elements.forEach(el => {
+                    if (el.name && el.value) {
+                        baseUrl.searchParams.append(el.name, el.value);
+                    }
+                });
+            });
+        });
+
+        baseUrl.searchParams.set("get_sql_query", "1");
+
+        fetch(baseUrl.toString())
+            .then(response => response.text())
+            .then(sql => {
+                document.getElementById("sql-content").textContent = sql;
+                document.getElementById("sql-modal").style.display = "block";
+            });
+    });
+
+    document.querySelector("#sql-modal .close-modal").addEventListener("click", () => {
+        document.getElementById("sql-modal").style.display = "none";
+    });
+
+    document.getElementById("copy-sql-btn").addEventListener("click", () => {
+        const sql = document.getElementById("sql-content").textContent;
+        navigator.clipboard.writeText(sql).then(() => {
+            {#alert("SQL скопирован");#}
+        });
+    });
+
+
+
     const filterContainer = document.getElementById("filter-container");
     const groupedFields = {{ grouped_fields|safe }};
 
@@ -709,6 +749,17 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
                 <ul id="contacts-list"></ul>
             </div>
+        </div>
+    </div>
+
+
+    <div id="sql-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h5>SQL Query</h5>
+            <pre id="sql-content"
+                 style="white-space: pre-wrap; max-height: 400px; overflow-y: auto; background: #f4f4f4; padding: 10px; border: 1px solid #ccc;"></pre>
+            <button id="copy-sql-btn">Copy</button>
         </div>
     </div>
 

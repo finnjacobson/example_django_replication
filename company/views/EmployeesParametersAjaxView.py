@@ -700,14 +700,16 @@ class EmployeesTableData(View):
             # Фильтрация по указанному полю
             employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
 
-            print(employees_qs.query)
-
-            # from django.db import connection
-            #
-            # list(employees_qs)
-            #
-            # for i, q in enumerate(connection.queries):
-            #     print(f"{i}: {q['sql']}")
+            if request.GET.get("get_sql_query"):
+                from django.db import connection, reset_queries
+                from django.http import HttpResponse
+                print(str(employees_qs.query))
+                reset_queries()
+                employees_qs = employees_qs.values("id", "email")
+                list(employees_qs)
+                sql = connection.queries[-1]["sql"]
+                print(sql)
+                return HttpResponse(sql, content_type="text/plain")
 
 
             total_records = Employees.objects.order_by().values("id").count()
