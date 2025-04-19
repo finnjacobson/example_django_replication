@@ -105,6 +105,7 @@ class CrewsManagementDataView(View):
             filter_counts[filter_obj.id] = "-"
 
             employees_by_filter[filter_obj.id] = []
+            relations_param_set = get_relations_params()
             for emp in employees_qs:
                 param_dict = {p.contacts_prop.property_name: p.value for p in getattr(emp, "parameters", [])}
                 # relations_data = get_relations_rows(emp)
@@ -122,7 +123,7 @@ class CrewsManagementDataView(View):
                         row[field] = getattr(emp, alias, "")
                     # elif field in relations_data:
                     #     row[field] = relations_data[field]
-                    elif field in get_relations_params():
+                    elif field in relations_param_set:
                         relations_data = get_relations_rows(emp, field)
                         row[field] = relations_data[field]
                     elif field in param_dict:
