@@ -23,6 +23,7 @@ from core.views.crews_management.CrewsManagement import (
     RemoveEmployeeFromCrewView,
 )
 from core.views.employees.EmployeesParametersView import update_employee_parameters
+from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
@@ -84,6 +85,7 @@ urlpatterns = [
     path("admin/update/contact/from/privser/<str:obj_id>", update_contact_from_privser_by_id, name="update_contact_from_privser_by_id"),
     path("admin/update/contact/from/exchange/<str:obj_id>", update_contact_from_exchange_by_id, name="update_contact_from_exchange_by_id"),
     path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
+    path("admin/external_sync/", ExternalSyncView.as_view(), name="external_sync"),
     # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
