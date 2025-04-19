@@ -251,6 +251,11 @@ class CustomIndexDashboard(Dashboard):
                         'external': False,
                     },
                     {
+                        'title': _('External Sync'),
+                        'url': reverse('external_sync'),
+                        'external': False,
+                    },
+                    {
                         "title": _("Filters settings"),
                         "url": reverse("admin:core_saved_filter_changelist"),
                         "external": False,

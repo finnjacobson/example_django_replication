@@ -16,8 +16,8 @@ from core.models.FieldsSettings import Type
 def update_columns_settings(request):
     if request.method == "POST":
         type_param = request.GET.get("type")
-        if not request.user.is_superuser:
-            return JsonResponse({"status": "Content for superuser only"}, status=400)
+        # if not request.user.is_superuser:
+        #     return JsonResponse({"status": "Content for superuser only"}, status=400)
 
         if type_param not in Type.__members__:
             return JsonResponse({"status": "error"}, status=400)

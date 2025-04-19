@@ -12,7 +12,7 @@ F_L = {
     "training_class__test_score": "Class test score",
     "training_class__updated_at": "Class updated at",
     "Identification Documents": "ID",
-    "Course": "Course 222222222222",
+    "Course": "Course ",
     "employees": "Employees",
     "employees_parameters_entries": "Employees parameters",
     "employees_parameters_entries__contacts_prop__property_name": "Course ",
