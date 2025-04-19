@@ -182,12 +182,19 @@ class CrewsManagementDataView(View):
                 "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
             })
 
+        # old variant
+        # crew_data = {
+        #     str(crew.id): {
+        #         "name": crew.name,
+        #         "employees": crew_map.get(str(crew.id), [])
+        #     }
+        #     for crew in FireCrew.objects.all()
+        # }
         crew_data = {
-            str(crew.id): {
-                "name": crew.name,
-                "employees": crew_map.get(str(crew.id), [])
+            crew_id: {
+                "employees": crew_employees
             }
-            for crew in FireCrew.objects.all()
+            for crew_id, crew_employees in crew_map.items()
         }
 
         return JsonResponse({
