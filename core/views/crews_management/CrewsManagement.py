@@ -1,6 +1,6 @@
 import json
 
-from django.db.models import Subquery, OuterRef, CharField, DateField
+from django.db.models import Subquery, OuterRef, CharField, DateField, Prefetch
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
@@ -93,12 +93,11 @@ class CrewsManagementDataView(View):
             # Фильтрация по указанному полю
             employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
 
-            employees_qs = employees_qs.annotate(
-                dispatch_status=Subquery(
-                    DispatchingStatus.objects.filter(employee=OuterRef("pk"))
-                    .order_by("-updated_at")
-                    .values("dispatch_status")[:1],
-                    output_field=CharField()
+            employees_qs = employees_qs.prefetch_related(
+                Prefetch(
+                    "dispatching_status_entries",  # ← вот правильное имя
+                    queryset=DispatchingStatus.objects.order_by("-updated_at"),
+                    to_attr="prefetched_dispatch"
                 )
             )
             # дорого по ресурсам считать. Перенёс подсчёт на фронт через JS
@@ -112,7 +111,9 @@ class CrewsManagementDataView(View):
 
                 row = {
                     "id": emp.id,
-                    "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
+                    "status_color": DispatchStatus.get_label_and_color(
+                        emp.prefetched_dispatch[0].dispatch_status if emp.prefetched_dispatch else None
+                    )[1] or "white",
                 }
 
                 for field in display_fields:
