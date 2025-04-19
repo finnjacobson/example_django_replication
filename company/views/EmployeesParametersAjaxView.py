@@ -709,8 +709,9 @@ class EmployeesTableData(View):
             # for i, q in enumerate(connection.queries):
             #     print(f"{i}: {q['sql']}")
 
-            total_records = Employees.objects.count()
-            filtered_records = employees_qs.count()
+
+            total_records = Employees.objects.order_by().values("id").count()
+            filtered_records = employees_qs.order_by().values("id").count()
             employees_qs = employees_qs[start:start + length]
 
             data = []

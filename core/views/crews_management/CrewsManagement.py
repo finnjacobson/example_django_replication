@@ -101,7 +101,9 @@ class CrewsManagementDataView(View):
                     output_field=CharField()
                 )
             )
-            filter_counts[filter_obj.id] = employees_qs.count()
+            # дорого по ресурсам считать. Перенёс подсчёт на фронт через JS
+            # filter_counts[filter_obj.id] = employees_qs.order_by().values("id").count()
+            filter_counts[filter_obj.id] = "-"
 
             employees_by_filter[filter_obj.id] = []
             for emp in employees_qs:

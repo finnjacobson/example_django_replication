@@ -74,7 +74,8 @@ function updateTables(employeesData, filterCounts) {
                 tableBody.appendChild(row);
             });
 
-            counter.textContent = filterCounts[filterId] || 0;
+            // counter.textContent = filterCounts[filterId] || 0; /*это считаем на беке. Убрали для скорости*/
+            counter.textContent = employeesData[filterId].length;
         } else {
             counter.textContent = "0";
         }
