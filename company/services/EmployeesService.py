@@ -17,6 +17,8 @@ from exchange.models import Contacts_Prop
 from company.models.Employees import *
 from django.utils.timezone import now
 
+from exchange.services.ExchangeApiService import ExchangeApiService
+
 
 class EmployeesService:
     # field_mappings = {
@@ -1521,3 +1523,44 @@ class EmployeesService:
             return columns
 
         return EmployeesService.get_all_fields_for_employee_table()
+
+
+def update_employee_parameters(employee_id: int, parameters: list[dict]):
+    modified_name = "api"
+    employee = Employees.objects.filter(id=employee_id).first()
+    if not employee:
+        return {"employee": "not found"}
+    # employee.last_modified_time = datetime.now().astimezone()
+    employee.last_modified_name = modified_name
+    employee.save()
+
+    employees_service = EmployeesService()
+    employees_service.set_contact(employee_obj=employee)
+
+    response = {}
+    updated_data = {}
+    try:
+        for param in parameters:
+            param_name = param.get("name")
+            param_value = param.get("value")
+            contacts_prop_obj = Contacts_Prop.objects.filter(property_name=param_name).first()
+            if contacts_prop_obj:
+                employees_service.set_contact_parameters(contacts_prop_obj, param_value)
+                updated_data[contacts_prop_obj.property_name] = param_value
+            else:
+                response[param_name] = "not found"
+
+        employees_service.do_update_or_create_contact_parameters(modified_by=modified_name)
+        changed_parameters = employees_service.get_all_changed_parameters_obj()
+
+        # отправка в Exchange
+        if updated_data:
+            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+
+        if changed_parameters:
+            from synchronization.services.SyncInstantService import SyncInstantService
+            SyncInstantService.handle_changed_properties_exchange(employee_obj=employee, changed_properties_exchange=changed_parameters)
+    except Exception as e:
+        response["error"] = str(e)
+
+    return response

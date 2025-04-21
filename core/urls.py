@@ -14,6 +14,7 @@ from core.views.FilterManagementView import FilterManagementView, FilterManageme
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
 from core.views.ColumnsSettingsView import columns_settings_view_json, update_columns_settings, columns_settings_for_filter, columns_settings_update_for_filter
+from core.views.api.EmployeeDataAPIView import EmployeeDataAPIView
 from core.views.api.indeed import handle_requested_data_indeed
 from core.views.api.n8n import handle_requested_data_n8n
 from core.views.crews_management.CrewsManagement import (
@@ -92,6 +93,7 @@ urlpatterns = [
     path("api/privser/", handle_requested_data, name="api_privser"),
     path("api/indeed/", handle_requested_data_indeed, name="api_indeed"),
     path("api/n8n/", handle_requested_data_n8n, name="api_n8n"),
+    path("api/external/employees/", EmployeeDataAPIView.as_view()),
     # path("request/to/exchange/<int:request_to_exchange_id>/<str:operation>", request_to_exchange, name="request_to_exchange"),
     # path("request/to/privser/<int:request_to_privser_id>", request_to_privser, name="request_to_privser"),
     # path("update/statuses/contacts/", request_to_exchange_update_statuses_user_not_found, name="request_to_exchange_update_statuses_user_not_found"),

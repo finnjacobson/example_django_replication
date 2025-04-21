@@ -26,6 +26,8 @@ MANUALS_DIR = BASE_DIR / "docs"
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-*c5#jqyx=sjk=5y*zvl3t28472!fm9lxtjc9tz2b)zy2!rg8ko"
 
+EXTERNAL_API_TOKEN = os.getenv("EXTERNAL_API_TOKEN")
+
 # SECURITY WARNING: don"t run with debug turned on in production!
 DEBUG = os.getenv("DEBUG") == "True"
 
@@ -66,7 +68,8 @@ INSTALLED_APPS = [
     "synchronization",
     "paychex",
     "markdownx",
-    "debug_toolbar",
+    "rest_framework",
+    # "debug_toolbar",
 ]
 
 MIDDLEWARE = [
