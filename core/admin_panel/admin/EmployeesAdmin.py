@@ -780,24 +780,23 @@ class EmployeesAdmin(admin.ModelAdmin):
 
         return mark_safe(html_content)
 
-    # def employees_info_block_for_admin(self, obj):
-    #     html_content = render_to_string(
-    #         "admin/employees/employees_info_block.html",
-    #         {
-    #             "employee": obj,
-    #         }
-    #     )
-    #     return mark_safe(html_content)
-    # employees_info_block_for_admin.short_description = "Card"
+    def employees_info_block_for_admin(self, obj):
+        html_content = render_to_string(
+            "admin/employees/employees_info_block.html",
+            {
+                "employee": obj,
+            }
+        )
+        return mark_safe(html_content)
+    employees_info_block_for_admin.short_description = ""
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
             (None, {
                 "fields": (
                     ("fire_crew", "type", "refresh_link_exc",),
-                    "document_preview",
+                    ("document_preview", "employees_info_block_for_admin"),
                     "document",
-                    # "employees_info_block_for_admin",
                     (
                         # "created_at",
                         "updated_at",
@@ -822,7 +821,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         # "email",
         "document_preview",
         "refresh_link_exc",
-        # "employees_info_block_for_admin",
+        "employees_info_block_for_admin",
         "contact_id",
         "last_modified_name",
         "last_modified_time",

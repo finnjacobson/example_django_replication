@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from django.db import models
 
 from core.middleware import get_current_user
-from core.utils import model_directory_path
+from core.utils import model_directory_path, model_directory_path_ava
 
 
 class DispatchStatus(Enum):
@@ -183,7 +183,8 @@ class Employees(models.Model):
         related_name="employees"
     )
     is_manifested = models.BooleanField(default=False)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True, verbose_name="Photo")
+    document = models.ImageField(upload_to=model_directory_path_ava, blank=True, null=True, verbose_name="Photo")
+    document_modified_time = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         verbose_name = "Employee"

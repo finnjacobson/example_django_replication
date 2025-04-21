@@ -3,5 +3,10 @@ import os
 
 def model_directory_path(instance, filename):
     model_name = instance.__class__.__name__.lower()
-    current_time = datetime.now().strftime("%m-%d-%Y_%H-%M-%S")
-    return os.path.join(model_name, current_time, filename)
+    sub_folder = datetime.now().strftime("%m-%d-%Y_%H-%M-%S")
+    return os.path.join(model_name, sub_folder, filename)
+
+def model_directory_path_ava(instance, filename):
+    model_name = instance.__class__.__name__.lower()
+    sub_folder = str(instance.id)
+    return os.path.join(model_name, sub_folder, filename)

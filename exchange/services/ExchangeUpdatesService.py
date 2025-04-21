@@ -1,6 +1,7 @@
 from celery import group
 from datetime import datetime, timedelta
 
+from django.core.files.base import ContentFile
 # from django.db import IntegrityError
 from django.utils.timezone import localtime
 
@@ -336,6 +337,20 @@ class ExchangeUpdatesService(ExchangeService):
             employees_service.set_contact_parameters(c_prop_i, new_value)
 
         employees_service.do_update_or_create_contact_parameters(modified_by=contact.last_modified_name)
+
+        # is_contact_photo - start
+        if True:
+            attachments = contact.attachments
+            for attachment in attachments:
+                if getattr(attachment, "is_contact_photo", False):
+                    document_modified_time = SanitazerService.format_ewsdatetime_to_datetime(attachment.last_modified_time)
+                    if employee_obj.document_modified_time is None or (employee_obj.document_modified_time and employee_obj.document_modified_time < document_modified_time):
+                        filename = attachment.name or "contact_photo.jpg"
+                        employee_obj.document_modified_time = document_modified_time
+                        employee_obj.document.save(filename, ContentFile(attachment.content), save=False)
+                        employee_obj.save(update_fields=["document", "document_modified_time"])
+                    break
+        # is_contact_photo - end
 
         if not ignore_diff_properties:
             changed_parameters = employees_service.get_all_changed_parameters_obj()
