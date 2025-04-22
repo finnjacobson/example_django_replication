@@ -1,14 +1,12 @@
-
-<div style="display: flex; align-items: flex-start; border: 1px solid #ccc; width: 300px; padding: 10px; font-family: sans-serif; background: #f9f9f9;">
-{% if employee.document %}
-    <img src="{{ employee.document.url }}" alt="Avatar" style="width: 80px; height: 80px; margin-right: 10px; object-fit: contain; background: white; border: 1px solid #ccc;" />
-{% endif %}
-  <div>
-    <div style="font-weight: bold; color: #000">{{ employee.name }}</div>
-    <div style="color: #555;">{{ employee.job_title }}</div>
-    <div style="margin-top: 5px;">
-      <div style="color: #666;">{{ employee.phone }}</div>
-      <div style="color: #0078D7;">{{ employee.email }}</div>
+<div style="display: flex; align-items: flex-start; border: 1px solid #ccc; width: 300px; height: 150px; padding: 10px; font-family: sans-serif; background: #f9f9f9;">
+    {% if employee.document %}
+        <img src="{{ employee.document.url }}" alt="Avatar"
+             style="width: 100px; height: 100px; margin-right: 10px; object-fit: contain; background: white;"/>
+    {% endif %}
+    <div>
+        <div style="font-weight: bold; color: #000; font-size: 14px;">{{ employee.name }}</div>
+        <div style="color: #555; margin-top: 5px;">{{ employee.job_title }}</div>
+        <div style="color: #666; margin-top: 20px;">{{ employee.phone }}</div>
+        <div style="color: #0078D7; margin-top: 5px;">{{ employee.email }}</div>
     </div>
-  </div>
 </div>

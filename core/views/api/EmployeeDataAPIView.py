@@ -32,7 +32,7 @@ class EmployeeDataAPIView(APIView):
 
 
 """
-curl -X POST http://localhost:8000/api/external/employee/ \
+curl -X POST http://{db}/api/external/employee/ \
   -H "Authorization: Token 123-supersecrettoken-321" \
   -H "Content-Type: application/json" \
   -d '{

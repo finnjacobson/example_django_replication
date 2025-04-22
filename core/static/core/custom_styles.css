@@ -57,3 +57,7 @@ textarea.vLargeTextField {
 #employees_form input[type=file] {
     font-size: 12px;
 }
+
+#employees_form .grp-cell div.grp-readonly {
+    max-width: 320px;
+}
