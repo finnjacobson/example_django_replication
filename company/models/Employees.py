@@ -201,11 +201,11 @@ class Employees(models.Model):
 
     @property
     def name(self):
-        return " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
+        return " ".join(filter(None, [self.last_name, self.first_name, self.middle_name]))
 
     @property
     def first_last_name(self):
-        return " ".join(filter(None, [self.first_name, self.last_name]))
+        return " ".join(filter(None, [self.last_name, self.first_name]))
 
     def document_preview(self):
         if self.document:

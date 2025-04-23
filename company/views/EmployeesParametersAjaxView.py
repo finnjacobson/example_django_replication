@@ -540,8 +540,8 @@ class EmployeesTableView(View):
             title = f"{title}, filter: {f_name}"
 
         all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
-        all_columns = ["-"] + all_params
-        not_editable_fields = ["id", "-"]
+        all_columns = ["File As"] + all_params
+        not_editable_fields = ["id", "File As"]
 
         if query_string:
             url = f"{url}?{query_string}"
@@ -643,7 +643,7 @@ class EmployeesTableData(View):
             if column_filters:
                 print("column_filters", column_filters)
                 search_filters = Q()
-                all_columns = ["id"] + all_params + relations_params
+                all_columns = ["File As"] + all_params + relations_params
 
                 relation_map = get_relation_param_to_annotation()
 
@@ -653,7 +653,7 @@ class EmployeesTableData(View):
                         print("search_by", column_name)
 
                         if column_name in [
-                            "id",
+                            "File As",
                             "Fire Crew",
                             "Created",
                             "Last modified name",
@@ -678,6 +678,12 @@ class EmployeesTableData(View):
                             elif column_name == "Fire Crew":
                                 employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
                                 search_filters &= Q(fire_crew_str__icontains=filter_value)
+                            elif column_name == "File As":
+                                search_filters &= (
+                                        Q(first_name__icontains=filter_value) |
+                                        Q(last_name__icontains=filter_value) |
+                                        Q(middle_name__icontains=filter_value)
+                                )
                             else:
                                 search_filters &= Q(**{f"{column_name}__icontains": filter_value})
 
@@ -725,7 +731,7 @@ class EmployeesTableData(View):
                 link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, employee.name or "-")
                 row = {
                     "id": employee.id,
-                    "-": link_edit,
+                    "File As": link_edit,
                 }
 
                 param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
@@ -746,7 +752,7 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "-"] + relations_params
+                "not_editable_fields": ["id", "File As"] + relations_params
             }
 
             return JsonResponse(response)

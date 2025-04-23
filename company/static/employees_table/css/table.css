@@ -117,9 +117,9 @@ a {
     border-bottom: none;
 }
 
-#employees_table thead tr th:first-child * {
-    display: none;
-}
+/*#employees_table thead tr th:first-child * {*/
+/*    display: none;*/
+/*}*/
 
 #employees_table thead tr th:first-child::after,
 #employees_table thead tr th:first-child::before {
