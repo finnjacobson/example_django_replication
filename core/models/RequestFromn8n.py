@@ -24,7 +24,7 @@ class Request_From_n8n(models.Model):
         verbose_name_plural = "Requests from n8n"
 
     def updated_at_readable(self):
-        return self.updated.strftime("%d-%m-%Y %H:%M:%S")
+        return self.updated.strftime("%m-%d-%Y %H:%M:%S")
 
 
     def __str__(self):

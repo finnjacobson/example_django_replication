@@ -1216,6 +1216,7 @@ class EmployeesService:
                     lookup = {'employee': employee}
 
                     for parameter in employees_parameters:
+                        # print("AAA:", parameter.contacts_prop.property_name)
                         model_field = keys_map[parameter.contacts_prop.property_name]
                         value = parameter.value
                         value = SanitazerService.normalize_from_str_by_property_type(
@@ -1394,6 +1395,7 @@ class EmployeesService:
                             ]:
                                 training_type = TrainingType.objects.get(name="M-410")
 
+                            # print("parameter.contacts_prop.property_name: ALL", parameter.contacts_prop.property_name)
                             if parameter.contacts_prop.property_name in [
                                 "Pack Test 2020",
                                 "Pack Test 2021",
@@ -1402,6 +1404,8 @@ class EmployeesService:
                                 "Pack Test 2024",
                                 "Pack Test 2025",
                             ]:
+                                # print("parameter.contacts_prop.property_name", parameter.contacts_prop.property_name)
+                                # print("value", value)
                                 if isinstance(value, datetime.date):
                                     value = value.strftime("%Y-%m-%d")
                                 elif isinstance(value, str):

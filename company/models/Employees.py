@@ -195,7 +195,7 @@ class Employees(models.Model):
         ]
 
     def updated_at_readable(self):
-        return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
+        return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
     updated_at_readable.short_description = "Updated"
 
@@ -1159,7 +1159,7 @@ class TrainingClass(models.Model):
         unique_together = ("course", "date")
 
     def __str__(self):
-        return str(self.date.strftime("%d/%m/%Y")) if self.date is not None else ""
+        return str(self.date.strftime("%m/%d/%Y")) if self.date is not None else ""
         # parts = [
         #     # f"Employee: {self.employee}",
         #     f"Instructor: {self.instructor}" if self.instructor else "Instructor: None"

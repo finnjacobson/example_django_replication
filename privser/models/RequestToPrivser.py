@@ -28,7 +28,7 @@ class Request_To_Privser(models.Model):
         verbose_name_plural = "Requests"
 
     def updated_at_readable(self):
-        return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
+        return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
     updated_at_readable.short_description = "Updated"
 

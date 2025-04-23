@@ -25,7 +25,7 @@ class Contacts_Prop_Logs(models.Model):
         verbose_name_plural = "_logs"
 
     def updated_at_readable(self):
-        return self.updated_at.strftime("%d-%m-%Y %H:%M:%S")
+        return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
     updated_at_readable.short_description = "Updated"
 

@@ -28,7 +28,7 @@ class Request_To_Exchange(models.Model):
         verbose_name_plural = "Requests"
 
     def updated_at_readable(self):
-        return self.updated.strftime("%d-%m-%Y %H:%M:%S")
+        return self.updated.strftime("%m-%d-%Y %H:%M:%S")
 
     def __str__(self):
         # return self.email if self.email else "None"
