@@ -201,6 +201,8 @@ class Employees(models.Model):
 
     @property
     def name(self):
+        if self.last_name and self.first_name:
+            return f"{self.last_name}, {self.first_name} {self.middle_name or ''}".strip()
         return " ".join(filter(None, [self.last_name, self.first_name, self.middle_name]))
 
     @property
