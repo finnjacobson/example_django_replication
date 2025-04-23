@@ -506,6 +506,7 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
     # order
     manual = {
         "id": "id",
+        "File As": "last_name",
         "First Last name": "first_name",
         "Fire Crew": "fire_crew__name",
         "Created": "created_at",
@@ -582,7 +583,7 @@ class EmployeesTableData(View):
 
             relations_params, relations_params_trans = get_relations_params()
             if order_column_index is not None and order_dir is not None:
-                all_columns = ["id"] + all_params + relations_params
+                all_columns = ["File As"] + all_params + relations_params
                 order_column_name = all_columns[order_column_index]
                 print("order_column_index", order_column_index)
                 print("order_column_name", order_column_name)
