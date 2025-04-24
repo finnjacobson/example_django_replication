@@ -19,6 +19,7 @@ from company.models import *
 from company.services.EmployeesService import EmployeesService
 from company.utils.filters_emp import apply_all_filters_with_or
 from company.utils.trans import trans
+from core.models import Saved_Filter
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
@@ -537,10 +538,16 @@ class EmployeesTableView(View):
         type_param = Type.EMPLOYEES_AJAX.name
         title = "Employees"
 
+        all_params = []
         if f_name:
             title = f"{title}, filter: {f_name}"
+            saved_filter = Saved_Filter.objects.filter(name=f_name).first()
+            if saved_filter:
+                all_params = saved_filter.columns_main
 
-        all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+        if not all_params:
+            all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+
         all_columns = ["File As"] + all_params
         not_editable_fields = ["id", "File As"]
 

@@ -8,7 +8,9 @@ from django.views import View
 from django.db import IntegrityError
 from django.views.decorators.csrf import csrf_exempt
 
+from company.services.EmployeesService import EmployeesService
 from core.models import Saved_Filter, Saved_Filter_Order
+from core.models.FieldsSettings import Type
 
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -36,10 +38,16 @@ class FilterManagementView(View):
             if not filter_name or not or_filter_groups:
                 return JsonResponse({"status": "error", "message": "Filter name and parameters are required"}, status=400)
 
-            if Saved_Filter.objects.filter(name=filter_name).exists():
-                return JsonResponse({"status": "error", "message": "A filter with this name already exists"}, status=400)
+            # if Saved_Filter.objects.filter(name=filter_name).exists():
+            #     return JsonResponse({"status": "error", "message": "A filter with this name already exists"}, status=400)
+            # Saved_Filter.objects.create(name=filter_name, params=or_filter_groups)
 
-            Saved_Filter.objects.create(name=filter_name, params=or_filter_groups)
+            all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=Type.EMPLOYEES_AJAX.name)
+
+            Saved_Filter.objects.update_or_create(
+                name=filter_name,
+                defaults={"params": or_filter_groups, "columns_main": all_params}
+            )
             return JsonResponse({"status": "success"})
 
         except json.JSONDecodeError:

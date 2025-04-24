@@ -9,7 +9,7 @@ class Saved_Filter(models.Model):
     params = models.JSONField()
     order = models.PositiveIntegerField(default=0)
     columns = models.JSONField(default=default_columns)
-    columns_main = models.JSONField(default=[])
+    columns_main = models.JSONField(default=dict)
     dashboard = models.BooleanField(default=False)
 
     def __str__(self):
