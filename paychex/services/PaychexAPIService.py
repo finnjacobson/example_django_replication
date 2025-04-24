@@ -93,6 +93,18 @@ class PaychexAPI:
         # response.raise_for_status()
         return response.json()
 
+    def get_company_organizations(self, company_id):
+        url = f"{self.base_url}/companies/{company_id}/organizations"
+        response = requests.get(url, headers=self.headers)
+        # response.raise_for_status()
+        return response.json()
+
+    def get_company_locations(self, company_id):
+        url = f"{self.base_url}/companies/{company_id}/locations"
+        response = requests.get(url, headers=self.headers)
+        # response.raise_for_status()
+        return response.json()
+
     def get_company_workers(
             self,
             company_id,
@@ -139,6 +151,16 @@ class PaychexAPI:
         # response.raise_for_status()
         return response.json()
 
+    def get_worker(self, worker_id):
+        url = f"{self.base_url}/workers/{worker_id}"
+        response = requests.get(url, headers=self.headers)
+        return response.json()
+
+    def get_worker_communications(self, worker_id):
+        url = f"{self.base_url}/workers/{worker_id}/communications"
+        response = requests.get(url, headers=self.headers)
+        return response.json()
+
     def get_worker_statuses(self, company_id):
         """
         Получение списка статусов работников компании через Paychex API.
@@ -165,7 +187,15 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/companies/{company_id}/workers"
         response = requests.post(url, headers=self.headers, json=worker_data)
-        # response.raise_for_status()
+
+        # import http.client as http_client
+        # http_client.HTTPConnection.debuglevel = 2
+        # print("Response headers:")
+        # for k, v in response.headers.items():
+        #     print(f"{k}: {v}")
+        # print("Response body:")
+        # print(response.text)
+
         return response.json()
 
     def get_company_jobs(self, company_id, asof = None):
@@ -692,6 +722,219 @@ class PaychexAPI:
             "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/workerstatuses"
         }
     ]
+}
+
++++++
+
+{
+  "content": [
+    {
+      "workerId": "004WOHNWM9T1I1SFJ1RE",
+      "workerType": "EMPLOYEE",
+      "sex": "NOT_SPECIFIED",
+      "name": {
+        "familyName": "Test-11last",
+        "givenName": "Test-111"
+      },
+      "legalId": {
+        "legalIdType": "SSN",
+        "legalIdValue": "888221111"
+      },
+      "currentStatus": {
+        "workerStatusId": "00ZAJSWSJ0DYTECE004S",
+        "statusType": "IN_PROGRESS",
+        "statusReason": "PENDING_HIRE",
+        "effectiveDate": "2025-04-22T00:00:00Z"
+      },
+      "links": [
+        {
+          "rel": "self",
+          "href": "https://api.paychex.com/workers/004WOHNWM9T1I1SFJ1RE"
+        },
+        {
+          "rel": "communications",
+          "href": "https://api.paychex.com/workers/004WOHNWM9T1I1SFJ1RE/communications"
+        }
+      ]
+    }
+  ],
+  "links": []
+}
+
+
+    {
+      "workerId": "004WOHNWM9T1I1SFJ1RE",
+      "workerType": "EMPLOYEE",
+      "name": {
+        "familyName": "Test-11last",
+        "givenName": "Test-111"
+      },
+      "currentStatus": {
+        "workerStatusId": "00ZAJSWSJ0DYTECE004S",
+        "statusType": "IN_PROGRESS",
+        "statusReason": "PENDING_HIRE",
+        "effectiveDate": "2025-04-22T00:00:00Z"
+      },
+      "links": [
+        {
+          "rel": "self",
+          "href": "https://api.paychex.com/workers/004WOHNWM9T1I1SFJ1RE"
+        },
+        {
+          "rel": "communications",
+          "href": "https://api.paychex.com/workers/004WOHNWM9T1I1SFJ1RE/communications"
+        }
+      ]
+    }
+    
+
+organization:
+{
+  "organizationId": "1070061612875206",
+  "name": "100 Firefighters",
+  "number": "100",
+  "level": "Level 1",
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061612875206"
+    },
+    {
+      "rel": "parent",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061553681100"
+    }
+  ]
+},
+{
+  "organizationId": "1070061553681100",
+  "name": "Company",
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061553681100"
+    },
+    {
+      "rel": "child",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061612875206"
+    },
+    {
+      "rel": "child",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061619221214"
+    },
+    {
+      "rel": "child",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061612875212"
+    },
+    {
+      "rel": "child",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061620089800"
+    },
+    {
+      "rel": "child",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061612875209"
+    }
+  ]
+},
+{
+  "organizationId": "1070061619221214",
+  "name": "200 Administrative Office",
+  "number": "200",
+  "level": "Level 1",
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061619221214"
+    },
+    {
+      "rel": "parent",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061553681100"
+    }
+  ]
+},
+{
+  "organizationId": "1070061612875212",
+  "name": "400 Shop",
+  "number": "400",
+  "level": "Level 1",
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061612875212"
+    },
+    {
+      "rel": "parent",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061553681100"
+    }
+  ]
+},
+{
+  "organizationId": "1070061620089800",
+  "name": "500 Drivers",
+  "number": "500",
+  "level": "Level 1",
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061620089800"
+    },
+    {
+      "rel": "parent",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061553681100"
+    }
+  ]
+},
+{
+  "organizationId": "1070061612875209",
+  "name": "300 Inspection Svc",
+  "number": "300",
+  "level": "Level 1",
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061612875209"
+    },
+    {
+      "rel": "parent",
+      "href": "https://api.paychex.com/companies/004UWBZQLAK1M9E3QGHF/organizations/1070061553681100"
+    }
+  ]
+}
+
+location:
+{
+  "locationId": "1050089142201735",
+  "name": "Colorado",
+  "address": {
+    "streetLineOne": "757 E 20th Ave Ste 370",
+    "city": "Denver",
+    "postalCode": "80205",
+    "countrySubdivisionCode": "CO",
+    "countryCode": "US"
+  },
+  "movedIn": "2023-08-18T00:00:00Z"
+},
+{
+  "locationId": "1060039934748789",
+  "name": "Working Location",
+  "address": {
+    "streetLineOne": "171 Hedrick Creek Ave",
+    "city": "Drain",
+    "postalCode": "97435",
+    "countrySubdivisionCode": "OR",
+    "countryCode": "US"
+  },
+  "movedIn": "2025-04-10T00:00:00Z"
+},
+{
+  "locationId": "1070061682362150",
+  "name": "Mailing",
+  "address": {
+    "streetLineOne": "PO Box 50370",
+    "city": "Eugene",
+    "postalCode": "97405",
+    "countrySubdivisionCode": "OR",
+    "countryCode": "US"
+  }
 }
 
 """
