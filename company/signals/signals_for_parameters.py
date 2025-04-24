@@ -23,15 +23,25 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
     employee = instance.employee
     updated_fields = []
 
-    param_value = (instance.value or "").strip()
-    current_value = (getattr(employee, model_field) or "").strip()
+    # Проверяем, остался ли параметр в БД
+    param_exists = Employees_Parameters.objects.filter(
+        employee=employee,
+        contacts_prop=instance.contacts_prop
+    ).exists()
 
-    if prop_name == "Email" and param_value:
-        param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
-
-    if param_value != current_value:
-        setattr(employee, model_field, param_value if instance.value not in [None, "", []] else None)
+    if not param_exists:
+        setattr(employee, model_field, None)
         updated_fields.append(model_field)
+    else:
+        param_value = (instance.value or "").strip()
+        current_value = (getattr(employee, model_field) or "").strip()
+
+        if prop_name == "Email" and param_value:
+            param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
+
+        if param_value != current_value:
+            setattr(employee, model_field, param_value)
+            updated_fields.append(model_field)
 
     if updated_fields:
         employee.save(update_fields=updated_fields)
