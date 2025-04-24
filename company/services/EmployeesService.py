@@ -827,44 +827,25 @@ class EmployeesService:
             status_code=Employees.StatusCode.NEW,
             # contact_parameters=None
     ):
-        max_attempts = 4
-        attempt = 0
+        self.employee_obj, created = Employees.objects.get_or_create(
+            contact_id=contact_id,
+            email=email,
+            defaults={
+                "last_modified_time": last_modified_time,
+                "last_modified_name": last_modified_name,
+                "datetime_created": datetime_created,
+                "status_code": status_code,
+                "test": 0,
+            }
+        )
 
-        while attempt < max_attempts:
-            try:
-                existing_employee = Employees.objects.filter(contact_id=contact_id, email=email).first()
-
-                if existing_employee:
-                    self.employee_obj = existing_employee
-                    self.employee_obj.last_modified_time = last_modified_time
-                    self.employee_obj.last_modified_name = last_modified_name
-                    self.employee_obj.datetime_created = datetime_created
-                    self.employee_obj.status_code = status_code
-                    self.employee_obj.test = 0
-                    self.employee_obj.save()
-                    created = False
-                else:
-                    self.employee_obj, created = Employees.objects.get_or_create(
-                        contact_id=contact_id,
-                        email=email,
-                        defaults={
-                            "last_modified_time": last_modified_time,
-                            "last_modified_name": last_modified_name,
-                            "datetime_created": datetime_created,
-                            "status_code": status_code,
-                            "test": 0,
-                        }
-                    )
-                break
-
-            except IntegrityError as e:
-                if "Duplicate entry" in str(e):
-                    attempt += 1
-                    email = f"{email}_duplicate_{attempt}"
-                else:
-                    raise
-        else:
-            raise Exception("Failed to create or update employee after multiple attempts.")
+        if not created:
+            self.employee_obj.last_modified_time = last_modified_time
+            self.employee_obj.last_modified_name = last_modified_name
+            self.employee_obj.datetime_created = datetime_created
+            self.employee_obj.status_code = status_code
+            self.employee_obj.test = 0
+            self.employee_obj.save()
 
         return self.employee_obj, created
 
@@ -976,10 +957,6 @@ class EmployeesService:
         new_params_prop_to_val = {}
         existing_params_prop_to_val = {}
         to_delete_params_prop_to_val = {}
-        new_params_obj = []
-        existing_params_obj = []
-        to_delete_params_obj = []
-        incoming_values = {}
 
         contacts_prop_ids = [prop.id for prop in parameters_fields.keys()]
 
@@ -988,7 +965,6 @@ class EmployeesService:
             employee=self.employee_obj
         ).select_related("contacts_prop")
 
-        # Оптимизированный словарь, ключ — ID
         existing_objs_dict = {obj.contacts_prop_id: obj for obj in existing_objs}
 
         update_time = now()
@@ -997,15 +973,14 @@ class EmployeesService:
             if contacts_prop_i:
                 obj = existing_objs_dict.get(contacts_prop_i.id)
                 if obj:
-                    incoming_values[contacts_prop_i.property_name] = value
                     if value in [None, "", []]:
-                        to_delete_params_obj.append(obj)
                         to_delete_params_prop_to_val[contacts_prop_i] = None
+                        obj.delete()
                     elif obj.value != value:
                         obj.value = value
                         obj.modified_by = modified_by
                         obj.updated_at = update_time
-                        existing_params_obj.append(obj)
+                        obj.save()
                         existing_params_prop_to_val[contacts_prop_i] = value
                 elif value not in [None, "", []]:
                     new_obj = Employees_Parameters(
@@ -1015,94 +990,14 @@ class EmployeesService:
                         modified_by=modified_by,
                         updated_at=update_time
                     )
-                    if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and value:
-                        try:
-                            new_obj.value_date = datetime.datetime.strptime(value, contacts_prop_i.datetime_format)
-                        except (ValueError, TypeError):
-                            new_obj.value_date = None
-
-                    new_params_obj.append(new_obj)
+                    new_obj.save()
                     new_params_prop_to_val[contacts_prop_i] = value
 
-        with transaction.atomic():
-            if new_params_obj:
-                Employees_Parameters.objects.bulk_create(new_params_obj)
-            if existing_params_obj:
-                Employees_Parameters.objects.bulk_update(existing_params_obj, ["value", "value_date", "updated_at", "modified_by"])
-            if to_delete_params_obj:
-                Employees_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params_obj]).delete()
-
-        # === Синхронизация после bulk ===
-        # params_objs = Employees_Parameters.objects.filter(employee=self.employee_obj) # To force update all parameters in Employees
-        params_objs = new_params_obj + existing_params_obj
-        self.sync_bulk_parameters(params_objs)
-
-        # Итоговые изменения сохраняются как раньше
         self._new_params = new_params_prop_to_val
         self._updated_params = existing_params_prop_to_val
         self._delete_params = to_delete_params_prop_to_val
 
         self.generate_entities_from_contact_params(employee=self.employee_obj)
-
-    # === Метод для синхронизации value_date и phone после bulk ===
-    def sync_bulk_parameters(self, instances):
-        employees_to_update = {}
-
-        for instance in instances:
-            if instance.contacts_prop.property_name == "MobilePhone":
-                employees_to_update.setdefault(instance.employee.id, {})["phone"] = instance.value
-            if instance.contacts_prop.property_name == "Email":
-                employees_to_update.setdefault(instance.employee.id, {})["email"] = instance.value
-            elif instance.contacts_prop.property_name == "given_name":
-                employees_to_update.setdefault(instance.employee.id, {})["first_name"] = instance.value
-            elif instance.contacts_prop.property_name == "middle_name":
-                employees_to_update.setdefault(instance.employee.id, {})["middle_name"] = instance.value
-            elif instance.contacts_prop.property_name == "surname":
-                employees_to_update.setdefault(instance.employee.id, {})["last_name"] = instance.value
-            elif instance.contacts_prop.property_name == "job_title":
-                employees_to_update.setdefault(instance.employee.id, {})["job_title"] = instance.value
-
-            if instance.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and instance.value:
-                try:
-                    instance.value_date = datetime.datetime.strptime(instance.value, instance.contacts_prop.datetime_format)
-                except (ValueError, TypeError):
-                    instance.value_date = None
-
-        if employees_to_update:
-            with transaction.atomic():
-                update_objs = []
-                fields_to_update = set()
-                seen_emails = {}
-
-                for eid, fields in employees_to_update.items():
-                    email = fields.get("email")
-
-                    # Удаляем пустой email
-                    if email in [None, ""]:
-                        fields.pop("email", None)
-                    else:
-                        # Проверяем, не дублируется ли email между разными id
-                        if email in seen_emails and seen_emails[email] != eid:
-                            logger = logging.getLogger("my_log")
-                            logger.error(
-                                "\n= ERROR = Duplicate email detected =\n"
-                                f"Duplicate email detected: {email} for employees {seen_emails[email]} and {eid}"
-                            )
-                            fields.pop("email", None)
-                        else:
-                            seen_emails[email] = eid
-
-                    update_objs.append(Employees(id=eid, **fields))
-                    fields_to_update.update(fields.keys())
-
-                if update_objs and fields_to_update:
-                    Employees.objects.bulk_update(update_objs, list(fields_to_update))
-
-        # Только объекты с ID
-        instances_with_id = [obj for obj in instances if obj.id]
-
-        if instances_with_id:
-            Employees_Parameters.objects.bulk_update(instances_with_id, ["value_date"])
 
     # @staticmethod
     # def get_defaults_from_incoming_values(keys_map: dict, incoming_values: dict) -> dict:

@@ -155,7 +155,7 @@ class Employees(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    email = models.EmailField(max_length=255, unique=True)
+    email = models.EmailField(max_length=255, unique=False) # Опять убрал уникальность. Есть в Exchange такие, а я не хочу возиться
     type = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in EmployeeType],
@@ -239,8 +239,24 @@ class Employees(models.Model):
                         firecrew=old.fire_crew,
                         action=FireCrewHistory.Action.REMOVED
                     )
+
+        if self.email and self.contact_id:
+            self.email = get_unique_email(self.email, self.contact_id, exclude_employee_id=self.pk if self.pk else None)
+
         super().save(*args, **kwargs)
 
+
+def get_unique_email(email: str, contact_id: str, exclude_employee_id: int = None) -> str:
+    base_email = email
+    suffix = 1
+    while True:
+        qs = Employees.objects.filter(email=email, contact_id=contact_id)
+        if exclude_employee_id:
+            qs = qs.exclude(id=exclude_employee_id)
+        if not qs.exists():
+            return email
+        email = f"{base_email}_duplicate_{suffix}"
+        suffix += 1
 
 class FireCrew(models.Model):
     id = models.AutoField(primary_key=True)

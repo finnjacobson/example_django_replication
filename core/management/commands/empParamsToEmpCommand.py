@@ -1,54 +1,54 @@
 from django.core.management.base import BaseCommand
 
 from company.models import Employees_Parameters, Employees
-
+from company.signals import sync_employee_core_fields_from_param, PROP_MAP
 
 from exchange.models import Contacts_Prop
 
-# Проверка на совпадение Contacts_Prop и Employee свойств прямо в этой таблице
-def sync_employees_fields():
-    FIELDS_MAP = {
-        "MobilePhone": "phone",
-        # "Email": "email",
-        "given_name": "first_name",
-        "middle_name": "middle_name",
-        "surname": "last_name",
-        "job_title": "job_title",
-    }
+def force_resave_important_parameters():
+    sync_props = [
+        "MobilePhone",
+        "Email",
+        "given_name",
+        "middle_name",
+        "surname",
+        "job_title"
+    ]
+    params = Employees_Parameters.objects.filter(
+        contacts_prop__property_name__in=sync_props
+    ).select_related("contacts_prop", "employee")
 
-    # Получаем property_name -> id
-    props = Contacts_Prop.objects.filter(property_name__in=FIELDS_MAP.keys())
-    props_dict = {p.property_name: p.id for p in props}
+    for param in params:
+        sync_employee_core_fields_from_param(param)
+
+
+def force_clear_missing_parameters_from_employees():
+    # Получаем prop_id по PROP_MAP
+    PROP_MAP.pop("Email", None)
+    prop_ids_by_name = {
+        p.property_name: p.id
+        for p in Contacts_Prop.objects.filter(property_name__in=PROP_MAP.keys())
+    }
 
     employees = Employees.objects.all().prefetch_related("employees_parameters_entries")
 
-    for employee in employees:
-        params_map = {
-            p.contacts_prop.property_name: p for p in employee.employees_parameters_entries.all()
-            if p.contacts_prop.property_name in FIELDS_MAP
+    for emp in employees:
+        existing_props = {
+            ep.contacts_prop_id
+            for ep in emp.employees_parameters_entries.all()
+            if ep.contacts_prop.property_name in PROP_MAP
         }
 
-        for prop_name, model_field in FIELDS_MAP.items():
-            param_obj = params_map.get(prop_name)
-            employee_val = getattr(employee, model_field, "")
-            param_val = param_obj.value if param_obj else ""
+        fields_to_clear = []
+        for prop_name, model_field in PROP_MAP.items():
+            expected_prop_id = prop_ids_by_name.get(prop_name)
+            if expected_prop_id and expected_prop_id not in existing_props:
+                if getattr(emp, model_field):  # Только если не пусто
+                    setattr(emp, model_field, None)
+                    fields_to_clear.append(model_field)
 
-            if employee_val and param_val:
-                if str(employee_val).strip() != str(param_val).strip():
-                    print(f"Desync at employee {employee.id} field '{model_field}': '{employee_val}' != '{param_val}'")
-                    break
-                    # raise Exception(f"Desync at employee {employee.id} field '{model_field}': '{employee_val}' != '{param_val}'")
-
-            elif employee_val and not param_val:
-                Employees_Parameters.objects.create(
-                    employee=employee,
-                    contacts_prop_id=props_dict[prop_name],
-                    value=employee_val,
-                )
-
-            elif not employee_val and param_val:
-                setattr(employee, model_field, param_val)
-                employee.save(update_fields=[model_field])
+        if fields_to_clear:
+            emp.save(update_fields=fields_to_clear)
 
 
 # python manage.py empParamsToEmpCommand
@@ -56,7 +56,8 @@ class Command(BaseCommand):
     help = "Run empParamsToEmpCommand"
 
     def handle(self, *args, **options):
-        sync_employees_fields()
+        force_resave_important_parameters()
+        force_clear_missing_parameters_from_employees()
         print("END")
         exit()
 

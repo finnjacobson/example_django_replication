@@ -60,6 +60,9 @@ class ExchangeUpdatesService(ExchangeService):
             if TEST_ONLY_LOCAL:
                 # For local
                 for page_number in range(total_pages):
+                    print("page_number: ", page_number)
+                    # if page_number < 240:
+                    #     continue
                     ExchangeUpdatesService.do_update_from_exchange_sub(
                         offset=page_number * batch_size,
                         batch_size=batch_size,

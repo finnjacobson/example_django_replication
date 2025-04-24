@@ -1,28 +1,51 @@
 from datetime import datetime
-from django.db.models.signals import post_save, pre_save
+from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
-from company.models import Employees_Parameters, Employees
+from company.models import Employees_Parameters, get_unique_email
 from exchange.models import Contacts_Prop
 
+PROP_MAP = {
+    "MobilePhone": "phone",
+    "Email": "email",
+    "given_name": "first_name",
+    "middle_name": "middle_name",
+    "surname": "last_name",
+    "job_title": "job_title",
+}
+
+
+def sync_employee_core_fields_from_param(instance: Employees_Parameters):
+    prop_name = instance.contacts_prop.property_name
+    model_field = PROP_MAP.get(prop_name)
+    if not model_field:
+        return
+
+    employee = instance.employee
+    updated_fields = []
+
+    param_value = (instance.value or "").strip()
+    current_value = (getattr(employee, model_field) or "").strip()
+
+    if prop_name == "Email" and param_value:
+        param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
+
+    if param_value != current_value:
+        setattr(employee, model_field, param_value if instance.value not in [None, "", []] else None)
+        updated_fields.append(model_field)
+
+    if updated_fields:
+        employee.save(update_fields=updated_fields)
+
+
 @receiver(post_save, sender=Employees_Parameters)
-def sync_employees_parameters(sender, instance, **kwargs):
-    employees_to_update = {}
+def sync_employees_parameters_on_save(sender, instance, **kwargs):
+    sync_employee_core_fields_from_param(instance)
 
-    if instance.contacts_prop.property_name == "MobilePhone":
-        employees_to_update["phone"] = instance.value
-    if instance.contacts_prop.property_name == "Email":
-        employees_to_update["email"] = instance.value
-    elif instance.contacts_prop.property_name == "given_name":
-        employees_to_update["first_name"] = instance.value
-    elif instance.contacts_prop.property_name == "middle_name":
-        employees_to_update["middle_name"] = instance.value
-    elif instance.contacts_prop.property_name == "surname":
-        employees_to_update["last_name"] = instance.value
-    elif instance.contacts_prop.property_name == "job_title":
-        employees_to_update["job_title"] = instance.value
 
-    if employees_to_update:
-        Employees.objects.filter(pk=instance.employee.id).update(**employees_to_update)
+@receiver(post_delete, sender=Employees_Parameters)
+def sync_employees_parameters_on_delete(sender, instance, **kwargs):
+    sync_employee_core_fields_from_param(instance)
+
 
 @receiver(pre_save, sender=Employees_Parameters)
 def process_value_date(sender, instance, **kwargs):
@@ -33,35 +56,3 @@ def process_value_date(sender, instance, **kwargs):
             instance.value_date = None
     else:
         instance.value_date = None
-
-
-
-# @receiver(post_save, sender=Employees_Parameters)
-# def update_related_tables(sender, instance, **kwargs):
-#     # created = kwargs.get('created', False)
-#     # if created:
-#     #     print("Новая запись Employees_Parameters была создана")
-#     # else:
-#     #     print("Существующая запись Employees_Parameters была обновлена")
-#
-#     print("employees_parameters_id", instance.employees_parameters_id)
-#
-#     if instance.employees_parameters.property_name == 'MSPA Number':
-#         mspa = MSPA.objects.filter(employee=instance.employee).last()
-#         if mspa:
-#             mspa.MSPA_number = instance.value
-#             # mspa.modified_by = instance.modified_by
-#             mspa.save()
-#         else:
-#             MSPA.objects.create(
-#                 employee=instance.employee,
-#                 MSPA_number=instance.value,
-#             )
-#
-#     elif instance.employees_parameters_id == 'Identification_type':
-#         # Подобная логика для IdentificationDocuments
-#         id_doc = IdentificationDocuments.objects.filter(contact=instance.employee).first()
-#         if id_doc:
-#             id_doc.type = instance.value
-#             id_doc.modified_by = instance.modified_by
-#             id_doc.save()
