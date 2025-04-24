@@ -9,6 +9,7 @@ from django.contrib.auth.models import User
 from django.db import transaction, IntegrityError
 
 from company.models.EmployeesParameters import Employees_Parameters
+from company.signals import sync_employee_core_fields_from_param
 from core.models import Employee_Last_Updates
 from core.models.EmployeeLastUpdates import ApiType
 from core.models.FieldsSettings import Fields_Settings, Type
@@ -907,45 +908,6 @@ class EmployeesService:
     def _update_or_create_contact_relations(self, relations_fields=None):
         return
 
-    # def _update_or_create_contact_parameters_OLD(self, parameters_fields=None):
-    #     new_params = []
-    #     existing_params = []
-    #     to_delete_params = []
-    #
-    #     prop_objs = [self._prop_obj_by_property_name_dict.get(key) for key in parameters_fields.keys() if key in self._prop_obj_by_property_name_dict]
-    #
-    #     existing_objs = Contacts_Parameters.objects.filter(
-    #         contacts_parameters__in=prop_objs,
-    #         contacts=self.employee_obj
-    #     ).select_related("contacts_parameters")
-    #     existing_objs_dict = {obj.contacts_parameters.id: obj for obj in existing_objs}
-    #
-    #     for key, value in parameters_fields.items():
-    #         prop_obj = self._prop_obj_by_property_name_dict.get(key)
-    #         if prop_obj:
-    #             obj = existing_objs_dict.get(prop_obj.id)
-    #             if obj:
-    #                 if value in [None, '', []]:
-    #                     to_delete_params.append(obj)
-    #                 elif obj.value != value:
-    #                     obj.value = value
-    #                     existing_params.append(obj)
-    #             elif value not in [None, '', []]:
-    #                 new_params.append(Contacts_Parameters(
-    #                     contacts_parameters=prop_obj,
-    #                     contacts=self.employee_obj,
-    #                     value=value
-    #                 ))
-    #
-    #     with transaction.atomic():
-    #         Contacts_Parameters.objects.bulk_create(new_params)
-    #         Contacts_Parameters.objects.bulk_update(existing_params, ["value", "updated_at"])
-    #         Contacts_Parameters.objects.filter(id__in=[obj.id for obj in to_delete_params]).delete()
-    #
-    #     self._new_params = new_params
-    #     self._updated_params = existing_params
-    #     self._delete_params = to_delete_params
-
     def do_update_or_create_contact_parameters(self, modified_by=None):
         self.do_update_or_create_contact_parameters_fields(parameters_fields=self.get_contact_parameters(), modified_by=modified_by)
         return
@@ -976,6 +938,7 @@ class EmployeesService:
                     if value in [None, "", []]:
                         to_delete_params_prop_to_val[contacts_prop_i] = None
                         obj.delete()
+                        sync_employee_core_fields_from_param(obj)
                     elif obj.value != value:
                         obj.value = value
                         obj.modified_by = modified_by
