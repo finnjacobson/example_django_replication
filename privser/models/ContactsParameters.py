@@ -18,15 +18,17 @@ class Contacts_Parameters(models.Model):
 
     @cached_property
     def custom_fields_privser_name(self):
-        custom_fields_obj = Custom_Fields.objects.filter(
-            Q(privser_id=self.name) | Q(privser_name=self.name)
+        custom_fields_obj = list(
+            Custom_Fields.objects.filter(
+                Q(privser_id=self.name) | Q(privser_name=self.name)
+            )
         )
-        if not custom_fields_obj.exists():
+        if not custom_fields_obj:
             return "None obj"
-        elif custom_fields_obj.count() > 1:
+        elif len(custom_fields_obj) > 1:
             return "Multi obj"
         else:
-            custom_fields_obj_first = custom_fields_obj.first()
+            custom_fields_obj_first = custom_fields_obj[0]
         return custom_fields_obj_first.privser_name
 
     def __str__(self):
