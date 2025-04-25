@@ -204,8 +204,11 @@ LOGGING = {
         },
         "my_log_file": {
             "level": "DEBUG",
-            "class": "logging.FileHandler",
+            "class": "logging.handlers.TimedRotatingFileHandler",
             "filename": os.path.join(BASE_DIR, "logs/my_log_file.log"),
+            "when": "midnight",  # каждый день новый файл
+            "backupCount": 30,  # сколько старых файлов хранить
+            "encoding": "utf-8",
         },
     },
     "loggers": {
