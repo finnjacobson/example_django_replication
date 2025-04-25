@@ -1145,7 +1145,10 @@ class EmployeesService:
                                     )
 
                         if model_class.__name__ == IdentificationDocuments.__name__ and model_class.__module__ == IdentificationDocuments.__module__:
-                            if model_field == "expiration_date":
+                            if model_field in [
+                                "issue_date"
+                                "expiration_date"
+                            ]:
                                 try:
                                     if not isinstance(value, datetime.date):
                                         value = SanitazerService.datetime_str_to_datetime(value)
