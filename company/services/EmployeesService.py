@@ -1390,6 +1390,27 @@ class EmployeesService:
         return EmployeesService.get_all_fields_for_employee_table()
 
 
+def get_employee_parameters(employee: Employees, parameters: list[dict]):
+    response = {}
+    for param in parameters:
+        param_name = param.get("name")
+        employees_parameters_list = list(
+            Employees_Parameters.objects.filter(
+                employee=employee,
+                contacts_prop__property_name=param_name
+            )
+        )
+
+        if len(employees_parameters_list) > 1:
+            raise Exception(f"Multiple entries found for employee_id={employee.id} and parameter_name={param_name}")
+
+        employees_parameters_obj = employees_parameters_list[0] if employees_parameters_list else None
+        if employees_parameters_obj:
+            response[employees_parameters_obj.contacts_prop.property_name] = employees_parameters_obj.value
+
+    return response
+
+
 def update_employee_parameters(employee_id: int, parameters: list[dict]):
     modified_name = "api"
     employee = Employees.objects.filter(id=employee_id).first()
