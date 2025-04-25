@@ -7,8 +7,8 @@ class Custom_Fields(models.Model):
 
     privser_id = models.CharField(max_length=255, blank=True, null=True, unique=False)
     main_field = models.BooleanField(default=False)
-    privser_name = models.CharField(max_length=255, unique=True)
-    privser_fieldKey = models.CharField(max_length=255, blank=True, null=True)
+    privser_name = models.CharField(max_length=512, unique=False) #MySQL may not allow unique CharFields to have a max_length > 255
+    privser_fieldKey = models.CharField(max_length=512, blank=True, null=True)
     privser_placeholder = models.CharField(max_length=255, blank=True, null=True)
     privser_dataType = models.CharField(max_length=255, blank=True, null=True)
     exchange_property_name = models.CharField(max_length=255, blank=True, null=True)

@@ -11,3 +11,13 @@
     padding: 0 0 5px;
     font-size: medium;
 }
+
+button {
+    height: auto;
+    width: auto;
+}
+
+button:focus {
+    outline: none;
+    box-shadow: none;
+}
