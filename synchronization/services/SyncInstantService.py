@@ -49,9 +49,9 @@ class SyncInstantService:
             # =-
             sync_logs_obj_list = []
             for key, value in changed_properties_exchange.items():
-                custom_fields_obj = Custom_Fields.objects.filter(
-                    exchange_property=key
-                ).exclude(exchange_property__isnull=True)
+                custom_fields = list(
+                    Custom_Fields.objects.filter(exchange_property=key).exclude(exchange_property__isnull=True)
+                )
 
                 sync_logs_obj = Sync_Parameters_Logs.objects.create(
                     email=email,
@@ -64,14 +64,14 @@ class SyncInstantService:
                     status_code=Sync_Parameters_Logs.StatusCode.NEW
                 )
                 error = []
-                if not custom_fields_obj.exists():
+                if not custom_fields:
                     sync_logs_obj.body = {"error": f"Custom fields {key.property_name} not matched/linked"}
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
-                elif custom_fields_obj.count() > 1:
+                elif len(custom_fields) > 1:
                     sync_logs_obj.body = {"error": f"Custom fields {key.property_name} found multiple matches/links"}
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
                 else:
-                    custom_fields_obj_first = custom_fields_obj.first()
+                    custom_fields_obj_first = custom_fields[0]
                     try:
                         employees_parameters_obj = Employees_Parameters.objects.get(
                             employee=employee_obj,
@@ -194,8 +194,10 @@ class SyncInstantService:
             from django.db.models import Q
             # changed_properties_privser = PrivserService.update_keys_by_mapping(changed_properties_privser)
             for key, value in changed_properties_privser.items():
-                custom_fields_obj = Custom_Fields.objects.filter(
-                    Q(privser_id=key) | Q(privser_name=key)
+                custom_fields = list(
+                    Custom_Fields.objects.filter(
+                        Q(privser_id=key) | Q(privser_name=key)
+                    )
                 )
 
                 try:
@@ -229,15 +231,14 @@ class SyncInstantService:
                     )
 
                 error = []
-                if not custom_fields_obj.exists():
+                if not custom_fields:
                     sync_logs_obj.body = {"error": f"Custom fields {key} not matched/linked"}
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
-                elif custom_fields_obj.count() > 1:
+                elif len(custom_fields) > 1:
                     sync_logs_obj.body = {"error": f"Custom fields {key} found multiple matches/links"}
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
                 else:
-
-                    custom_fields_obj_first = custom_fields_obj.first()
+                    custom_fields_obj_first = custom_fields[0]
                     try:
                         employees_parameters_obj = Employees_Parameters.objects.get(
                             employee=employee_obj,
