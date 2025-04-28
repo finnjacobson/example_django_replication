@@ -1128,7 +1128,8 @@ class EmployeesService:
                         if model_class.__name__ == MSPA.__name__ and model_class.__module__ == MSPA.__module__:
                             if model_field == "expiration_date":
                                 try:
-                                    value = SanitazerService.datetime_str_to_datetime(value)
+                                    if not isinstance(value, datetime.date):
+                                        value = SanitazerService.datetime_str_to_datetime(value)
                                 except Exception:
                                     print("================ERROR================")
                                     print("User_email __ --------------------========", employee.email)
@@ -1149,6 +1150,29 @@ class EmployeesService:
                             if model_field in [
                                 "issue_date",
                                 "expiration_date",
+                            ]:
+                                try:
+                                    if not isinstance(value, datetime.date):
+                                        value = SanitazerService.datetime_str_to_datetime(value)
+                                except Exception:
+                                    print("================ERROR================")
+                                    print("User_email __ --------------------========", employee.email)
+                                    print("model_field: ", model_field)
+                                    print("value", value)
+                                    print("type", type(value))
+                                    value = None
+                                    logger = logging.getLogger("my_log")
+                                    logger.error(
+                                        "\n================ ERROR ================\n"
+                                        f"User_email    : {employee.email}\n"
+                                        f"model_field   : {model_field}\n"
+                                        f"value         : {value}\n"
+                                        f"type          : {type(value)}\n"
+                                    )
+
+                        if model_class.__name__ == Interaction.__name__ and model_class.__module__ == Interaction.__module__:
+                            if model_field in [
+                                "date",
                             ]:
                                 try:
                                     if not isinstance(value, datetime.date):
@@ -1249,7 +1273,8 @@ class EmployeesService:
                             if parameter.contacts_prop.property_name in [
                                 "I700",
                             ]:
-                                value = SanitazerService.datetime_str_to_datetime(value)
+                                if not isinstance(value, datetime.date):
+                                    value = SanitazerService.datetime_str_to_datetime(value)
                                 training_type = TrainingType.objects.get(name="IS-700")
 
                             if parameter.contacts_prop.property_name in [
