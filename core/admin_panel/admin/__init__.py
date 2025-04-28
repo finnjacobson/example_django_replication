@@ -14,6 +14,7 @@ from .DocumentationPage import DocumentationPageAdmin
 from .RequestFromPrivserAdmin import RequestFromPrivserAdmin
 # from .SyncAdmin import SyncAdmin
 from .SyncParametersLogsAdmin import SyncParametersLogsAdmin
+from .EmployeeChangeQueueAdmin import EmployeeChangeQueueAdmin
 
 from .FireCrewAdmin import FireCrewAdmin
 from .DispatchingStatusAdmin import DispatchingStatusAdmin

@@ -122,13 +122,14 @@ class CustomIndexDashboard(Dashboard):
         ))
 
         self.children.append(modules.ModelList(
-            _("Synchronization"),
+            _("Logs"),
             column=1,
             collapsible=False,
             # css_classes=("collapse closed",),
             models=(
                 # "synchronization.models.Sync.*",
                 "synchronization.models.SyncParametersLogs.*",
+                "company.models.EmployeeChangeQueue.*",
             ),
         ))
 
@@ -263,6 +264,11 @@ class CustomIndexDashboard(Dashboard):
                     {
                         'title': _('Metrics and charts'),
                         'url': reverse('metrics_charts'),
+                        'external': False,
+                    },
+                    {
+                        'title': _('csv_import'),
+                        'url': reverse('csv_import'),
                         'external': False,
                     },
                 ]
