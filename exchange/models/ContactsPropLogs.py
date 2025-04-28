@@ -12,7 +12,7 @@ class Contacts_Prop_Logs(models.Model):
 
     id = models.AutoField(primary_key=True)
     email = models.CharField(max_length=255)
-    request_to_exchange = models.ForeignKey("exchange.Request_To_Exchange", on_delete=models.CASCADE, related_name="prop_logs")
+    # request_to_exchange = models.ForeignKey("exchange.Request_To_Exchange", on_delete=models.CASCADE, related_name="prop_logs")
     # request_to_exchange_id = models.IntegerField(blank=True, null=True)
     body = models.JSONField(default=dict, blank=True, null=True)
     critical = models.JSONField(default=dict, blank=True, null=True)
