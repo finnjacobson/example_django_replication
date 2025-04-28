@@ -30,6 +30,7 @@ class EmployeeChangeQueueAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "employee",
+        "employee__email",
         "contacts_prop",
         "new_value",
         "status",
@@ -39,7 +40,7 @@ class EmployeeChangeQueueAdmin(admin.ModelAdmin):
     )
     list_editable = ("status",)
     list_filter = (StatusCodeFilter, "contacts_prop", "created_at")
-    search_fields = ("employee__email", "contacts_prop__property_name", "new_value")
+    search_fields = ("employee__id", "employee__email", "contacts_prop__property_name", "new_value")
     ordering = ("-updated_at",)
 
     fields = [

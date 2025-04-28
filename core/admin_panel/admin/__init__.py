@@ -55,12 +55,27 @@ class GlobalMediaMixin:
                 "grappelli/css/admin_breadcrumbs.css",
             )
         }
-        js = ("grappelli/js/admin_breadcrumbs.js",)
+        js = (
+            "grappelli/js/admin_breadcrumbs.js",
+        )
 
 for model, model_admin in admin.site._registry.items():
-    if not hasattr(model_admin, "Media"):
-        model_admin.__class__ = type(
-            model_admin.__class__.__name__,
-            (model_admin.__class__, GlobalMediaMixin),
-            {}
-        )
+    old_media = getattr(model_admin, "Media", None)
+
+    old_css = tuple(getattr(getattr(old_media, "__class__", None), "css", {}).get("all", [])) if old_media else ()
+    old_js = tuple(getattr(getattr(old_media, "__class__", None), "js", ())) if old_media else ()
+
+    bases = (GlobalMediaMixin.Media,)
+    if old_media:
+        bases += (old_media.__class__,)
+
+    class NewMedia(*bases):
+        css = {"all": tuple(set(GlobalMediaMixin.Media.css["all"] + old_css))}
+        js = tuple(set(GlobalMediaMixin.Media.js + old_js))
+
+    model_admin.__class__ = type(
+        model_admin.__class__.__name__,
+        (model_admin.__class__,),
+        {"Media": NewMedia}
+    )
+

@@ -49,9 +49,9 @@ class SavedFilterAdmin(admin.ModelAdmin):
         css = {
             "all": (
                 "core/custom_styles.css",
-                "grappelli/css/admin_breadcrumbs.css",
+                # "grappelli/css/admin_breadcrumbs.css",
             )
         }
         js = (
-            "grappelli/js/admin_breadcrumbs.js",
+            # "grappelli/js/admin_breadcrumbs.js",
         )
