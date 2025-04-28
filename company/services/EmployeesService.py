@@ -1148,6 +1148,8 @@ class EmployeesService:
                             if model_field in [
                                 "issue_date"
                                 "expiration_date"
+                                "issue_date",
+                                "expiration_date",
                             ]:
                                 try:
                                     if not isinstance(value, datetime.date):
