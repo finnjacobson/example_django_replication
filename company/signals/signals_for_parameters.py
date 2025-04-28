@@ -48,10 +48,16 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
 
 
 @receiver(post_save, sender=Employees_Parameters)
-def sync_employees_parameters_on_save(sender, instance, **kwargs):
+def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
     sync_employee_core_fields_from_param(instance)
     try_send_employee_to_paychex_if_training_completed(instance)
-    create_change_queue(instance)
+
+    if created:
+        create_change_queue(instance)
+    else:
+        old_value = Employees_Parameters.objects.filter(pk=instance.pk).values_list("value", flat=True).first()
+        if old_value != instance.value:
+            create_change_queue(instance)
 
 
 @receiver(post_delete, sender=Employees_Parameters)
