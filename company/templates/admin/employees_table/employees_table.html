@@ -27,7 +27,8 @@
     <script>
         grp.jQuery(document).ready(function () {
             let url = "{{ url|safe }}";
-            let notEditableFields = {{ not_editable_fields|safe }};
+            {#let notEditableFields = {{ not_editable_fields|safe }};#}
+            let editableFields = {{ editable_fields|safe }};
             let columnsData = {{ columns|safe }};
             let savedLength = localStorage.getItem("employeesPageLength");
             let defaultLength = savedLength ? parseInt(savedLength) : 50;
@@ -37,10 +38,16 @@
                 "title": key,
                 "render": (data, type, row) => {
                     let value = row[key] ?? "";
-                    return notEditableFields.includes(key)
-                        ? `<span class="param_field">${value}</span>`
-                        : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
+                    return editableFields.includes(key)
+                        ? `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`
+                        : `<span class="param_field">${value}</span>`;
                 }
+//                "render": (data, type, row) => {
+//                    let value = row[key] ?? "";
+//                    return notEditableFields.includes(key)
+//                        ? `<span class="param_field">${value}</span>`
+//                        : `<span class="param_field editable" data-param="${key}" data-employee="${row.id}">${value}</span>`;
+//                }
             }));
 
             // **Добавляем `tfoot` для фильтрации**

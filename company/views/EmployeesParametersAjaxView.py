@@ -549,7 +549,6 @@ class EmployeesTableView(View):
             all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
 
         all_columns = ["File As"] + all_params
-        not_editable_fields = ["id", "File As"]
 
         if query_string:
             url = f"{url}?{query_string}"
@@ -563,7 +562,8 @@ class EmployeesTableView(View):
                 "columns": all_columns,
                 "grouped_fields": get_cached_grouped_fields(),
                 "value_suggestions": get_value_suggestions(),
-                "not_editable_fields": not_editable_fields,
+                # "not_editable_fields": get_not_editable_fields(),
+                "editable_fields": get_editable_fields(),
             }
         )
 
@@ -769,6 +769,42 @@ class EmployeesTableData(View):
             # print(str(e))
             print(traceback.format_exc())
             return JsonResponse({"error": str(e)}, status=500)
+
+
+def get_not_editable_fields():
+    cache_key = "employees_table_not_editable_fields"
+    fields = cache.get(cache_key)
+
+    if fields is None:
+        not_editable = ["id", "File As"]
+
+        relations_params, _ = get_relations_params()
+        not_editable += relations_params
+
+        grouped_fields = get_cached_grouped_fields()
+        for fields_group in grouped_fields.values():
+            for item in fields_group:
+                full_path = item.get("full", "")
+                # Любое поле из связки делаем not editable
+                not_editable.append(item["name_full"])
+
+        fields = sorted(set(not_editable))  # Убираем дубли
+        cache.set(cache_key, fields, timeout=60 * 60 * 12)  # 12h
+
+    return fields
+
+
+def get_editable_fields():
+    cache_key = "employees_table_editable_fields"
+    fields = cache.get(cache_key)
+
+    if fields is None:
+        all_fields = EmployeesService.get_all_fields_for_employee_table()
+        not_editable_fields = get_not_editable_fields()
+        fields = [f for f in all_fields if f not in not_editable_fields]
+        cache.set(cache_key, fields, timeout=60 * 60 * 12)  # 12h
+
+    return fields
 
 
 #TODO есть аналогичный метод.. Проверить с ним.. Один удалить ...

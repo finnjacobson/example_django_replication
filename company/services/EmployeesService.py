@@ -3,6 +3,7 @@ import datetime
 import logging
 import traceback
 from decimal import Decimal, ROUND_HALF_UP
+from functools import lru_cache
 from typing import Dict, Any, Optional
 
 from django.contrib.auth.models import User
@@ -1370,11 +1371,15 @@ class EmployeesService:
         return Employee_Last_Updates.objects.get(type=type_api.name)
 
     @staticmethod
+    @lru_cache(maxsize=1)
     def get_all_fields_for_employee_table():
-        contacts_prop_columns_list = list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True))
+        contacts_prop_columns_list = list(
+            Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
+            .values_list("property_name", flat=True)
+        )
 
         from company.views.EmployeesParametersAjaxView import get_relations_params
-        relations_params, relations_params_trans = get_relations_params()
+        relations_params, _ = get_relations_params()
         columns = contacts_prop_columns_list + relations_params
         return sorted(columns, key=str.lower)
 
