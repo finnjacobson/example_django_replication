@@ -1146,8 +1146,6 @@ class EmployeesService:
 
                         if model_class.__name__ == IdentificationDocuments.__name__ and model_class.__module__ == IdentificationDocuments.__module__:
                             if model_field in [
-                                "issue_date"
-                                "expiration_date"
                                 "issue_date",
                                 "expiration_date",
                             ]:
