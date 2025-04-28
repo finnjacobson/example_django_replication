@@ -1455,3 +1455,37 @@ def update_employee_parameters(employee_id: int, parameters: list[dict]):
         response["error"] = str(e)
 
     return response
+
+
+def find_property_name_by_instance(instance):
+    for dictionary in EmployeesService.dictionary_list:
+        dictionary = dictionary.copy()
+        extra = dictionary.pop("extra", None)
+
+        for model_class, field_mapping in dictionary.items():
+            if not isinstance(model_class, type):
+                continue
+
+            if not isinstance(instance, model_class):
+                continue
+
+            for friendly_name, model_field in field_mapping.items():
+                instance_value = getattr(instance, model_field, None)
+
+                if instance_value is None:
+                    continue
+
+                # Учитываем дополнительные фильтры (например, type, year)
+                if extra:
+                    match = True
+                    for key, expected_value in extra.items():
+                        actual_value = getattr(instance, key, None)
+                        if str(actual_value) != str(expected_value):
+                            match = False
+                            break
+                    if not match:
+                        continue
+
+                return friendly_name, instance_value
+
+    return None, None
