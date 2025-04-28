@@ -3,10 +3,11 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.conf import settings
 from rest_framework.permissions import BasePermission
-from company.services.EmployeesService import update_employee_parameters
+
+from company.models import Employees
+from company.services.EmployeesService import update_employee_parameters, get_employee_parameters
 
 
-# Простейшая токен-защита
 class TokenAuthPermission(BasePermission):
     def has_permission(self, request, view):
         token = request.headers.get("Authorization")
@@ -19,28 +20,60 @@ class EmployeeDataAPIView(APIView):
     def post(self, request, *args, **kwargs):
         data = request.data
         employee_id = data.get("employee_id")
+        employee_email = data.get("employee_email")
         parameters = data.get("parameters")
 
-        if not employee_id or not isinstance(parameters, list):
+        if not (employee_id or employee_email) or not isinstance(parameters, list):
             return Response({"error": "Invalid data"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if employee_email:
+            employees_qs = list(Employees.objects.filter(email=employee_email))
+            if len(employees_qs) == 0:
+                return Response({"error": "Employee with this email not found"}, status=status.HTTP_404_NOT_FOUND)
+            if len(employees_qs) > 1:
+                return Response({"error": "Multiple employees found with this email"}, status=status.HTTP_409_CONFLICT)
+            employee_id = employees_qs[0].id
 
         response = update_employee_parameters(employee_id=employee_id, parameters=parameters)
         if response:
-            return Response({"status": "partial_error", "errors": response}, status=status.HTTP_200_OK)
+            return Response({"status": "partial_error", "errors": response}, status=status.HTTP_206_PARTIAL_CONTENT)
 
         return Response({"status": "ok"}, status=status.HTTP_200_OK)
 
+    def get(self, request, *args, **kwargs):
+        data = request.data
+        employee_id = data.get("employee_id")
+        employee_email = data.get("employee_email")
+        parameters = data.get("parameters")
+
+        employee = None
+        if not (employee_id or employee_email) or not isinstance(parameters, list):
+            return Response({"error": "Invalid data"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if employee_id:
+            employee = Employees.objects.filter(id=employee_id).first()
+
+        if employee_email:
+            employees_qs = list(Employees.objects.filter(email=employee_email))
+            if len(employees_qs) == 0:
+                return Response({"error": "Employee with this email not found"}, status=status.HTTP_404_NOT_FOUND)
+            if len(employees_qs) > 1:
+                return Response({"error": "Multiple employees found with this email"}, status=status.HTTP_409_CONFLICT)
+            employee = employees_qs[0]
+
+        response = {
+            "employee": {
+                "employee_id": employee.id,
+                "employee_email": employee.email
+            }
+        }
+        if employee:
+            response["parameters"] = get_employee_parameters(employee=employee, parameters=parameters)
+
+        return Response(response, status=status.HTTP_200_OK)
+
 
 """
-curl -X POST http://{db}/api/external/employee/ \
-  -H "Authorization: Token 123-supersecrettoken-321" \
-  -H "Content-Type: application/json" \
-  -d '{
-      "employee_id": 25973,
-      "parameters": [
-        {"name": "job_title", "value": "CRWB-test"},
-        {"name": "DOB", "value": "04/18/2018"}
-      ]
-    }'
-
+curl "http://127.0.0.1:8000/api/employees/" -H "Authorization: Token YGRIcbf_6RosT2kw-s" -H "Content-Type: application/json" -d "{\"employee_id\": 25973, \"parameters\": [{\"name\": \"job_title\", \"value\": \"CRWB2-test\"}, {\"name\": \"DOB\", \"value\": \"09/19/2019\"}]}"
+curl -X GET "http://127.0.0.1:8000/api/employees/" -H "Authorization: Token YGRIcbf_6RosT2kw-s" -H "Content-Type: application/json" -d "{\"employee_id\": 25973, \"parameters\": [{\"name\": \"job_title\"}, {\"name\": \"DOB\"}]}"
 """
