@@ -91,5 +91,16 @@ class ExchangeApiService(ExchangeService):
                 property_type=contacts_prop_obj.property_type
             )
 
-            setattr(contact_item, property_name, new_property_value)
-            contact_item.save(update_fields=[property_name])
+            try:
+                setattr(contact_item, property_name, new_property_value)
+                contact_item.save(update_fields=[property_name])
+            except Exception as e:
+                import logging
+                logger = logging.getLogger("my_log")
+                logger.error(
+                    "\n================ ERROR ================\n"
+                    f"User_exc    : {contact_item.file_as}\n"
+                    f"model_field   : {property_name}\n"
+                    f"value         : {new_property_value}\n"
+                    f"error         : {str(e)}\n"
+                )

@@ -1,3 +1,4 @@
+import logging
 import re
 
 from company.models import Employees
@@ -73,6 +74,13 @@ class PaychexService:
         # res = api.get_company(company_id)
 
         res = api.add_in_progress_worker(company_id, worker_data)
+        print("worker_data", worker_data)
+        logger = logging.getLogger("my_log")
+        logger.error(
+            "\n================ PaychexAPI.add_in_progress_worker ================\n"
+            f"User_email    : {employee.email}\n"
+            f"response   : {res}\n"
+        )
         # res = api.get_worker_statuses(company_id)
         # res = api.get_company_jobs(company_id)
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
-from company.models import Employees_Parameters, get_unique_email
+from company.models import Employees_Parameters, get_unique_email, Employee_Change_Queue
 from exchange.models import Contacts_Prop
 
 PROP_MAP = {
@@ -50,6 +50,8 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
 @receiver(post_save, sender=Employees_Parameters)
 def sync_employees_parameters_on_save(sender, instance, **kwargs):
     sync_employee_core_fields_from_param(instance)
+    try_send_employee_to_paychex_if_training_completed(instance)
+    create_change_queue(instance)
 
 
 @receiver(post_delete, sender=Employees_Parameters)
@@ -66,3 +68,20 @@ def process_value_date(sender, instance, **kwargs):
             instance.value_date = None
     else:
         instance.value_date = None
+
+def try_send_employee_to_paychex_if_training_completed(instance: Employees_Parameters):
+    if instance.contacts_prop.property_name == "Rating" and instance.value == "E":
+        print("Rating = E")
+        from core.tasks.check_and_send_employee_to_paychex import check_and_send_employee_to_paychex
+        check_and_send_employee_to_paychex.apply_async(
+            args=[instance.employee.id],
+            countdown=60  # 1 минута задержки
+        )
+        # check_and_send_employee_to_paychex(instance.employee.id)
+
+def create_change_queue(instance: Employees_Parameters):
+    Employee_Change_Queue.objects.create(
+        employee=instance.employee,
+        contacts_prop=instance.contacts_prop,
+        new_value=instance.value
+    )
