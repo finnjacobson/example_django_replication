@@ -296,3 +296,59 @@ class PrivserUpdatesService(PrivserService):
         contacts_obj.save()
 
         return email
+
+    @staticmethod
+    def save_or_update_contacts_photos_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
+        import requests
+        import os
+        from django.core.files.base import ContentFile
+        from company.models import Employees
+        from company.models import Employees_Pictures
+
+        field_map = {
+            "G0MIEOY6M6QiManeaWw7": "photo_privser_cropped_picture_for_red_card",
+            "XZi0yimkN2ekjYv8tauC": "photo_privser_passport_picture",
+            "Et6He1FIsCiSDwZecZuQ": "photo_privser_picture_at_field_training",
+        }
+
+        print("fields_arr", fields_arr)
+
+        email = fields_arr.pop("email", None)
+        if not email:
+            return "No email provided"
+
+        employee_instance = Employees.objects.filter(email=email).first()
+        if not employee_instance:
+            return "Employee not found"
+
+        employees_pictures_instance, _ = Employees_Pictures.objects.get_or_create(employee=employee_instance)
+
+        for api_fieldname, model_fieldname in field_map.items():
+            if api_fieldname not in fields_arr:
+                continue
+
+            images_dict = fields_arr[api_fieldname]
+            file_identifier, image_entry = list(images_dict.items())[0]  # <-- получаем и ID файла
+
+            url = image_entry.get("url")
+            if not url:
+                continue
+
+            # Проверка: если уже есть файл — пропускаем
+            existing_field = getattr(employees_pictures_instance, model_fieldname)
+            if existing_field and existing_field.name:
+                continue
+
+            # Скачиваем файл
+            response = requests.get(url)
+            if response.status_code == 200:
+                # Формируем имя файла через UUID
+                extension = os.path.splitext(image_entry.get("meta", {}).get("originalname", "image.jpg"))[1] or ".jpg"
+                filename = f"{file_identifier}{extension}"
+
+                content = ContentFile(response.content)
+                getattr(employees_pictures_instance, model_fieldname).save(filename, content, save=False)
+
+        employees_pictures_instance.save()
+        return email
+
