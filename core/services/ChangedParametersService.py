@@ -29,6 +29,8 @@ class ChangedParametersService:
                 ]
             }
 
+            # print("payload", payload)
+
             try:
                 response = requests.post(url_sent_changed_parameters, json=payload)
                 if response.ok:
