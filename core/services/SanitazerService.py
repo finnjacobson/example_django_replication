@@ -2,7 +2,7 @@ import re
 from decimal import Decimal
 
 from dateutil.parser import parse
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 
 from django.utils.timezone import make_aware, is_naive
 from exchangelib import EWSDateTime, EWSTimeZone
@@ -135,6 +135,9 @@ class SanitazerService:
 
     @staticmethod
     def datetime_to_ewsdatetime(value):
+        if isinstance(value, date) and not isinstance(value, datetime):
+            value = datetime.combine(value, datetime.min.time())
+
         utc_tz = EWSTimeZone.localzone()
 
         ews_datetime = EWSDateTime(
@@ -152,6 +155,9 @@ class SanitazerService:
     def datetime_str_to_datetime(input_string):
         if not input_string:  # Check for empty or None input
             return None
+
+        if isinstance(input_string, date):
+            return input_string
 
         # Define supported formats
         formats = [

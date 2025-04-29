@@ -1075,14 +1075,21 @@ class EmployeesService:
                     lookup = {'employee': employee}
 
                     for parameter in employees_parameters:
-                        # print("AAA:", parameter.contacts_prop.property_name)
+                        # print("parameter.contacts_prop.property_name:", parameter.contacts_prop.property_name)
+                        # print("parameter.contacts_prop.property_type:", parameter.contacts_prop.property_type)
+                        # print("parameter.contacts_prop.datetime_format:", parameter.contacts_prop.datetime_format)
+                        # print("parameter.value:", parameter.value)
                         model_field = keys_map[parameter.contacts_prop.property_name]
                         value = parameter.value
-                        value = SanitazerService.normalize_from_str_by_property_type(
-                            value=value,
-                            property_type=parameter.contacts_prop.property_type,
-                            output_format=parameter.contacts_prop.datetime_format
-                        )
+                        try:
+                            value = SanitazerService.normalize_from_str_by_property_type(
+                                value=value,
+                                property_type=parameter.contacts_prop.property_type,
+                                output_format=parameter.contacts_prop.datetime_format
+                            )
+                        except Exception:
+                            if not isinstance(value, datetime.date):
+                                value = SanitazerService.datetime_str_to_datetime(value)
 
                         # это можно удалить после импорта.
                         if model_class.__name__ == RateOfPay.__name__ and model_class.__module__ == RateOfPay.__module__:

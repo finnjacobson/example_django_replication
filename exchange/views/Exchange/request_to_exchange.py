@@ -2,9 +2,6 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse, HttpResponseRedirect
 
 from company.models import Employees
-# from exchange.models import Request_To_Exchange
-# from exchange.models.Contacts import Contacts
-# from exchange.services.ExchangeService import ExchangeService
 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
 
 
