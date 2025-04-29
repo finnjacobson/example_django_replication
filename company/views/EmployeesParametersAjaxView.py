@@ -833,7 +833,20 @@ def update_employee_parameter(request):
         changed_parameters = employees_service.get_all_changed_parameters_obj()
 
         # отправка в Exchange
-        ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data={param_name: param_value})
+        try:
+            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data={param_name: param_value})
+        except Exception:
+            import logging
+            print("================ERROR update_employee_parameter================")
+            print("User_email: ", employee.email)
+            print("data: ", {param_name: param_value})
+            logger = logging.getLogger("my_log")
+            logger.error(
+                "\n================ ERROR update_employee_parameter ================\n"
+                f"User_email    : {employee.email}\n"
+                f"data          : {param_name}\n\n\n"
+                f"param_value   : {param_value}\n\n\n"
+            )
 
         # print("changed_parameters", changed_parameters)
         if changed_parameters and len(changed_parameters) > 0:

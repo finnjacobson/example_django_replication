@@ -851,54 +851,6 @@ class EmployeesService:
 
         return self.employee_obj, created
 
-    def update_or_create_contact_OLD(
-            self,
-            contact_id,
-            email,
-            last_modified_time,
-            last_modified_name,
-            status_code=Employees.StatusCode.NEW,
-            # contact_parameters=None
-    ):
-        # if contact_parameters is None:
-        #     contact_parameters = {}
-        # elif not isinstance(contact_parameters, dict):
-        #     raise ValueError("contact_parameters must be a dictionary")
-
-        max_attempts = 4
-        attempt = 0
-        while attempt < max_attempts:
-            try:
-                self.employee_obj, created = Employees.objects.update_or_create(
-                    contact_id=contact_id,
-                    email=email,
-                    defaults={
-                        "last_modified_time": last_modified_time,
-                        "last_modified_name": last_modified_name,
-                        "status_code": status_code,
-                        "test": 0,
-                    }
-                )
-                break
-            except IntegrityError as e:
-                if "Duplicate entry" in str(e):
-                    attempt += 1
-                    email = email + f"_duplicate_{attempt}"
-                else:
-                    raise
-        else:
-            raise
-
-        # parameters_fields, relations_fields = self.extract_relations_and_parameters_fields(contact_parameters)
-        # self._set_prop_obj_by_property_name_dict(contact_parameters)
-        #
-        # if relations_fields:
-        #     self._update_or_create_contact_relations(relations_fields)
-        # if parameters_fields:
-        #     self._update_or_create_contact_parameters(parameters_fields)
-
-        return self.employee_obj, created
-
     def set_contact_parameters(self, contacts_prop: Contacts_Prop, value):
         self._contact_parameters[contacts_prop] = value
         return self
@@ -1478,7 +1430,18 @@ def update_employee_parameters(employee_id: int, parameters: list[dict]):
 
         # отправка в Exchange
         if updated_data:
-            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+            try:
+                ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+            except Exception:
+                print("================ERROR update_employee_parameters================")
+                print("User_id: ", employee.contact_id)
+                print("data: ", updated_data)
+                logger = logging.getLogger("my_log")
+                logger.error(
+                    "\n================ ERROR update_employee_parameters ================\n"
+                    f"User_email    : {employee.email}\n"
+                    f"data          : {updated_data}\n\n\n"
+                )
 
         if changed_parameters:
             from synchronization.services.SyncInstantService import SyncInstantService

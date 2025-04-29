@@ -401,14 +401,25 @@ class SyncInstantService:
 
         # UPDATE IN EXCHANGE:
         if sync_parameters_exchange_dict and employee_obj:
-            from exchange.services.ExchangeApiService import ExchangeApiService
-            # from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee_obj.contact_id, data=sync_parameters_exchange_dict)
+            try:
+                from exchange.services.ExchangeApiService import ExchangeApiService
+                ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee_obj.contact_id, data=sync_parameters_exchange_dict)
+            except Exception:
+                import logging
+                print("================ERROR update_remote_contacts================")
+                print("User_id: ", employee_obj.contact_id)
+                print("sync_parameters_exchange_dict: ", sync_parameters_exchange_dict)
+                logger = logging.getLogger("my_log")
+                logger.error(
+                    "\n================ ERROR update_remote_contacts ================\n"
+                    f"User_id    : {employee_obj.contact_id}\n"
+                    f"sync_parameters_exchange_dict : {sync_parameters_exchange_dict}\n\n\n"
+                )
             try:
                 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
                 ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=employee_obj.contact_id, ignore_diff_properties=False)
                 for sync_logs_obj in sync_logs_obj_list:
-                    if sync_logs_obj.status_code == sync_logs_obj.StatusCode.IN_PROGRESS:
+                    if sync_logs_obj.status_code in (sync_logs_obj.StatusCode.IN_PROGRESS, sync_logs_obj.StatusCode.NEW):
                         sync_logs_obj.body = {}
                         sync_logs_obj.status_code = sync_logs_obj.StatusCode.COMPLETED
                         sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])

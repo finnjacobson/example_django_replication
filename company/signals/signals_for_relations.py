@@ -36,7 +36,7 @@ from exchange.services.ExchangeApiService import ExchangeApiService
 @receiver(post_save, sender=CrewTimeReport)
 @receiver(post_save, sender=Evaluation)
 @receiver(post_save, sender=DayOnFire)
-def sync_identification_documents(sender, instance, **kwargs):
+def sync_emp_relations(sender, instance, **kwargs):
     friendly_name, instance_value = find_property_name_by_instance(instance)
     if friendly_name:
         contacts_prop_instance = Contacts_Prop.objects.get(property_name=friendly_name)
@@ -46,7 +46,20 @@ def sync_identification_documents(sender, instance, **kwargs):
         employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
         # changed_parameters = employees_service.get_all_changed_parameters_obj()
         # отправка в Exchange
-        ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
+        try:
+            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
+        except Exception:
+            import logging
+            print("================ERROR sync_emp_relations================")
+            print("User_id: ", instance.employee.contact_id)
+            print("data: ", {friendly_name: instance_value})
+            logger = logging.getLogger("my_log")
+            logger.error(
+                "\n================ ERROR sync_emp_relations ================\n"
+                f"User_id    : {instance.employee.contact_id}\n"
+                f"friendly_name : {friendly_name}\n\n\n"
+                f"param_value   : {instance_value}\n\n\n"
+            )
 
 @receiver(post_delete, sender=FireCrew)
 @receiver(post_delete, sender=FireCrewHistory)
@@ -77,7 +90,7 @@ def sync_identification_documents(sender, instance, **kwargs):
 @receiver(post_delete, sender=CrewTimeReport)
 @receiver(post_delete, sender=Evaluation)
 @receiver(post_delete, sender=DayOnFire)
-def delete_identification_documents(sender, instance, **kwargs):
+def delete_emp_relations(sender, instance, **kwargs):
     result = find_property_name_by_instance(instance)
     if not result:
         return
@@ -94,4 +107,17 @@ def delete_identification_documents(sender, instance, **kwargs):
     employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
     # changed_parameters = employees_service.get_all_changed_parameters_obj()
     # отправка в Exchange
-    ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
+    try:
+        ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
+    except Exception:
+        import logging
+        print("================ERROR delete_emp_relations================")
+        print("User_id: ", instance.employee.contact_id)
+        print("data: ", {friendly_name: friendly_name})
+        logger = logging.getLogger("my_log")
+        logger.error(
+            "\n================ ERROR delete_emp_relations ================\n"
+            f"User_id    : {instance.employee.contact_id}\n"
+            f"friendly_name : {friendly_name}\n\n\n"
+            f"param_value   : {None}\n\n\n"
+        )
