@@ -311,8 +311,6 @@ class PrivserUpdatesService(PrivserService):
             "Et6He1FIsCiSDwZecZuQ": "photo_privser_picture_at_field_training",
         }
 
-        print("fields_arr", fields_arr)
-
         email = fields_arr.pop("email", None)
         if not email:
             return "No email provided"
