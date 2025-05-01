@@ -47,7 +47,8 @@ class SanitazerService:
         if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
             if output_format is None:
                 output_format = "%Y-%m-%d %H:%M:%S"
-            return datetime.strptime(value, output_format).date()
+            return datetime.strptime(value, output_format) #дата со временем
+            # return datetime.strptime(value, output_format).date() #дата без времени
 
         if value is not None:
             return str(value).strip()

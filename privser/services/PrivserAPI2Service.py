@@ -44,7 +44,7 @@ class PrivserAPI2Service:
         #     ('CF-RAY', '91216734fac68e62-PDX')
         # ]
         headers = dict(res.getheaders())
-        daily_remaining = headers.get("x-ratelimit-daily-remaining", None)
+        daily_remaining = headers.get("x-ratelimit-daily-remaining", 0)
         # print("x-ratelimit-daily-remaining:", daily_remaining)
         daily_remaining_int = int(daily_remaining)
         if daily_remaining_int <= 0:

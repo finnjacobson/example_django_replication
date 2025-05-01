@@ -68,9 +68,21 @@ def sync_employees_parameters_on_delete(sender, instance, **kwargs):
 @receiver(pre_save, sender=Employees_Parameters)
 def process_value_date(sender, instance, **kwargs):
     if instance.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and instance.value:
+        if isinstance(instance.value, datetime):
+            instance.value_date = instance.value
+            return
         try:
-            instance.value_date = datetime.strptime(instance.value, instance.contacts_prop.datetime_format)
-        except (ValueError, TypeError):
+            from core.services.SanitazerService import SanitazerService
+            parsed = SanitazerService.normalize_from_str_by_property_type(
+                value=instance.value,
+                property_type=instance.contacts_prop.property_type,
+                output_format=instance.contacts_prop.datetime_format
+            )
+            if isinstance(parsed, datetime):
+                instance.value_date = parsed
+            else:
+                instance.value_date = None
+        except Exception:
             instance.value_date = None
     else:
         instance.value_date = None
