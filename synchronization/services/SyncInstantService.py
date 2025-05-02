@@ -325,9 +325,13 @@ class SyncInstantService:
                 continue
 
             if sync_logs_obj.target_system == System.privser.name and sync_logs_obj.privser_custom_fields:
-                exchange_value = SanitazerService.convert_date_format_str(
-                    value=sync_logs_obj.new_value,
-                    from_format=sync_logs_obj.privser_custom_fields.exchange_property.datetime_format,
+                # exchange_value = SanitazerService.convert_date_format_str(
+                #     value=sync_logs_obj.new_value,
+                #     from_format=sync_logs_obj.privser_custom_fields.exchange_property.datetime_format,
+                #     output_format="%Y-%m-%d"
+                # )
+                exchange_value = SanitazerService.check_datetime_str_to_str(
+                    input_string=sync_logs_obj.new_value,
                     output_format="%Y-%m-%d"
                 )
                 if sync_logs_obj.privser_custom_fields.main_field:
@@ -392,9 +396,20 @@ class SyncInstantService:
                     sync_logs_obj.save(update_fields=["status_code", "updated_at"])
 
             time.sleep(2)
-            from privser.services.PrivserUpdatesService import PrivserUpdatesService
-            PrivserUpdatesService.update_all_fields_from_contact_id(contact_privser_id, ignore_diff_properties=False)
-
+            try:
+                from privser.services.PrivserUpdatesService import PrivserUpdatesService
+                PrivserUpdatesService.update_all_fields_from_contact_id(contact_privser_id, ignore_diff_properties=False)
+            except Exception:
+                import logging
+                print("================ERROR update_remote_contacts================")
+                print("contact_privser_id: ", contact_privser_id)
+                print("sync_main_fields_privser_dict: ", sync_main_fields_privser_dict)
+                logger = logging.getLogger("my_log")
+                logger.error(
+                    "\n================ ERROR update_remote_contacts ================\n"
+                    f"contact_privser_id    : {contact_privser_id}\n"
+                    f"sync_main_fields_privser_dict : {sync_main_fields_privser_dict}\n\n\n"
+                )
         # print("sync_main_fields_privser_dict:", sync_main_fields_privser_dict)
         # print("sync_custom_fields_privser_dict:", sync_custom_fields_privser_dict)
         # print("sync_parameters_exchange_dict:", sync_parameters_exchange_dict)
