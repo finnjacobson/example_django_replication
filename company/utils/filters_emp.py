@@ -85,38 +85,72 @@ def filter_employees_by_exact_parameters(qs, filters):
     conditions = Q()
 
     for group in filters:
-        sub_q = Employees_Parameters.objects.filter(employee_id=OuterRef("pk"))
-        group_q = Q()
+        prop_name = None
+        value_filters = []
 
         for f in group:
-            field_path = f.get("field")  # e.g. employees_parameters_entries__value_date
-            if not field_path or not field_path.startswith("employees_parameters_entries__"):
+            field = f["field"]
+            if not field.startswith("employees_parameters_entries__"):
                 continue
 
-            field_name = field_path.replace("employees_parameters_entries__", "")
-            operator = f.get("operator")
-            value = f.get("value")
-            value_from = f.get("value_from")
-            value_to = f.get("value_to")
-
-            if not field_name or not operator:
+            parts = field.split("__")
+            if len(parts) < 2:
                 continue
 
-            if operator == "range":
-                expr = Q()
-                if value_from:
-                    expr &= Q(**{f"{field_name}__gte": value_from})
-                if value_to:
-                    expr &= Q(**{f"{field_name}__lte": value_to})
-            elif operator in ["more", "less"]:
-                delta = int(value or 0)
-                cmp_date = date.today() + timedelta(days=delta)
-                lookup = "gte" if operator == "more" else "lte"
-                expr = Q(**{f"{field_name}__{lookup}": cmp_date})
-            elif operator == "is empty":
-                expr = Q(**{f"{field_name}__isnull": True}) | Q(**{f"{field_name}": ""})
+            param_field = parts[-1]
+            if param_field == "property_name":
+                prop_name = f["value"]
+            else:
+                value_filters.append(f)
+
+        if not prop_name:
+            continue
+
+        sub_q = Employees_Parameters.objects.filter(
+            employee_id=OuterRef("pk"),
+            contacts_prop__property_name=prop_name
+        )
+
+        value_q = Q()
+        is_empty_logic = False
+
+        for f in value_filters:
+            full_field = f.get("field")
+            field_name = full_field.split("__")[-1]
+
+            operator = f.get("operator", "icontains")
+            val = f.get("value")
+            from_val = f.get("value_from")
+            to_val = f.get("value_to")
+
+            if operator == "is empty":
+                is_empty_logic = True
+                expr = Q(**{f"{field_name}__isnull": False})
+                if field_name not in ["value_date", "value_number"]:
+                    expr &= ~Q(**{f"{field_name}": ""})
+                value_q |= expr
+
             elif operator == "is not empty":
-                expr = ~Q(**{f"{field_name}__isnull": True}) & ~Q(**{f"{field_name}": ""})
+                expr = Q(**{f"{field_name}__isnull": False})
+                if field_name not in ["value_date", "value_number"]:
+                    expr &= ~Q(**{f"{field_name}": ""})
+                value_q &= expr
+
+            elif operator == "range":
+                expr = Q()
+                if from_val:
+                    expr &= Q(**{f"{field_name}__gte": from_val})
+                if to_val:
+                    expr &= Q(**{f"{field_name}__lte": to_val})
+                value_q &= expr
+
+            elif operator in ["more", "less"]:
+                delta = int(val or 0)
+                cmp_date = date.today() + timedelta(days=delta)
+                op = "gte" if operator == "more" else "lte"
+                expr = Q(**{f"{field_name}__{op}": cmp_date})
+                value_q &= expr
+
             else:
                 lookup = {
                     "icontains": "icontains",
@@ -126,15 +160,15 @@ def filter_employees_by_exact_parameters(qs, filters):
                 }.get(operator)
                 if not lookup:
                     continue
-                expr = Q(**{f"{field_name}__{lookup}": value})
+                expr = Q(**{f"{field_name}__{lookup}": val})
                 if operator == "not_icontains":
                     expr = ~expr
+                value_q &= expr
 
-            group_q &= expr
-
-        if group_q:
-            sub_q = sub_q.filter(group_q)
-            conditions |= Exists(sub_q)
+        if is_empty_logic:
+            conditions |= ~Exists(sub_q.filter(value_q))
+        elif value_q:
+            conditions |= Exists(sub_q.filter(value_q))
 
     return qs.filter(conditions)
 
