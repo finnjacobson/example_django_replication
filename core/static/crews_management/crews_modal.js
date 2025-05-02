@@ -1,4 +1,4 @@
-function openCrewModal(title, dataUrl) {
+function openCrewModal(title, dataUrl, crewId) {
     document.body.style.overflow = "hidden";
 
     const modal = document.getElementById("crew-modal");
@@ -6,7 +6,8 @@ function openCrewModal(title, dataUrl) {
     const thead = modal.querySelector(".crew-header");
     const tbody = modal.querySelector(".crew-list");
 
-    titleElem.textContent = `Crew: ${title}`;
+    // titleElem.textContent = `Crew: ${title}`;
+    titleElem.innerHTML = `Crew: ${title} <a href="/admin/cards/?crew=${crewId}" target="_blank" rel="noopener noreferrer">(cards)</a>`;
     thead.innerHTML = "";
     tbody.innerHTML = "";
 
@@ -128,8 +129,9 @@ document.addEventListener("click", function (e) {
     e.preventDefault();
     const crewName = link.textContent.trim();
     const dataUrl = link.getAttribute("data-content-employees");
+    const crewId = link.getAttribute("data-crew-id");
 
-    openCrewModal(crewName, dataUrl);
+    openCrewModal(crewName, dataUrl, crewId);
 });
 
 

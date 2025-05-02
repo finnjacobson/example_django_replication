@@ -118,6 +118,18 @@
     font-size: 14px;
 }
 
+#crew-modal.crew-zone-style #crew-modal-title > a {
+    color: #c5d8ed;
+    font-size: 10px;
+    font-style: italic;
+    margin-left: 5px;
+}
+
+#crew-modal.crew-zone-style #crew-modal-title > a:hover {
+    color: #dce3e8;
+    text-decoration: underline;
+}
+
 #crew-modal.crew-zone-style .close-modal {
     color: white;
     top: 3px;
@@ -164,6 +176,12 @@
     z-index: 10;
 }
 
+.crew-zone .cards {
+    position: absolute;
+    color: #407588e3;
+    top: 32px;
+    right: 10px;
+}
 .crew-table {
     width: 100%;
     border-collapse: collapse;

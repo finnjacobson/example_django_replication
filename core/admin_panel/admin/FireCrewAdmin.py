@@ -1,4 +1,8 @@
+from urllib.parse import urlencode
+
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from company.models.Employees import FireCrew, FireCrewHistory
 
@@ -36,6 +40,14 @@ class FireCrewAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
+    def card_link(self, instance):
+        if instance.pk:
+            url = reverse("cards_create") + "?" + urlencode({"crew": instance.pk})
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "cards")
+        return "-"
+
+    card_link.short_description = "Cards"
+
     list_per_page = 100
     search_fields = ("employees__email", "name")
     list_display = (
@@ -43,6 +55,7 @@ class FireCrewAdmin(admin.ModelAdmin):
         "name",
         "employee_list",
         "employee_count",
+        "card_link",
         # "modified_by",
     )
     list_editable = (
