@@ -189,7 +189,9 @@ class Employees(models.Model):
     class Meta:
         verbose_name = "Employee"
         verbose_name_plural = "Employees"
-        unique_together = ("email", "contact_id")
+        constraints = [
+            models.UniqueConstraint(fields=["email", "contact_id"], name="unique_email_contact_company")
+        ]
         indexes = [
             models.Index(fields=["is_manifested"]),
         ]
@@ -1174,7 +1176,9 @@ class TrainingClass(models.Model):
     class Meta:
         verbose_name = "Class"
         verbose_name_plural = "Classes"
-        unique_together = ("course", "date")
+        constraints = [
+            models.UniqueConstraint(fields=["course", "date"], name="unique_course_date")
+        ]
 
     def __str__(self):
         return str(self.date.strftime("%m/%d/%Y")) if self.date is not None else ""
@@ -1381,7 +1385,9 @@ class Crew(models.Model):
     class Meta:
         verbose_name = "Crew"
         verbose_name_plural = "Crews"
-        unique_together = ('fire', 'c_number')
+        constraints = [
+            models.UniqueConstraint(fields=["fire", "c_number"], name="unique_fire_c_number")
+        ]
 
     def __str__(self):
         parts = []

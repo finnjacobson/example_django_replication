@@ -24,4 +24,6 @@ class Fields_Settings(models.Model):
         return self.user.username
 
     class Meta:
-        unique_together = ("user", "type")
+        constraints = [
+            models.UniqueConstraint(fields=["user", "type"], name="unique_user_type")
+        ]

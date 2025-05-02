@@ -24,7 +24,9 @@ class Contacts(models.Model):
     class Meta:
         verbose_name = " Contact"
         verbose_name_plural = " Contacts"
-        unique_together = ('email', 'contact_id')
+        constraints = [
+            models.UniqueConstraint(fields=["email", "contact_id"], name="unique_email_contact_exchange")
+        ]
 
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
