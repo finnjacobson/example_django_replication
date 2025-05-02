@@ -465,3 +465,18 @@ class SyncInstantService:
             return sync_logs_obj.StatusCode.IGNORE
 
         return sync_logs_obj.status_code
+
+    @staticmethod
+    def repeat_update_remote_contacts(sync_parameters_logs_id: int):
+        sync_parameters_logs_obj = Sync_Parameters_Logs.objects.get(id=sync_parameters_logs_id)
+
+        sync_parameters_logs_obj.status_code = sync_parameters_logs_obj.StatusCode.IN_PROGRESS
+        correct_status = SyncInstantService.get_correct_status(sync_parameters_logs_obj)
+        sync_parameters_logs_obj.status_code = correct_status
+        sync_parameters_logs_obj.save()
+
+        SyncInstantService.update_remote_contacts(
+            [sync_parameters_logs_obj],
+            employee_obj=sync_parameters_logs_obj.employee,
+            contact_privser_obj=sync_parameters_logs_obj.contact_privser
+        )
