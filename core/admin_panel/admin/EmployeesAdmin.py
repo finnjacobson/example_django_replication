@@ -7,7 +7,7 @@ from django.urls import reverse
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
 
-from company.models import Employees_Parameters
+from company.models import Employees_Parameters, Employees_Pictures
 from company.models.Employees import *
 
 from exchange.models import Contacts_Prop
@@ -37,6 +37,27 @@ from exchange.models import Contacts_Prop
 #     can_delete = False
 #     # ordering = ["-updated_at"]
 
+
+class EmployeesPicturesInline(admin.TabularInline):
+    # def has_add_permission(self, request, obj=None):
+    #     return False
+
+    model = Employees_Pictures
+    fields = (
+        ("photo_privser_picture_at_field_training_preview", "photo_privser_picture_at_field_training"),
+        ("photo_privser_cropped_picture_for_red_card_preview", "photo_privser_cropped_picture_for_red_card"),
+        # ("photo_privser_passport_picture_preview", "photo_privser_passport_picture"),
+        # "edit_link",
+    )
+    readonly_fields = (
+        "photo_privser_picture_at_field_training_preview",
+        "photo_privser_cropped_picture_for_red_card_preview",
+        # "photo_privser_passport_picture_preview",
+        # "edit_link",
+    )
+    extra = 0
+    can_delete = True
+    # ordering = []
 
 class EmergencyContactInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
@@ -691,6 +712,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         StudentInline,
         TaskBookInline,
         NotesInline,
+        EmployeesPicturesInline,
     ]
 
     list_per_page = 100
