@@ -8,11 +8,11 @@
     border-radius: 5px;
     cursor: pointer;
     transition: 0.2s;
-    background: #309bbf4d;
+    background-color: #309bbf4d;
     color: #555;
 }
 
 .button_blue:hover {
-    background: #309bbf;
+    background-color: #309bbf !important;
     color: #fff;
 }

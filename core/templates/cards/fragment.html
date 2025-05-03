@@ -1,0 +1,155 @@
+{% load static %}
+<link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+<script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+<link rel="stylesheet" type="text/css" href="/static/card/card_print.css">
+<link rel="stylesheet" type="text/css" href="/static/admin/css/buttons.css">
+
+<link href="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
+<script src="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.js"></script>
+
+
+<script>
+    function setScale(val) {
+        const el = document.getElementById("print-area");
+        el.style.transform = `scale(${val})`;
+    }
+
+    function printPopup() {
+        const content = document.getElementById("print-area").innerHTML;
+        const win = window.open("", "_blank");
+        const cssHref = `${window.location.origin}/static/card/card_print.css`;
+
+        win.document.open();
+        win.document.write(`
+              <html>
+                <head>
+                  <title>Print Card</title>
+                  <link rel="stylesheet" type="text/css" href="${cssHref}">
+                </head>
+                <body onload="window.print(); window.close();">
+                  <div class="print-wrapper">
+                    <div class="print-area" style="transform: scale(${currentScale}); transform-origin: center top;">
+                      ${content}
+                    </div>
+                  </div>
+                </body>
+              </html>
+            `);
+        win.document.close();
+    }
+
+
+    let currentScale = 1.0;
+
+    function updateScale(val) {
+        currentScale = parseFloat(val);
+        setScale(currentScale);
+    }
+</script>
+
+<script>
+    function cycleCircleColor(el) {
+        const colors = ["red", "yellow", "blue"];
+        const current = colors.findIndex(c => el.classList.contains(c));
+        const next = (current + 1) % colors.length;
+
+        el.classList.remove(colors[current]);
+        el.classList.add(colors[next]);
+    }
+</script>
+
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        var image = document.querySelector('#image');
+        var cropper = new Cropper(image, {
+            minContainerWidth: 122,
+            minContainerHeight: 140,
+            viewMode: 3,
+            dragMode: 'move',
+            autoCropArea: 1,
+            restore: false,
+            modal: false,
+            guides: false,
+            responsive: false,
+            highlight: false,
+            cropBoxMovable: false,
+            cropBoxResizable: false,
+            toggleDragModeOnDblclick: false,
+        });
+    });
+</script>
+
+
+<div class="card-layout">
+
+{#    <div class="card-menu">#}
+{#        <ul>#}
+{#            {% for i in crew_list %}#}
+{#                <li><a class="{% if i.active %}active{% endif %}" href="{{ i.url }}" rel="noreferrer noopener">{{ i.name }}</a></li>#}
+{#            {% endfor %}#}
+{#        </ul>#}
+{#    </div>#}
+
+    <div class="card-wrapper">
+
+        <a class="link_employee_email" href="{{ employee_url }}" rel="noreferrer noopener">{{ employee_email }}</a>
+
+        <div class="scale">
+            <input type="range" min="0.5" max="2" step="0.05" value="1.0" oninput="updateScale(this.value)">
+        </div>
+        <div>
+            <button style="background-color: #309bbf1f;border-color: #dfdfdf;border-radius: 0 10px;" class="button_blue" onclick="printPopup()">Print</button>
+        </div>
+        <div id="print-area" class="print-area">
+            <img class="logo" src="/static/img/logo_optimized_sharper.webp">
+            <span class="fire_red">FIRE</span>
+            <span class="crew_red">CREW</span>
+            <div class="photo_area">
+                {% if pictures %}
+                    <img id="image" src="{{ pictures.url }}">
+                {% else %}
+                    <img id="image" src="/static/img/male-avatar-profile-picture.png">
+                {% endif %}
+                {#<img id="image" src="{{ pictures.photo_exchange.url }}">#}
+            </div>
+            <span class="iqc">Incident Qualification Card</span>
+            <span class="name">Name:<span contenteditable="true" spellcheck="false">{{ employee_name }}</span></span>
+            {% for value in rows %}
+                <span class="row{{ forloop.counter }}">{{ value.0 }}<span contenteditable="true" spellcheck="false">{{ value.1 }}</span></span>
+            {% endfor %}
+            {#        <span class="row1">ID#:<span contenteditable="true">ID240056</span></span>#}
+            {#        <span class="row2">WCFT:<span contenteditable="true">5/17/2024</span></span>#}
+            {#        <span class="row3">RT-130:<span contenteditable="true">5/17/2024</span></span>#}
+            {#        <span class="row4">English:<span contenteditable="true">Yes</span></span>#}
+            {#        <span class="row5">Seasons:<span contenteditable="true">1</span></span>#}
+            {#        <span class="row6">Exp. code<span contenteditable="true"></span></span>#}
+
+            <span class="qualificat_head">Qualifications &nbsp;&nbsp;&nbsp;&nbsp; Date Certified</span>
+            {% for value in q_rows %}
+                <span class="q_row{{ forloop.counter }}">{{ value.0 }}<span contenteditable="true" spellcheck="false">{{ value.1 }}</span></span>
+            {% endfor %}
+            {#        <span class="q_row1">FFT2<span contenteditable="true">5/19/2024</span></span>#}
+            {#        <span class="q_row2">Sawyer<span contenteditable="true">8/23/2024</span></span>#}
+            {#        <span class="q_row3">First Aid/CPR<span contenteditable="true">Exp.8/23/2026</span></span>#}
+
+            <span class="sig">Signature:</span>
+            <img class="qrcode" src="/static/img/QR.png">
+            <span class="company">Dust Busters Plus LLC</span>
+
+            <div class="circle {{ color }}" onclick="cycleCircleColor(this)"></div>
+            {#        <div class="circle red" id="circle-red"></div>#}
+            {#        <div class="circle yellow" id="circle-yellow" style="display: none;"></div>#}
+            {#        <div class="circle blue" id="circle-blue" style="display: none;"></div>#}
+        </div>
+
+
+        {#    <select onchange="document.querySelectorAll('.circle').forEach(el => el.style.display = 'none');document.getElementById('circle-' + this.value).style.display = 'block';">#}
+        {#        <option value="red">Red</option>#}
+        {#        <option value="yellow">Yellow</option>#}
+        {#        <option value="blue">Blue</option>#}
+        {#    </select>#}
+    </div>
+</div>
+
+
+
