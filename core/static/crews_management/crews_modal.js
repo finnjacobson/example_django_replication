@@ -7,7 +7,7 @@ function openCrewModal(title, dataUrl, crewId) {
     const tbody = modal.querySelector(".crew-list");
 
     // titleElem.textContent = `Crew: ${title}`;
-    titleElem.innerHTML = `Crew: ${title} <a href="/admin/cards/?crew=${crewId}" target="_blank" rel="noopener noreferrer">(cards)</a>`;
+    titleElem.innerHTML = `Crew: ${title} <a href="/admin/cards/crew/?crew=${crewId}" target="_blank" rel="noopener noreferrer">(cards)</a>`;
     thead.innerHTML = "";
     tbody.innerHTML = "";
 

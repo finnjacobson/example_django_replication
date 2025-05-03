@@ -17,6 +17,7 @@ from core.views.ColumnsSettingsView import columns_settings_view_json, update_co
 from core.views.api.EmployeeDataAPIView import EmployeeDataAPIView
 from core.views.api.indeed import handle_requested_data_indeed
 from core.views.api.n8n import handle_requested_data_n8n
+from core.views.cards.cards import CardsView, CrewCardsView
 from core.views.crews_management.CrewsManagement import (
     CrewsManagementView,
     CrewsManagementDataView,
@@ -89,6 +90,8 @@ urlpatterns = [
     path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
     path("admin/external_sync/", ExternalSyncView.as_view(), name="external_sync"),
     path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),
+    path("admin/cards/", CardsView.as_view(), name="cards_create"),
+    path("admin/cards/crew/", CrewCardsView.as_view(), name="cards_crew_create"),
     # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),

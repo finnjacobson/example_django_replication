@@ -17,7 +17,7 @@ button {
     width: auto;
 }
 
-button:focus {
+*:focus {
     outline: none;
     box-shadow: none;
 }

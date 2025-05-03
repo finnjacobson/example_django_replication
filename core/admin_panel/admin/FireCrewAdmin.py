@@ -42,7 +42,7 @@ class FireCrewAdmin(admin.ModelAdmin):
 
     def card_link(self, instance):
         if instance.pk:
-            url = reverse("cards_create") + "?" + urlencode({"crew": instance.pk})
+            url = reverse("cards_crew_create") + "?" + urlencode({"crew": instance.pk})
             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "cards")
         return "-"
 

@@ -1,9 +1,12 @@
 .employee-parameters-container {
+    display: grid;
+    grid-template-columns: auto 1fr; /* 250px меню + остальное под контент */
+    height: 100vh; /* на весь экран */
     border: 1px solid #ddd;
     border-radius: 6px;
     padding: 16px;
     background-color: #f9f9f9;
-    display: flex;
+    /*display: flex;*/
     gap: 20px;
     align-items: flex-start;
     margin-bottom: 20px;
@@ -11,9 +14,11 @@
 
 #employee-parameters-form {
     display: flex;
+    min-width: 600px;
     flex-direction: column;
     gap: 12px;
-    padding: 12px 0;
+    padding: 12px 80px 12px 0;
+    border-right: 1px solid #ccc;
 }
 
 #employee-parameters-form table {
