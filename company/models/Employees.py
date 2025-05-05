@@ -1371,7 +1371,7 @@ class Crew(models.Model):
         related_name="crew_entries",
         blank=True, null=True
     )
-    c_number = models.IntegerField(blank=True, null=True)
+    c_number = models.CharField(max_length=100, blank=True, null=True)
     contract = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
