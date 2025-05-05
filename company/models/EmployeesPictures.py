@@ -36,7 +36,10 @@ class Employees_Pictures(models.Model):
     def photo_privser_cropped_picture_for_red_card_preview(self):
         if self.photo_privser_cropped_picture_for_red_card:
             return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.photo_privser_cropped_picture_for_red_card.url)
-        return format_html('<div class="img-click">No Image</div>')
+        from django.urls import reverse
+        from urllib.parse import urlencode
+        url_edit = reverse("pictures_cropped_edit") + "?" + urlencode({"id": str(self.id)})
+        return format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, "Create Photo")
 
     photo_privser_cropped_picture_for_red_card_preview.short_description = "Photo priv cropped picture for red card"
 

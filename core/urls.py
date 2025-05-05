@@ -24,6 +24,7 @@ from core.views.crews_management.CrewsManagement import (
     AssignEmployeeToCrewView,
     RemoveEmployeeFromCrewView,
 )
+from core.views.cropped.edit import CroppedEditView
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
@@ -92,6 +93,7 @@ urlpatterns = [
     path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),
     path("admin/cards/", CardsView.as_view(), name="cards_create"),
     path("admin/cards/crew/", CrewCardsView.as_view(), name="cards_crew_create"),
+    path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),
     # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
