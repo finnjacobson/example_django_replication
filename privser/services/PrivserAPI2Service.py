@@ -50,7 +50,6 @@ class PrivserAPI2Service:
         if daily_remaining_int <= 0:
             raise Exception(f"daily_remaining = {daily_remaining_int}")
 
-
         data = res.read()
         data = data.decode("utf-8")
         return json.loads(data)
@@ -230,6 +229,41 @@ class PrivserAPI2Service:
 
         conn.request("PUT", f"/contacts/{contact_id}", json.dumps(payload), headers=self._get_headers())
         return self._get_data_from_res(conn.getresponse())
+
+    def upload_custom_field_file(self, contact_id: str, field_id: str, file_field):
+        import os
+
+        file_path = file_field.path
+        file_name = os.path.basename(file_path)
+
+        if not file_name.lower().endswith(".jpg"):
+            file_name += ".jpg"
+        content_type = "image/jpeg"
+
+        with open(file_path, "rb") as f:
+            files = {
+                field_id: (file_name, f, content_type)
+            }
+
+            headers = {
+                "Authorization": f"Bearer {self.api_key}",
+                "Version": "2021-07-28"
+            }
+            params = {
+                "contactId": contact_id,
+                "locationId": self.location_id
+            }
+
+            import requests
+            response = requests.post(
+                "https://services.leadconnectorhq.com/forms/upload-custom-files",
+                headers=headers,
+                params=params,
+                files=files
+            )
+
+            response.raise_for_status()
+            return response.json()
 
     def get_contacts_by_email(self, email):
         query = {
