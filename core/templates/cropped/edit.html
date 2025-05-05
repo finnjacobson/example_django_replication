@@ -69,14 +69,13 @@
 
 {% block content %}
 
-
     {% if pictures %}
         <div style="height: 280px; width: 244px">
             <img id="image" src="{{ pictures.url }}">
         </div>
+        <button id="save-btn" class="button_blue">Save</button>
     {% else %}
         <h4>The image is already in the system</h4>
     {% endif %}
-    <button id="save-btn" class="button_blue">Save</button>
 
 {% endblock %}
