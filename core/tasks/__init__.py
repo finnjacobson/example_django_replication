@@ -3,3 +3,4 @@ from .exchange_tasks import update_unprocessed_from_exchange_task
 from .privser_tasks import update_from_privser_task
 from .set_manifested_status_tasks import set_manifested_status_tasks
 from .sync_employees_task import sync_employees_task
+from .import_tasks import import_handle_rows_task
