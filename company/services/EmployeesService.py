@@ -1484,3 +1484,22 @@ def find_property_name_by_instance(instance):
                 return friendly_name, instance_value
 
     return None, None
+
+def get_employee_by_full_name(full_name: str):
+    last_first = full_name.split(",", 1)
+    if len(last_first) != 2:
+        return Employees.objects.none()
+
+    last_name = last_first[0].strip()
+    first_middle = last_first[1].strip().split(" ", 1)
+    first_name = first_middle[0]
+    middle_name = first_middle[1] if len(first_middle) > 1 else None
+
+    query = Employees.objects.filter(
+        last_name__iexact=last_name,
+        first_name__iexact=first_name,
+    )
+    if middle_name:
+        query = query.filter(middle_name__iexact=middle_name)
+
+    return query
