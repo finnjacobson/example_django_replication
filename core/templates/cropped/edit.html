@@ -54,7 +54,9 @@
                             'X-CSRFToken': '{{ csrf_token }}'
                         },
                     }).then(response => {
-                        if (response.ok) {
+                        if (response.redirected) {
+                            window.location.href = response.url;
+                        } else if (response.ok) {
                             location.reload();
                         } else {
                             alert("Failed to save");

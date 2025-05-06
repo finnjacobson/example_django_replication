@@ -1,8 +1,8 @@
 from django.views import View
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
-from company.models import Employees_Pictures
+from company.models import Employees_Pictures, Employees
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from privser.models import Contacts as ContactsPrivser
 
@@ -48,8 +48,7 @@ class CroppedEditView(View):
             field_id="G0MIEOY6M6QiManeaWw7",
             file_field=obj.photo_privser_cropped_picture_for_red_card
         )
-
-        return HttpResponse(status=200)
+        return redirect("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), obj.employee.id)
 
 def convert_imagefield_to_jpg(image_field):
     from PIL import Image
