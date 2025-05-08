@@ -1,0 +1,43 @@
+[Unit]
+Description=Celery Worker Service
+After=network.target
+
+[Service]
+Type=forking
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/Project/app
+
+ExecStart=/home/ubuntu/Project/venv/bin/celery multi start worker --app=core --loglevel=WARNING --pidfile=/home/ubuntu/Project/app/logs/celery/%n.pid --logfile=/home/ubuntu/Project/app/logs/celery/%n.log
+ExecStop=/home/ubuntu/Project/venv/bin/celery multi stop worker --app=core
+ExecReload=/home/ubuntu/Project/venv/bin/celery multi restart worker --app=core
+
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+
+
+
+
+
+
+#/etc/systemd/system/celery.service
+[Unit]
+Description=Celery Worker Service
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/Project/app
+Environment="DJANGO_SETTINGS_MODULE=core.settings"
+
+ExecStart=/home/ubuntu/Project/venv/bin/celery -A core worker --loglevel=info --logfile=/home/ubuntu/Project/app/logs/celery/worker.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
