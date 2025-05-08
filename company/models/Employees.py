@@ -1389,14 +1389,14 @@ class Crew(models.Model):
     def __str__(self):
         parts = []
 
-        if self.crew_name:
-            parts.append(f"Crew name: {self.crew_name}")
-
         if self.fire:
-            parts.append(f"Fire: {self.fire}")
+            parts.append(f"Fire: {self.fire.fire_number}")
 
         if self.c_number is not None:
             parts.append(f"C number: {self.c_number}")
+
+        if self.crew_name:
+            parts.append(f"Crew name: {self.crew_name}")
 
         if self.contract:
             parts.append(f"Contract: {self.contract}")

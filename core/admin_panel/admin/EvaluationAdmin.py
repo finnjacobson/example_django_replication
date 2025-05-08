@@ -24,7 +24,7 @@ class EvaluationAdmin(admin.ModelAdmin):
         "hotline",
         "document",
     )
-    ordering = ("crew",)
+    ordering = ()
 
     fields = [
         "crew",
@@ -33,8 +33,8 @@ class EvaluationAdmin(admin.ModelAdmin):
         "hotline",
         "document",
         "document_preview",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by"),
     ]
     readonly_fields = (
         "updated_at",

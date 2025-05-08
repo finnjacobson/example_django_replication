@@ -93,7 +93,7 @@ class CrewAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew_name", "fire__incident_name", "c_number")
     list_display = (
-        "updated_at",
+        # "updated_at",
         "crew_name",
         "fire",
         "c_number",
@@ -101,20 +101,20 @@ class CrewAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
-        "crew_name",
-        "fire",
+        # "fire",
+        # "crew_name",
         "c_number",
         "contract",
     )
-    ordering = ("fire", "c_number")
+    ordering = ()
 
     fields = [
         "crew_name",
         "fire",
         "c_number",
         "contract",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by")
     ]
     readonly_fields = (
         "updated_at",

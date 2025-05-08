@@ -19,7 +19,7 @@ class CrewInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ["-id"]
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -38,7 +38,7 @@ class FireAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("incident_name", "agency", "state")
     list_display = (
-        "updated_at",
+        # "updated_at",
         "fire_number",
         "incident_name",
         "incident_type",
@@ -48,14 +48,14 @@ class FireAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
-        "fire_number",
+        # "fire_number",
         "incident_name",
         "incident_type",
         "reliability_leaving",
         "agency",
         "state",
     )
-    ordering = ("-updated_at",)
+    ordering = ()
 
     fields = [
         "fire_number",
@@ -64,8 +64,8 @@ class FireAdmin(admin.ModelAdmin):
         "reliability_leaving",
         "agency",
         "state",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by"),
     ]
     readonly_fields = (
         "updated_at",

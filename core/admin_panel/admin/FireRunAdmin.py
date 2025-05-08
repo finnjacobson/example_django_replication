@@ -20,11 +20,12 @@ class DayOnFireInline(admin.TabularInline):
         "document_preview",
     )
     readonly_fields = (
+        "document_preview",
         "updated_at_link",
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ["-id"]
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -57,7 +58,7 @@ class FireRunAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
-        "crew",
+        # "crew",
         "CRWB_potential",
         "rating",
         "ranking",
@@ -67,10 +68,9 @@ class FireRunAdmin(admin.ModelAdmin):
         "month_year",
         "hotline_shifts",
     )
-    ordering = ("crew",)
+    ordering = ()
 
     fields = [
-        "updated_at",
         "employee",
         "crew",
         "CRWB_potential",
@@ -81,7 +81,8 @@ class FireRunAdmin(admin.ModelAdmin):
         "sawyer_rating",
         "month_year",
         "hotline_shifts",
-        "modified_by",
+        ("updated_at",
+        "modified_by"),
     ]
     readonly_fields = (
         "updated_at",

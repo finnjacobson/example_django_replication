@@ -8,7 +8,7 @@ from company.models.Employees import CrewTimeReport, DayOnFire
 class DayOnFireInline(admin.TabularInline):
     model = DayOnFire
     fields = (
-        "updated_at_link",
+        "id",
         "fire_run",
         "crew_time_report",
         "job_title",
@@ -21,19 +21,12 @@ class DayOnFireInline(admin.TabularInline):
         "document_preview",
     )
     readonly_fields = (
-        "updated_at_link",
+        "id",
         "document_preview",
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
-
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
-
+    ordering = ["-id"]
 
 @admin.register(CrewTimeReport)
 class CrewTimeReportAdmin(admin.ModelAdmin):
@@ -57,15 +50,15 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
         "hotline_in_remarks",
         "document",
     )
-    ordering = ("crew",)
+    ordering = ()
 
     fields = [
         "crew",
         "hotline_in_remarks",
         "document",
         "document_preview",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by"),
     ]
     readonly_fields = (
         "updated_at",
