@@ -127,6 +127,13 @@ document.addEventListener("click", function (e) {
     if (!link) return;
 
     e.preventDefault();
+
+    if (link.dataset.locked === "1") return;
+    link.dataset.locked = "1";
+    setTimeout(() => {
+        delete link.dataset.locked;
+    }, 2000);
+
     const crewName = link.textContent.trim();
     const dataUrl = link.getAttribute("data-content-employees");
     const crewId = link.getAttribute("data-crew-id");
