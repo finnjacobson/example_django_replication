@@ -10,6 +10,7 @@
 
     <script>
         let previousFailed = null;
+        let intervalId = null;
 
         function updateErrors() {
             fetch("{% url 'csv_import_status' %}?errors=1")
@@ -38,6 +39,11 @@
                     }
 
                     previousFailed = data.failed;
+
+                    if (data.pending === 0 && intervalId !== null && (data.ok > 0 || data.failed > 0)) {
+                        clearInterval(intervalId);
+                        intervalId = null;
+                    }
                 })
                 .catch(error => {
                     console.error("Error:", error);
@@ -46,20 +52,23 @@
 
         updateStatus();
         updateErrors();
-        setInterval(updateStatus, 2000);
+        intervalId = setInterval(updateStatus, 2000);
     </script>
+
     <style>
-    #status {
-        margin: 15px 0 10px;
-    }
-    #status > div {
-        display: inline-block;
-        margin-right: 15px;
-    }
-    #errors {
-        color: #8d5252;
-        font-family: monospace;
-    }
+        #status {
+            margin: 15px 0 10px;
+        }
+
+        #status > div {
+            display: inline-block;
+            margin-right: 15px;
+        }
+
+        #errors {
+            color: #8d5252;
+            font-family: monospace;
+        }
     </style>
 {% endblock %}
 
