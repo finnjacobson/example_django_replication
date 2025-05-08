@@ -611,6 +611,15 @@ class FireRunInline(admin.TabularInline):
         "edit_link",
     )
     readonly_fields = (
+        "crew",
+        "CRWB_potential",
+        "rating",
+        "ranking",
+        "professionalism_rating",
+        "attitude_rating",
+        "sawyer_rating",
+        "month_year",
+        "hotline_shifts",
         "edit_link",
     )
     extra = 0
@@ -700,7 +709,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         DrugTestInline,
         EmergencyContactInline,
         EmploymentPacketInline,
-        FireRunInline,
+        # FireRunInline,
         IdentificationDocumentsInline,
         InteractionInline,
         IQCCardInline,
