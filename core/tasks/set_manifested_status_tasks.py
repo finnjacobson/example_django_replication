@@ -6,4 +6,4 @@ from celery import shared_task
 )
 def set_manifested_status_tasks(**kwargs):
     from core.services.ManifestService import ManifestService
-    return ManifestService.update_is_manifested_flags()
+    return ManifestService.update_is_manifested_flags_from_all_dates()

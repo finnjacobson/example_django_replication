@@ -49,7 +49,7 @@ def sync_emp_relations(sender, instance, **kwargs):
 
         if sender == CompanyManifest:
             from core.services.ManifestService import ManifestService
-            transaction.on_commit(lambda: ManifestService.update_is_manifested_flags(employee_id=instance.employee.id))
+            transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
 
         # отправка в Exchange
         try:
@@ -115,7 +115,7 @@ def delete_emp_relations(sender, instance, **kwargs):
 
     if sender == CompanyManifest:
         from core.services.ManifestService import ManifestService
-        transaction.on_commit(lambda: ManifestService.update_is_manifested_flags(employee_id=instance.employee.id))
+        transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
 
     # отправка в Exchange
     try:

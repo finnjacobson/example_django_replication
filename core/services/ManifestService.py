@@ -34,7 +34,7 @@ class ManifestService:
 
     # если хочу выбирать из всех манифестов
     @staticmethod
-    def update_is_manifested_flags_from_all_dates():
+    def update_is_manifested_flags_from_all_dates(employee_id=None):
         twelve_months_ago = now().date() - timedelta(days=365)
 
         recent_manifest_exists = Exists(
@@ -44,16 +44,16 @@ class ManifestService:
             )
         )
 
+        queryset = Employees.objects.annotate(has_recent=recent_manifest_exists)
+        if employee_id:
+            queryset = queryset.filter(id=employee_id)
+
         manifested_ids = list(
-            Employees.objects.annotate(has_recent=recent_manifest_exists)
-            .filter(has_recent=True)
-            .values_list("id", flat=True)
+            queryset.filter(has_recent=True).values_list("id", flat=True)
         )
 
         not_manifested_ids = list(
-            Employees.objects.annotate(has_recent=recent_manifest_exists)
-            .filter(has_recent=False)
-            .values_list("id", flat=True)
+            queryset.filter(has_recent=False).values_list("id", flat=True)
         )
 
         if manifested_ids:

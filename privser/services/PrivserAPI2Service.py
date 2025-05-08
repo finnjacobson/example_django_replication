@@ -48,7 +48,10 @@ class PrivserAPI2Service:
         # print("x-ratelimit-daily-remaining:", daily_remaining)
         daily_remaining_int = int(daily_remaining)
         if daily_remaining_int <= 0:
-            raise Exception(f"daily_remaining = {daily_remaining_int}")
+            raise Exception(
+                f"daily_remaining = {daily_remaining}\n"
+                f"headers = {headers}\n"
+            )
 
         data = res.read()
         data = data.decode("utf-8")
