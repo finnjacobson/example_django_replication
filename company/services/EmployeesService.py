@@ -1140,6 +1140,8 @@ class EmployeesService:
                             if parameter.contacts_prop.property_name in [
                                 "S-131",
                             ]:
+                                if not isinstance(value, datetime.date):
+                                    value = SanitazerService.datetime_str_to_datetime(value)
                                 training_type = TrainingType.objects.get(name="S-131")
 
                             if parameter.contacts_prop.property_name in [
@@ -1155,6 +1157,8 @@ class EmployeesService:
                             if parameter.contacts_prop.property_name in [
                                 "S-212",
                             ]:
+                                if not isinstance(value, datetime.date):
+                                    value = SanitazerService.datetime_str_to_datetime(value)
                                 training_type = TrainingType.objects.get(name="S-212")
 
                             if parameter.contacts_prop.property_name in [
@@ -1265,8 +1269,13 @@ class EmployeesService:
                                 defaults[key] = value
                                 lookup[key] = value
                         try:
-                            obj, created = model_class.objects.get_or_create(**lookup, defaults=defaults)
-                            if created:
+                            # obj, created = model_class.objects.get_or_create(**lookup, defaults=defaults)
+                            # if created:
+                            #     obj.modified_by = employee.last_modified_name
+                            #     obj.save(update_fields=["modified_by"])
+                            obj = model_class.objects.filter(**lookup).first()
+                            if obj is None:
+                                obj = model_class.objects.create(**{**lookup, **defaults})
                                 obj.modified_by = employee.last_modified_name
                                 obj.save(update_fields=["modified_by"])
                             # model_class.objects.update_or_create(
