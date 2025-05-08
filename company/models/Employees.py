@@ -587,7 +587,7 @@ class CompanyManifest(models.Model):
         on_delete=models.CASCADE,
         related_name="company_manifest_entries"
     )
-    year = models.IntegerField(blank=True, null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
+    # year = models.IntegerField(blank=True, null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
     date = models.DateField()
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -609,9 +609,6 @@ class CompanyManifest(models.Model):
         parts = [
             f"Employee: {self.employee}"
         ]
-
-        if self.year:
-            parts.append(f"Year: {self.year}")
 
         if self.date:
             parts.append(f"Date: {self.date}")
