@@ -1310,11 +1310,11 @@ class RateOfPay(models.Model):
 
 class Fire(models.Model):
     id = models.AutoField(primary_key=True)
-    fire_number = models.CharField(max_length=255, blank=True, null=True)
-    incident_name = models.CharField(max_length=255, blank=True, null=True)
-    incident_type = models.IntegerField(blank=True, null=True)
-    agency = models.CharField(max_length=255, blank=True, null=True)
-    state = models.CharField(max_length=255, blank=True, null=True)
+    fire_number = models.CharField(max_length=100, blank=True, null=True)
+    incident_name = models.CharField(max_length=100, blank=True, null=True)
+    incident_type = models.CharField(max_length=50, blank=True, null=True)
+    agency = models.CharField(max_length=100, blank=True, null=True)
+    state = models.CharField(max_length=25, blank=True, null=True)
     reliability_leaving = models.IntegerField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)

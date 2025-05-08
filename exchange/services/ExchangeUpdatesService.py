@@ -328,6 +328,9 @@ class ExchangeUpdatesService(ExchangeService):
                 else:
                     new_value = None
 
+            elif property_name_str == "file_as":
+                new_value = contact.file_as
+
             else:
                 new_value = getattr(contact, property_name_str, None)
 

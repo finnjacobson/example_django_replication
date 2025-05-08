@@ -22,6 +22,7 @@ class ExchangeService:
         "MobilePhone",
         "Email",
         "text_body",
+        "file_as",
     ]
 
     @staticmethod
