@@ -1,0 +1,5 @@
+#* * * * * /home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/manage.py updateLastModifiedContactsExchangeCommand >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1
+* * * * * cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py runUpdateFromExchangeCommand >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1 &
+* * * * * sleep 15 && cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py updateLastModifiedContactsPrivserCommand >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1 &
+0 2 * * * cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py setManifestedForEmployeesCommand >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1 &
+*/5 * * * * sleep 30 && cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py changeQueueHandleCommand >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1 &
