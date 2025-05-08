@@ -7,7 +7,7 @@ from functools import lru_cache
 from typing import Dict, Any, Optional
 
 from django.contrib.auth.models import User
-from django.db import transaction, IntegrityError
+from django.db import transaction
 
 from company.models.EmployeesParameters import Employees_Parameters
 from company.signals import sync_employee_core_fields_from_param
@@ -107,79 +107,37 @@ class EmployeesService:
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2015": "date"
+                "Manifest Date, 2025": "date"
             },
-            "extra": {"year": "2015"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2016": "date"
-            },
-            "extra": {"year": "2016"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2017": "date"
-            },
-            "extra": {"year": "2017"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2018": "date"
-            },
-            "extra": {"year": "2018"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2019": "date"
-            },
-            "extra": {"year": "2019"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2020": "date"
-            },
-            "extra": {"year": "2020"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2021": "date"
-            },
-            "extra": {"year": "2021"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2022": "date"
-            },
-            "extra": {"year": "2022"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2023": "date"
-            },
-            "extra": {"year": "2023"}
+            # "extra": {"year": "2021"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
                 "Manifest Date, 2024": "date"
             },
-            "extra": {"year": "2024"}
+            # "extra": {"year": "2022"}
         },
         {
             CompanyManifest: {
                 # "??": "year"
-                "Manifest Date, 2025": "date"
+                "Manifest Date, 2023": "date"
             },
-            "extra": {"year": "2025"}
+            # "extra": {"year": "2023"}
+        },
+        {
+            CompanyManifest: {
+                # "??": "year"
+                "Manifest Date, 2022": "date"
+            },
+            # "extra": {"year": "2024"}
+        },
+        {
+            CompanyManifest: {
+                # "??": "year"
+                "Manifest Date, 2021": "date"
+            },
+            # "extra": {"year": "2025"}
         },
         # {
         #     DrugTest: {
@@ -219,9 +177,9 @@ class EmployeesService:
         {
             DrugTest: {
                 # "??": "date",
-                "Drug Test, 2023, Preseason": "result"
+                "Drug Test, 2025, Preseason": "result"
             },
-            "extra": {"date": "2023-01-01"}
+            "extra": {"date": "2025-01-01"}
         },
         {
             DrugTest: {
@@ -233,9 +191,9 @@ class EmployeesService:
         {
             DrugTest: {
                 # "??": "date",
-                "Drug Test, 2025, Preseason": "result"
+                "Drug Test, 2023, Preseason": "result"
             },
-            "extra": {"date": "2025-01-01"}
+            "extra": {"date": "2023-01-01"}
         },
         # {
         #     NomexCheckOut: {
@@ -253,21 +211,21 @@ class EmployeesService:
         # },
         {  # TO-DO
             EmploymentPacket: {
-                "2024 Employee Packet": "packet_name",
-                "Pack Test Date": "date_sent",
-                # "??": "date_signed",
-                # "??": "link_to_document",
-            },
-            "extra": {"date_sent": "2024-01-01"}
-        },
-        {
-            EmploymentPacket: {
                 "2025 Employee Packet": "packet_name",
                 "Pack Test Date": "date_sent",
                 # "??": "date_signed",
                 # "??": "link_to_document",
             },
             "extra": {"date_sent": "2025-01-01"}
+        },
+        {
+            EmploymentPacket: {
+                "2024 Employee Packet": "packet_name",
+                "Pack Test Date": "date_sent",
+                # "??": "date_signed",
+                # "??": "link_to_document",
+            },
+            "extra": {"date_sent": "2024-01-01"}
         },
         {
             IQCCard: {

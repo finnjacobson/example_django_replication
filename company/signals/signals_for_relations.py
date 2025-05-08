@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 
@@ -45,6 +46,11 @@ def sync_emp_relations(sender, instance, **kwargs):
         employees_service.set_contact_parameters(contacts_prop_instance, instance_value)
         employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
         # changed_parameters = employees_service.get_all_changed_parameters_obj()
+
+        if sender == CompanyManifest:
+            from core.services.ManifestService import ManifestService
+            transaction.on_commit(lambda: ManifestService.update_is_manifested_flags(employee_id=instance.employee.id))
+
         # отправка в Exchange
         try:
             ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
@@ -106,6 +112,11 @@ def delete_emp_relations(sender, instance, **kwargs):
     employees_service.set_contact_parameters(contacts_prop_instance, None)
     employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
     # changed_parameters = employees_service.get_all_changed_parameters_obj()
+
+    if sender == CompanyManifest:
+        from core.services.ManifestService import ManifestService
+        transaction.on_commit(lambda: ManifestService.update_is_manifested_flags(employee_id=instance.employee.id))
+
     # отправка в Exchange
     try:
         ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
