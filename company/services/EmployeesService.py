@@ -1457,6 +1457,8 @@ def get_employee_by_full_name(full_name: str):
     if len(last_first) != 2:
         return Employees.objects.none()
 
+    from django.db.models import Q
+
     last_name = last_first[0].strip()
     first_middle = last_first[1].strip().split(" ", 1)
     first_name = first_middle[0]
@@ -1466,7 +1468,30 @@ def get_employee_by_full_name(full_name: str):
         last_name__iexact=last_name,
         first_name__iexact=first_name,
     )
+
     if middle_name:
         query = query.filter(middle_name__iexact=middle_name)
+    else:
+        # query = query.filter(middle_name__isnull=True)
+        query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
+
+    return query
+
+def get_employee_by_full_name_1(full_name: str):
+    last_first = full_name.split(",", 1)
+    if len(last_first) != 2:
+        return Employees.objects.none()
+
+    last_name = last_first[0].strip()
+    first_middle = last_first[1].strip().split(" ", 1)
+    first_name = first_middle[0]
+
+    print("last_name", last_name)
+    print("first_name", first_name)
+
+    query = Employees.objects.filter(
+        last_name__iexact=last_name,
+        first_name__icontains=first_name,
+    )
 
     return query

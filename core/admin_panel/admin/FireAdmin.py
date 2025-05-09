@@ -35,7 +35,7 @@ class FireAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
-    list_per_page = 100
+    list_per_page = 250
     search_fields = ("incident_name", "agency", "state")
     list_display = (
         # "updated_at",
