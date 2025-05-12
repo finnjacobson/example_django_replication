@@ -1,9 +1,15 @@
 from django.utils.timezone import localtime
-from exchangelib import Credentials, Account, Configuration, ExtendedProperty, DELEGATE, Contact
+from exchangelib import Credentials, Account, Configuration, ExtendedProperty, DELEGATE, Contact, NTLM
+from exchangelib.protocol import BaseProtocol, NoVerifyHTTPAdapter
+import warnings
+from urllib3.exceptions import InsecureRequestWarning
 from decouple import config
 from exchangelib.errors import UnauthorizedError
 
 from exchange.models import Contacts_Prop
+
+warnings.simplefilter("ignore", InsecureRequestWarning)
+BaseProtocol.HTTP_ADAPTER_CLS = NoVerifyHTTPAdapter
 
 exchange_primary_smtp_address = config("EXCHANGE_PRIMARY_SMTP_ADDRESS", default=None)
 exchange_username = config("EXCHANGE_USERNAME", default=None)
@@ -102,17 +108,38 @@ class ExchangeService:
         for c_prop_i in contacts_prop_db:
             ExchangeService.contact_deregister_properties(c_prop_i.property_name)
 
+    # @staticmethod
+    # def get_exchange_account():
+    #     credentials = Credentials(username=exchange_username, password=exchange_password)
+    #     configuration = Configuration(server=exchange_primary_smtp_address, credentials=credentials)
+    #
+    #     try:
+    #         account = Account(
+    #             primary_smtp_address=exchange_primary_smtp_address,
+    #             credentials=credentials,
+    #             config=configuration,
+    #             autodiscover=True,
+    #             access_type=DELEGATE
+    #         )
+    #         return account
+    #     except UnauthorizedError as e:
+    #         raise RuntimeError("-== Failed to log in. Check your credentials. ==-") from e
+
     @staticmethod
     def get_exchange_account():
         credentials = Credentials(username=exchange_username, password=exchange_password)
-        configuration = Configuration(server=exchange_primary_smtp_address, credentials=credentials)
+        configuration = Configuration(
+            server="mail.privser.com",
+            credentials=credentials,
+            auth_type=NTLM
+        )
 
         try:
             account = Account(
                 primary_smtp_address=exchange_primary_smtp_address,
                 credentials=credentials,
                 config=configuration,
-                autodiscover=True,
+                autodiscover=False,
                 access_type=DELEGATE
             )
             return account
