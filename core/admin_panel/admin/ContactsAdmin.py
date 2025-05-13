@@ -29,6 +29,10 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 
 @admin.register(ContactsExchange)
 class ContactsAdmin(admin.ModelAdmin):
+    def has_delete_permission(self, request, obj=None):
+        return True
+
+    search_fields = ("id", "email", "contact_id", "test")
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related(
             Prefetch(
@@ -97,6 +101,8 @@ class ContactsAdmin(admin.ModelAdmin):
     def get_list_display(self, request):
         """Формирует list_display, добавляя динамические поля с сортировкой."""
         base_fields = (
+            "email",
+            "contact_id",
             "phone",
             "first_name",
             "middle_name",
@@ -106,6 +112,7 @@ class ContactsAdmin(admin.ModelAdmin):
             "last_modified_time",
             "datetime_created",
             "updated_at",
+            "test",
         )
         return list(base_fields) + self.get_dynamic_fields()
         # Для сортировки

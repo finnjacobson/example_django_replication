@@ -27,14 +27,27 @@ class Command(BaseCommand):
             help="Specify the start date and time in the format YYYY-MM-DD HH:MM:SS",
         )
 
+        parser.add_argument(
+            "--page_number",
+            type=int,
+        )
+
     def handle(self, *args, **options):
         ignore_diff_properties = options["ignore_diff_properties"]
         after_date_str = options.get("after_date")
         update_all = options.get("update_all")
+        page_number = options.get("page_number")
 
 
         if after_date_str:
             ExchangeUpdatesService.do_update_from_exchange_handle(ignore_diff_properties=ignore_diff_properties, after_date_str=after_date_str)
+        elif page_number is not None:
+            batch_size = 100
+            ExchangeUpdatesService.do_update_from_exchange_sub(
+                offset=page_number * batch_size,
+                batch_size=batch_size,
+                ignore_diff_properties=ignore_diff_properties
+            )
         elif update_all:
             ExchangeUpdatesService.do_update_from_exchange_handle(ignore_diff_properties=ignore_diff_properties, update_all=update_all)
         else:
