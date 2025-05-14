@@ -155,7 +155,7 @@ class Employees(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    email = models.EmailField(max_length=255, unique=False) # Опять убрал уникальность. Есть в Exchange такие, а я не хочу возиться
+    email = models.EmailField(max_length=512, unique=False) # Опять убрал уникальность. Есть в Exchange такие, а я не хочу возиться
     type = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in EmployeeType],
