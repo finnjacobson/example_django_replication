@@ -12,10 +12,10 @@
     font-size: medium;
 }
 
-button {
-    height: auto;
-    width: auto;
-}
+/*button {*/
+/*    height: auto;*/
+/*    width: auto;*/
+/*}*/
 
 *:focus {
     outline: none;

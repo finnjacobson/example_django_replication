@@ -57,11 +57,14 @@ class GlobalMediaMixin:
     class Media:
         css = {
             "all": (
+                "core/collapsible.css",
+                "core/custom_styles.css",
                 "grappelli/css/admin_breadcrumbs.css",
             )
         }
         js = (
             "grappelli/js/admin_breadcrumbs.js",
+            "core/collapsible.js",
         )
 
 
