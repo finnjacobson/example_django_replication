@@ -42,7 +42,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
-
+    autocomplete_fields = ("course",)
     list_per_page = 50
     search_fields = ("instructor__email", "course__training_type__name", "location")
     list_display = (

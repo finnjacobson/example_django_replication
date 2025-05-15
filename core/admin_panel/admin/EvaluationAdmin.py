@@ -7,6 +7,7 @@ from company.models.Employees import Evaluation
 class EvaluationAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew__fire__incident_name",)
+    autocomplete_fields = ["crew"]
     list_display = (
         "updated_at",
         "crew",

@@ -7,6 +7,7 @@ from company.models.Employees import Fire, Crew
 
 class CrewInline(admin.TabularInline):
     model = Crew
+    autocomplete_fields = ["fire"]
     fields = (
         "updated_at_link",
         "crew_name",

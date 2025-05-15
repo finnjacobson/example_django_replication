@@ -598,8 +598,21 @@ class FireInline(admin.TabularInline):
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
+    # autocomplete_fields = ("crew", )
+
+    def crew_display(self, instance):
+        if instance.crew:
+            return format_html(
+                "<span style='white-space: nowrap !important;'>{}</span>",
+                str(instance.crew)
+            )
+        return "-"
+
+    crew_display.short_description = "Crew"
+
     fields = (
-        "crew",
+        "crew_display",
+        # "crew",
         "CRWB_potential",
         "rating",
         "ranking",
@@ -611,7 +624,8 @@ class FireRunInline(admin.TabularInline):
         "edit_link",
     )
     readonly_fields = (
-        "crew",
+        "crew_display",
+        # "crew",
         "CRWB_potential",
         "rating",
         "ranking",
@@ -709,7 +723,6 @@ class EmployeesAdmin(admin.ModelAdmin):
         DrugTestInline,
         EmergencyContactInline,
         EmploymentPacketInline,
-        # FireRunInline,
         IdentificationDocumentsInline,
         InteractionInline,
         IQCCardInline,
@@ -722,6 +735,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         TaskBookInline,
         NotesInline,
         EmployeesPicturesInline,
+        FireRunInline,
     ]
 
     list_per_page = 100

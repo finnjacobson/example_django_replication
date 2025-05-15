@@ -7,6 +7,7 @@ from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
+    autocomplete_fields = ["crew"]
     fields = (
         "updated_at_link",
         "crew",
@@ -35,6 +36,7 @@ class FireRunInline(admin.TabularInline):
 
 class CrewTimeReportInline(admin.TabularInline):
     model = CrewTimeReport
+    autocomplete_fields = ["crew"]
     fields = (
         "updated_at_link",
         "crew",
@@ -59,6 +61,7 @@ class CrewTimeReportInline(admin.TabularInline):
 
 class EvaluationInline(admin.TabularInline):
     model = Evaluation
+    autocomplete_fields = ["crew"]
     fields = (
         "updated_at_link",
         "crew",
@@ -92,6 +95,7 @@ class CrewAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("crew_name", "fire__incident_name", "c_number")
+    autocomplete_fields = ["fire"]
     list_display = (
         # "updated_at",
         "crew_name",

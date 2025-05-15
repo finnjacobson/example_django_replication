@@ -1,6 +1,6 @@
 from django.contrib import admin
-from django.urls import reverse
-from django.utils.html import format_html
+# from django.urls import reverse
+# from django.utils.html import format_html
 
 from company.models.Employees import CrewTimeReport, DayOnFire
 
@@ -37,6 +37,7 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ()
+    autocomplete_fields = ["crew"]
     list_display = (
         "updated_at",
         "crew",
