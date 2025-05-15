@@ -1,7 +1,10 @@
+.inline-group .grp-collapse-handler {
+    cursor: pointer;
+}
+
 .inline-group {
     max-height: 5000px;
     overflow: hidden;
-    cursor: pointer;
     animation: openExpand 0.5s ease forwards;
 }
 

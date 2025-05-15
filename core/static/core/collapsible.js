@@ -2,19 +2,23 @@ document.addEventListener("DOMContentLoaded", function () {
     const STORAGE_KEY = "inlineGroupClosedStates";
     const savedStates = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 
-    document.querySelectorAll(".inline-group[id]").forEach(function (el) {
-        const id = el.id;
+    document.querySelectorAll(".inline-group[id]").forEach(function (group) {
+        const id = group.id;
 
         if (savedStates[id]) {
-            el.classList.add("closed");
+            group.classList.add("closed");
         } else {
-            el.classList.remove("closed");
+            group.classList.remove("closed");
         }
 
-        el.addEventListener("click", function () {
-            el.classList.toggle("closed");
-            savedStates[id] = el.classList.contains("closed");
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStates));
-        });
+        const toggle = group.querySelector(".grp-collapse-handler");
+        if (toggle) {
+            toggle.addEventListener("click", function (e) {
+                e.stopPropagation(); // на всякий случай, если что-то bubbling
+                group.classList.toggle("closed");
+                savedStates[id] = group.classList.contains("closed");
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStates));
+            });
+        }
     });
 });
