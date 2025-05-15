@@ -37,7 +37,9 @@
     padding: 0;
 }
 
-#employee-parameters-form input[type=text] {
+#employee-parameters-form input[type=text],
+#employee-parameters-form input.vDateField {
+    box-sizing: border-box;
     width: 100%;
 }
 
