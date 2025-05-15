@@ -25,6 +25,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (item.textContent.trim() === "Core") {
                 item.remove();
             }
+            if (item.textContent.trim() === "Dispatch") {
+                item.remove();
+            }
         });
     }
 });

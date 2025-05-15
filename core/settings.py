@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "privser",
     "synchronization",
     "paychex",
+    "dispatch",
     "markdownx",
     "rest_framework",
     # "debug_toolbar",
@@ -212,6 +213,22 @@ LOGGING = {
             "backupCount": 10,  # сколько старых файлов хранить
             "encoding": "utf-8",
         },
+        "my_info_file": {
+            "level": "DEBUG",
+            "class": "logging.handlers.TimedRotatingFileHandler",
+            "filename": os.path.join(BASE_DIR, "logs/my_info_file.log"),
+            "when": "midnight",
+            "backupCount": 10,
+            "encoding": "utf-8",
+        },
+        "my_import_csv_file": {
+            "level": "DEBUG",
+            "class": "logging.handlers.TimedRotatingFileHandler",
+            "filename": os.path.join(BASE_DIR, "logs/my_import_csv_file.log"),
+            "when": "midnight",
+            "backupCount": 10,
+            "encoding": "utf-8",
+        },
     },
     "loggers": {
         "django": {
@@ -220,6 +237,16 @@ LOGGING = {
         },
         "my_log": {
             "handlers": ["my_log_file"],
+            "level": "DEBUG",
+            "propagate": False,
+        },
+        "my_info": {
+            "handlers": ["my_info_file"],
+            "level": "DEBUG",
+            "propagate": False,
+        },
+        "my_import_csv": {
+            "handlers": ["my_import_csv_file"],
             "level": "DEBUG",
             "propagate": False,
         },

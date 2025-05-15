@@ -1,3 +1,4 @@
+from django.contrib import admin
 from .TaskResultAdmin import TaskResultAdmin
 
 # from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin
@@ -44,9 +45,13 @@ from .DayOnFireAdmin import DayOnFireAdmin
 from .CrewTimeReportAdmin import CrewTimeReportAdmin
 from .SavedFilterAdmin import SavedFilterAdmin
 from .NotesAdmin import NotesAdmin
+from .DispatchAdmin import DispatchAdmin
+from .NomexAdmin import NomexAdmin
+from .SawAdmin import SawAdmin
+from .RadioAdmin import RadioAdmin
+from .TruckAdmin import TruckAdmin
+from .DrawsAdmin import DrawsAdmin
 
-
-from django.contrib import admin
 
 class GlobalMediaMixin:
     class Media:
@@ -59,6 +64,7 @@ class GlobalMediaMixin:
             "grappelli/js/admin_breadcrumbs.js",
         )
 
+
 for model, model_admin in admin.site._registry.items():
     old_media = getattr(model_admin, "Media", None)
 
@@ -69,13 +75,14 @@ for model, model_admin in admin.site._registry.items():
     if old_media:
         bases += (old_media.__class__,)
 
+
     class NewMedia(*bases):
         css = {"all": tuple(set(GlobalMediaMixin.Media.css["all"] + old_css))}
         js = tuple(set(GlobalMediaMixin.Media.js + old_js))
+
 
     model_admin.__class__ = type(
         model_admin.__class__.__name__,
         (model_admin.__class__,),
         {"Media": NewMedia}
     )
-

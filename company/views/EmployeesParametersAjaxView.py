@@ -89,6 +89,12 @@ def get_cached_grouped_fields_for_relations():
             "Contacts_Prop",
             "IdentificationDocuments",
             "Student",
+            "Dispatch",
+            "Nomex",
+            "Saw",
+            "Radio",
+            "Draws",
+            "Truck",
         }
 
         fields = get_all_filterable_fields_info(Employees, max_depth=5)
@@ -239,6 +245,12 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
             "__modified_by",
             "__id",
             "change_queue_entries",
+            "dispatch_entries",
+            "nomex_entries",
+            "saws_entries",
+            "radio_entries",
+            "draws_entries",
+            "truck_entries",
         ]
 
         fields = []

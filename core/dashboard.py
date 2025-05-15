@@ -167,6 +167,16 @@ class CustomIndexDashboard(Dashboard):
         ))
 
         self.children.append(modules.ModelList(
+            _("Dispatch"),
+            column=2,
+            collapsible=False,
+            # css_classes=("collapse closed",),
+            models=(
+                "dispatch.models.Dispatch.*",
+            ),
+        ))
+
+        self.children.append(modules.ModelList(
             _("Fire History"),
             column=2,
             collapsible=False,
