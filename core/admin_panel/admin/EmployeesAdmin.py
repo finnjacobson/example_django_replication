@@ -35,7 +35,7 @@ from exchange.models import Contacts_Prop
 #     )
 #     extra = 0
 #     can_delete = False
-#     # ordering = ["-updated_at"]
+#     # ordering = ("-updated_at",)
 
 
 class EmployeesPicturesInline(admin.TabularInline):
@@ -57,7 +57,7 @@ class EmployeesPicturesInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    # ordering = []
+    # ordering = ()
 
 
 class EmergencyContactInline(admin.TabularInline):
@@ -79,7 +79,7 @@ class EmergencyContactInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -109,7 +109,7 @@ class MSPAInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -142,7 +142,7 @@ class IdentificationDocumentsInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -173,7 +173,7 @@ class DispatchingStatusInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -195,7 +195,7 @@ class CompanyManifestInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -218,7 +218,7 @@ class DrugTestInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -242,7 +242,7 @@ class NomexCheckOutInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -266,7 +266,7 @@ class NomexCheckInInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -293,7 +293,7 @@ class EmploymentPacketInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -318,7 +318,7 @@ class IQCCardInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -343,7 +343,7 @@ class InteractionInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -372,7 +372,7 @@ class TaskBookInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -394,7 +394,7 @@ class NotesInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -409,7 +409,7 @@ class AvailabilityInline(admin.TabularInline):
     model = Availability
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
     readonly_fields = (
         "edit_link",
     )
@@ -444,7 +444,7 @@ class CurrentAssignedInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -468,7 +468,7 @@ class CourseInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -498,7 +498,7 @@ class TrainingClassInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -527,7 +527,7 @@ class StudentInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def get_training_type_name(self, instance):
         url = reverse("admin:%s_%s_change" % (Course._meta.app_label, Course._meta.model_name), args=[instance.training_class.course.pk])
@@ -559,7 +559,7 @@ class RateOfPayInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -586,7 +586,7 @@ class FireInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -639,7 +639,7 @@ class FireRunInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     def edit_link(self, instance):
         if instance.pk:
@@ -744,7 +744,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             self.model._meta.verbose_name = full_info
         return obj
 
-    inlines = [
+    inlines = (
         # EmployeesParametersInline,
         AvailabilityInline,
         TrainingClassInline,
@@ -767,7 +767,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         NotesInline,
         EmployeesPicturesInline,
         FireRunInline,
-    ]
+    )
 
     list_per_page = 100
     search_fields = ("email", "id")
@@ -812,7 +812,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     )
     ordering = ("-last_modified_time",)
 
-    # fields = [
+    # fields = (
     #     "email",
     #     "refresh_link_exc",
     #     "contact_id",
@@ -820,7 +820,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     #     "last_modified_name",
     #     "last_modified_time",
     #     ("created_at", "updated_at"),
-    # ]
+    # )
 
     def crew_list(self, obj):
         if not obj.fire_crew or not obj.fire_crew.name:

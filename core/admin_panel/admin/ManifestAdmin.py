@@ -27,7 +27,7 @@ class ManifestAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "date",)
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "date",
@@ -38,12 +38,12 @@ class ManifestAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "date",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",

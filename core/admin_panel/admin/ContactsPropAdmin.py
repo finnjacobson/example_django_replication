@@ -17,7 +17,7 @@ class ContactsPropAdmin(admin.ModelAdmin):
 
     list_editable = ("visibility",)
 
-    fields = [
+    fields = (
         "property_name",
         "property_type",
         "datetime_format",
@@ -25,7 +25,7 @@ class ContactsPropAdmin(admin.ModelAdmin):
         # "property_set_id",
         "visibility",
         "updated_at"
-    ]
+    )
     readonly_fields = (
         "updated_at",
     )

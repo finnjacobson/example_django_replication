@@ -43,7 +43,7 @@ class EmployeeChangeQueueAdmin(admin.ModelAdmin):
     search_fields = ("employee__id", "employee__email", "contacts_prop__property_name", "new_value")
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "contacts_prop",
         "new_value",
@@ -52,7 +52,7 @@ class EmployeeChangeQueueAdmin(admin.ModelAdmin):
         (
             "created_at", "updated_at"
         ),
-    ]
+    )
     readonly_fields = (
         "employee",
         "contacts_prop",

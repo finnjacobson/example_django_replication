@@ -17,12 +17,12 @@
 #     )
 #     ordering = ("-id",)
 #
-#     fields = [
+#     fields = (
 #         "body",
 #         "status_code",
 #         "critical",
 #         ("created_at", "updated_at")
-#     ]
+#     )
 #     readonly_fields = ("email", "created_at", "updated_at",)
 #
 #     # list_filter = ("status_code", "email")

@@ -10,7 +10,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "availability_status", "date_of_change")
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "availability_status",
@@ -25,7 +25,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "availability_status",
         "date_of_change",
@@ -33,7 +33,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "notes",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         # "employee",
         "updated_at",

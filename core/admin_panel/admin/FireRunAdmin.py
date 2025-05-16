@@ -25,7 +25,7 @@ class DayOnFireInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-id"]
+    ordering = ("-id",)
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -43,7 +43,7 @@ class FireRunAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "crew__fire__incident_name",)
-    autocomplete_fields = ["employee", "crew"]
+    autocomplete_fields = ("employee", "crew")
     list_display = (
         "employee",
         "crew",
@@ -70,7 +70,7 @@ class FireRunAdmin(admin.ModelAdmin):
     )
     ordering = ()
 
-    fields = [
+    fields = (
         "employee",
         "crew",
         "CRWB_potential",
@@ -83,7 +83,7 @@ class FireRunAdmin(admin.ModelAdmin):
         "hotline_shifts",
         ("updated_at",
         "modified_by"),
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",
@@ -91,7 +91,7 @@ class FireRunAdmin(admin.ModelAdmin):
 
     list_filter = ("crew",)
 
-    inlines = [
+    inlines = (
         DayOnFireInline,
-    ]
+    )
 

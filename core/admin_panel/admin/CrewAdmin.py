@@ -7,7 +7,7 @@ from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
-    autocomplete_fields = ["crew"]
+    autocomplete_fields = ("crew",)
     fields = (
         "updated_at_link",
         "crew",
@@ -25,7 +25,7 @@ class FireRunInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-id"]
+    ordering = ("-id",)
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -36,7 +36,7 @@ class FireRunInline(admin.TabularInline):
 
 class CrewTimeReportInline(admin.TabularInline):
     model = CrewTimeReport
-    autocomplete_fields = ["crew"]
+    autocomplete_fields = ("crew",)
     fields = (
         "updated_at_link",
         "crew",
@@ -50,7 +50,7 @@ class CrewTimeReportInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-id"]
+    ordering = ("-id",)
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -61,7 +61,7 @@ class CrewTimeReportInline(admin.TabularInline):
 
 class EvaluationInline(admin.TabularInline):
     model = Evaluation
-    autocomplete_fields = ["crew"]
+    autocomplete_fields = ("crew",)
     fields = (
         "updated_at_link",
         "crew",
@@ -77,7 +77,7 @@ class EvaluationInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-id"]
+    ordering = ("-id",)
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -95,7 +95,7 @@ class CrewAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("crew_name", "fire__incident_name", "c_number")
-    autocomplete_fields = ["fire"]
+    autocomplete_fields = ("fire",)
     list_display = (
         # "updated_at",
         "crew_name",
@@ -112,14 +112,14 @@ class CrewAdmin(admin.ModelAdmin):
     )
     ordering = ()
 
-    fields = [
+    fields = (
         "crew_name",
         "fire",
         "c_number",
         "contract",
         ("updated_at",
         "modified_by")
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",
@@ -127,9 +127,9 @@ class CrewAdmin(admin.ModelAdmin):
 
     list_filter = ("fire",)
 
-    inlines = [
+    inlines = (
         FireRunInline,
         CrewTimeReportInline,
         EvaluationInline,
-    ]
+    )
 

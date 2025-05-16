@@ -7,7 +7,7 @@ from company.models.Employees import Evaluation
 class EvaluationAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew__fire__incident_name",)
-    autocomplete_fields = ["crew"]
+    autocomplete_fields = ("crew",)
     list_display = (
         "updated_at",
         "crew",
@@ -27,7 +27,7 @@ class EvaluationAdmin(admin.ModelAdmin):
     )
     ordering = ()
 
-    fields = [
+    fields = (
         "crew",
         "rated_by",
         "date",
@@ -36,7 +36,7 @@ class EvaluationAdmin(admin.ModelAdmin):
         "document_preview",
         ("updated_at",
         "modified_by"),
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",

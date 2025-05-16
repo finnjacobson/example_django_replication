@@ -63,11 +63,11 @@ class FireCrewAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "name",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",
@@ -75,7 +75,7 @@ class FireCrewAdmin(admin.ModelAdmin):
     )
 
     list_filter = ("name",)
-    inlines = [FireCrewHistoryInline]
+    inlines = (FireCrewHistoryInline,)
 
     def employee_count(self, obj):
         return obj.employees.count()
@@ -101,11 +101,11 @@ class FireCrewAdmin(admin.ModelAdmin):
     employees_display.short_description = "Employees in this crew"
 
     def get_fieldsets(self, request, obj=None):
-        fieldsets = [
+        fieldsets = (
             (None, {
                 "fields": ("name", "updated_at", "modified_by")
             }),
-        ]
+        )
         if obj:
             fieldsets.append(("Employees", {"fields": ("employees_display",)}))
         return fieldsets

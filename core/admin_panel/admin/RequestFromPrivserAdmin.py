@@ -20,7 +20,7 @@ class RequestFromPrivserAdmin(admin.ModelAdmin):
 
     list_editable = ("status_code",)
 
-    fields = [
+    fields = (
         "id",
         # "email",
         "request",
@@ -28,7 +28,7 @@ class RequestFromPrivserAdmin(admin.ModelAdmin):
         "critical",
         ("created", "updated"),
         "status_code",
-    ]
+    )
     readonly_fields = (
         "id",
         "email",

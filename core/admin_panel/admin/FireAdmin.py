@@ -7,7 +7,7 @@ from company.models.Employees import Fire, Crew
 
 class CrewInline(admin.TabularInline):
     model = Crew
-    autocomplete_fields = ["fire"]
+    autocomplete_fields = ("fire",)
     fields = (
         "updated_at_link",
         "crew_name",
@@ -20,7 +20,7 @@ class CrewInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-id"]
+    ordering = ("-id",)
 
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -58,7 +58,7 @@ class FireAdmin(admin.ModelAdmin):
     )
     ordering = ()
 
-    fields = [
+    fields = (
         "fire_number",
         "incident_name",
         "incident_type",
@@ -67,7 +67,7 @@ class FireAdmin(admin.ModelAdmin):
         "state",
         ("updated_at",
         "modified_by"),
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",
@@ -75,7 +75,7 @@ class FireAdmin(admin.ModelAdmin):
 
     list_filter = ("updated_at", "state", "agency")
 
-    inlines = [
+    inlines = (
         CrewInline,
-    ]
+    )
 

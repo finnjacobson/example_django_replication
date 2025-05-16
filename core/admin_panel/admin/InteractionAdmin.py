@@ -10,7 +10,7 @@ class InteractionAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "type_of_interaction", "date", "notes")
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "type_of_interaction",
@@ -24,7 +24,7 @@ class InteractionAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "type_of_interaction",
         "date",
@@ -32,7 +32,7 @@ class InteractionAdmin(admin.ModelAdmin):
         "negative_interaction",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",

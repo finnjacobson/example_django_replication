@@ -7,7 +7,7 @@ from privser.models import Custom_Fields
 class CustomFieldsAdmin(admin.ModelAdmin):
 
 
-    # actions = ['update_fields']
+    # actions = ("update_fields")
     # def update_fields(self, request, queryset):
     #     privser_service = PrivserService()
     #     privser_service.update_custom_fields_in_db()
@@ -40,7 +40,7 @@ class CustomFieldsAdmin(admin.ModelAdmin):
 
     list_editable = ("exchange_property", "no_sync")
 
-    fields = [
+    fields = (
         "privser_id",
         "privser_name",
         "exchange_property",
@@ -50,7 +50,7 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "privser_placeholder",
         "privser_dataType",
         ("created_at", "updated_at")
-    ]
+    )
     readonly_fields = (
         "privser_id",
         # "privser_name",

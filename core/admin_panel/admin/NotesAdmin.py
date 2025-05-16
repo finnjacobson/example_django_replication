@@ -11,7 +11,7 @@ class NotesAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "body")
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "body",
@@ -21,12 +21,12 @@ class NotesAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at", )
 
-    fields = [
+    fields = (
         "employee",
         "body",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",

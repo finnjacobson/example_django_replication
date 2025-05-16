@@ -29,7 +29,7 @@ class DayOnFireAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "fire_run",
         "crew_time_report",
         "job_title",
@@ -42,7 +42,7 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "document_preview",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "document_preview",
         "updated_at",

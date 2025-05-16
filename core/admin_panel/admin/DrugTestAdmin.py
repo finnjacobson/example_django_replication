@@ -10,7 +10,7 @@ class DrugTestAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "date",)
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "date",
@@ -24,13 +24,13 @@ class DrugTestAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "date",
         "result",
         "modified_by",
         "updated_at",
-    ]
+    )
     readonly_fields = (
         # "employee",
         "updated_at",

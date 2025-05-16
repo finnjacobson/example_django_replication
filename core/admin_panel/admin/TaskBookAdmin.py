@@ -11,7 +11,7 @@ class TaskBookAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "type_of_taskbook", "initiated_date", "completed_date")
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "type_of_taskbook",
@@ -32,7 +32,7 @@ class TaskBookAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at", )
 
-    fields = [
+    fields = (
         "employee",
         "type_of_taskbook",
         "initiated_date",
@@ -43,7 +43,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "document_preview",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",

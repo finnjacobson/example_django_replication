@@ -28,7 +28,7 @@ class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
     )
     extra = 0
     can_delete = False
-    ordering = ["name"]
+    ordering = ("name",)
 
 @admin.register(ContactsPrivser)
 class ContactsPrivserAdmin(admin.ModelAdmin):
@@ -42,7 +42,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     #     )
     # execute_link.short_description = "Create"
 
-    inlines = [ContactsParametersInline]
+    inlines = (ContactsParametersInline,)
 
     list_per_page = 100
     search_fields = ("id", "email", "contact_id")
@@ -75,7 +75,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
 
     # list_editable = ("status_code",)
 
-    fields = [
+    fields = (
         # "email",
         "contact_id",
         "refresh_link_privser",
@@ -85,7 +85,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
         "date_updated",
         # "status_code",
         ("created_at", "updated_at")
-    ]
+    )
     readonly_fields = (
         "email",
         "refresh_link_privser",

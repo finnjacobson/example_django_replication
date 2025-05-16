@@ -28,7 +28,7 @@ class StudentInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
     # def updated_at_link(self, instance):
     #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
@@ -64,7 +64,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
     )
     ordering = ("-date",)
 
-    fields = [
+    fields = (
         # "employee",
         "instructor",
         "course",
@@ -76,7 +76,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "updated_at",
         "modified_by",
         "students_count",
-    ]
+    )
     readonly_fields = (
         # "employee",
         "updated_at",
@@ -87,9 +87,9 @@ class TrainingClassAdmin(admin.ModelAdmin):
 
     list_filter = ("course",)
 
-    inlines = [
+    inlines = (
         StudentInline,
-    ]
+    )
 
     def students_count(self, obj):
         return obj.student_entries.count()

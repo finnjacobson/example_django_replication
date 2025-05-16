@@ -21,7 +21,7 @@ class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
     )
     extra = 0
     can_delete = False
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
 @admin.register(ChangesInContacts)
 class ChangesInContactsAdmin(admin.ModelAdmin):
@@ -40,7 +40,7 @@ class ChangesInContactsAdmin(admin.ModelAdmin):
         )
     execute_link.short_description = "Create"
 
-    inlines = [ContactsParametersInline]
+    inlines = (ContactsParametersInline,)
 
     list_per_page = 100
     search_fields = ("id", "email", "last_modified_name")
@@ -57,7 +57,7 @@ class ChangesInContactsAdmin(admin.ModelAdmin):
 
     list_editable = ("status_code",)
 
-    fields = [
+    fields = (
         # "email",
         "contact_id",
         "changed_properties",
@@ -66,7 +66,7 @@ class ChangesInContactsAdmin(admin.ModelAdmin):
         "last_modified_time",
         "status_code",
         ("created_at", "updated_at")
-    ]
+    )
     readonly_fields = (
         "email",
         "contact_id",

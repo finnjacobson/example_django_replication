@@ -11,7 +11,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email",)
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "type",
@@ -30,7 +30,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "type",
         "issue_date",
@@ -42,7 +42,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "document_preview",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         # "employee",
         "updated_at",

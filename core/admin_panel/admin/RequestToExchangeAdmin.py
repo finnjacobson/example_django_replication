@@ -24,7 +24,7 @@
 #     )
 #     extra = 0
 #     can_delete = False
-#     ordering = ["-id"]
+#     ordering = ("-id",)
 #
 # @admin.register(Request_To_Exchange)
 # class RequestToExchangeAdmin(admin.ModelAdmin):
@@ -46,7 +46,7 @@
 #     preview_link.short_description = "Preview"
 #     execute_link.short_description = "Execute"
 #
-#     inlines = [ContactsPropInline]
+#     inlines = (ContactsPropInline,)
 #
 #     list_per_page = 100
 #     search_fields = ("email",)
@@ -64,7 +64,7 @@
 #
 #     list_editable = ("status_code",)
 #
-#     fields = [
+#     fields = (
 #         "id",
 #         # "email",
 #         "request",
@@ -72,7 +72,7 @@
 #         "critical",
 #         "status_code",
 #         ("created", "updated")
-#     ]
+#     )
 #     readonly_fields = (
 #         "id",
 #         "email",

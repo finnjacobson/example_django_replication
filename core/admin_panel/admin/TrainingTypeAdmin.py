@@ -21,13 +21,13 @@ class TrainingTypeAdmin(admin.ModelAdmin):
     list_editable = (
         # "name",
     )
-    fields = [
+    fields = (
         "name",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",
     )
-    ordering = ["name"]
+    ordering = ("name",)

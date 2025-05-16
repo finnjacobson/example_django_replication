@@ -70,7 +70,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
 
     execute_link.short_description = ""
 
-    fields = [
+    fields = (
         (
             "email",
             "employee",
@@ -96,7 +96,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         ),
         ("status_code", "modified_by"),
         "body",
-    ]
+    )
     readonly_fields = (
         "execute_link",
         "email",

@@ -35,12 +35,12 @@ class SavedFilterAdmin(admin.ModelAdmin):
     )
     ordering = ("-dashboard", "order",)
 
-    fields = [
+    fields = (
         "name",
         "order",
         "columns",
         "dashboard",
-    ]
+    )
     readonly_fields = ()
 
     list_filter = ("name", "order", "dashboard")

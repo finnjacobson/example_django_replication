@@ -11,7 +11,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "packet_name", "date_sent", "date_signed")
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "packet_name",
@@ -30,7 +30,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "packet_name",
         "date_sent",
@@ -39,7 +39,7 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "document_preview",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         # "employee",
         "updated_at",

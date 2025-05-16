@@ -20,7 +20,7 @@ class MSPAAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "MSPA_number",)
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "issue_date",
@@ -36,14 +36,14 @@ class MSPAAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "issue_date",
         "expiration_date",
         "MSPA_number",
         "document",
         "document_preview",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",

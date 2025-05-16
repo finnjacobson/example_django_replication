@@ -104,7 +104,7 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
 
     # extra = 0
     # can_delete = True
-    ordering = ["id"]
+    ordering = ("id",)
 
 
 class SyncParametersChangesInline(admin.TabularInline):
@@ -174,7 +174,7 @@ class SyncParametersChangesInline(admin.TabularInline):
 
     # extra = 0
     can_delete = False
-    ordering = ["id"]
+    ordering = ("id",)
 
 
 class StatusCodeFilter(admin.SimpleListFilter):
@@ -199,7 +199,10 @@ class SyncAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    inlines = [SyncParametersInline, SyncParametersChangesInline]
+    inlines = (
+        SyncParametersInline,
+        SyncParametersChangesInline
+    )
 
     def extra_link(self, obj):
         params = {"extra": "true"}
@@ -236,13 +239,13 @@ class SyncAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         ("update_all_sync_by_email", "extra_link"),
         "employee",
         "contact_privser",
         "status_code",
         ("created_at", "updated_at")
-    ]
+    )
     readonly_fields = (
         "update_all_sync_by_email",
         "extra_link",

@@ -25,7 +25,7 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
     )
     extra = 0
     can_delete = False
-    ordering = ["-updated_at"]
+    ordering = ("-updated_at",)
 
 @admin.register(ContactsExchange)
 class ContactsAdmin(admin.ModelAdmin):
@@ -124,9 +124,9 @@ class ContactsAdmin(admin.ModelAdmin):
         return super().changelist_view(request, extra_context)
 
 
-    # inlines = [
+    # inlines = (
     #     EmployeesParametersInline,
-    # ]
+    # )
 
     # list_filter = ("status_code", "email")
     # list_filter = ("status_code",)

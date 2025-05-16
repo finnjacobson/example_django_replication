@@ -12,9 +12,9 @@ class CronLogsAdmin(admin.ModelAdmin):
     )
     ordering = ("-id",)
 
-    fields = [
+    fields = (
         "body",
-    ]
+    )
     readonly_fields = (
         "updated_at",
     )

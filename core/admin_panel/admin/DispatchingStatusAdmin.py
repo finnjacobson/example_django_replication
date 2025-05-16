@@ -12,7 +12,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "dispatch_status",)
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
 
     list_display = (
         "employee",
@@ -36,7 +36,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "location",
     )
 
-    fields = [
+    fields = (
         "employee",
         "date",
         "notes",
@@ -47,7 +47,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "location",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         # "employee",
         "updated_at",

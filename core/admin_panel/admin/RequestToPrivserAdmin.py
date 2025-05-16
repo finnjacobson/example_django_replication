@@ -27,14 +27,14 @@ class RequestToPrivserAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "contacts",
         "changed_properties",
         "response_privser",
         "errors",
         "status_code",
         ("created_at", "updated_at")
-    ]
+    )
     readonly_fields = (
         "contacts",
         "changed_properties",

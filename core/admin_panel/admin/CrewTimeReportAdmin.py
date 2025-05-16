@@ -26,7 +26,7 @@ class DayOnFireInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ["-id"]
+    ordering = ("-id",)
 
 @admin.register(CrewTimeReport)
 class CrewTimeReportAdmin(admin.ModelAdmin):
@@ -37,7 +37,7 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ()
-    autocomplete_fields = ["crew"]
+    autocomplete_fields = ("crew",)
     list_display = (
         "updated_at",
         "crew",
@@ -53,14 +53,14 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
     )
     ordering = ()
 
-    fields = [
+    fields = (
         "crew",
         "hotline_in_remarks",
         "document",
         "document_preview",
         ("updated_at",
         "modified_by"),
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",
@@ -68,7 +68,7 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
     )
 
     list_filter = ("crew",)
-    inlines = [
+    inlines = (
         DayOnFireInline,
-    ]
+    )
 

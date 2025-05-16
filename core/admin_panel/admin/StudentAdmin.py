@@ -10,7 +10,7 @@ class StudentAdmin(admin.ModelAdmin):
     #     return False
     list_per_page = 50
     search_fields = ("employee__email",)
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "get_course",
@@ -28,7 +28,7 @@ class StudentAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "test_score",
         "training_class",
@@ -36,7 +36,7 @@ class StudentAdmin(admin.ModelAdmin):
         "document_preview",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",

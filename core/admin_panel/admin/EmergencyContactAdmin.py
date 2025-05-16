@@ -11,7 +11,7 @@ class EmergencyContactAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email",)
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "type",
@@ -28,7 +28,7 @@ class EmergencyContactAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "type",
         "relation_to_you",
@@ -36,7 +36,7 @@ class EmergencyContactAdmin(admin.ModelAdmin):
         "relationship",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         # "employee",
         "updated_at",

@@ -10,7 +10,7 @@ class NomexCheckInAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("employee__email", "date", "pants_serial_number", "shirt_serial_number")
-    autocomplete_fields = ["employee"]
+    autocomplete_fields = ("employee",)
     list_display = (
         "employee",
         "date",
@@ -23,14 +23,14 @@ class NomexCheckInAdmin(admin.ModelAdmin):
     )
     ordering = ("-updated_at",)
 
-    fields = [
+    fields = (
         "employee",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
         "updated_at",
         "modified_by",
-    ]
+    )
     readonly_fields = (
         "updated_at",
         "modified_by",
