@@ -42,6 +42,7 @@ def get_value_suggestions():
             "identification_documents_entries__type": [status.name for status in IdentificationDocumentsType],
             "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
             "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True)),
+            "draws_entries__type": DRAWTYPE_CHOICES,
         }
         cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h
     return value_suggestions
@@ -93,7 +94,6 @@ def get_cached_grouped_fields_for_relations():
             "Nomex",
             "Saw",
             "Radio",
-            "Draws",
             "Truck",
         }
 
@@ -249,7 +249,6 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
             "nomex_entries",
             "saws_entries",
             "radio_entries",
-            "draws_entries",
             "truck_entries",
         ]
 
@@ -700,10 +699,14 @@ class EmployeesTableData(View):
                                 employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
                                 search_filters &= Q(fire_crew_str__icontains=filter_value)
                             elif column_name == "File As":
-                                search_filters &= (
-                                        Q(first_name__icontains=filter_value) |
-                                        Q(last_name__icontains=filter_value) |
-                                        Q(middle_name__icontains=filter_value)
+                                # search_filters &= (
+                                #         Q(first_name__icontains=filter_value) |
+                                #         Q(last_name__icontains=filter_value) |
+                                #         Q(middle_name__icontains=filter_value)
+                                # )
+                                search_filters &= Q(
+                                    employees_parameters_entries__contacts_prop__property_name="file_as",
+                                    employees_parameters_entries__value__icontains=filter_value
                                 )
                             else:
                                 search_filters &= Q(**{f"{column_name}__icontains": filter_value})

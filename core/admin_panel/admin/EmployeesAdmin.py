@@ -59,6 +59,7 @@ class EmployeesPicturesInline(admin.TabularInline):
     can_delete = True
     # ordering = []
 
+
 class EmergencyContactInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
@@ -649,6 +650,33 @@ class FireRunInline(admin.TabularInline):
     edit_link.short_description = ""
 
 
+class DrawsInline(admin.TabularInline):
+    model = Draws
+    extra = 0
+    can_delete = True
+    ordering = ("-updated_at",)
+    readonly_fields = (
+        "edit_link",
+    )
+
+    fields = (
+        "date",
+        "type",
+        "amount",
+        "signature",
+        "payer",
+        "edit_link",
+    )
+
+    def edit_link(self, instance):
+        if instance.pk:
+            url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
+        return "-"
+
+    edit_link.short_description = ""
+
+
 class EmployeesStateFilter(admin.SimpleListFilter):
     title = "Type"
     parameter_name = "type"
@@ -667,6 +695,7 @@ def crew_list_display(obj):
     if not obj.fire_crew:
         return "No crew assigned"
     return f"<b>{obj.fire_crew.name}</b>"
+
 
 def get_employee_params_dict(employee, params):
     param_dict = {p.contacts_prop.id: p.value for p in getattr(employee, "parameters", [])}
@@ -704,6 +733,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             "student_entries",
             "rate_of_pay_entries",
             "fire_run_entries",
+            "draws_entries",
         )
 
     def get_object(self, request, object_id, from_field=None):
@@ -733,6 +763,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         RateOfPayInline,
         StudentInline,
         TaskBookInline,
+        DrawsInline,
         NotesInline,
         EmployeesPicturesInline,
         FireRunInline,
@@ -833,6 +864,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             }
         )
         return mark_safe(html_content)
+
     employees_info_block_for_admin.short_description = ""
 
     def get_fieldsets(self, request, obj=None):
@@ -856,9 +888,9 @@ class EmployeesAdmin(admin.ModelAdmin):
         if obj:
             fieldsets.append((
                 None, {
-                    "fields": (),
-                    "description": self.employees_parameters_block_for_admin(obj, request)
-                }
+                "fields": (),
+                "description": self.employees_parameters_block_for_admin(obj, request)
+            }
             ))
         return fieldsets
 

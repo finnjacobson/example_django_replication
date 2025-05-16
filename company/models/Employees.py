@@ -146,6 +146,17 @@ class IdentificationDocumentsType(Enum):
     SSN = "SSN"
 
 
+DRAWTYPE_CHOICES = [
+    "Cash",
+    "Wire",
+    "Check",
+    "Cash App",
+    "Other",
+    "QR Cash",
+    "Zelle",
+]
+
+
 class Employees(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"
@@ -155,7 +166,7 @@ class Employees(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    email = models.EmailField(max_length=512, unique=False) # Опять убрал уникальность. Есть в Exchange такие, а я не хочу возиться
+    email = models.EmailField(max_length=512, unique=False)  # Опять убрал уникальность. Есть в Exchange такие, а я не хочу возиться
     type = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in EmployeeType],
@@ -259,6 +270,7 @@ def get_unique_email(email: str, contact_id: str, exclude_employee_id: int = Non
             return email
         email = f"{base_email}_duplicate_{suffix}"
         suffix += 1
+
 
 class FireCrew(models.Model):
     id = models.AutoField(primary_key=True)
@@ -1642,3 +1654,28 @@ class DayOnFire(models.Model):
         return "No Image"
 
     document_preview.short_description = "Preview"
+
+
+class Draws(models.Model):
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="draws_entries"
+    )
+    date = models.DateTimeField(blank=True, null=True)
+    type = models.CharField(
+        max_length=50,
+        choices=[(val, val) for val in DRAWTYPE_CHOICES],
+        blank=True,
+        null=True
+    )
+    amount = models.CharField(max_length=50, blank=True, null=True)
+    signature = models.CharField(max_length=50, blank=True, null=True)
+    payer = models.CharField(max_length=100, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Draws"
+        verbose_name_plural = "Draws"

@@ -77,7 +77,7 @@ class SyncInstantService:
                             employee=employee_obj,
                             contacts_prop=custom_fields_obj_first.exchange_property,
                         )
-                        sync_logs_obj.property_name = custom_fields_obj_first.exchange_property.property_name
+                        # sync_logs_obj.property_name = custom_fields_obj_first.exchange_property.property_name
                         exchange_modified_by_from_db = employees_parameters_obj.modified_by
                         exchange_value_from_db = employees_parameters_obj.value
                         exchange_datetime_from_db = employees_parameters_obj.updated_at
@@ -244,7 +244,7 @@ class SyncInstantService:
                             employee=employee_obj,
                             contacts_prop=custom_fields_obj_first.exchange_property,
                         )
-                        sync_logs_obj.property_name = custom_fields_obj_first.exchange_property.property_name
+                        # sync_logs_obj.property_name = custom_fields_obj_first.privser_name
                         exchange_value_from_db = employees_parameters_obj.value
                         exchange_datetime_from_db = employees_parameters_obj.updated_at
                     except Employees_Parameters.DoesNotExist:
@@ -299,7 +299,7 @@ class SyncInstantService:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR
                 if sync_logs_obj.status_code == sync_logs_obj.StatusCode.NEW:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.IN_PROGRESS
-                    # sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST #TODO
+                    # sync_logs_obj.status_code = sync_logs_obj.StatusCode.TEST
 
                 correct_status = SyncInstantService.get_correct_status(sync_logs_obj)
                 sync_logs_obj.status_code = correct_status
