@@ -1,0 +1,51 @@
+from django.contrib import admin
+
+from company.models import Draws
+
+
+@admin.register(Draws)
+class DrawsAdmin(admin.ModelAdmin):
+    # def has_add_permission(self, request):
+    #     return False
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
+
+    list_per_page = 100
+    search_fields = ()
+    autocomplete_fields = ("employee",)
+
+    list_display_links = ("updated_at",)
+
+    list_display = (
+        "employee",
+        "date",
+        "type",
+        "amount",
+        "signature",
+        "payer",
+        "updated_at",
+    )
+    list_editable = (
+        "employee",
+        "date",
+        "type",
+        "amount",
+        "signature",
+        "payer",
+    )
+    ordering = ("-updated_at",)
+
+    fields = (
+        "employee",
+        "date",
+        "type",
+        "amount",
+        "signature",
+        "payer",
+        # "updated_at",
+    )
+    readonly_fields = (
+        "updated_at",
+    )
+
+    list_filter = ("employee",)

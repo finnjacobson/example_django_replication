@@ -1,0 +1,99 @@
+from django.contrib import admin
+
+from dispatch.models.Dispatch import Truck
+
+
+@admin.register(Truck)
+class TruckAdmin(admin.ModelAdmin):
+    # def has_add_permission(self, request):
+    #     return False
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
+
+    list_per_page = 100
+    search_fields = ()
+    # autocomplete_fields = ("equipment_group",)
+
+    # list_display_links = ("updated_at",)
+
+
+    list_display = (
+        "__str__",
+        "make",
+        "model",
+        "serial_number",
+        "owner",
+        "year",
+        "milage",
+        # "passengers",
+        # "vin_number",
+        # "gvwr",
+        "color",
+        "fuel_type",
+        # "insurance_expiration_date",
+        # "registration_expiration_date",
+        # "next_service_date",
+        # "insurance_provider",
+        "registration_state",
+
+        # "picture_front_preview",
+        # "picture_rear_preview",
+        # "picture_driver_side_preview",
+        # "picture_passenger_side_preview",
+        # "equipment_group",
+        # "updated_at",
+    )
+    list_editable = (
+        "make",
+        "model",
+        "serial_number",
+        "owner",
+        "year",
+        "milage",
+        # "passengers",
+        # "vin_number",
+        # "gvwr",
+        "color",
+        "fuel_type",
+        # "insurance_expiration_date",
+        # "registration_expiration_date",
+        # "next_service_date",
+        # "insurance_provider",
+        "registration_state",
+        # "equipment_group",
+    )
+    ordering = ("-updated_at",)
+
+    fields = (
+        # "equipment_group",
+        "make",
+        "model",
+        "serial_number",
+        "owner",
+        "year",
+        "milage",
+        "passengers",
+        "vin_number",
+        "gvwr",
+        "color",
+        "fuel_type",
+        "insurance_expiration_date",
+        "registration_expiration_date",
+        "next_service_date",
+        "insurance_provider",
+        "registration_state",
+        ("picture_front", "picture_front_preview"),
+        ("picture_rear", "picture_rear_preview"),
+        ("picture_driver_side", "picture_driver_side_preview"),
+        ("picture_passenger_side", "picture_passenger_side_preview"),
+        "updated_at",
+    )
+    readonly_fields = (
+        "picture_front_preview",
+        "picture_rear_preview",
+        "picture_driver_side_preview",
+        "picture_passenger_side_preview",
+        "updated_at",
+    )
+
+    # list_filter = ("equipment_group",)

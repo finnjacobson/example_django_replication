@@ -1,0 +1,48 @@
+from django.contrib import admin
+
+from dispatch.models.Dispatch import Saw
+
+
+@admin.register(Saw)
+class SawAdmin(admin.ModelAdmin):
+    # def has_add_permission(self, request):
+    #     return False
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
+
+    # list_display_links = ("updated_at",)
+
+    list_per_page = 100
+    search_fields = ()
+    # autocomplete_fields = ("equipment_group",)
+    list_display = (
+        "__str__",
+        "make",
+        "model",
+        "serial_number",
+        "condition",
+        # "equipment_group",
+        # "updated_at",
+    )
+    list_editable = (
+        "make",
+        "model",
+        "serial_number",
+        "condition",
+        # "equipment_group",
+    )
+    ordering = ("-updated_at",)
+
+    fields = (
+        "make",
+        "model",
+        "serial_number",
+        "condition",
+        # "equipment_group",
+        "updated_at",
+    )
+    readonly_fields = (
+        "updated_at",
+    )
+
+    # list_filter = ("equipment_group",)

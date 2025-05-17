@@ -1,0 +1,254 @@
+from django.db import models
+from django.utils.html import format_html
+
+from company.models import FireCrew, Fire
+from core.utils import model_directory_path
+
+NOMEXTYPE_CHOICES = [
+    ("Pants", "Pants"),
+    ("Shirt", "Shirt")
+]
+
+CONDITION_CHOICES = [
+    ("New", "New"),
+    ("Excellent", "Excellent"),
+    ("Good", "Good"),
+    ("Usable", "Usable"),
+    ("Barely Usable", "Barely Usable"),
+    ("Needs Repair", "Needs Repair"),
+    ("Not repairable", "Not repairable"),
+]
+
+OWNER_CHOICES = [
+    ("Enterprise", "Enterprise"),
+    ("United", "United"),
+    ("Flex", "Flex"),
+    ("Fleet", "Fleet"),
+    ("Other", "Other"),
+    ("owned", "owned"),
+    ("leased", "leased"),
+    ("rented", "rented"),
+    ("personal", "personal"),
+]
+
+
+class Equipment_group(models.Model):
+    name = models.CharField(max_length=255)
+    # dispatch = models.ForeignKey(Dispatch, on_delete=models.CASCADE, related_name="equipment_group_entries", blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Equipment group"
+        verbose_name_plural = "Equipment groups"
+
+    def __str__(self):
+        return self.name
+
+
+class Dispatch(models.Model):
+    crew = models.ForeignKey(FireCrew, on_delete=models.CASCADE, related_name="dispatch_entries", blank=True, null=True)
+    fire = models.ForeignKey(Fire, on_delete=models.CASCADE, related_name="dispatch_entries", blank=True, null=True)
+    equipment_group = models.OneToOneField(
+        Equipment_group,
+        on_delete=models.SET_NULL,
+        related_name="dispatch_entries",
+        blank=True,
+        null=True
+    )
+    manifest = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    resource_order = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def manifest_preview(self):
+        if self.manifest:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.manifest.url)
+        return "No Image"
+
+    manifest_preview.short_description = "Manifest"
+
+    def resource_order_preview(self):
+        if self.resource_order:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.resource_order.url)
+        return "No Image"
+
+    resource_order_preview.short_description = "Resource order"
+
+    class Meta:
+        verbose_name = "Dispatch"
+        verbose_name_plural = "Dispatches"
+
+    def __str__(self):
+        parts = []
+        if self.crew:
+            parts.append(f"Crew: {self.crew}")
+        if self.fire:
+            parts.append(f"Fire: {self.fire}")
+        return ", ".join(parts)
+
+
+class Nomex(models.Model):
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="nomex_entries", blank=True, null=True)
+    type = models.CharField(
+        max_length=50,
+        choices=NOMEXTYPE_CHOICES,
+        blank=True,
+        null=True
+    )
+    size = models.CharField(max_length=50, blank=True, null=True)
+    serial_number = models.CharField(max_length=100, blank=True, null=True)
+    condition = models.CharField(
+        max_length=50,
+        choices=CONDITION_CHOICES,
+        blank=True,
+        null=True
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Nomex"
+        verbose_name_plural = "Nomex"
+
+    def __str__(self):
+        parts = []
+        if self.type:
+            parts.append(f"Type: {self.type}")
+        if self.size:
+            parts.append(f"Size: {self.size}")
+        if self.condition:
+            parts.append(f"Condition: {self.condition}")
+        return ", ".join(parts)
+
+
+class Saw(models.Model):
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="saws_entries", blank=True, null=True)
+    make = models.CharField(max_length=100, blank=True, null=True)
+    model = models.CharField(max_length=100, blank=True, null=True)
+    serial_number = models.CharField(max_length=100, blank=True, null=True)
+    condition = models.CharField(
+        max_length=50,
+        choices=CONDITION_CHOICES,
+        blank=True,
+        null=True
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Saw"
+        verbose_name_plural = "Saws"
+
+    def __str__(self):
+        parts = []
+        if self.make:
+            parts.append(f"Make: {self.make}")
+        if self.model:
+            parts.append(f"Model: {self.model}")
+        if self.condition:
+            parts.append(f"Condition: {self.condition}")
+        return ", ".join(parts)
+
+
+class Radio(models.Model):
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="radio_entries", blank=True, null=True)
+    make = models.CharField(max_length=100, blank=True, null=True)
+    model = models.CharField(max_length=100, blank=True, null=True)
+    serial_number = models.CharField(max_length=100, blank=True, null=True)
+    condition = models.CharField(
+        max_length=50,
+        choices=CONDITION_CHOICES,
+        blank=True,
+        null=True
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Radio"
+        verbose_name_plural = "Radios"
+
+    def __str__(self):
+        parts = []
+        if self.make:
+            parts.append(f"Make: {self.make}")
+        if self.model:
+            parts.append(f"Model: {self.model}")
+        if self.condition:
+            parts.append(f"Condition: {self.condition}")
+        return ", ".join(parts)
+
+
+class Truck(models.Model):
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="truck_entries", blank=True, null=True)
+    make = models.CharField(max_length=100, blank=True, null=True)
+    model = models.CharField(max_length=100, blank=True, null=True)
+    serial_number = models.CharField(max_length=100, blank=True, null=True)
+    owner = models.CharField(
+        max_length=50,
+        choices=OWNER_CHOICES,
+        blank=True,
+        null=True
+    )
+    year = models.IntegerField(blank=True, null=True)
+    milage = models.IntegerField(blank=True, null=True)
+    passengers = models.IntegerField(blank=True, null=True)
+
+    picture_front = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    picture_rear = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    picture_driver_side = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    picture_passenger_side = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+
+    vin_number = models.CharField(max_length=100, blank=True, null=True)
+    gvwr = models.CharField(max_length=100, blank=True, null=True)
+    color = models.CharField(max_length=100, blank=True, null=True)
+    fuel_type = models.CharField(max_length=100, blank=True, null=True)
+
+    insurance_expiration_date = models.DateField(blank=True, null=True)
+    registration_expiration_date = models.DateField(blank=True, null=True)
+    next_service_date = models.DateField(blank=True, null=True)
+
+    insurance_provider = models.CharField(max_length=100, blank=True, null=True)
+    registration_state = models.CharField(max_length=100, blank=True, null=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def picture_front_preview(self):
+        if self.picture_front:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_front.url)
+        return "No Image"
+
+    picture_front_preview.short_description = "Front"
+
+    def picture_rear_preview(self):
+        if self.picture_rear:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_rear.url)
+        return "No Image"
+
+    picture_rear_preview.short_description = "Rear"
+
+    def picture_driver_side_preview(self):
+        if self.picture_driver_side:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_driver_side.url)
+        return "No Image"
+
+    picture_driver_side_preview.short_description = "Driver Side"
+
+    def picture_passenger_side_preview(self):
+        if self.picture_passenger_side:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_passenger_side.url)
+        return "No Image"
+
+    picture_passenger_side_preview.short_description = "Passenger Side"
+
+    class Meta:
+        verbose_name = "Truck"
+        verbose_name_plural = "Trucks"
+
+    def __str__(self):
+        parts = []
+        if self.make:
+            parts.append(f"Make: {self.make}")
+        if self.model:
+            parts.append(f"Model: {self.model}")
+        if self.year:
+            parts.append(f"Year: {self.year}")
+        return ", ".join(parts)

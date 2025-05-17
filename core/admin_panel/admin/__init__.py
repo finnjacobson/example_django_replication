@@ -45,7 +45,7 @@ from .DayOnFireAdmin import DayOnFireAdmin
 from .CrewTimeReportAdmin import CrewTimeReportAdmin
 from .SavedFilterAdmin import SavedFilterAdmin
 from .NotesAdmin import NotesAdmin
-from .DispatchAdmin import DispatchAdmin
+from .DispatchAdmin import *
 from .NomexAdmin import NomexAdmin
 from .SawAdmin import SawAdmin
 from .RadioAdmin import RadioAdmin
