@@ -19,6 +19,7 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "job_title",
         "hours_per_day",
         "document_preview",
+        "scans",
         # "modified_by",
     )
     list_editable = (
@@ -40,6 +41,7 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "hours_per_day",
         "document",
         "document_preview",
+        "scans",
         "updated_at",
         "modified_by",
     )

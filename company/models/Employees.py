@@ -1616,6 +1616,7 @@ class DayOnFire(models.Model):
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.IntegerField(blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    scans = models.IntegerField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
