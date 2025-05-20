@@ -11,6 +11,7 @@ from django.views.generic import RedirectView
 from core.admin_panel.views.documentation import documentation_view
 from company.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableData, update_employee_parameter
 from core.views.FilterManagementView import FilterManagementView, FilterManagementOrderView
+from core.views.Test.test_pwa import PWAView
 # from core.views.Exchange.edit_field import ApiView
 from core.views.Test.test_py import TestView
 from core.views.ColumnsSettingsView import columns_settings_view_json, update_columns_settings, columns_settings_for_filter, columns_settings_update_for_filter
@@ -54,6 +55,7 @@ urlpatterns = [
     re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico', permanent=True)),
     path('grappelli/', include('grappelli.urls')),
     path("test/", TestView.as_view(), name="test"),
+    path("pwa/", PWAView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
     path("admin/employees/update-parameters/", update_employee_parameters, name="update_employee_parameters"),
     path("admin/columns-settings/json/", columns_settings_view_json, name="columns_settings_json"),

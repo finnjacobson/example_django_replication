@@ -1,7 +1,7 @@
 {
-  "name": "My PWA App",
-  "short_name": "PWAApp",
-  "start_url": "/",
+  "name": "DB PWA App",
+  "short_name": "DustBustersApp",
+  "start_url": "/pwa/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",
