@@ -1,3 +1,5 @@
+import traceback
+
 from celery import group
 from datetime import datetime, timedelta
 
@@ -11,6 +13,7 @@ from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
+import logging
 
 TEST_ONLY_LOCAL = False
 
@@ -133,7 +136,15 @@ class ExchangeUpdatesService(ExchangeService):
     def do_update_from_exchange_by_id(contact_exc_id: str, ignore_diff_properties: bool = False):
         contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
         contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_id=contact_exc_id)
-        ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
+        try:
+            ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
+        except:
+            error_text = traceback.format_exc()
+            logger = logging.getLogger("my_log")
+            logger.error(
+                "\n================ do_update_from_exchange_by_id ================\n"
+                f"Lost contact exc: {contact_exc.id}__{contact_exc.file_as}\n{error_text}\n"
+            )
         for contacts_prop in contacts_prop_list:
             ExchangeService.contact_deregister_properties([contacts_prop.property_name])
 
@@ -169,8 +180,16 @@ class ExchangeUpdatesService(ExchangeService):
         if exc_contacts:
             property_name_arr, _ = ExchangeService.contact_register_all_properties()
             for contact in exc_contacts:
-                email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact, ignore_diff_properties=ignore_diff_properties)
-                list_of_changed_emails.append(email)
+                try:
+                    email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact, ignore_diff_properties=ignore_diff_properties)
+                    list_of_changed_emails.append(email)
+                except:
+                    error_text = traceback.format_exc()
+                    logger = logging.getLogger("my_log")
+                    logger.error(
+                        "\n================ do_update_from_exchange ================\n"
+                        f"Lost contact exc: {contact.id}__{contact.file_as}\n{error_text}\n"
+                    )
 
             ExchangeService.contact_deregister_properties(property_name_arr)
             ExchangeUpdatesService.set_last_modified_date_from_contacts(exc_contacts)
@@ -284,7 +303,7 @@ class ExchangeUpdatesService(ExchangeService):
             if not contact_email and contact.email_addresses:
                 contact_email = contact.email_addresses[0].email
         except Exception as e:
-            contact_email = contact.id
+            contact_email = f"{contact.id}__{contact.file_as}"
             # str(contact.email_addresses)
             # print("Cant get Email[0].email")
             # print(contact.email_addresses)
@@ -293,7 +312,20 @@ class ExchangeUpdatesService(ExchangeService):
             # return f"ERROR: Exchange c.id - {contact.id}"
 
         if not contact_email:
-            contact_email = contact.id
+            contact_email = f"{contact.id}__{contact.file_as}"
+
+        if not contact_email:
+            import random
+            number = random.randint(100000, 999999)
+            logger = logging.getLogger("my_log")
+            logger.error(
+                "\n================ save_last_modified_contact_and_changed_properties ================\n"
+                f"not contact_email: {number}\n"
+            )
+            logger.error(
+                f"{contact.web_client_read_form_query_string}_{contact.file_as_mapping}_{contact.display_name}_{contact.initials}_{str(contact.phone_numbers)}"
+            )
+            contact_email = f"ERROR____{number}"
         print(contact_email)
 
         employees_service = EmployeesService()

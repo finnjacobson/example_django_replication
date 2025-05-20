@@ -1495,3 +1495,60 @@ def get_employee_by_full_name_1(full_name: str):
     )
 
     return query
+
+
+def find_employee_by_name(firefighter_name: str):
+    firefighter_name = firefighter_name.strip()
+
+    name_parts = []
+    last_name = ""
+    rest = []
+
+    if "," in firefighter_name:
+        last_first = firefighter_name.split(",", 1)
+        last_name = last_first[0].strip()
+        rest = last_first[1].strip().split(" ")
+    else:
+        parts = firefighter_name.strip().split(" ")
+        if len(parts) < 2:
+            return Employees.objects.none()
+        last_name = parts[-1]
+        rest = parts[:-1]
+
+    if len(rest) == 2:
+        variants = [
+            {"first_name": rest[0], "middle_name": rest[1]},  # Имя Отчество
+            {"first_name": rest[1], "middle_name": rest[0]},  # Отчество Имя
+        ]
+    elif len(rest) == 1:
+        variants = [{"first_name": rest[0], "middle_name": None}]
+    else:
+        return Employees.objects.none()
+
+    # 2. Пробуем все комбинации
+    for var in variants:
+        from django.db.models import Q
+        query = Employees.objects.filter(
+            last_name__iexact=last_name,
+            first_name__iexact=var["first_name"]
+        )
+        if var["middle_name"]:
+            query = query.filter(Q(middle_name__iexact=var["middle_name"]))
+        else:
+            query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
+
+        if query.count() == 1:
+            print(f"[match-combo] '{firefighter_name}' → {var['first_name']} {var.get('middle_name', '')} {last_name}")
+            return query
+
+    # 3. Последняя попытка: first_name по contains
+    for var in variants:
+        query = Employees.objects.filter(
+            last_name__iexact=last_name,
+            first_name__icontains=var["first_name"]
+        )
+        if query.count() == 1:
+            print(f"[match-loose] '{firefighter_name}' → {var['first_name']}~ {last_name}")
+            return query
+
+    return Employees.objects.none()

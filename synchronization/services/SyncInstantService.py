@@ -393,7 +393,8 @@ class SyncInstantService:
             else:
                 for sync_logs_obj in sync_logs_obj_list:
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR_API
-                    sync_logs_obj.save(update_fields=["status_code", "updated_at"])
+                    sync_logs_obj.body= response_privser
+                    sync_logs_obj.save(update_fields=["status_code", "body", "updated_at"])
 
             time.sleep(2)
             try:
