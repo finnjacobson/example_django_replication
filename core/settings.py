@@ -285,5 +285,7 @@ CELERY_TASK_MAX_RETRIES = 5  # Максимальное количество р�
 # # Если задача превышает этот лимит, она получит предупреждение
 # CELERY_TASK_SOFT_TIME_LIMIT = 43000  # Чуть меньше жёсткого лимита
 
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
 MEDIA_ROOT = BASE_DIR / "uploaded_documents"
 MEDIA_URL = "/uploaded_documents/"

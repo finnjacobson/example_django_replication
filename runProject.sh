@@ -27,4 +27,11 @@ else
   echo "Failed to restart Celery."
 fi
 
+sudo systemctl restart mqtt_listener
+if [ $? -eq 0 ]; then
+  echo "mqtt_listener restarted successfully."
+else
+  echo "Failed to restart mqtt_listener."
+fi
+
 echo "--=DONE=--"
