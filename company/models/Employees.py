@@ -1367,7 +1367,13 @@ class Fire(models.Model):
 
 class Crew(models.Model):
     id = models.AutoField(primary_key=True)
-    crew_name = models.CharField(max_length=255, blank=True, null=True)
+    crew_name = models.CharField(max_length=255, blank=True, null=True) # Логируем и заполняем из этого crew_boss
+    crew_boss = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="crew_entries",
+        blank=True, null=True
+    )
     # crew_boss = models.ForeignKey(
     #     Employees,
     #     on_delete=models.CASCADE,
@@ -1429,6 +1435,7 @@ class FireRun(models.Model):
         on_delete=models.CASCADE,
         related_name="fire_run_entries"
     )
+    firefighter_name = models.CharField(max_length=255, blank=True, null=True) # Логируем и заполняем из этого employee
     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
     rating = models.CharField(max_length=10, blank=True, null=True)
     ranking = models.CharField(max_length=10, blank=True, null=True)

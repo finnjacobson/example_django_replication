@@ -95,6 +95,7 @@ def get_cached_grouped_fields_for_relations():
             "Saw",
             "Radio",
             "Truck",
+            "Phone",
         }
 
         fields = get_all_filterable_fields_info(Employees, max_depth=5)
@@ -250,6 +251,7 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
             "saws_entries",
             "radio_entries",
             "truck_entries",
+            "phone_entries",
         ]
 
         fields = []

@@ -177,6 +177,34 @@ class Radio(models.Model):
         return ", ".join(parts)
 
 
+class Phone(models.Model):
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="phone_entries", blank=True, null=True)
+    make = models.CharField(max_length=100, blank=True, null=True)
+    model = models.CharField(max_length=100, blank=True, null=True)
+    serial_number = models.CharField(max_length=100, blank=True, null=True)
+    condition = models.CharField(
+        max_length=50,
+        choices=CONDITION_CHOICES,
+        blank=True,
+        null=True
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Phone"
+        verbose_name_plural = "Phones"
+
+    def __str__(self):
+        parts = []
+        if self.make:
+            parts.append(f"Make: {self.make}")
+        if self.model:
+            parts.append(f"Model: {self.model}")
+        if self.condition:
+            parts.append(f"Condition: {self.condition}")
+        return ", ".join(parts)
+
+
 class Truck(models.Model):
     equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="truck_entries", blank=True, null=True)
     make = models.CharField(max_length=100, blank=True, null=True)

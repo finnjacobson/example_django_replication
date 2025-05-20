@@ -231,6 +231,7 @@ class DispatchAdmin(admin.ModelAdmin):
             render_section("Nomex:", eg.nomex_entries.all()),
             render_section("Radio:", eg.radio_entries.all()),
             render_section("Saw:", eg.saws_entries.all()),
+            render_section("Phone:", eg.phone_entries.all()),
             render_section("Truck:", eg.truck_entries.all()),
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"
@@ -240,6 +241,11 @@ class DispatchAdmin(admin.ModelAdmin):
 
 
 class EquipmentGroupForm(forms.ModelForm):
+    phone = forms.ModelMultipleChoiceField(
+        queryset=Phone.objects.filter(equipment_group__isnull=True),
+        required=False,
+        widget=admin.widgets.FilteredSelectMultiple("Phone", is_stacked=False)
+    )
     nomex = forms.ModelMultipleChoiceField(
         queryset=Nomex.objects.filter(equipment_group__isnull=True),
         required=False,
@@ -268,6 +274,9 @@ class EquipmentGroupForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
+            self.fields["phone"].queryset = Phone.objects.filter(equipment_group__isnull=True) | Phone.objects.filter(equipment_group=self.instance)
+            self.fields["phone"].initial = self.instance.phone_entries.all()
+
             self.fields["nomex"].queryset = Nomex.objects.filter(equipment_group__isnull=True) | Nomex.objects.filter(equipment_group=self.instance)
             self.fields["nomex"].initial = self.instance.nomex_entries.all()
 
@@ -285,6 +294,11 @@ class EquipmentGroupForm(forms.ModelForm):
         if commit:
             instance.save()
         if instance.pk:
+            instance.phone_entries.update(equipment_group=None)
+            for obj in self.cleaned_data["phone"]:
+                obj.equipment_group = instance
+                obj.save()
+
             instance.nomex_entries.update(equipment_group=None)
             for obj in self.cleaned_data["nomex"]:
                 obj.equipment_group = instance
@@ -337,6 +351,7 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
     fields = (
         "name",
         # "dispatch",
+        "phone",
         "nomex",
         "radio",
         "saw",
@@ -375,6 +390,7 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
         eg = obj
 
         sections = [
+            render_section("Phone:", eg.nomex_entries.all()),
             render_section("Nomex:", eg.nomex_entries.all()),
             render_section("Radio:", eg.radio_entries.all()),
             render_section("Saw:", eg.saws_entries.all()),

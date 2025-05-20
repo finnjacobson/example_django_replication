@@ -49,6 +49,7 @@ from .DispatchAdmin import *
 from .NomexAdmin import NomexAdmin
 from .SawAdmin import SawAdmin
 from .RadioAdmin import RadioAdmin
+from .PhoneAdmin import PhoneAdmin
 from .TruckAdmin import TruckAdmin
 from .DrawsAdmin import DrawsAdmin
 
