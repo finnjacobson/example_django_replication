@@ -21,7 +21,7 @@
 
 server {
     listen 80;
-    server_name ec2-34-212-138-163.us-west-2.compute.amazonaws.com;
+    server_name connect.privser.com ec2-34-212-138-163.us-west-2.compute.amazonaws.com;
     client_max_body_size 50M;
 
     location = /favicon.ico {

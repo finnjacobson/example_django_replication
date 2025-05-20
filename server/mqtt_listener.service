@@ -1,0 +1,16 @@
+#/etc/systemd/system/mqtt_listener.service
+
+[Unit]
+Description=MQTT Listener Service
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/Project/app
+ExecStart=/home/ubuntu/Project/venv/bin/python /home/ubuntu/Project/app/mqtt_logger.py
+Restart=always
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target
