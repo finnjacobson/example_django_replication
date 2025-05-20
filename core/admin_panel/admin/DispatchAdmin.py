@@ -228,11 +228,11 @@ class DispatchAdmin(admin.ModelAdmin):
         eg = obj.equipment_group
 
         sections = [
-            render_section("Nomex:", eg.nomex_entries.all()),
-            render_section("Radio:", eg.radio_entries.all()),
-            render_section("Saw:", eg.saws_entries.all()),
             render_section("Phone:", eg.phone_entries.all()),
             render_section("Truck:", eg.truck_entries.all()),
+            render_section("Radio:", eg.radio_entries.all()),
+            render_section("Saw:", eg.saws_entries.all()),
+            render_section("Nomex:", eg.nomex_entries.all()),
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"
 
@@ -390,11 +390,11 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
         eg = obj
 
         sections = [
-            render_section("Phone:", eg.nomex_entries.all()),
-            render_section("Nomex:", eg.nomex_entries.all()),
+            render_section("Phone:", eg.phone_entries.all()),
+            render_section("Truck:", eg.truck_entries.all()),
             render_section("Radio:", eg.radio_entries.all()),
             render_section("Saw:", eg.saws_entries.all()),
-            render_section("Truck:", eg.truck_entries.all()),
+            render_section("Nomex:", eg.nomex_entries.all()),
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"
 

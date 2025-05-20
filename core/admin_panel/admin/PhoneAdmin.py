@@ -18,7 +18,12 @@ class PhoneAdmin(admin.ModelAdmin):
     list_display = (
         "__str__",
         "make",
+        "name",
         "model",
+        "number",
+        "os",
+        "pin",
+        "imei",
         "serial_number",
         "condition",
         # "equipment_group",
@@ -26,7 +31,12 @@ class PhoneAdmin(admin.ModelAdmin):
     )
     list_editable = (
         "make",
+        "name",
         "model",
+        "number",
+        "os",
+        "pin",
+        "imei",
         "serial_number",
         "condition",
         # "equipment_group",
@@ -35,7 +45,12 @@ class PhoneAdmin(admin.ModelAdmin):
 
     fields = (
         "make",
+        "name",
         "model",
+        "number",
+        "os",
+        "pin",
+        "imei",
         "serial_number",
         "condition",
         # "equipment_group",

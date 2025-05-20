@@ -129,8 +129,9 @@ class CustomIndexDashboard(Dashboard):
             # css_classes=("collapse closed",),
             models=(
                 # "synchronization.models.Sync.*",
-                "synchronization.models.SyncParametersLogs.*",
-                "company.models.EmployeeChangeQueue.*",
+                "synchronization.models.SyncParametersLogs.Sync_Parameters_Logs",
+                "company.models.EmployeeChangeQueue.Employee_Change_Queue",
+                "core.models.MqttLog.Mqtt_Log",
             ),
         ))
 
@@ -290,7 +291,7 @@ class CustomIndexDashboard(Dashboard):
             column=3,
             collapsible=True,
             css_classes=("collapse closed grp-closed g-d-12",),
-            models=("core.models.DocumentationPage.*",),
+            models=("core.models.DocumentationPage.Documentation_Page",),
         ))
 
         self.children.append(ChartModule())

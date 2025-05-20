@@ -31,6 +31,11 @@ OWNER_CHOICES = [
     ("personal", "personal"),
 ]
 
+OS_CHOICES = [
+    ("IOS", "IOS"),
+    ("Android", "Android"),
+]
+
 
 class Equipment_group(models.Model):
     name = models.CharField(max_length=255)
@@ -180,7 +185,17 @@ class Radio(models.Model):
 class Phone(models.Model):
     equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="phone_entries", blank=True, null=True)
     make = models.CharField(max_length=100, blank=True, null=True)
+    name = models.CharField(max_length=100, blank=True, null=True)
     model = models.CharField(max_length=100, blank=True, null=True)
+    imei = models.CharField(max_length=100, blank=True, null=True)
+    number = models.CharField(max_length=25, blank=True, null=True)
+    pin = models.CharField(max_length=25, blank=True, null=True)
+    os = models.CharField(
+        max_length=50,
+        choices=OS_CHOICES,
+        blank=True,
+        null=True
+    )
     serial_number = models.CharField(max_length=100, blank=True, null=True)
     condition = models.CharField(
         max_length=50,
@@ -196,10 +211,14 @@ class Phone(models.Model):
 
     def __str__(self):
         parts = []
+        if self.name:
+            parts.append(f"Name: {self.name}")
         if self.make:
             parts.append(f"Make: {self.make}")
         if self.model:
             parts.append(f"Model: {self.model}")
+        if self.model:
+            parts.append(f"Os: {self.os}")
         if self.condition:
             parts.append(f"Condition: {self.condition}")
         return ", ".join(parts)
