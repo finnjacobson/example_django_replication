@@ -96,6 +96,11 @@ def get_cached_grouped_fields_for_relations():
             "Radio",
             "Truck",
             "Phone",
+            "Crew",
+            "FireRun",
+            "CrewTimeReport",
+            "Evaluation",
+            "DayOnFire",
         }
 
         fields = get_all_filterable_fields_info(Employees, max_depth=5)

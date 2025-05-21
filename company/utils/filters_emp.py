@@ -265,8 +265,6 @@ def filter_employees_by_student_filters(qs, filters):
 
 
 def apply_all_filters_with_or(employees_qs, or_filter_groups):
-    print("or_filter_groups", or_filter_groups)
-
     if not or_filter_groups:
         return employees_qs
 

@@ -234,6 +234,7 @@ class CustomIndexDashboard(Dashboard):
                 "django_celery_results.TaskResult",
                 "django_celery_results.GroupResult",
                 "synchronization.sync_parameters_logs",
+                "core.mqtt_log",
             ),
             css_classes=["g-d-12"]
         ))

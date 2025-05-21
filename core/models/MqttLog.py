@@ -15,5 +15,7 @@ class Mqtt_Log(models.Model):
     error = models.TextField(blank=True, null=True)
     raw_timestamp = models.BigIntegerField(blank=True, null=True)
     timestamp = models.DateTimeField(blank=True, null=True)
+    phone = models.CharField(max_length=50, default=None, blank=True, null=True)
+    beacon = models.CharField(max_length=50, default=None, blank=True, null=True)
     processed_at = models.DateTimeField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
