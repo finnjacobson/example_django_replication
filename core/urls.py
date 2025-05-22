@@ -26,6 +26,7 @@ from core.views.crews_management.CrewsManagement import (
     RemoveEmployeeFromCrewView,
 )
 from core.views.cropped.edit import CroppedEditView
+from core.views.csv.status import CsvImportStatusView
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
@@ -36,6 +37,7 @@ from privser.views.Privser.api import handle_requested_data
 from privser.views.Privser.request_to_privser import update_contact_from_privser_by_id
 from synchronization.views.Synchronization.request_to_privser import sync_update_all_by_email
 from synchronization.views.Synchronization.sync_parameters_logs import sync_parameters_logs_execute
+from core.views.csv.form import CsvImportFormView
 
 # from privser.views.Privser.create_request_to_privser_from_contact import create_request_to_privser_from_contact
 
@@ -93,6 +95,8 @@ urlpatterns = [
     path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
     path("admin/external_sync/", ExternalSyncView.as_view(), name="external_sync"),
     path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),
+    path("admin/csv/import/", CsvImportFormView.as_view(), name="csv_import"),
+    path("admin/csv/import/status/", CsvImportStatusView.as_view(), name="csv_import_status"),
     path("admin/cards/", CardsView.as_view(), name="cards_create"),
     path("admin/cards/crew/", CrewCardsView.as_view(), name="cards_crew_create"),
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),

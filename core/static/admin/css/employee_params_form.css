@@ -1,7 +1,7 @@
 .employee-parameters-container {
     display: grid;
     grid-template-columns: auto 1fr; /* 250px меню + остальное под контент */
-    height: 100vh; /* на весь экран */
+    /*height: 100vh; !* на весь экран *!*/
     border: 1px solid #ddd;
     border-radius: 6px;
     padding: 16px;

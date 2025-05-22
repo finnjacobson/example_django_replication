@@ -1444,6 +1444,10 @@ class FireRun(models.Model):
     sawyer_rating = models.CharField(max_length=10, blank=True, null=True)
     month_year = models.CharField(max_length=255, blank=True, null=True)
     hotline_shifts = models.CharField(max_length=255, blank=True, null=True)
+    start_date = models.DateField(blank=True, null=True)
+    job_code = models.CharField(max_length=255, blank=True, null=True) # я не уверен, что это должно быть тут
+    total_shift_tickets = models.IntegerField(blank=True, null=True) # я не уверен, что это должно быть тут
+    operational_periods = models.IntegerField(blank=True, null=True) # я не уверен, что это должно быть тут
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1616,7 +1620,6 @@ class DayOnFire(models.Model):
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.IntegerField(blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
-    scans = models.IntegerField(blank=True, null=True)
     # job_code = models.CharField(max_length=255, blank=True, null=True)
     # total_shift_tickets = models.IntegerField(blank=True, null=True)
     # operational_periods = models.IntegerField(blank=True, null=True)

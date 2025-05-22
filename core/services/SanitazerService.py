@@ -32,6 +32,8 @@ class SanitazerService:
                 output_format = "%Y-%m-%d %H:%M:%S"
             return SanitazerService.format_ewsdatetime_to_str(value, output_format=output_format)
         elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
+            if value is None:
+                return None
             return str(value)
         elif property_type == Contacts_Prop.TypeChoices.STRING:
             if isinstance(value, str):

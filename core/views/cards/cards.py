@@ -5,6 +5,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
 from company.models import Employees, Employees_Pictures, Student, Employees_Parameters, FireCrew
+from core.services.DotDeterminantService import DotDeterminantService
 
 
 class CrewCardsView(View):
@@ -124,11 +125,13 @@ class CardsView(View):
         else:
             rows.append(["ICS:", iqs_value])
 
-        rows.append(["English:", "Yes"])
-        rows.append(["Seasons:", "1"]) #TODO посчитать сезоны
-        rows.append(["Exp. code", ""])
+        dot_season = DotDeterminantService.get_dot_season(employee = employees_qs)
 
-        job_title = employee_instance.job_title
+        rows.append(["English:", "Yes"])
+        rows.append(["Seasons:", dot_season.periods_count])
+        rows.append(["Exp. code", ""]) #TODO
+
+        job_title = dot_season.job_title
         job_title = job_title.split()[0] if job_title and job_title.strip() else ""
 
         q_rows.append([job_title, iqs_value])
@@ -160,7 +163,7 @@ class CardsView(View):
                 "employee_email": employee_instance.email,
                 "rows": rows,
                 "q_rows": q_rows,
-                "color": "red",
+                "color": dot_season.color,
                 "pictures": photo,
             }
         )
