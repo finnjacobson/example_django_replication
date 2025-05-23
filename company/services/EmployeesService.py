@@ -795,16 +795,17 @@ class EmployeesService:
                 "last_modified_name": last_modified_name,
                 "datetime_created": datetime_created,
                 "status_code": status_code,
-                "test": 0,
+                "test": 51,
             }
         )
 
         if not created:
+            self.employee_obj.contact_id = contact_id
             self.employee_obj.last_modified_time = last_modified_time
             self.employee_obj.last_modified_name = last_modified_name
             self.employee_obj.datetime_created = datetime_created
             self.employee_obj.status_code = status_code
-            self.employee_obj.test = 0
+            self.employee_obj.test = 52
             self.employee_obj.save()
 
         return self.employee_obj, created
