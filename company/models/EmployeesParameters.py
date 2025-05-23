@@ -37,6 +37,9 @@ class Employees_Parameters(models.Model):
             models.Index(fields=["employee"]),
             models.Index(fields=["contacts_prop"]),
         ]
+        constraints = [
+            models.UniqueConstraint(fields=["employee", "contacts_prop"], name="unique_employee_param")
+        ]
     # Transferring this into signals
     # def save(self, *args, **kwargs):
     #     if self.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and self.value:
