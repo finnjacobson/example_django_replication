@@ -28,7 +28,17 @@ class SyncInstantService:
         if changed_properties_exchange is None:
             changed_properties_exchange = {}
         email = employee_obj.email
-        contact_privser_obj = ContactsPrivser.objects.get(email=email)
+        # contact_privser_obj = ContactsPrivser.objects.get(email=email)
+        contact_privser_obj = ContactsPrivser.objects.filter(email=email).first()
+        if not contact_privser_obj:
+            print(f"ContactsPrivser matching query does not exist. Email: '{email}'")
+            import logging
+            logger = logging.getLogger("my_log")
+            logger.error(
+                f"ContactsPrivser matching query does not exist. Email: '{email}'\n"
+            )
+            return
+            raise Exception(f"ContactsPrivser matching query does not exist. Email: '{email}'")
 
         if changed_properties_exchange:
             # -=
