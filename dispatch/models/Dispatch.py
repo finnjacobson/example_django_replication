@@ -39,7 +39,7 @@ OS_CHOICES = [
 
 class Equipment_group(models.Model):
     name = models.CharField(max_length=255)
-    # dispatch = models.ForeignKey(Dispatch, on_delete=models.CASCADE, related_name="equipment_group_entries", blank=True, null=True)
+    # dispatch = models.ForeignKey(Dispatch, on_delete=models.SET_NULL, related_name="equipment_group_entries", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -52,8 +52,8 @@ class Equipment_group(models.Model):
 
 
 class Dispatch(models.Model):
-    crew = models.ForeignKey(FireCrew, on_delete=models.CASCADE, related_name="dispatch_entries", blank=True, null=True)
-    fire = models.ForeignKey(Fire, on_delete=models.CASCADE, related_name="dispatch_entries", blank=True, null=True)
+    crew = models.ForeignKey(FireCrew, on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
+    fire = models.ForeignKey(Fire, on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
     equipment_group = models.OneToOneField(
         Equipment_group,
         on_delete=models.SET_NULL,
@@ -94,7 +94,7 @@ class Dispatch(models.Model):
 
 
 class Nomex(models.Model):
-    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="nomex_entries", blank=True, null=True)
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="nomex_entries", blank=True, null=True)
     type = models.CharField(
         max_length=50,
         choices=NOMEXTYPE_CHOICES,
@@ -127,7 +127,7 @@ class Nomex(models.Model):
 
 
 class Saw(models.Model):
-    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="saws_entries", blank=True, null=True)
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="saws_entries", blank=True, null=True)
     make = models.CharField(max_length=100, blank=True, null=True)
     model = models.CharField(max_length=100, blank=True, null=True)
     serial_number = models.CharField(max_length=100, blank=True, null=True)
@@ -155,7 +155,7 @@ class Saw(models.Model):
 
 
 class Radio(models.Model):
-    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="radio_entries", blank=True, null=True)
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="radio_entries", blank=True, null=True)
     make = models.CharField(max_length=100, blank=True, null=True)
     model = models.CharField(max_length=100, blank=True, null=True)
     serial_number = models.CharField(max_length=100, blank=True, null=True)
@@ -183,7 +183,7 @@ class Radio(models.Model):
 
 
 class Phone(models.Model):
-    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="phone_entries", blank=True, null=True)
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="phone_entries", blank=True, null=True)
     make = models.CharField(max_length=100, blank=True, null=True)
     name = models.CharField(max_length=100, blank=True, null=True)
     model = models.CharField(max_length=100, blank=True, null=True)
@@ -225,7 +225,7 @@ class Phone(models.Model):
 
 
 class Truck(models.Model):
-    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.CASCADE, related_name="truck_entries", blank=True, null=True)
+    equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="truck_entries", blank=True, null=True)
     make = models.CharField(max_length=100, blank=True, null=True)
     model = models.CharField(max_length=100, blank=True, null=True)
     serial_number = models.CharField(max_length=100, blank=True, null=True)
