@@ -101,11 +101,11 @@ class FireCrewAdmin(admin.ModelAdmin):
     employees_display.short_description = "Employees in this crew"
 
     def get_fieldsets(self, request, obj=None):
-        fieldsets = (
+        fieldsets = [
             (None, {
                 "fields": ("name", "updated_at", "modified_by")
             }),
-        )
+        ]
         if obj:
             fieldsets.append(("Employees", {"fields": ("employees_display",)}))
         return fieldsets
