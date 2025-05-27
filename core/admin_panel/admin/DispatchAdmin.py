@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django import forms
+from django.urls import reverse
 from django.utils.html import format_html_join
+from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 
 from dispatch.models.Dispatch import *
@@ -168,6 +170,22 @@ class DispatchAdmin(admin.ModelAdmin):
     autocomplete_fields = ("crew", "fire", "equipment_group")
     # list_display_links = ("updated_at",)
 
+    def docx_link(self, instance):
+        if instance.pk:
+            url = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "docx")
+        return "-"
+
+    docx_link.short_description = ""
+
+    def pdf_link(self, instance):
+        if instance.pk:
+            url = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "pdf")
+        return "-"
+
+    pdf_link.short_description = ""
+
     list_display = (
         "__str__",
         "crew",
@@ -176,6 +194,8 @@ class DispatchAdmin(admin.ModelAdmin):
         "all_equipment_display",
         "manifest_preview",
         "resource_order_preview",
+        "docx_link",
+        "pdf_link",
         # "updated_at",
         # "modified_by",
     )
@@ -194,7 +214,8 @@ class DispatchAdmin(admin.ModelAdmin):
         ("manifest", "manifest_preview"),
         ("resource_order", "resource_order_preview"),
         "all_equipment_display",
-        ("updated_at", "modified_by")
+        ("updated_at", "modified_by"),
+        ("docx_link", "pdf_link"),
     )
     readonly_fields = (
         "manifest_preview",
@@ -202,6 +223,8 @@ class DispatchAdmin(admin.ModelAdmin):
         "all_equipment_display",
         "updated_at",
         "modified_by",
+        "docx_link",
+        "pdf_link",
     )
 
     list_filter = ("crew", "fire")
