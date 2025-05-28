@@ -30,6 +30,7 @@ from core.views.csv.status import CsvImportStatusView
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
+from core.views.scans.scans import ScansView
 from dispatch.views.documents.get import DispatchDocsView
 from dispatch.views.documents.get_pdf import DispatchDocsPdfView
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
@@ -104,6 +105,7 @@ urlpatterns = [
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),
     path("admin/dispatch/manifest/get/docx", DispatchDocsView.as_view(), name="dispatch_docs_docx_get"),
     path("admin/dispatch/manifest/get/pdf", DispatchDocsPdfView.as_view(), name="dispatch_docs_pdf_get"),
+    path("admin/scans/phone", ScansView.as_view(), name="scans_phone"),
     # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
