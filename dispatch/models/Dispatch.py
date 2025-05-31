@@ -228,6 +228,7 @@ class Truck(models.Model):
     equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="truck_entries", blank=True, null=True)
     make = models.CharField(max_length=100, blank=True, null=True)
     model = models.CharField(max_length=100, blank=True, null=True)
+    license_plate = models.CharField(max_length=50, blank=True, null=True)
     serial_number = models.CharField(max_length=100, blank=True, null=True)
     owner = models.CharField(
         max_length=50,
@@ -296,6 +297,8 @@ class Truck(models.Model):
             parts.append(f"Make: {self.make}")
         if self.model:
             parts.append(f"Model: {self.model}")
+        if self.license_plate:
+            parts.append(f"Plate: {self.license_plate}")
         if self.year:
             parts.append(f"Year: {self.year}")
         return ", ".join(parts)

@@ -53,6 +53,7 @@ from .PhoneAdmin import PhoneAdmin
 from .TruckAdmin import TruckAdmin
 from .DrawsAdmin import DrawsAdmin
 from .MqttLogAdmin import MqttLogAdmin
+from .VehicleCheckoutAdmin import VehicleCheckoutAdmin
 
 
 class GlobalMediaMixin:

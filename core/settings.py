@@ -43,6 +43,9 @@ USE_I18N = True
 USE_TZ = True
 FORMAT_MODULE_PATH = ["core.formats"]
 
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/login/"
+
 
 GRAPPELLI_INDEX_DASHBOARD = "core.dashboard.CustomIndexDashboard"
 GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
@@ -72,6 +75,8 @@ INSTALLED_APPS = [
     "dispatch",
     "markdownx",
     "rest_framework",
+    "frontend",
+    "pwa_vehicle",
     # "debug_toolbar",
 ]
 

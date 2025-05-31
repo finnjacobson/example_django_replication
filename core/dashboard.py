@@ -174,7 +174,8 @@ class CustomIndexDashboard(Dashboard):
             collapsible=False,
             # css_classes=("collapse closed",),
             models=(
-                "dispatch.models.Dispatch.*",
+                # "dispatch.models.Dispatch.*",
+                "dispatch.models.*",
             ),
         ))
 

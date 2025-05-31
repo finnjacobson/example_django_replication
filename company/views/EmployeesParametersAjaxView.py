@@ -257,6 +257,7 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
             "radio_entries",
             "truck_entries",
             "phone_entries",
+            "equipment_group",
         ]
 
         fields = []

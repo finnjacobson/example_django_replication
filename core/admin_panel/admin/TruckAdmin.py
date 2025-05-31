@@ -1,6 +1,37 @@
 from django.contrib import admin
 
 from dispatch.models.Dispatch import Truck
+from dispatch.models.VehicleCheckout import VehicleCheckout
+
+
+class VehicleCheckoutInline(admin.TabularInline):
+    model = VehicleCheckout
+    extra = 0
+    readonly_fields = (
+        # "__str__",
+        "employee",
+        "milage",
+        "license_plate",
+        "picture_front_preview",
+        "picture_rear_preview",
+        "picture_driver_side_preview",
+        "picture_passenger_side_preview",
+        "updated_at",
+        "created_at",
+    )
+    fields = (
+        # "__str__",
+        "employee",
+        "milage",
+        "license_plate",
+        "picture_front_preview",
+        "picture_rear_preview",
+        "picture_driver_side_preview",
+        "picture_passenger_side_preview",
+        "updated_at",
+    )
+    can_delete = False
+    show_change_link = True
 
 
 @admin.register(Truck)
@@ -10,8 +41,10 @@ class TruckAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
+    inlines = [VehicleCheckoutInline]
+
     list_per_page = 100
-    search_fields = ()
+    search_fields = ("make", "model", "license_plate", "serial_number", "color", "fuel_type", "registration_state")
     # autocomplete_fields = ("equipment_group",)
 
     # list_display_links = ("updated_at",)
@@ -21,6 +54,7 @@ class TruckAdmin(admin.ModelAdmin):
         "__str__",
         "make",
         "model",
+        "license_plate",
         "serial_number",
         "owner",
         "year",
@@ -46,6 +80,7 @@ class TruckAdmin(admin.ModelAdmin):
     list_editable = (
         "make",
         "model",
+        "license_plate",
         "serial_number",
         "owner",
         "year",
@@ -68,6 +103,7 @@ class TruckAdmin(admin.ModelAdmin):
         # "equipment_group",
         "make",
         "model",
+        "license_plate",
         "serial_number",
         "owner",
         "year",
