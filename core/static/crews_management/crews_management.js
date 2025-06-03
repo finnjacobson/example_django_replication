@@ -241,8 +241,8 @@ function updateCrewZones(crewData) {
             if (emp.three) {
                 sawCount += 1;
             }
-            if (emp.fourTd) {
-                mspaCountCount += 1;
+            if (emp.four) {
+                mspaCount += 1;
             }
 
             // let editBtn = document.createElement("div");
