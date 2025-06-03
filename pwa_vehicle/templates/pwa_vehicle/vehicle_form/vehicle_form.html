@@ -1,0 +1,150 @@
+{% extends "pwa_vehicle/base.html" %}
+
+{% block style %}
+    <style>
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+    </style>
+{% endblock %}
+{% block title %}Vehicle Checkout/Return{% endblock %}
+{% block employee %}
+    {% if employee %}<a href="{% url 'pwa_vehicle_vehicle_form' %}">{{ employee.first_name }} {{ employee.last_name }} <i>({{ employee.email }})</i></a>{% endif %}
+{% endblock %}
+
+{% block hero %}
+    <div id="overlay" style="display:none;"></div>
+    <section class="content-bg">
+        <div class="main-container">
+            <h2 style="text-decoration: underline;margin-top: 5px;margin-bottom: 5px;">Vehicle Checkout/Return</h2>
+
+            <div class="scan-wrap">
+                <button id="start-scan" type="button" style="display: flex; align-items: center; gap: 0.4em;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M3 3h6v6H3V3zm2 2v2h2V5H5zM15 3h6v6h-6V3zm2 2v2h2V5h-2zM3 15h6v6H3v-6zm2 2v2h2v-2H5zM10 10h2v2h-2v-2zm4 0h2v2h-2v-2zm0 4h2v2h-2v-2zm-4 0h2v2h-2v-2zm4 4h2v2h-2v-2zm-4 0h2v2h-2v-2z"/>
+                    </svg>
+                    <span>Scan QR</span>
+                </button>
+            </div>
+
+
+            <video id="qr-video" style="display: none; width: 100%; max-height: 200px;"></video>
+
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Submit</button>
+                {% if error %}
+                    <p><span class="error">{{ error }}</span></p>
+                {% endif %}
+            </form>
+
+        </div>
+    </section>
+    <script>
+        const truckSelect = document.getElementById("id_truck");
+        const licenseInput = document.getElementById("id_license_plate");
+        const statusInput = document.getElementById("id_status");
+
+        const truckData = {
+            {% for truck in form.fields.truck.queryset %}
+                "{{ truck.id }}": "{{ truck.license_plate|default_if_none:''|escapejs }}",
+            {% endfor %}
+        };
+
+        const truckStatuses = {
+            {% for id, status in truck_statuses.items %}
+                "{{ id }}": "{{ status }}",
+            {% endfor %}
+        };
+
+        truckSelect.addEventListener("change", function () {
+            const selectedId = this.value;
+            const status = truckStatuses[selectedId];
+            if (statusInput && status) {
+                statusInput.value = status;
+            }
+        });
+
+        truckSelect.addEventListener("change", function () {
+            const selectedId = this.value;
+            const license = truckData[selectedId] || "";
+
+            licenseInput.value = license;
+
+            if (license) {
+                licenseInput.readOnly = true;
+                licenseInput.disabled = true;
+                licenseInput.classList.add("readonly");
+                licenseInput.classList.add("disabled");
+            } else {
+                licenseInput.readOnly = false;
+                licenseInput.disabled = false;
+                licenseInput.classList.remove("readonly");
+                licenseInput.classList.remove("disabled");
+            }
+        });
+
+        const licenseToTruckMap = {
+            {% for truck in form.fields.truck.queryset %}
+                {% if truck.license_plate %}
+                    "{{ truck.license_plate|upper|cut:' '|cut:'-'|escapejs }}": "{{ truck.id }}",
+                {% endif %}
+            {% endfor %}
+        };
+
+        function syncTruckFromLicense(license) {
+            const normalized = license.trim().toUpperCase().replace(/[\s\-]/g, "");
+            const matchedTruckId = licenseToTruckMap[normalized];
+            if (matchedTruckId) {
+                truckSelect.value = matchedTruckId;
+                truckSelect.dispatchEvent(new Event("change"));
+            }
+        }
+
+        licenseInput.addEventListener("input", function () {
+            syncTruckFromLicense(this.value);
+        });
+    </script>
+    <script>
+        const form = document.querySelector("form");
+        const submitBtn = form.querySelector("button[type=submit]");
+
+        form.addEventListener("submit", function () {
+            document.getElementById("overlay").style.display = "block";
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Submitting...";
+        });
+    </script>
+
+    <script type="module">
+        import QrScanner from "/static/pwa_vehicle/js/qr-scanner.min.js";
+        QrScanner.WORKER_PATH = "/static/pwa_vehicle/js/qr-scanner-worker.min.js";
+
+        const scannerBtn = document.getElementById("start-scan");
+        const videoElem = document.getElementById("qr-video");
+
+        let scanner = null;
+
+        scannerBtn.addEventListener("click", () => {
+            videoElem.style.display = "block";
+            scanner = new QrScanner(videoElem, result => {
+                const licenseInput = document.getElementById("id_license_plate");
+                licenseInput.value = result;
+
+                videoElem.style.display = "none";
+                scanner.stop();
+
+                licenseInput.dispatchEvent(new Event("input"));
+            });
+            scanner.start();
+        });
+    </script>
+{% endblock %}

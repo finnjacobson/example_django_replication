@@ -74,7 +74,7 @@ class DocxService:
     def fill_employee_table(self, doc: Document):
         employee_table, template_row = self._find_template_row(doc, "{{emp_nun}}")
         if not employee_table:
-            raise ValueError("Таблица employee не найдена")
+            raise ValueError("Table employee not found")
 
         for emp in self.employees:
             new_row = deepcopy(template_row._tr)
@@ -91,7 +91,7 @@ class DocxService:
     def fill_vehicle_table(self, doc: Document):
         vehicle_table, template_row = self._find_template_row(doc, "{{veh_drv_1}}")
         if not vehicle_table:
-            raise ValueError("Таблица vehicle не найдена")
+            raise ValueError("Table vehicle not found")
 
         for veh in self.vehicles:
             new_row = deepcopy(template_row._tr)
