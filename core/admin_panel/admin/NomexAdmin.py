@@ -14,18 +14,18 @@ class NomexAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ()
-    # autocomplete_fields = ("equipment_group",)
+    autocomplete_fields = ("equipment_group",)
     list_display = (
         "__str__",
         "type",
         "size",
         "serial_number",
         "condition",
-        # "equipment_group",
+        "equipment_group",
         # "updated_at",
     )
     list_editable = (
-        # "equipment_group",
+        "equipment_group",
         "type",
         "size",
         "serial_number",
@@ -34,15 +34,15 @@ class NomexAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
     fields = (
+        "equipment_group",
         "type",
         "size",
         "serial_number",
         "condition",
-        # "equipment_group",
         "updated_at",
     )
     readonly_fields = (
         "updated_at",
     )
 
-    # list_filter = ("equipment_group",)
+    list_filter = ("equipment_group",)

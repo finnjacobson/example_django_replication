@@ -190,10 +190,10 @@ class DispatchAdmin(admin.ModelAdmin):
         "__str__",
         "crew",
         "fire",
-        "equipment_group",
         "all_equipment_display",
         "manifest_preview",
         "resource_order_preview",
+        "equipment_group",
         "docx_link",
         "pdf_link",
         # "updated_at",
@@ -202,15 +202,14 @@ class DispatchAdmin(admin.ModelAdmin):
     list_editable = (
         # "crew",
         # "fire",
-        # "equipment_group",
+        "equipment_group",
     )
     ordering = ("-updated_at",)
 
     fields = (
+        "equipment_group",
         "crew",
         "fire",
-        # "equipment_groups",
-        "equipment_group",
         ("manifest", "manifest_preview"),
         ("resource_order", "resource_order_preview"),
         "all_equipment_display",
@@ -227,7 +226,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "pdf_link",
     )
 
-    list_filter = ("crew", "fire")
+    list_filter = ("crew", "fire", "equipment_group")
 
     def all_equipment_display(self, obj):
         def render_section(title, items):

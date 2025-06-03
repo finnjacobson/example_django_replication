@@ -1,7 +1,28 @@
 from django.contrib import admin
+from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 
+from core.models import Mqtt_Log
+from core.services.MqttScansService import MqttScansService
 from dispatch.models.Dispatch import Phone
 
+def beacon_visits_block_for_admin(self, obj, request):
+    if not obj.name:
+        return ""
+
+    data = list(Mqtt_Log.objects.filter(
+        topic="crew/boss",
+        beacon__isnull=False,
+        phone=obj.name
+    ).order_by("timestamp").values_list("timestamp", "beacon"))
+    row = [{"timestamp": ts, "beacon_id": beacon} for ts, beacon in data]
+    res = MqttScansService.detect_visits(beacon_logs=row)
+
+    html = render_to_string("admin/scans/index.html", {
+        "res": res
+    }, request=request)
+
+    return mark_safe(html)
 
 @admin.register(Phone)
 class PhoneAdmin(admin.ModelAdmin):
@@ -14,10 +35,9 @@ class PhoneAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ()
-    # autocomplete_fields = ("equipment_group",)
+    autocomplete_fields = ("equipment_group",)
     list_display = (
         "__str__",
-        "make",
         "name",
         "model",
         "number",
@@ -26,11 +46,11 @@ class PhoneAdmin(admin.ModelAdmin):
         "imei",
         "serial_number",
         "condition",
-        # "equipment_group",
+        "make",
+        "equipment_group",
         # "updated_at",
     )
     list_editable = (
-        "make",
         "name",
         "model",
         "number",
@@ -39,25 +59,42 @@ class PhoneAdmin(admin.ModelAdmin):
         "imei",
         "serial_number",
         "condition",
-        # "equipment_group",
+        "make",
+        "equipment_group",
     )
     ordering = ("-updated_at",)
 
-    fields = (
-        "make",
-        "name",
-        "model",
-        "number",
-        "os",
-        "pin",
-        "imei",
-        "serial_number",
-        "condition",
-        # "equipment_group",
-        "updated_at",
-    )
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = [
+            (None, {
+                "fields": (
+                    "equipment_group",
+                    "name",
+                    "model",
+                    "number",
+                    "os",
+                    "pin",
+                    "imei",
+                    "serial_number",
+                    "condition",
+                    "make",
+                    "updated_at",
+                ),
+            }),
+        ]
+
+        if obj:
+            fieldsets.append((
+                None, {
+                "fields": (),
+                "description": beacon_visits_block_for_admin(self, obj, request)
+            }
+            ))
+
+        return fieldsets
+
     readonly_fields = (
         "updated_at",
     )
 
-    # list_filter = ("equipment_group",)
+    list_filter = ("equipment_group",)

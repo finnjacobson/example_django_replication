@@ -10,6 +10,7 @@ class VehicleCheckoutInline(admin.TabularInline):
     readonly_fields = (
         # "__str__",
         "employee",
+        "status",
         "milage",
         "license_plate",
         "picture_front_preview",
@@ -22,6 +23,7 @@ class VehicleCheckoutInline(admin.TabularInline):
     fields = (
         # "__str__",
         "employee",
+        "status",
         "milage",
         "license_plate",
         "picture_front_preview",
@@ -45,22 +47,21 @@ class TruckAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("make", "model", "license_plate", "serial_number", "color", "fuel_type", "registration_state")
-    # autocomplete_fields = ("equipment_group",)
+    autocomplete_fields = ("equipment_group",)
 
     # list_display_links = ("updated_at",)
 
 
     list_display = (
         "__str__",
-        "make",
         "model",
         "license_plate",
-        "serial_number",
+        # "serial_number",
         "owner",
         "year",
         "milage",
         # "passengers",
-        # "vin_number",
+        "vin_number",
         # "gvwr",
         "color",
         "fuel_type",
@@ -74,19 +75,19 @@ class TruckAdmin(admin.ModelAdmin):
         # "picture_rear_preview",
         # "picture_driver_side_preview",
         # "picture_passenger_side_preview",
-        # "equipment_group",
+        "make",
+        "equipment_group",
         # "updated_at",
     )
     list_editable = (
-        "make",
         "model",
         "license_plate",
-        "serial_number",
+        # "serial_number",
         "owner",
         "year",
         "milage",
         # "passengers",
-        # "vin_number",
+        "vin_number",
         # "gvwr",
         "color",
         "fuel_type",
@@ -95,13 +96,13 @@ class TruckAdmin(admin.ModelAdmin):
         # "next_service_date",
         # "insurance_provider",
         "registration_state",
-        # "equipment_group",
+        "make",
+        "equipment_group",
     )
     ordering = ("-updated_at",)
 
     fields = (
-        # "equipment_group",
-        "make",
+        "equipment_group",
         "model",
         "license_plate",
         "serial_number",
@@ -118,6 +119,7 @@ class TruckAdmin(admin.ModelAdmin):
         "next_service_date",
         "insurance_provider",
         "registration_state",
+        "make",
         ("picture_front", "picture_front_preview"),
         ("picture_rear", "picture_rear_preview"),
         ("picture_driver_side", "picture_driver_side_preview"),
@@ -132,4 +134,4 @@ class TruckAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    # list_filter = ("equipment_group",)
+    list_filter = ("equipment_group",)

@@ -14,35 +14,35 @@ class SawAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ()
-    # autocomplete_fields = ("equipment_group",)
+    autocomplete_fields = ("equipment_group",)
     list_display = (
         "__str__",
-        "make",
         "model",
         "serial_number",
         "condition",
-        # "equipment_group",
+        "make",
+        "equipment_group",
         # "updated_at",
     )
     list_editable = (
-        "make",
         "model",
         "serial_number",
         "condition",
-        # "equipment_group",
+        "make",
+        "equipment_group",
     )
     ordering = ("-updated_at",)
 
     fields = (
-        "make",
+        "equipment_group",
         "model",
         "serial_number",
         "condition",
-        # "equipment_group",
+        "make",
         "updated_at",
     )
     readonly_fields = (
         "updated_at",
     )
 
-    # list_filter = ("equipment_group",)
+    list_filter = ("equipment_group",)

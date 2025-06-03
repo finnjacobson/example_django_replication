@@ -117,12 +117,18 @@ class Nomex(models.Model):
 
     def __str__(self):
         parts = []
+        # if self.type:
+        #     parts.append(f"Type: {self.type}")
+        # if self.size:
+        #     parts.append(f"Size: {self.size}")
+        # if self.condition:
+        #     parts.append(f"Cond: {self.condition}")
         if self.type:
-            parts.append(f"Type: {self.type}")
+            parts.append(str(self.type))
         if self.size:
-            parts.append(f"Size: {self.size}")
+            parts.append(str(self.size))
         if self.condition:
-            parts.append(f"Condition: {self.condition}")
+            parts.append(str(self.condition))
         return ", ".join(parts)
 
 
@@ -145,12 +151,18 @@ class Saw(models.Model):
 
     def __str__(self):
         parts = []
-        if self.make:
-            parts.append(f"Make: {self.make}")
+        # if self.model:
+        #     parts.append(f"Model: {self.model}")
+        # if self.condition:
+        #     parts.append(f"Cond: {self.condition}")
+        # if self.make:
+        #     parts.append(f"Make: {self.make}")
         if self.model:
-            parts.append(f"Model: {self.model}")
-        if self.condition:
-            parts.append(f"Condition: {self.condition}")
+            parts.append(str(self.model))
+        # if self.condition:
+        #     parts.append(str(self.condition))
+        if self.serial_number:
+            parts.append(str(self.serial_number))
         return ", ".join(parts)
 
 
@@ -173,12 +185,22 @@ class Radio(models.Model):
 
     def __str__(self):
         parts = []
-        if self.make:
-            parts.append(f"Make: {self.make}")
+        # if self.model:
+        #     parts.append(f"Model: {self.model}")
+        # if self.serial_number:
+        #     parts.append(f"S/N: {self.serial_number}")
+        # if self.condition:
+        #     parts.append(f"Cond: {self.condition}")
+        # if self.make:
+        #     parts.append(f"Make: {self.make}")
         if self.model:
-            parts.append(f"Model: {self.model}")
+            parts.append(str(self.model))
+        if self.serial_number:
+            parts.append(str(self.serial_number))
         if self.condition:
-            parts.append(f"Condition: {self.condition}")
+            parts.append(str(self.condition))
+        if self.make:
+            parts.append(str(self.make))
         return ", ".join(parts)
 
 
@@ -211,16 +233,26 @@ class Phone(models.Model):
 
     def __str__(self):
         parts = []
+        # if self.name:
+        #     parts.append(f"Name: {self.name}")
+        # if self.model:
+        #     parts.append(f"Model: {self.model}")
+        # if self.os:
+        #     parts.append(f"OS: {self.os}")
+        # if self.condition:
+        #     parts.append(f"Cond: {self.condition}")
+        # if self.make:
+        #     parts.append(f"Make: {self.make}")
         if self.name:
-            parts.append(f"Name: {self.name}")
-        if self.make:
-            parts.append(f"Make: {self.make}")
+            parts.append(str(self.name))
         if self.model:
-            parts.append(f"Model: {self.model}")
-        if self.model:
-            parts.append(f"Os: {self.os}")
+            parts.append(str(self.model))
+        if self.os:
+            parts.append(str(self.os))
         if self.condition:
-            parts.append(f"Condition: {self.condition}")
+            parts.append(str(self.condition))
+        if self.make:
+            parts.append(str(self.make))
         return ", ".join(parts)
 
 
@@ -293,12 +325,12 @@ class Truck(models.Model):
 
     def __str__(self):
         parts = []
-        if self.make:
-            parts.append(f"Make: {self.make}")
-        if self.model:
-            parts.append(f"Model: {self.model}")
         if self.license_plate:
-            parts.append(f"Plate: {self.license_plate}")
+            parts.append(str(self.license_plate))
+        if self.model:
+            parts.append(str(self.model))
         if self.year:
-            parts.append(f"Year: {self.year}")
+            parts.append(str(self.year))
+        if self.make:
+            parts.append(str(self.make))
         return ", ".join(parts)
