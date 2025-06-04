@@ -101,8 +101,8 @@ class RecordsService:
                 start_date__isnull=False,
                 operational_periods__isnull=False
             )
-            .values("employee_id", "job_code")
+            .values("employee_id", "job_title")
             .annotate(total_operational_periods=Sum("operational_periods"))
             .annotate(total_total_shift_tickets=Sum("total_shift_tickets"))
-            # .order_by("employee_id", "job_code")
+            # .order_by("employee_id", "job_title")
         )
