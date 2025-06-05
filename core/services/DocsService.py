@@ -7,8 +7,8 @@ from django.http import HttpResponse
 
 
 class DocxService:
-    doc_path = Path(settings.BASE_DIR) / "core" / "manifests" / "Hand Crew Manifest 2024 T2C (Federal)_sample.docx"
-    output_path = Path(settings.BASE_DIR) / "core" / "manifests" / "filled_manifest.docx"
+    doc_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "Hand Crew Manifest 2024 T2C (Federal)_sample.docx"
+    output_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "filled_manifest.docx"
 
     def __init__(self):
         self.context = {}
@@ -25,7 +25,7 @@ class DocxService:
         self.vehicles = vehicles
 
     def _render_doc(self):
-        doc = Document(str(DocxService.doc_path))
+        doc = Document(str(self.doc_path))
 
         self._replace_placeholders_in_paragraphs(doc)
 
@@ -37,7 +37,7 @@ class DocxService:
         return doc
 
     def render_docx_to_file(self, output_path: str | Path = None):
-        output_path = output_path or DocxService.output_path
+        output_path = output_path or self.output_path
         doc = self._render_doc()
         doc.save(str(output_path))
 

@@ -1,4 +1,4 @@
-from django.db.models import Sum
+from django.db.models import Sum, Case, When, Q, Value, IntegerField
 
 from company.models import Employees, FireRun, Employees_Parameters
 from exchange.models import Contacts_Prop
@@ -8,7 +8,7 @@ class RecordsService:
 
     @staticmethod
     def set_operational_periods_for_all_employees():
-        job_code_mapping = {
+        job_title_mapping = {
             "CRWB": {
                 "fire_days": "Rec(fd) CRWB Fire Days",
                 "hotline_fires": "Rec(fd) CRWB Hotline Fires"
@@ -35,14 +35,14 @@ class RecordsService:
             p.property_name: p
             for p in Contacts_Prop.objects.filter(
                 visibility=True,
-                property_name__in={name for mapping in job_code_mapping.values() for name in mapping.values()}
+                property_name__in={name for mapping in job_title_mapping.values() for name in mapping.values()}
             )
         }
         operational_periods = RecordsService.get_operational_periods_for_all_employees()
 
         for op in operational_periods:
-            job_code = op.get("job_code")
-            mapping = job_code_mapping.get(job_code)
+            job_title = op.get("job_title")
+            mapping = job_title_mapping.get(job_title)
 
             if mapping:
                 emp_id = op.get("employee_id")
@@ -60,7 +60,7 @@ class RecordsService:
                     Employees_Parameters.objects.update_or_create(
                         contacts_prop=hotline_prop,
                         employee_id=emp_id,
-                        defaults={"value": op.get("total_total_shift_tickets")}
+                        defaults={"value": op.get("total_hotline_fires")}
                     )
 
         return operational_periods
@@ -86,12 +86,12 @@ class RecordsService:
     @staticmethod
     def get_operational_periods_for_all_employees():
 
-        #  {'employee_id': 9958, 'job_code': 'CRWB', 'total_operational_periods': 30},
-        #  {'employee_id': 9958, 'job_code': 'CRWBT', 'total_operational_periods': 10},
-        #  {'employee_id': 9958, 'job_code': 'FFT1', 'total_operational_periods': 15},
-        #  {'employee_id': 9958, 'job_code': 'FFT1T', 'total_operational_periods': 15},
-        #  {'employee_id': 9958, 'job_code': 'FFT2', 'total_operational_periods': 39}
-        # job_code {CRWB,CRWBT,FFT1,FFT1T,FFT2}
+        #  {'employee_id': 9958, 'job_title': 'CRWB', 'total_operational_periods': 30},
+        #  {'employee_id': 9958, 'job_title': 'CRWBT', 'total_operational_periods': 10},
+        #  {'employee_id': 9958, 'job_title': 'FFT1', 'total_operational_periods': 15},
+        #  {'employee_id': 9958, 'job_title': 'FFT1T', 'total_operational_periods': 15},
+        #  {'employee_id': 9958, 'job_title': 'FFT2', 'total_operational_periods': 39}
+        # job_title {CRWB,CRWBT,FFT1,FFT1T,FFT2}
 
 
         return list(
@@ -102,7 +102,19 @@ class RecordsService:
                 operational_periods__isnull=False
             )
             .values("employee_id", "job_title")
-            .annotate(total_operational_periods=Sum("operational_periods"))
-            .annotate(total_total_shift_tickets=Sum("total_shift_tickets"))
-            # .order_by("employee_id", "job_title")
+            .annotate(
+                total_operational_periods=Sum("operational_periods"),
+                total_hotline_fires=Sum(
+                    Case(
+                        When(
+                            Q(hotline_in_remarks="Y") |
+                            Q(eval_hotline="HL") |
+                            Q(hotline_shifts__isnull=False) & ~Q(hotline_shifts="") & ~Q(hotline_shifts="0"),
+                            then=Value(1)
+                        ),
+                        default=Value(0),
+                        output_field=IntegerField()
+                    )
+                )
+            )
         )

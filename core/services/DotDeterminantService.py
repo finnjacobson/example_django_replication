@@ -53,14 +53,14 @@ class DotDeterminantService:
             )
 
         return None
-        # Это чтобы брать job_code из FireRun
+        # Это чтобы брать job_title из FireRun
         # return (
         #     FireRun.objects
         #     .filter(employee_id=employee_id)
-        #     .exclude(job_code__isnull=True)
-        #     .exclude(job_code__exact="")
+        #     .exclude(job_title__isnull=True)
+        #     .exclude(job_title__exact="")
         #     .order_by("-start_date")
-        #     .values_list("job_code", flat=True)
+        #     .values_list("job_title", flat=True)
         #     .first()
         # )
 

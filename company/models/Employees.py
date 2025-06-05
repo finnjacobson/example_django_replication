@@ -1437,17 +1437,22 @@ class FireRun(models.Model):
     )
     firefighter_name = models.CharField(max_length=255, blank=True, null=True) # Логируем и заполняем из этого employee
     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
-    rating = models.CharField(max_length=10, blank=True, null=True)
-    ranking = models.CharField(max_length=10, blank=True, null=True)
+    rating = models.CharField("Rating", max_length=10, blank=True, null=True)
+    ranking = models.CharField("Ranking", max_length=10, blank=True, null=True)
     professionalism_rating = models.CharField(max_length=10, blank=True, null=True)
     attitude_rating = models.CharField(max_length=10, blank=True, null=True)
     sawyer_rating = models.CharField(max_length=10, blank=True, null=True)
     month_year = models.CharField(max_length=255, blank=True, null=True)
-    hotline_shifts = models.CharField(max_length=255, blank=True, null=True)
-    start_date = models.DateField(blank=True, null=True)
-    job_code = models.CharField(max_length=255, blank=True, null=True) # я не уверен, что это должно быть тут
-    total_shift_tickets = models.IntegerField(blank=True, null=True) # я не уверен, что это должно быть тут
-    operational_periods = models.IntegerField(blank=True, null=True) # я не уверен, что это должно быть тут
+    hotline_shifts = models.CharField("Hotline Shifts", max_length=255, blank=True, null=True)
+    start_date = models.DateField("Incident Date", blank=True, null=True)
+    job_title = models.CharField("Job Code", max_length=255, blank=True, null=True)
+    total_shift_tickets = models.IntegerField("Total Shift Tickets", blank=True, null=True)
+    operational_periods = models.IntegerField("Operational Periods", blank=True, null=True)
+    activity_code = models.CharField("Activity Code", max_length=25, blank=True, null=True)
+    fuel_type = models.CharField("Fuel Type", max_length=25, blank=True, null=True)
+    fire_size = models.CharField("Fire Size", max_length=10, blank=True, null=True)
+    eval_hotline = models.CharField("Eval Hotline", max_length=10, blank=True, null=True)
+    hotline_in_remarks = models.CharField("Hotline in Remarks", max_length=10, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1620,7 +1625,7 @@ class DayOnFire(models.Model):
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.IntegerField(blank=True, null=True)
     document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
-    # job_code = models.CharField(max_length=255, blank=True, null=True)
+    # job_title = models.CharField(max_length=255, blank=True, null=True)
     # total_shift_tickets = models.IntegerField(blank=True, null=True)
     # operational_periods = models.IntegerField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
