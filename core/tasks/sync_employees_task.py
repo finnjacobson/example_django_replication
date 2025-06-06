@@ -10,7 +10,7 @@ from core.models import Saved_Filter
 def sync_employees_task(direction, employee_filter_id, selected_fields):
     employees_qs = get_employees_by_filter(employee_filter_id)
 
-    if direction == "exc_to_privser":
+    if direction == "privser_to_exc":
         for emp in employees_qs:
             changed_properties_new = {}
             contact_privser_obj = ContactsPrivser.objects.filter(email=emp.email).first()
@@ -25,14 +25,13 @@ def sync_employees_task(direction, employee_filter_id, selected_fields):
                             name__in=[custom_fields_instance.privser_id, custom_fields_instance.privser_name],
                             contacts=contact_privser_obj).first()
                         if contacts_parameters_instance:
-                            contacts_prop_instance = custom_fields_instance.exchange_property
-                            changed_properties_new[contacts_prop_instance] = contacts_parameters_instance.value
+                            changed_properties_new[custom_fields_instance.privser_name] = contacts_parameters_instance.value
                             # changed_properties_new[contacts_prop_instance.property_name] = contacts_parameters_instance.value
 
                 # print(changed_properties_new)
-                SyncInstantService.handle_changed_properties_exchange(employee_obj=emp, changed_properties_exchange=changed_properties_new)
+                SyncInstantService.handle_changed_properties_privser(contact_privser_obj=contact_privser_obj, changed_properties_privser=changed_properties_new)
 
-    if direction == "privser_to_exc":
+    if direction == "exc_to_privser":
         for emp in employees_qs:
             changed_properties_new = {}
             contact_privser_obj = ContactsPrivser.objects.filter(email=emp.email).first()
@@ -47,10 +46,10 @@ def sync_employees_task(direction, employee_filter_id, selected_fields):
                         contacts_parameters_instance = Employees_Parameters.objects.filter(contacts_prop=contacts_prop_instance, employee=emp).first()
 
                         if contacts_parameters_instance:
-                            changed_properties_new[custom_fields_instance.privser_name] = contacts_parameters_instance.value
+                            changed_properties_new[contacts_prop_instance] = contacts_parameters_instance.value
 
                 # print(changed_properties_new)
-                SyncInstantService.handle_changed_properties_privser(contact_privser_obj=contact_privser_obj, changed_properties_privser=changed_properties_new)
+                SyncInstantService.handle_changed_properties_exchange(employee_obj=emp, changed_properties_exchange=changed_properties_new)
 
 
 def get_employees_by_filter(filter_id: int):
