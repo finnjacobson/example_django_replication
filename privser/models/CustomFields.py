@@ -5,7 +5,7 @@ from exchange.models import Contacts_Prop
 
 class Custom_Fields(models.Model):
 
-    privser_id = models.CharField(max_length=255, blank=True, null=True, unique=False)
+    privser_id = models.CharField(max_length=255, blank=True, null=True, unique=True)
     main_field = models.BooleanField(default=False)
     privser_name = models.CharField(max_length=512, unique=False) #MySQL may not allow unique CharFields to have a max_length > 255
     privser_fieldKey = models.CharField(max_length=512, blank=True, null=True)

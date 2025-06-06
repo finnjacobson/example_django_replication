@@ -29,10 +29,10 @@ class PrivserService:
         for custom_field in custom_fields_dict.get("customFields"):
             obj, created = Custom_Fields.objects.get_or_create(
                 privser_id=custom_field.get("id"),
-                privser_name=custom_field.get("name"),
+                # privser_name=custom_field.get("name"),
             )
 
-            obj.privser_id = custom_field.get("id")
+            # obj.privser_id = custom_field.get("id")
             obj.privser_name = custom_field.get("name")
             obj.privser_fieldKey = custom_field.get("fieldKey")
             obj.privser_placeholder = custom_field.get("placeholder")
