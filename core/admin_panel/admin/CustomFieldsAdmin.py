@@ -26,7 +26,8 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         return super().changelist_view(request, extra_context=extra_context)
 
     list_per_page = 100
-    search_fields = ("privser_id", "privser_name")
+    autocomplete_fields = ("exchange_property",)
+    search_fields = ("privser_id", "privser_name", "exchange_property__property_name")
     list_display = (
         "privser_name",
         "exchange_property",

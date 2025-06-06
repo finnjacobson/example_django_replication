@@ -3,7 +3,7 @@ from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 
 from company.models.Employees import *
-from company.services.EmployeesService import find_property_name_by_instance, EmployeesService
+from company.services.EmployeesService import find_property_name_by_instance, EmployeesService, update_employee_parameters_raw
 from exchange.models import Contacts_Prop
 from exchange.services.ExchangeApiService import ExchangeApiService
 
@@ -132,3 +132,49 @@ def delete_emp_relations(sender, instance, **kwargs):
             f"friendly_name : {friendly_name}\n\n\n"
             f"param_value   : {None}\n\n\n"
         )
+
+
+@receiver(post_save, sender=Availability)
+def handle_availability(sender, instance, **kwargs):
+    # logic for Availabilty Object
+    # we dont always sync every field into the object
+    # depending on the item selected we sync different fields
+    #
+    # for all items on list:
+    # date of change is always today
+    #
+    # if not currently available
+    # sync "Date of Expected Future Change Field" -> Available for Dispatch
+    # -sync "Current Location" -> Current State Dispatching From
+    # =sync:  date of change = today
+    # -sync Travel Time
+    #
+    # If changed to
+    # Available
+    # -Sync ready date = today in excange, djanga and privser -> Ready
+    # -sync "Current Location" -> Current State Dispatching From
+    # =sync:  date of change = today
+    # -sync Travel Time
+    #
+    # Injured
+    # -sync "Date of Expected Future Change Field" -> Available for Dispatch
+    # -sync "Current Location" -> Current State Dispatching From
+    # =sync:  date of change = today
+    # -sync Travel Time
+    #
+    # All other selection on list
+    # =sync:  date of change = today
+    if instance.availability_status in ("Not Currently Available", "Injured"):
+        updated_data = {
+            Contacts_Prop.objects.get(property_name="Available for Dispatch"): instance.date_of_expected_future_change,
+            Contacts_Prop.objects.get(property_name="Ready"): None
+        }
+        update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
+        # print("Available for Dispatch::::::::::::::::", instance.date_of_expected_future_change)
+    if instance.availability_status in ("Available",):
+        updated_data = {
+            Contacts_Prop.objects.get(property_name="Available for Dispatch"): None,
+            Contacts_Prop.objects.get(property_name="Ready"): instance.date_of_expected_future_change
+        }
+        update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
+        # print("Ready::::::::::::::::", instance.date_of_expected_future_change)

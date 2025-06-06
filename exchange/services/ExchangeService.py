@@ -45,7 +45,7 @@ class ExchangeService:
     @staticmethod
     def contact_register_all_properties():
         # Постараться удалить этот метод
-        contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+        contacts_prop_db = Contacts_Prop.objects.filter()
 
         all_properties_arr = []
         property_name_arr = []
@@ -77,9 +77,9 @@ class ExchangeService:
     def contact_register_and_get_all_properties(**kwargs):
         property_name_list = kwargs.get('property_name_list')
         if property_name_list:
-            contacts_prop_db = Contacts_Prop.objects.filter(visibility=True, property_name__in=property_name_list)
+            contacts_prop_db = Contacts_Prop.objects.filter(property_name__in=property_name_list)
         else:
-            contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+            contacts_prop_db = Contacts_Prop.objects.filter()
 
         contacts_prop_list = []
         for c_prop_i in contacts_prop_db:
@@ -104,7 +104,7 @@ class ExchangeService:
 
     @staticmethod
     def contact_deregister_all_properties():
-        contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+        contacts_prop_db = Contacts_Prop.objects.filter()
         for c_prop_i in contacts_prop_db:
             ExchangeService.contact_deregister_properties(c_prop_i.property_name)
 

@@ -337,7 +337,7 @@ class ExchangeUpdatesService(ExchangeService):
             datetime_created=datetime_created_datetime,
         )
 
-        contacts_prop_db = Contacts_Prop.objects.filter(visibility=True)
+        contacts_prop_db = Contacts_Prop.objects.filter()
         for c_prop_i in contacts_prop_db:
             property_name_str = c_prop_i.property_name
             if property_name_str == "MobilePhone":

@@ -98,7 +98,7 @@ class ExchangeApiService(ExchangeService):
                 import logging
                 logger = logging.getLogger("my_log")
                 logger.error(
-                    "\n================ ERROR ================\n"
+                    "\n================ ERROR __update_exc_contact\n"
                     f"User_exc    : {contact_item.file_as}\n"
                     f"model_field   : {property_name}\n"
                     f"value         : {new_property_value}\n"

@@ -286,12 +286,13 @@ class EmployeesService:
         # },
         {
             Availability: {
-                # "??": "availability_status"
-                "Available for Dispatch": "date_of_change",
-                # "??": "date_of_expected_future_change",
+                "Availability status": "availability_status",
+                "Date of expected future change": "date_of_expected_future_change",
+                "Current State Dispatching From": "location",
+                "Travel Time": "travel_time",
                 # "??": "notes",
             },
-            "extra": {"availability_status": AvailabilityStatus.AVAILABLE.name}
+            "extra": {"date_of_change": now()}
         },
         {
             Student: {
@@ -851,7 +852,7 @@ class EmployeesService:
                         to_delete_params_prop_to_val[contacts_prop_i] = None
                         obj.delete()
                         sync_employee_core_fields_from_param(obj)
-                    elif obj.value != value:
+                    elif str(obj.value) != str(value):
                         obj.value = value
                         obj.modified_by = modified_by
                         obj.updated_at = update_time
@@ -1110,6 +1111,10 @@ class EmployeesService:
                                         f"value         : {value}\n"
                                         f"type          : {type(value)}\n"
                                     )
+
+                        # if model_class.__name__ == Availability.__name__ and model_class.__module__ == Availability.__module__:
+                        # Перенес в сигналы
+
 
                         if model_class.__name__ == Student.__name__ and model_class.__module__ == Student.__module__:
                             if parameter.contacts_prop.property_name in [
@@ -1418,6 +1423,51 @@ def update_employee_parameters(employee_id: int, parameters: list[dict]):
         response["error"] = str(e)
 
     return response
+
+def update_employee_parameters_raw(employee: Employees, parameters: dict, modified_name = None):
+    # updated_data = {}
+    # updated_data[Contacts_Prop.objects.get(id=43)] = "OR-3"
+    # updated_data[Contacts_Prop.objects.get(id=123)] = "J_T_3"
+    if modified_name:
+        # employee.last_modified_time = datetime.now().astimezone()
+        employee.last_modified_name = modified_name
+        employee.save()
+
+    employees_service = EmployeesService()
+    employees_service.set_contact(employee_obj=employee)
+
+    updated_data = {}
+    for contacts_prop_i, param_value in parameters.items():
+        # new_obj = Employees_Parameters(
+        #     contacts_prop=contacts_prop_i,
+        #     employee=employee,
+        #     value=param_value,
+        #     updated_at=now(),
+        #     **({"modified_by": modified_name} if modified_name else {})
+        # )
+        # new_obj.save()
+
+        employees_service.set_contact_parameters(contacts_prop_i, param_value)
+        employees_service.do_update_or_create_contact_parameters(modified_by=modified_name)
+
+        updated_data[contacts_prop_i.property_name] = param_value
+
+    # отправка в Exchange
+    if updated_data:
+        try:
+            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+        except Exception:
+            print("================ERROR update_employee_parameters_raw================")
+            print("User_id: ", employee.contact_id)
+            print("data: ", updated_data)
+            logger = logging.getLogger("my_log")
+            logger.error(
+                "\n================ ERROR update_employee_parameters_raw ================\n"
+                f"User_email    : {employee.email}\n"
+                f"data          : {updated_data}\n\n\n"
+            )
+
+    return updated_data
 
 
 def find_property_name_by_instance(instance):

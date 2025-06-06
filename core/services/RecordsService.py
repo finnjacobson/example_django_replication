@@ -34,7 +34,6 @@ class RecordsService:
         props_cache = {
             p.property_name: p
             for p in Contacts_Prop.objects.filter(
-                visibility=True,
                 property_name__in={name for mapping in job_title_mapping.values() for name in mapping.values()}
             )
         }

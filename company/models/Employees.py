@@ -90,28 +90,43 @@ class TaskBookType(Enum):
     ICT5 = "ICT5"
     SAWYER = "Sawyer"
 
+AVAILABILITY_STATUS = [
+    ("Available", "Available"),
+    ("Done For Season", "Done For Season"),
+    ("D Rated", "D Rated"),
+    ("Injured", "Injured"),
+    ("Left Early", "Left Early"),
+    ("Needs Review", "Needs Review"),
+    ("No Response", "No Response"),
+    ("Not Currently Available", "Not Currently Available"),
+    ("Not Eligible To Work", "Not Eligible To Work"),
+    ("Not Interested", "Not Interested"),
+    ("Not Working This Year", "Not Working This Year"),
+    ("Priority", "Priority"),
+    ("Transfer", "Transfer"),
+]
 
-class AvailabilityStatus(Enum):
-    AVAILABLE = "Available"
-    DONE_FOR_SEASON = "Done For Season"
-    D_RATED = "D Rated"
-    INJURED = "Injured"
-    LEFT_EARLY = "Left Early"
-    NEEDS_REVIEW = "Needs Review"
-    NO_RESPONSE = "No Response"
-    NOT_CURRENTLY_AVAILABLE = "Not Currently Available"
-    NOT_ELIGIBLE_TO_WORK = "Not Eligible To Work"
-    NOT_INTERESTED = "Not Interested"
-    NOT_WORKING_THIS_YEAR = "Not Working This Year"
-    PRIORITY = "Priority"
-    TRANSFER = "Transfer"
-
-    @classmethod
-    def get_status_value(cls, value):
-        for status in AvailabilityStatus:
-            if status.name == value:
-                return status.value
-        return None
+# class AvailabilityStatus(Enum):
+#     AVAILABLE = "Available"
+#     DONE_FOR_SEASON = "Done For Season"
+#     D_RATED = "D Rated"
+#     INJURED = "Injured"
+#     LEFT_EARLY = "Left Early"
+#     NEEDS_REVIEW = "Needs Review"
+#     NO_RESPONSE = "No Response"
+#     NOT_CURRENTLY_AVAILABLE = "Not Currently Available"
+#     NOT_ELIGIBLE_TO_WORK = "Not Eligible To Work"
+#     NOT_INTERESTED = "Not Interested"
+#     NOT_WORKING_THIS_YEAR = "Not Working This Year"
+#     PRIORITY = "Priority"
+#     TRANSFER = "Transfer"
+#
+#     @classmethod
+#     def get_status_value(cls, value):
+#         for status in AvailabilityStatus:
+#             if status.name == value:
+#                 return status.value
+#         return None
 
 
 class JobTitle(Enum):
@@ -982,7 +997,7 @@ class Availability(models.Model):
     )
     availability_status = models.CharField(
         max_length=50,
-        choices=[(status.name, status.value) for status in AvailabilityStatus],
+        choices=AVAILABILITY_STATUS,
         default=None,
         blank=True,
         null=True

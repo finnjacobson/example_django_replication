@@ -37,7 +37,7 @@ def get_value_suggestions():
             "emergency_contact_entries__type": [status.name for status in EmergencyContactType],
             "interaction_entries__type_of_interaction": [status.name for status in InteractionType],
             "task_book_entries__type_of_taskbook": [status.name for status in TaskBookType],
-            "availability_entries__availability_status": [status.name for status in AvailabilityStatus],
+            "availability_entries__availability_status": AVAILABILITY_STATUS,
             "employees__type": [status.name for status in EmployeeType],
             "identification_documents_entries__type": [status.name for status in IdentificationDocumentsType],
             "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
