@@ -54,7 +54,6 @@ def get_relations_params():
         "Created",
         "Created in exc",
         "Fire Crew",
-        "First Last name",
         "Last modified name",
         "Modified time in exc",
         "Updated",

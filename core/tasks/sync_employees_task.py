@@ -9,6 +9,7 @@ from core.models import Saved_Filter
 @shared_task
 def sync_employees_task(direction, employee_filter_id, selected_fields):
     employees_qs = get_employees_by_filter(employee_filter_id)
+    # employees_qs = Employees.objects.filter(email = "Test12@Automation.com")
 
     if direction == "privser_to_exc":
         for emp in employees_qs:
@@ -28,6 +29,7 @@ def sync_employees_task(direction, employee_filter_id, selected_fields):
                             changed_properties_new[custom_fields_instance.privser_name] = contacts_parameters_instance.value
                             # changed_properties_new[contacts_prop_instance.property_name] = contacts_parameters_instance.value
 
+                # print(contact_privser_obj.id)
                 # print(changed_properties_new)
                 SyncInstantService.handle_changed_properties_privser(contact_privser_obj=contact_privser_obj, changed_properties_privser=changed_properties_new)
 

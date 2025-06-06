@@ -217,6 +217,7 @@ LOGGING = {
             "when": "midnight",  # каждый день новый файл
             "backupCount": 10,  # сколько старых файлов хранить
             "encoding": "utf-8",
+            "delay": True,
         },
         "my_info_file": {
             "level": "DEBUG",
@@ -225,6 +226,7 @@ LOGGING = {
             "when": "midnight",
             "backupCount": 10,
             "encoding": "utf-8",
+            "delay": True,
         },
         "my_import_csv_file": {
             "level": "DEBUG",
@@ -233,6 +235,7 @@ LOGGING = {
             "when": "midnight",
             "backupCount": 10,
             "encoding": "utf-8",
+            "delay": True,
         },
         "my_mqtt_file": {
             "level": "DEBUG",
@@ -241,6 +244,7 @@ LOGGING = {
             "when": "midnight",
             "backupCount": 10,
             "encoding": "utf-8",
+            "delay": True,
         },
     },
     "loggers": {
