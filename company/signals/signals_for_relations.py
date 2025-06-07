@@ -5,7 +5,6 @@ from django.dispatch import receiver
 from company.models.Employees import *
 from company.services.EmployeesService import find_property_name_by_instance, EmployeesService, update_employee_parameters_raw
 from exchange.models import Contacts_Prop
-from exchange.services.ExchangeApiService import ExchangeApiService
 
 
 @receiver(post_save, sender=FireCrew)
@@ -53,7 +52,9 @@ def sync_emp_relations(sender, instance, **kwargs):
 
         # отправка в Exchange
         try:
-            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
+            # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
+            from core.tasks import update_exc_contact_by_id_with_data_task
+            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
         except Exception:
             import logging
             print("================ERROR sync_emp_relations================")
@@ -119,7 +120,9 @@ def delete_emp_relations(sender, instance, **kwargs):
 
     # отправка в Exchange
     try:
-        ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
+        # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
+        from core.tasks import update_exc_contact_by_id_with_data_task
+        update_exc_contact_by_id_with_data_task.delay(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
     except Exception:
         import logging
         print("================ERROR delete_emp_relations================")

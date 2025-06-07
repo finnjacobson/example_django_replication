@@ -19,8 +19,6 @@ from exchange.models import Contacts_Prop
 from company.models.Employees import *
 from django.utils.timezone import now
 
-from exchange.services.ExchangeApiService import ExchangeApiService
-
 
 class EmployeesService:
     # field_mappings = {
@@ -1404,7 +1402,9 @@ def update_employee_parameters(employee_id: int, parameters: list[dict]):
         # отправка в Exchange
         if updated_data:
             try:
-                ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+                # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+                from core.tasks import update_exc_contact_by_id_with_data_task
+                update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
             except Exception:
                 print("================ERROR update_employee_parameters================")
                 print("User_id: ", employee.contact_id)
@@ -1455,7 +1455,9 @@ def update_employee_parameters_raw(employee: Employees, parameters: dict, modifi
     # отправка в Exchange
     if updated_data:
         try:
-            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+            # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
+            from core.tasks import update_exc_contact_by_id_with_data_task
+            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
         except Exception:
             print("================ERROR update_employee_parameters_raw================")
             print("User_id: ", employee.contact_id)

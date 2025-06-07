@@ -22,7 +22,6 @@ from company.utils.trans import trans
 from core.models import Saved_Filter
 from core.models.FieldsSettings import Type
 from exchange.models import Contacts_Prop
-from exchange.services.ExchangeApiService import ExchangeApiService
 
 from django.db.models import ForeignKey, OneToOneField, ManyToOneRel
 
@@ -855,7 +854,9 @@ def update_employee_parameter(request):
 
         # отправка в Exchange
         try:
-            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data={param_name: param_value})
+            # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data={param_name: param_value})
+            from core.tasks import update_exc_contact_by_id_with_data_task
+            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data={param_name: param_value})
         except Exception:
             import logging
             print("================ERROR update_employee_parameter================")
