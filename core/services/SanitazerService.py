@@ -70,7 +70,10 @@ class SanitazerService:
         elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
             return Decimal(value)
         elif property_type == Contacts_Prop.TypeChoices.STRING:
-            return str(value)
+            if value:
+                return str(value)
+            else:
+                return ""
         return value
 
     @staticmethod
