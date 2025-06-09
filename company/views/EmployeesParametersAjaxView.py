@@ -328,33 +328,38 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
 
 
 def parse_or_filter_groups(request_items):
+    group_logic_map = {}
     grouped = {}
+
     for key, value in request_items:
+        logic_match = re.match(r"^f__(\d+)__group_logic$", key)
+        if logic_match:
+            group_index = int(logic_match.group(1))
+            if value in ("and", "or"):
+                group_logic_map[group_index] = value
+            continue  # не добавлять в grouped
+
         match = re.match(r"^f__(\d+)_(\d+)__(.+)$", key)
-        if not match:
-            continue
-        g_index, r_index, field_key = match.groups()
-        grouped.setdefault(int(g_index), {}).setdefault(int(r_index), {})[field_key] = value
+        if match:
+            g_index, r_index, field_key = match.groups()
+            grouped.setdefault(int(g_index), {}).setdefault(int(r_index), {})[field_key] = value
 
     result = []
-    for group_rows in grouped.values():
+    for g_index in sorted(grouped):
+        group_rows = grouped[g_index]
         group = []
         for row_data in group_rows.values():
-            field = row_data.get("field")
-            operator = row_data.get("operator")
-            value = row_data.get("value", "")
-            value_from = row_data.get("value_from", "")
-            value_to = row_data.get("value_to", "")
-
             group.append({
-                "field": field,
-                "operator": operator,
-                "value": value,
-                "value_from": value_from,
-                "value_to": value_to,
+                "field": row_data.get("field"),
+                "operator": row_data.get("operator"),
+                "value": row_data.get("value", ""),
+                "value_from": row_data.get("value_from", ""),
+                "value_to": row_data.get("value_to", ""),
             })
         result.append(group)
-    return result
+
+    return result, group_logic_map
+
 
 #3
 def get_relations_rows(employee, field=None):
@@ -600,7 +605,7 @@ class EmployeesTableData(View):
             order_dir = request.POST.get("order[0][dir]", None)
 
             # ___
-            or_filter_groups = parse_or_filter_groups(request.GET.items())
+            or_filter_groups, group_logic_map = parse_or_filter_groups(request.GET.items())
 
             if not type_param:
                 type_param = Type.EMPLOYEES_AJAX.name
@@ -734,7 +739,7 @@ class EmployeesTableData(View):
 
             # Custom filters
             # Фильтрация по указанному полю
-            employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
+            employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
 
             if request.GET.get("get_sql_query"):
                 from django.db import connection, reset_queries

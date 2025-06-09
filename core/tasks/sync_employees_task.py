@@ -75,7 +75,7 @@ def get_employees_by_filter(filter_id: int):
             alias, annotation = relation_map[field]
             employees_qs = employees_qs.annotate(**{alias: annotation})
 
-    or_filter_groups = parse_or_filter_groups(params.items())
-    employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
+    or_filter_groups, group_logic_map = parse_or_filter_groups(params.items())
+    employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
 
     return employees_qs

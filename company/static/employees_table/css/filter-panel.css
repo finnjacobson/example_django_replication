@@ -46,7 +46,8 @@
 #filter-panel .controls {
     position: relative;
     display: flex;
-    gap: 80px;
+    gap: 70px;
+    padding: 0 6px;
     margin-top: 10px;
 }
 
@@ -94,31 +95,32 @@
 }
 
 #filter-panel .add-filter,
-#filter-panel #add-or-group {
+#filter-panel .add-group-buttons>button {
     text-align: center;
     display: inline-block;
     color: #7a7a7a;
     cursor: pointer;
-    width: 45px;
+    padding: 0 8px;
     border: 1px solid #b5b5b5;
     border-radius: 5px;
     background-color: #eaeaea;
     /*margin-left: 100px;*/
     /*transition: border-color 0.3s ease-out;*/
 }
-#filter-panel .add-filter svg,
-#filter-panel #add-or-group svg{
-    height: 10px;
-}
+/*#filter-panel .add-filter svg,*/
+/*#filter-panel .add-group-buttons>button svg{*/
+/*    height: 10px;*/
+/*}*/
 
 #filter-panel .add-filter:hover,
-#filter-panel #add-or-group:hover {
+#filter-panel .add-group-buttons>button:hover {
     border-color: #333;
     color: #333;
+    background: #f5f5f5;
 }
 
-#filter-panel #add-or-group {
-    margin-left: 110px;
+#filter-panel .add-group-buttons>button {
+    margin-left: 70px;
 }
 
 /*#filter-panel:hover {*/
@@ -154,8 +156,15 @@
     border: 1px solid #d0d0d0;
 }
 
-.filter-group:not(:first-of-type)::before {
-    content: "OR";
+.filter-group .style_for{
+    display: none;
+    user-select: none;
+    -webkit-user-select: none; /* Safari */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* IE10+ */
+}
+.filter-group:not(:first-of-type) .style_for{
+    display: block;
     padding: 0 8px;
     border: 1px solid #d0d0d0;
     border-radius: 4px;
@@ -167,6 +176,20 @@
     top: -30px;
     left: 113px;
 }
+
+/*.filter-group:not(:first-of-type)::before {*/
+/*    content: "OR";*/
+/*    padding: 0 8px;*/
+/*    border: 1px solid #d0d0d0;*/
+/*    border-radius: 4px;*/
+/*    background: #f9f9f9;*/
+/*    font-size: 14px;*/
+/*    font-weight: 500;*/
+/*    color: #444;*/
+/*    position: absolute;*/
+/*    top: -30px;*/
+/*    left: 113px;*/
+/*}*/
 
 .filter-group:last-of-type {
     margin-bottom: 10px;
@@ -321,10 +344,11 @@
 
 #filter-panel #open-advanced-settings {
     margin-left: 0;
-    width: 100px;
-    background: none;
-    border: none;
-    color: #7e7e7e;
+    width: 125px;
+    opacity: .72;
+    /*background: #309bbf2b;*/
+    /*border: none;*/
+    /*color: #7e7e7e;*/
 }
 
 #filter-panel #view-sql-query {
@@ -341,7 +365,7 @@
     padding: 0;
     width: 20px;
     height: 20px;
-    color: rgb(255 0 0 / 26%);
+    color: rgb(255 0 0 / 40%);
     background: #e3e3e3;
     border: 1px solid #d0d0d0;
     position: absolute;
@@ -352,7 +376,7 @@
 }
 
 #filter-panel .remove:hover {
-    color: rgba(255, 0, 0, 0.76);
+    color: rgba(255, 0, 0, 0.80);
     background: none;
 }
 

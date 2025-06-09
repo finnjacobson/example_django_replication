@@ -264,7 +264,7 @@ def filter_employees_by_student_filters(qs, filters):
     return qs
 
 
-def apply_all_filters_with_or(employees_qs, or_filter_groups):
+def apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map=None):
     if not or_filter_groups:
         return employees_qs
 
@@ -274,7 +274,7 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
 
     or_query = Q()
 
-    for group in or_filter_groups:
+    for i, group in enumerate(or_filter_groups):
         qs = employees_qs
         employees_filters = []
         parameters_filters = []
@@ -345,7 +345,11 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups):
                         expr = {f"{field}__{lookup}": value}
                         qs = qs.exclude(Q(**expr)) if operator == "not_icontains" else qs.filter(**expr)
 
-        or_query |= Q(id__in=qs.values("id"))
+        logic = group_logic_map.get(i, "or")
+        if logic == "and":
+            or_query &= Q(id__in=qs.values("id")) if or_query else Q(id__in=qs.values("id"))
+        else:
+            or_query |= Q(id__in=qs.values("id"))
 
     employees_qs = employees_qs.filter(or_query).distinct()
     # print("employees_qs.count", employees_qs.count())

@@ -88,10 +88,10 @@ class CrewsManagementDataView(View):
                     alias, annotation = relation_map[field]
                     employees_qs = employees_qs.annotate(**{alias: annotation})
 
-            or_filter_groups = parse_or_filter_groups(params.items())
+            or_filter_groups, group_logic_map = parse_or_filter_groups(params.items())
 
             # Фильтрация по указанному полю
-            employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups)
+            employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
 
             employees_qs = employees_qs.prefetch_related(
                 Prefetch(

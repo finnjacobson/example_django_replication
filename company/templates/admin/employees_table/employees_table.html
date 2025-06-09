@@ -193,9 +193,16 @@
             <form method="GET" id="filter-form" class="filter-content">
                 <div class="toggle-handle" onclick="togglePanel()"></div>
                 <div id="filter-container"></div>
-                <div id="add-or-group"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"></path></svg> OR</div>
+
+{#                <div id="add-or-group"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"></path></svg> OR</div>#}
+                <div class="add-group-buttons">
+                    <button type="button" class="add-group-btn" data-logic="or">+ OR group</button>
+                    <button type="button" class="add-group-btn" data-logic="and">+ AND group</button>
+                </div>
+
+
                 <div class="controls">
-                    <button type="button" id="open-advanced-settings">Additional..</button>
+                    <button type="button" id="open-advanced-settings">Save & Select</button>
                     <button type="button" id="view-sql-query">View SQL</button>
                     <button type="button" class="submit-btn">APPLY</button>
                 </div>
@@ -385,20 +392,32 @@ document.addEventListener("DOMContentLoaded", function () {
         div.querySelector(".remove").addEventListener("click", () => div.remove());
     }
 
-    function addFilterGroup(autoAdd = true) {
+    function addFilterGroupWithLogic(logic = "or", autoAdd = true) {
         const groupDiv = document.createElement("div");
         groupDiv.className = "filter-group";
         groupDiv.innerHTML = `
             <div class="group-body"></div>
             <div class="group-controls">
-                <div class="add-filter"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"/></svg> AND</div>
+                <div class="add-filter">+ AND</div>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="remove-group"><path stroke-linecap="round" stroke-linejoin="round" d="M16 6v-.8c0-1.12 0-1.68-.218-2.108a2 2 0 00-.874-.874C14.48 2 13.92 2 12.8 2h-1.6c-1.12 0-1.68 0-2.108.218a2 2 0 00-.874.874C8 3.52 8 4.08 8 5.2V6M3 6h18m-2 0v11.2c0 1.68 0 2.52-.327 3.162a3 3 0 01-1.311 1.311C16.72 22 15.88 22 14.2 22H9.8c-1.68 0-2.52 0-3.162-.327a3 3 0 01-1.311-1.311C5 19.72 5 18.88 5 17.2V6"/></svg>
             </div>
         `;
-        filterContainer.appendChild(groupDiv);
 
+        // 👉 Добавляем hidden input с типом соединения группы
+        const groupIndex = [...filterContainer.querySelectorAll(".filter-group")].length;
+        const logicInput = document.createElement("input");
+        logicInput.type = "hidden";
+        logicInput.name = `f__${groupIndex}__group_logic`;
+        logicInput.value = logic;
+        groupDiv.appendChild(logicInput);
+
+        const logicStyleElement = document.createElement("div");
+        logicStyleElement.textContent = logic.toUpperCase();
+        logicStyleElement.classList.add("style_for");
+        groupDiv.appendChild(logicStyleElement);
+
+        filterContainer.appendChild(groupDiv);
         const groupBody = groupDiv.querySelector(".group-body");
-        const groupIndex = [...filterContainer.querySelectorAll(".filter-group")].indexOf(groupDiv);
 
         groupDiv.querySelector(".add-filter").addEventListener("click", () => {
             const rowIndex = groupBody.querySelectorAll(".filter-row").length;
@@ -413,7 +432,14 @@ document.addEventListener("DOMContentLoaded", function () {
         return groupDiv;
     }
 
-    document.getElementById("add-or-group").addEventListener("click", () => addFilterGroup());
+
+    {#document.getElementById("add-or-group").addEventListener("click", () => addFilterGroup());#}
+    document.querySelectorAll(".add-group-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const logic = btn.dataset.logic;
+            addFilterGroupWithLogic(logic);
+        });
+    });
 
     document.querySelector(".submit-btn").addEventListener("click", function () {
         const form = document.createElement("form");
@@ -422,6 +448,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const groups = document.querySelectorAll(".filter-group");
         groups.forEach((group, groupIndex) => {
+            // 🔹 Добавляем group_logic один раз на группу
+            const logicInput = group.querySelector(`input[name="f__${groupIndex}__group_logic"]`);
+            if (logicInput) {
+                const hidden = document.createElement("input");
+                hidden.type = "hidden";
+                hidden.name = logicInput.name;
+                hidden.value = logicInput.value;
+                form.appendChild(hidden);
+            }
+
+            // 🔹 Перебираем все строки внутри группы
             const rows = group.querySelectorAll(".filter-row");
             rows.forEach((row, rowIndex) => {
                 const elements = row.querySelectorAll("select, input");
@@ -452,7 +489,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     for (const [gIndex, rows] of Object.entries(grouped)) {
-        const group = addFilterGroup(false);
+        const groupLogic = params.get(`f__${gIndex}__group_logic`) || "and";
+        const group = addFilterGroupWithLogic(groupLogic, false);
         const groupBody = group.querySelector(".group-body");
 
         const sortedRowIndexes = Object.keys(rows).sort((a, b) => +a - +b);
@@ -515,6 +553,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 }, 0);
             }
         });
+    }
+    if (Object.keys(grouped).length === 0) {
+        addFilterGroupWithLogic("and", true);
     }
 });
 
@@ -719,15 +760,17 @@ document.addEventListener("DOMContentLoaded", function () {
     <div id="advanced-settings-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal">&times;</span>
-            <h5>Saved filters</h5>
+{#            <h5>Saved filters</h5>#}
+            <br>
 
             <div class="modal-body">
                 <div class="filter-input-container">
                     <input type="text" id="filter-name" placeholder="Filter name" autocomplete="off">
-                    <button type="button" id="save-filter">Save filter</button>
+                    <button type="button" id="save-filter">Save</button>
                 </div>
 
                 <div id="saved-filters">
+                    <br>
                     <label>Saved filters:</label>
                     <ul id="filters-list"></ul>
                 </div>
