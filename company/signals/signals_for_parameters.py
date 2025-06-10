@@ -1,8 +1,9 @@
 from datetime import datetime
 from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
-from company.models import Employees_Parameters, get_unique_email, Employee_Change_Queue
+from company.models import Employees_Parameters, get_unique_email, Employee_Change_Queue, Employees, FireCrew
 from exchange.models import Contacts_Prop
+import logging
 
 PROP_MAP = {
     "MobilePhone": "phone",
@@ -15,37 +16,52 @@ PROP_MAP = {
 
 
 def sync_employee_core_fields_from_param(instance: Employees_Parameters):
-    prop_name = instance.contacts_prop.property_name
-    model_field = PROP_MAP.get(prop_name)
-    if not model_field:
-        return
+    logger = logging.getLogger("my_log")
 
-    employee = instance.employee
-    updated_fields = []
+    try:
+        prop_name = instance.contacts_prop.property_name
+        model_field = PROP_MAP.get(prop_name)
+        if not model_field:
+            return
 
-    # Проверяем, остался ли параметр в БД
-    param_exists = Employees_Parameters.objects.filter(
-        employee=employee,
-        contacts_prop=instance.contacts_prop
-    ).exists()
+        employee = instance.employee
+        # if not employee or not employee.id or not Employees.objects.filter(id=employee.id).exists():
+        #     return
 
-    if not param_exists:
-        setattr(employee, model_field, None)
-        updated_fields.append(model_field)
-    else:
-        param_value = (instance.value or "").strip()
-        current_value = (getattr(employee, model_field) or "").strip()
+        updated_fields = []
 
-        if prop_name == "Email" and param_value:
-            param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
+        # Проверяем, остался ли параметр в БД
+        param_exists = Employees_Parameters.objects.filter(
+            employee=employee,
+            contacts_prop=instance.contacts_prop
+        ).exists()
 
-        if param_value != current_value:
-            setattr(employee, model_field, param_value)
+        if not param_exists:
+            setattr(employee, model_field, None)
             updated_fields.append(model_field)
+        else:
+            param_value = (instance.value or "").strip()
+            current_value = (getattr(employee, model_field) or "").strip()
 
-    if updated_fields:
-        employee.save(update_fields=updated_fields)
+            if prop_name == "Email" and param_value:
+                param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
 
+            if param_value != current_value:
+                setattr(employee, model_field, param_value)
+                updated_fields.append(model_field)
+
+        if updated_fields:
+            try:
+                employee.save(update_fields=updated_fields)
+            except Exception as e:
+                logger.error(f"[sync_param] save failed: employee_id={employee.id}, fields={updated_fields}, error={e}")
+    except Exception as e:
+        logger.error(f"[sync_param] general error: {e}")
+
+
+@receiver(post_save, sender=Employees_Parameters)
+def sync_employees_parameters_on_save2(sender, instance, created, **kwargs):
+    handle_crews(instance)
 
 @receiver(post_save, sender=Employees_Parameters)
 def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
@@ -103,3 +119,40 @@ def create_change_queue(instance: Employees_Parameters):
         contacts_prop=instance.contacts_prop,
         new_value=instance.value
     )
+
+def handle_crews(instance: Employees_Parameters):
+    if instance.contacts_prop.property_name == "Crew" and instance.value and instance.employee:
+        crew = FireCrew.objects.filter(name=instance.value).first()
+
+        if crew:
+            if instance.employee.fire_crew_id != crew.id:
+                try:
+                    instance.employee.fire_crew = crew
+                    instance.employee.save(update_fields=["fire_crew"])
+                    print("Save:", crew.name)
+                    raise Exception(f"Crew STOP")
+                    return True
+                except Exception as e:
+                    logger = logging.getLogger("my_log")
+                    logger.error(
+                        "\n================ handle_crews ================\n"
+                        f"User_email    : {instance.employee.email}\n"
+                        f"Crew          : {instance.value}\n"
+                        f"Exception     : {str(e)}\n"
+                    )
+        else:
+            if instance.employee.fire_crew_id is not None:
+                try:
+                    instance.employee.fire_crew = None
+                    instance.employee.save(update_fields=["fire_crew"])
+                    print("Save:", None)
+                    return True
+                except Exception as e:
+                    logger = logging.getLogger("my_log")
+                    logger.error(
+                        "\n================ handle_crews (unset) ================\n"
+                        f"User_email    : {instance.employee.email}\n"
+                        f"Crew (not found) : {instance.value}\n"
+                        f"Exception     : {str(e)}\n"
+                    )
+    return False
