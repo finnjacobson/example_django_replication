@@ -129,8 +129,7 @@ def handle_crews(instance: Employees_Parameters):
                 try:
                     instance.employee.fire_crew = crew
                     instance.employee.save(update_fields=["fire_crew"])
-                    print("Save:", crew.name)
-                    raise Exception(f"Crew STOP")
+                    # print("Save:", crew.name)
                     return True
                 except Exception as e:
                     logger = logging.getLogger("my_log")
@@ -145,7 +144,7 @@ def handle_crews(instance: Employees_Parameters):
                 try:
                     instance.employee.fire_crew = None
                     instance.employee.save(update_fields=["fire_crew"])
-                    print("Save:", None)
+                    # print("Save:", None)
                     return True
                 except Exception as e:
                     logger = logging.getLogger("my_log")
