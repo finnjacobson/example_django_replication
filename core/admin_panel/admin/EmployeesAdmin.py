@@ -619,48 +619,133 @@ class FireInline(admin.TabularInline):
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
+    def has_add_permission(self, request, obj=None):
+        return False
+    def has_delete_permission(self, request, obj=None):
+        return False
     # autocomplete_fields = ("crew", )
 
-    def crew_display(self, instance):
+    # def crew_display(self, instance):
+    #     if instance.crew:
+    #         return format_html(
+    #             "<span style='white-space: nowrap !important;'>{}</span>",
+    #             str(instance.crew)
+    #         )
+    #     return "-"
+    #
+    # crew_display.short_description = "Crew"
+
+    def crew_crew_name(self, instance):
         if instance.crew:
-            return format_html(
-                "<span style='white-space: nowrap !important;'>{}</span>",
-                str(instance.crew)
-            )
+            return instance.crew.crew_name
         return "-"
 
-    crew_display.short_description = "Crew"
+    crew_crew_name.short_description = "Crew boss"
+
+    def crew_fire_agency(self, instance):
+        if instance.crew and instance.crew.fire:
+            return instance.crew.fire.agency
+        return "-"
+
+    crew_fire_agency.short_description = "Agency"
+
+    def crew_fire_state(self, instance):
+        if instance.crew and instance.crew.fire:
+            return instance.crew.fire.state
+        return "-"
+
+    crew_fire_state.short_description = "State"
+
+    def crew_fire_fire_number(self, instance):
+        if instance.crew and instance.crew.fire:
+            return instance.crew.fire.fire_number
+        return "-"
+
+    crew_fire_fire_number.short_description = "Fire Number"
+
+    def crew_fire_incident_type(self, instance):
+        if instance.crew and instance.crew.fire:
+            return instance.crew.fire.incident_type
+        return "-"
+
+    crew_fire_incident_type.short_description = "Management Type or Complexity Level"
+
+    def crew_fire_incident_name(self, instance):
+        if instance.crew and instance.crew.fire:
+            return instance.crew.fire.incident_name
+        return "-"
+
+    crew_fire_incident_name.short_description = "Incident Name"
 
     fields = (
-        "crew_display",
-        # "crew",
-        "CRWB_potential",
+        "job_title",
+        "activity_code",
+        "start_date",
+        "crew_fire_agency",
+        "crew_fire_state",
+        "operational_periods",
+        "crew_fire_incident_type",
+        "fuel_type",
+        "fire_size",
+        "crew_fire_incident_name",
+        "crew_crew_name",
+        "hotline_shifts",
+        "eval_hotline",
+        "hotline_in_remarks",
         "rating",
         "ranking",
-        "professionalism_rating",
-        "attitude_rating",
-        "sawyer_rating",
-        "month_year",
-        "hotline_shifts",
-        # "edit_link",
+
+        # "crew_fire_fire_number",
+
+
+        # "crew_display",
+        # # "crew",
+        # "CRWB_potential",
+        # "rating",
+        # "ranking",
+        # "professionalism_rating",
+        # "attitude_rating",
+        # "sawyer_rating",
+        # "month_year",
+        # "hotline_shifts",
     )
     readonly_fields = (
-        "crew_display",
-        # "crew",
-        "CRWB_potential",
+        "job_title",
+        "activity_code",
+        "start_date",
+        "crew_fire_agency",
+        "crew_fire_state",
+        "operational_periods",
+        "crew_fire_incident_type",
+        "fuel_type",
+        "fire_size",
+        "crew_fire_incident_name",
+        "crew_crew_name",
+        "hotline_shifts",
+        "eval_hotline",
+        "hotline_in_remarks",
         "rating",
         "ranking",
-        "professionalism_rating",
-        "attitude_rating",
-        "sawyer_rating",
-        "month_year",
-        "hotline_shifts",
-        # "edit_link",
+
+        # "crew_fire_fire_number",
+
+
+        # "crew_display",
+        # # "crew",
+        # "CRWB_potential",
+        # "rating",
+        # "ranking",
+        # "professionalism_rating",
+        # "attitude_rating",
+        # "sawyer_rating",
+        # "month_year",
+        # "hotline_shifts",
     )
     extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
+    can_delete = False
+    can_add = False
+    show_change_link = False
+    ordering = ("job_title",)
 
     # def edit_link(self, instance):
     #     if instance.pk:
@@ -670,6 +755,11 @@ class FireRunInline(admin.TabularInline):
     #
     # edit_link.short_description = ""
 
+    class Media:
+        js = ("admin/js/custom_fire_run_button.js",)
+        css = {
+            "all": ("admin/css/hide_default_add.css",)
+        }
 
 class DrawsInline(admin.TabularInline):
     model = Draws

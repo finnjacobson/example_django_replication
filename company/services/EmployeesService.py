@@ -640,7 +640,7 @@ class EmployeesService:
         # },
         # {
         #     RateOfPay: {
-        #         "Rate of Pay": "base_rate",  # TODO не работают Currency из Exchange
+        #         "Rate of Pay": "base_rate",  # не работают Currency из Exchange
         #         # "Bonus Rate, 2021": "bonus_rate",
         #         # "??": "office_rate",
         #     },
