@@ -29,6 +29,7 @@ class ExchangeService:
         "Email",
         "text_body",
         "file_as",
+        "file_as_mapping",
     ]
 
     @staticmethod
@@ -188,6 +189,7 @@ class ExchangeService:
                 EmailAddress(label="EmailAddress1", email=email_address)
             ],
             display_name=email_address,
+            file_as_mapping = "LastCommaFirst",
             last_modified_time = SanitazerService.datetime_to_ewsdatetime(localtime(timezone.now()))
         )
         contact.save()
