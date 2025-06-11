@@ -119,7 +119,7 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
         queryset = super().get_queryset(request).select_related("employee", "contact_privser", "privser_custom_fields")
         status_filter = request.GET.get("status_code")
         if status_filter is None:
-            queryset = queryset.exclude(status_code__in=[50, 7])
+            queryset = queryset.exclude(status_code__in=[50])
         return queryset
 
     class Media:

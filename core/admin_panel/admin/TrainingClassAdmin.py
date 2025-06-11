@@ -11,8 +11,8 @@ class StudentInline(admin.TabularInline):
         "employee",
         "test_score",
         "training_class",
-        # "document",
         "document_preview",
+        "document",
         # "updated_at",
         # "modified_by",
     )

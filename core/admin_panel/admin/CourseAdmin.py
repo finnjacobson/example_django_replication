@@ -17,7 +17,7 @@ class TrainingClassInline(admin.TabularInline):
 
     fields = (
         # "updated_at_link",
-        # "date",
+        "date",
         # "edit_link",
         "instructor",
         "course",
@@ -27,7 +27,7 @@ class TrainingClassInline(admin.TabularInline):
         # "modified_by",
     )
     readonly_fields = (
-        # "date",
+        "date",
         # "edit_link",
         "instructor",
         # "updated_at_link",
