@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "frontend",
     "pwa_vehicle",
+    "pwa_crwb",
     # "debug_toolbar",
 ]
 
