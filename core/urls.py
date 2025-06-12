@@ -110,6 +110,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("frontend.urls")),
     path("pwa/", include("pwa_vehicle.urls")),
+    path("crwb/", include("pwa_crwb.urls")),
     path("markdownx/", include("markdownx.urls")),
     path("api/privser/", handle_requested_data, name="api_privser"),
     path("api/indeed/", handle_requested_data_indeed, name="api_indeed"),

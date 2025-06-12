@@ -1,5 +1,8 @@
 # https://dbdiagram.io/d/67463e5de9daa85acacf7d52
+import os
 from enum import Enum
+
+from django.conf import settings
 from django.utils.html import format_html
 
 from django.db import models
@@ -71,16 +74,29 @@ class EmergencyContactType(Enum):
     RELATIONSHIP = "Relationship"
 
 
-class InteractionType(Enum):
-    CALLED_ANSWERED = "Called Answered"
-    CALLED_NO_ANSWER = "Called No Answer"
-    CALLED_IN = "Called In"
-    EMAIL_RECEIVED = "Email Received"
-    EMAIL_SENT = "Email Sent"
-    RECEIVED_TEXT = "Received Text"
-    SENT_TEXT = "Sent Text"
-    WHATSAPP_RECEIVED = "WhatsApp Received"
-    WHATSAPP_SENT = "WhatsApp Sent"
+# class InteractionType(Enum):
+#     CALLED_ANSWERED = "Called Answered"
+#     CALLED_NO_ANSWER = "Called No Answer"
+#     CALLED_IN = "Called In"
+#     EMAIL_RECEIVED = "Email Received"
+#     EMAIL_SENT = "Email Sent"
+#     RECEIVED_TEXT = "Received Text"
+#     SENT_TEXT = "Sent Text"
+#     WHATSAPP_RECEIVED = "WhatsApp Received"
+#     WHATSAPP_SENT = "WhatsApp Sent"
+
+INTERACTION_STATUS = [
+    ("Called Answered", "Called Answered"),
+    ("Called No Answer", "Called No Answer"),
+    ("Called In", "Called In"),
+    ("Email Received", "Email Received"),
+    ("Email Sent", "Email Sent"),
+    ("Received Text", "Received Text"),
+    ("Sent Text", "Sent Text"),
+    ("WhatsApp Received", "WhatsApp Received"),
+    ("WhatsApp Sent", "WhatsApp Sent"),
+    ("Practice Dispatch Confirmed", "Practice Dispatch Confirmed"),
+]
 
 
 class TaskBookType(Enum):
@@ -880,7 +896,7 @@ class Interaction(models.Model):
     )
     type_of_interaction = models.CharField(
         max_length=50,
-        choices=[(type.name, type.value) for type in InteractionType],
+        choices=INTERACTION_STATUS,
         default=None,
         blank=True,
         null=True
@@ -1187,7 +1203,7 @@ class TrainingClass(models.Model):
     test_score = models.IntegerField(blank=True, null=True)
     date = models.DateField(blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1227,8 +1243,12 @@ class TrainingClass(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            ext = os.path.splitext(self.document.name)[1].lower()
+            if ext == ".pdf":
+                return format_html('<a href="{}" target="_blank">View PDF</a>', self.document.url)
+            else:
+                return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No file"
 
     document_preview.short_description = "Preview"
 
@@ -1247,7 +1267,7 @@ class Student(models.Model):
     )
     test_score = models.IntegerField(blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1281,8 +1301,12 @@ class Student(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            ext = os.path.splitext(self.document.name)[1].lower()
+            if ext == ".pdf":
+                return format_html('<a href="{}" target="_blank">View PDF</a>', self.document.url)
+            else:
+                return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+        return "No file"
 
     document_preview.short_description = "Preview"
 

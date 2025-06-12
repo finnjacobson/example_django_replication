@@ -38,6 +38,12 @@ class VehicleCheckoutInline(admin.TabularInline):
 
 @admin.register(Truck)
 class TruckAdmin(admin.ModelAdmin):
+    class Media:
+        css = {
+            "all": (
+                "admin/css/light.css",
+            )
+        }
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -77,6 +83,7 @@ class TruckAdmin(admin.ModelAdmin):
         # "picture_passenger_side_preview",
         "make",
         "equipment_group",
+        # "qr_code_preview",
         # "updated_at",
     )
     list_editable = (
@@ -124,6 +131,7 @@ class TruckAdmin(admin.ModelAdmin):
         ("picture_rear", "picture_rear_preview"),
         ("picture_driver_side", "picture_driver_side_preview"),
         ("picture_passenger_side", "picture_passenger_side_preview"),
+        ("qr_code", "qr_code_preview"),
         "updated_at",
     )
     readonly_fields = (
@@ -131,6 +139,7 @@ class TruckAdmin(admin.ModelAdmin):
         "picture_rear_preview",
         "picture_driver_side_preview",
         "picture_passenger_side_preview",
+        "qr_code_preview",
         "updated_at",
     )
 

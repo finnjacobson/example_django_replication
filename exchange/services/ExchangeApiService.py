@@ -93,7 +93,8 @@ class ExchangeApiService(ExchangeService):
 
             try:
                 setattr(contact_item, property_name, new_property_value)
-                contact_item.save(update_fields=[property_name])
+                if property_name != "body":
+                    contact_item.save(update_fields=[property_name])
             except Exception as e:
                 import logging
                 logger = logging.getLogger("my_log")

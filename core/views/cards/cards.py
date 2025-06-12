@@ -161,6 +161,7 @@ class CardsView(View):
                 "employee_url": employee_url,
                 "employee_name": employee_instance.name,
                 "employee_email": employee_instance.email,
+                "employee_phone": employee_instance.phone,
                 "rows": rows,
                 "q_rows": q_rows,
                 "color": dot_season.color,

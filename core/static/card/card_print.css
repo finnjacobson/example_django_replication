@@ -356,7 +356,9 @@
 }
 
 /*fragment*/
-.card-wrapper .link_employee_email {
+.card-wrapper .link_employee_email,
+.card-wrapper .employee_email,
+.card-wrapper .employee_phone {
     display: none;
 }
 

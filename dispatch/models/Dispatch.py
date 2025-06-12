@@ -289,6 +289,8 @@ class Truck(models.Model):
     insurance_provider = models.CharField(max_length=100, blank=True, null=True)
     registration_state = models.CharField(max_length=100, blank=True, null=True)
 
+    qr_code = models.ImageField("QR Code", upload_to=model_directory_path, blank=True, null=True)
+
     updated_at = models.DateTimeField(auto_now=True)
 
     def picture_front_preview(self):
@@ -318,6 +320,13 @@ class Truck(models.Model):
         return "No Image"
 
     picture_passenger_side_preview.short_description = "Passenger Side"
+
+    def qr_code_preview(self):
+        if self.qr_code:
+            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.qr_code.url)
+        return "No Image"
+
+    qr_code_preview.short_description = "QR Code"
 
     class Meta:
         verbose_name = "Truck"
