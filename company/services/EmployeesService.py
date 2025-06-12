@@ -1,6 +1,6 @@
 import copy
 import datetime
-import logging
+import logging as logging_uniq_name
 import traceback
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
@@ -1013,7 +1013,7 @@ class EmployeesService:
                                     print("model_field: ", model_field)
                                     print("value", value)
                                     value = Decimal(543.21).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                                    logger = logging.getLogger("my_log")
+                                    logger = logging_uniq_name.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
                                         f"User_email    : {employee.email}\n"
@@ -1033,7 +1033,7 @@ class EmployeesService:
                                     print("value", value)
                                     print("type", type(value))
                                     value = None
-                                    logger = logging.getLogger("my_log")
+                                    logger = logging_uniq_name.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
                                         f"User_email    : {employee.email}\n"
@@ -1054,7 +1054,7 @@ class EmployeesService:
                                     print("value", value)
                                     print("type", type(value))
                                     value = None
-                                    logger = logging.getLogger("my_log")
+                                    logger = logging_uniq_name.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
                                         f"User_email    : {employee.email}\n"
@@ -1078,7 +1078,7 @@ class EmployeesService:
                                     print("value", value)
                                     print("type", type(value))
                                     value = None
-                                    logger = logging.getLogger("my_log")
+                                    logger = logging_uniq_name.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
                                         f"User_email    : {employee.email}\n"
@@ -1101,7 +1101,7 @@ class EmployeesService:
                                     print("value", value)
                                     print("type", type(value))
                                     value = None
-                                    logger = logging.getLogger("my_log")
+                                    logger = logging_uniq_name.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
                                         f"User_email    : {employee.email}\n"
@@ -1254,7 +1254,7 @@ class EmployeesService:
                                     print("property_name", parameter.contacts_prop.property_name)
                                     print("value", value)
                                     print("type(val)", type(value))
-                                    logger = logging.getLogger("my_log")
+                                    logger = logging_uniq_name.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
                                         f"property_name    : {parameter.contacts_prop.property_name}\n"
@@ -1292,7 +1292,7 @@ class EmployeesService:
                             print("lookup", lookup)
                             print("defaults", defaults)
                             error_message = str(e)
-                            logger = logging.getLogger("my_log")
+                            logger = logging_uniq_name.getLogger("my_log")
                             logger.error(
                                 "\n================ ERROR ================\n"
                                 f"model_class    : {model_class}\n"
@@ -1412,7 +1412,7 @@ def update_employee_parameters(employee_id: int, parameters: list[dict]):
                 print("================ERROR update_employee_parameters================")
                 print("User_id: ", employee.contact_id)
                 print("data: ", updated_data)
-                logger = logging.getLogger("my_log")
+                logger = logging_uniq_name.getLogger("my_log")
                 logger.error(
                     "\n================ ERROR update_employee_parameters ================\n"
                     f"User_email    : {employee.email}\n"
@@ -1468,7 +1468,7 @@ def update_employee_parameters_raw(employee: Employees, parameters: dict, modifi
             print("================ERROR update_employee_parameters_raw================")
             print("User_id: ", employee.contact_id)
             print("data: ", updated_data)
-            logger = logging.getLogger("my_log")
+            logger = logging_uniq_name.getLogger("my_log")
             logger.error(
                 "\n================ ERROR update_employee_parameters_raw ================\n"
                 f"User_email    : {employee.email}\n"

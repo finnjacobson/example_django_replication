@@ -37,7 +37,7 @@
             </ul>
         </nav>
         {% block hero %}{% endblock %}
-        <ul class="nav-links" style="justify-content: flex-end;margin-top: 0;">
+        <ul class="nav-links" style="justify-content: flex-end;margin-top: 15px;">
             {% if request.user.is_authenticated %}
                 <li><a href="{% url 'pwa_vehicle_logout' %}">Logout</a></li>
             {% endif %}

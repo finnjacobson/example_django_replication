@@ -1,0 +1,172 @@
+{% extends "pwa_crwb/base.html" %}
+
+{% block style %}
+    <style>
+        .main-container {
+            max-width: inherit;
+            overflow-x: auto;
+        }
+
+        .dispatch-block {
+            overflow: hidden;
+            width: fit-content;
+            display: inline-block;
+            text-align: left;
+            padding: 0 30px;
+            border: 3px solid rgba(255, 87, 34, 0.35);
+            border-radius: 6px;
+            background: whitesmoke;
+            color: #251208;
+        }
+
+        .content-bg h2 {
+            text-align: center;
+            margin-top: 5px;
+            margin-bottom: 5px;
+            position: inherit;
+            z-index: 5;
+        }
+
+        .content-bg h2 a {
+            color: whitesmoke;
+            text-decoration: none;
+            padding: 0 15px;
+            opacity: .8;
+        }
+
+        .content-bg h2 a.active {
+            text-decoration: underline;
+            color: whitesmoke;
+            opacity: 1;
+        }
+
+        .dispatch-meta {
+            display: grid;
+            grid-template-columns: max-content auto;
+            gap: 4px 12px;
+        }
+
+        .image-previews {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-start;
+            margin: 10px 0;
+        }
+
+        .preview-image {
+            width: 100px;
+            height: auto;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .preview-image:hover {
+            transform: scale(1.05);
+            border-color: #999;
+        }
+    </style>
+{% endblock %}
+{% block title %}Dispatch{% endblock %}
+{% block employee %}
+    {% if employee %}<a href="{% url 'pwa_crwb_crew' %}">{{ employee.first_name }} {{ employee.last_name }} <i>({{ employee.email }})</i></a>{% endif %}
+{% endblock %}
+
+{% block hero %}
+    <div id="overlay" style="display:none;"></div>
+    <section class="content-bg">
+        <h2><a href="{% url 'pwa_crwb_crew' %}">Crew</a> <a class="active" href="{% url 'pwa_crwb_dispatch' %}">Dispatch</a></h2>
+        <div class="main-container">
+            {% if dispatch_data %}
+                {% for item in dispatch_data %}
+                    <div class="dispatch-block">
+                        <br>
+                        {% if item.dispatch.fire %}
+                            <div class="dispatch-meta">
+                                <div>Crew:</div>
+                                <div><strong>{{ item.dispatch.crew.name }}</strong></div>
+                                <div>Fire number:</div>
+                                <div><strong>{{ item.dispatch.fire.fire_number }}</strong></div>
+                                <div>Incident name:</div>
+                                <div><strong>{{ item.dispatch.fire.incident_name }}</strong></div>
+                                <div>Incident type:</div>
+                                <div><strong>{{ item.dispatch.fire.incident_type }}</strong></div>
+                                <div>Agency:</div>
+                                <div><strong>{{ item.dispatch.fire.agency }}</strong></div>
+                                <div>State:</div>
+                                <div><strong>{{ item.dispatch.fire.state }}</strong></div>
+                            </div>
+                        {% else %}
+                            <p><em>No fire information assigned.</em></p>
+                        {% endif %}
+
+                        {% if item.dispatch.manifest or item.dispatch.resource_order %}
+                            <hr>
+                            <div class="image-previews">
+                                {% if item.dispatch.manifest %}
+                                    <a href="{{ item.dispatch.manifest.url }}" target="_blank">
+                                        <img src="{{ item.dispatch.manifest.url }}" alt="Manifest" class="preview-image">
+                                    </a>
+                                {% endif %}
+                                {% if item.dispatch.resource_order %}
+                                    <a href="{{ item.dispatch.resource_order.url }}" target="_blank">
+                                        <img src="{{ item.dispatch.resource_order.url }}" alt="Resource Order" class="preview-image">
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <hr>
+
+
+
+                        {% if item.trucks %}
+                            <strong>Trucks:</strong>
+                            <ul>
+                                {% for t in item.trucks %}
+                                    <li>{{ t }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if item.saws %}
+                            <strong>Saws:</strong>
+                            <ul>
+                                {% for s in item.saws %}
+                                    <li>{{ s }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if item.radios %}
+                            <strong>Radios:</strong>
+                            <ul>
+                                {% for r in item.radios %}
+                                    <li>{{ r }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if item.phones %}
+                            <strong>Phones:</strong>
+                            <ul>
+                                {% for p in item.phones %}
+                                    <li>{{ p }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if not item.trucks and not item.saws and not item.radios and not item.phones %}
+                            <p><em>No equipment assigned.</em></p>
+                        {% endif %}
+                    </div>
+
+                {% endfor %}
+            {% else %}
+                <p>No dispatches available.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
