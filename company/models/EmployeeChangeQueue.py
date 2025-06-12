@@ -28,7 +28,7 @@ class Employee_Change_Queue(models.Model):
         db_constraint=False,
         db_column="contacts_prop_id"
     )
-    new_value = models.CharField(max_length=255, blank=True, null=True, db_index=True)
+    new_value = models.CharField(max_length=512, blank=True, null=True, db_index=True)
     new_value_date = models.DateTimeField(blank=True, null=True)
     status = models.SmallIntegerField(choices=StatusCode, default=StatusCode.NEW)
     error_message = models.TextField(blank=True, null=True)

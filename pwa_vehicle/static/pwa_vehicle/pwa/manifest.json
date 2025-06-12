@@ -1,6 +1,6 @@
 {
-  "name": "Dust Busters PWA",
-  "short_name": "DustPWA",
+  "name": "Dust Busters Vehicle",
+  "short_name": "Dust-Vehicle",
   "start_url": "/pwa",
   "scope": "/pwa",
   "display": "standalone",

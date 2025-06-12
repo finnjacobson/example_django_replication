@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.http import JsonResponse, HttpResponseBadRequest
 
 from company.models import Employees
@@ -42,7 +43,10 @@ def update_employee_parameters(request):
     if updated_data:
         # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
         from core.tasks import update_exc_contact_by_id_with_data_task
-        update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
+        if settings.DEBUG:
+            update_exc_contact_by_id_with_data_task.run(contact_exc_id=employee.contact_id, data=updated_data)
+        else:
+            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
 
     if changed_parameters and len(changed_parameters) > 0:
         from synchronization.services.SyncInstantService import SyncInstantService

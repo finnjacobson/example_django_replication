@@ -30,7 +30,7 @@ class TestAllFieldsService:
         # string_str = "Test-12"
         # others_str = "Test-12"
 
-        property_name_arr, all_properties_arr  = ExchangeService.contact_register_all_properties()
+        # property_name_arr, all_properties_arr  = ExchangeService.contact_register_all_properties()
 
 
         folder = ExchangeService.get_exchange_folder()

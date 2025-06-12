@@ -21,7 +21,7 @@ class Employees_Parameters(models.Model):
         db_constraint=False,
         db_column="contacts_prop_id"
     )
-    value = models.CharField(max_length=255, blank=True, null=True, db_index=True)
+    value = models.CharField(max_length=512, blank=True, null=True, db_index=True)
     value_date = models.DateTimeField(blank=True, null=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
     sync_updated_at = models.DateTimeField(blank=True, null=True)

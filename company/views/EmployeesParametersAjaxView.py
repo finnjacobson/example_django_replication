@@ -34,7 +34,7 @@ def get_value_suggestions():
         value_suggestions = {
             "dispatching_status_entries__dispatch_status": [status.name for status in DispatchStatus],
             "emergency_contact_entries__type": [status.name for status in EmergencyContactType],
-            "interaction_entries__type_of_interaction": [status.name for status in InteractionType],
+            "interaction_entries__type_of_interaction": INTERACTION_STATUS,
             "task_book_entries__type_of_taskbook": [status.name for status in TaskBookType],
             "availability_entries__availability_status": AVAILABILITY_STATUS,
             "employees__type": [status.name for status in EmployeeType],
@@ -861,7 +861,10 @@ def update_employee_parameter(request):
         try:
             # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data={param_name: param_value})
             from core.tasks import update_exc_contact_by_id_with_data_task
-            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data={param_name: param_value})
+            if settings.DEBUG:
+                update_exc_contact_by_id_with_data_task.run(contact_exc_id=employee.contact_id, data={param_name: param_value})
+            else:
+                update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data={param_name: param_value})
         except Exception:
             import logging
             print("================ERROR update_employee_parameter================")

@@ -1404,7 +1404,10 @@ def update_employee_parameters(employee_id: int, parameters: list[dict]):
             try:
                 # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
                 from core.tasks import update_exc_contact_by_id_with_data_task
-                update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
+                if settings.DEBUG:
+                    update_exc_contact_by_id_with_data_task.run(contact_exc_id=employee.contact_id, data=updated_data)
+                else:
+                    update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
             except Exception:
                 print("================ERROR update_employee_parameters================")
                 print("User_id: ", employee.contact_id)
@@ -1457,7 +1460,10 @@ def update_employee_parameters_raw(employee: Employees, parameters: dict, modifi
         try:
             # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
             from core.tasks import update_exc_contact_by_id_with_data_task
-            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
+            if settings.DEBUG:
+                update_exc_contact_by_id_with_data_task.run(contact_exc_id=employee.contact_id, data=updated_data)
+            else:
+                update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
         except Exception:
             print("================ERROR update_employee_parameters_raw================")
             print("User_id: ", employee.contact_id)
