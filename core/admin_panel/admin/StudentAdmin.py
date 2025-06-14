@@ -16,8 +16,8 @@ class StudentAdmin(admin.ModelAdmin):
         "get_course",
         "training_class",
         "test_score",
-        # "document",
-        "document_preview",
+        "document",
+        # "document_preview",
         # "updated_at",
         # "modified_by",
     )

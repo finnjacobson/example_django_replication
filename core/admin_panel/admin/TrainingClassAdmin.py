@@ -52,8 +52,8 @@ class TrainingClassAdmin(admin.ModelAdmin):
         "instructor",
         "test_score",
         "location",
-        # "document",
-        "document_preview",
+        "document",
+        # "document_preview",
         "students_count",
     )
     list_editable = (
