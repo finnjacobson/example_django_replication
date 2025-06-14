@@ -269,6 +269,18 @@
     color: #257890;
 }
 
+.edit-crwb input[type="radio"] {
+    vertical-align: text-bottom;
+    margin-right: 0.3rem;
+    margin-left: 0;
+    accent-color: #407588;
+    opacity: .2;
+}
+
+.edit-crwb input[type="radio"]:checked {
+    opacity: 1;
+}
+
 /*.crew-zone .crew-name:hover{*/
 /*    text-shadow: 0 0 6px rgba(255, 255, 255, 0.3), 0 0 10px rgba(255, 255, 255, 0.2);*/
 /*    transform: scale(1.01);*/

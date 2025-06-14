@@ -180,6 +180,7 @@ class CrewsManagementDataView(View):
                 "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
                 "five": emp.emt_value,
                 "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
+                "is_boss": emp.id == emp.fire_crew.crew_boss_id if emp.fire_crew and emp.fire_crew.crew_boss_id else False,
             })
 
         # old variant
@@ -231,8 +232,41 @@ class RemoveEmployeeFromCrewView(View):
 
         try:
             employee = Employees.objects.get(pk=employee_id)
+            crew = employee.fire_crew
+
+            # если он был crwb, обнуляем у команды
+            if crew and crew.crew_boss_id == employee.id:
+                crew.crew_boss = None
+                crew.save(update_fields=["crew_boss"])
+
             employee.fire_crew = None
             employee.save(update_fields=["fire_crew"])
+
             return CrewsManagementDataView().get(request)
         except Employees.DoesNotExist:
             return JsonResponse({"status": "error", "message": "Employee not found"}, status=404)
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+@method_decorator(staff_member_required, name="dispatch")
+class AssignCrewBossView(View):
+    def post(self, request, *args, **kwargs):
+        data = json.loads(request.body)
+        employee_id = data.get("employee_id")
+        crew_id = data.get("crew_id")
+
+        try:
+            employee = Employees.objects.get(pk=employee_id)
+            crew = FireCrew.objects.get(pk=crew_id)
+
+            # safety check: работник должен быть в этой команде
+            if employee.fire_crew_id != crew.id:
+                return JsonResponse({"status": "error", "message": "Employee not in this crew"}, status=400)
+
+            crew.crew_boss = employee
+            crew.save(update_fields=["crew_boss"])
+
+            return JsonResponse({"status": "success"})
+
+        except (Employees.DoesNotExist, FireCrew.DoesNotExist):
+            return JsonResponse({"status": "error", "message": "Employee or Crew not found"}, status=404)

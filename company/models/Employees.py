@@ -350,6 +350,12 @@ def get_unique_email(email: str, contact_id: str, exclude_employee_id: int = Non
 class FireCrew(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=255, blank=True, null=True)
+    crew_boss  = models.ForeignKey(
+        Employees,
+        on_delete=models.SET_NULL,
+        related_name="firecrew_entries",
+        blank=True, null=True
+    )
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -409,7 +415,9 @@ class FireCrewHistory(models.Model):
         verbose_name_plural = "Crew History"
 
     def __str__(self):
-        return self.modified_by
+        return str(self.modified_by)
+        # return f"{self.modified_by or 'Unknown user'} ({self.action})"
+        # return self.modified_by or f"History #{self.pk}"
 
 
 class ContactsExchange(Employees):

@@ -207,6 +207,9 @@ function updateCrewZones(crewData) {
             let tr = document.createElement("tr");
             tr.style.backgroundColor = emp.status_color || "white";
 
+            let crwbTd = document.createElement("td");
+            crwbTd.classList.add("edit-crwb");
+
             let oneTd = document.createElement("td");
             oneTd.textContent = emp.one;
             oneTd.classList.add("edit-one");
@@ -253,6 +256,35 @@ function updateCrewZones(crewData) {
             // });
             // actionTd.appendChild(editBtn);
 
+
+            let bossRadio = document.createElement("input");
+            bossRadio.type = "radio";
+            bossRadio.name = `crew-boss-${crewId}`;
+            bossRadio.title = "Set Crew Boss";
+            bossRadio.checked = emp.is_boss === true;
+            bossRadio.addEventListener("change", function () {
+                fetch("/admin/crews-management/assign-crwb/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({employee_id: emp.id, crew_id: crewId}),
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === "success") {
+                            loadEmployeesData(); // обновим интерфейс
+                        } else {
+                            console.error("Failed to assign crew boss");
+                        }
+                    })
+                    .catch(error => console.error("Error assigning crew boss:", error));
+            });
+
+            // oneTd.prepend(bossRadio);
+
+            crwbTd.appendChild(bossRadio);
+            tr.appendChild(crwbTd);
             tr.appendChild(oneTd);
             tr.appendChild(twoTd);
             tr.appendChild(threeTd);
@@ -268,25 +300,25 @@ function updateCrewZones(crewData) {
         counterForMSPA.textContent = mspaCount;
         counterForSaw.textContent = sawCount;
 
-        if(count < 20){
+        if (count < 20) {
             counter.classList.add("red");
         } else {
             counter.classList.remove("red");
         }
 
-        if(fft1Count < 3){
+        if (fft1Count < 3) {
             counterForFFT1.classList.add("red");
         } else {
             counterForFFT1.classList.remove("red");
         }
 
-        if(mspaCount < 4){
+        if (mspaCount < 4) {
             counterForMSPA.classList.add("red");
         } else {
             counterForMSPA.classList.remove("red");
         }
 
-        if(sawCount < 4){
+        if (sawCount < 4) {
             counterForSaw.classList.add("red");
         } else {
             counterForSaw.classList.remove("red");

@@ -155,6 +155,7 @@
                 <table class="crew-table">
                     <thead class="crew-header">
                     <tr>
+                        <th class="sortable"></th>
                         <th class="sortable">Name</th>
                         <th class="sortable">Job title</th>
                         <th class="sortable">Sawyer (S-212)</th>
@@ -165,6 +166,7 @@
                     <tbody class="crew-list">
                     {% for i in crew_map %}
                         <tr style="background-color: {{ i.status_color }};">
+                            <td></td>
                             <td onclick="openCardModal({{ i.id }})"><span class="name_lnk">{{ i.one }}</span></td>
                             <td>{{ i.two }}</td>
                             <td>{{ i.three }}</td>

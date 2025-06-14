@@ -53,6 +53,7 @@ class FireCrewAdmin(admin.ModelAdmin):
     list_display = (
         "updated_at",
         "name",
+        "crew_boss",
         "employee_list",
         "employee_count",
         "card_link",
@@ -65,10 +66,12 @@ class FireCrewAdmin(admin.ModelAdmin):
 
     fields = (
         "name",
+        "crew_boss",
         "updated_at",
         "modified_by",
     )
     readonly_fields = (
+        "crew_boss",
         "updated_at",
         "modified_by",
         "employees_display",
@@ -103,7 +106,7 @@ class FireCrewAdmin(admin.ModelAdmin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
             (None, {
-                "fields": ("name", "updated_at", "modified_by")
+                "fields": ("name", "crew_boss", "updated_at", "modified_by")
             }),
         ]
         if obj:
