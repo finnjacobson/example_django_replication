@@ -17,7 +17,7 @@
     {#    <link rel="stylesheet" href="/static/css/styles.css">#}
     <link href="{% static 'pwa_vehicle/css/styles.css' %}" rel="stylesheet"/>
     {#    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>#}
-    {% block style %}{% endblock %}
+    {% block head %}{% endblock %}
 </head>
 <body>
 <div id="install-banner" style="display: none;" class="install-banner">
@@ -38,7 +38,7 @@
         </nav>
         {% block hero %}{% endblock %}
         <ul class="nav-links" style="justify-content: flex-end;margin-top: 15px;">
-            {% if request.user.is_authenticated %}
+            {% if employee %}
                 <li><a href="{% url 'pwa_vehicle_logout' %}">Logout</a></li>
             {% endif %}
         </ul>

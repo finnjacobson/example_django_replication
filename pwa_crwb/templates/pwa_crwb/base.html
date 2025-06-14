@@ -38,7 +38,7 @@
         </nav>
         {% block hero %}{% endblock %}
         <ul class="nav-links" style="justify-content: flex-end;margin-top: 15px;">
-            {% if request.user.is_authenticated %}
+            {% if employee %}
                 <li><a href="{% url 'pwa_crwb_logout' %}">Logout</a></li>
             {% endif %}
         </ul>

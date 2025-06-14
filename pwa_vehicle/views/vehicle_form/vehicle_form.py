@@ -1,3 +1,4 @@
+import json
 from django.shortcuts import render
 
 from company.models import Employees
@@ -12,14 +13,21 @@ def vehicle_form_view(request):
     form = VehicleCheckoutForm()
     employee = Employees.objects.get(id=request.session["employee_id"])
 
-    # 👇 Собираем последние статусы по каждому грузовику
+    trucks = Truck.objects.all()
+
     truck_statuses = {}
-    for truck in Truck.objects.all():
-        last = VehicleCheckout.objects.filter(truck=truck).order_by("-created_at").first()
-        if last:
-            truck_statuses[truck.id] = "Returning" if last.status == "Checkout" else "Checkout"
+    for truck in trucks:
+        last_checkout = (
+            VehicleCheckout.objects
+            .filter(truck=truck)
+            .order_by("-created_at")
+            .first()
+        )
+        if last_checkout:
+            status = "Returning" if last_checkout.status == "Checkout" else "Checkout"
         else:
-            truck_statuses[truck.id] = "Checkout"
+            status = "Checkout"
+        truck_statuses[truck.id] = status
 
     try:
         if request.method == "POST":
@@ -34,11 +42,16 @@ def vehicle_form_view(request):
             "form": form,
             "employee": employee,
             "error": {"error": str(e)},
-            "truck_statuses": truck_statuses
         })
 
     return render(request, "pwa_vehicle/vehicle_form/vehicle_form.html", {
         "form": form,
         "employee": employee,
-        "truck_statuses": truck_statuses
+        "truck_names": json.dumps([str(t) for t in trucks]),
+        "truck_name_to_id": json.dumps({str(t): t.id for t in trucks}),
+        "truck_id_to_plate": json.dumps({t.id: t.license_plate for t in trucks}),
+        "truck_id_to_status": json.dumps(truck_statuses),
+        "license_plates": json.dumps([
+            t.license_plate for t in trucks if t.license_plate
+        ]),
     })
