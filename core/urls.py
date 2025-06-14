@@ -27,6 +27,7 @@ from core.views.crews_management.CrewsManagement import (
 )
 from core.views.cropped.edit import CroppedEditView
 from core.views.csv.status import CsvImportStatusView
+from core.views.documents.students_docs import StudentsDocsView
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
@@ -105,6 +106,7 @@ urlpatterns = [
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),
     path("admin/dispatch/manifest/get/docx", DispatchDocsView.as_view(), name="dispatch_docs_docx_get"),
     path("admin/dispatch/manifest/get/pdf", DispatchDocsPdfView.as_view(), name="dispatch_docs_pdf_get"),
+    path("admin/students/get/pdf", StudentsDocsView.as_view(), name="students_pdf_get"),
     path("admin/scans/phone", ScansView.as_view(), name="scans_phone"),
     # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
