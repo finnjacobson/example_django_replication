@@ -4,7 +4,7 @@ from exchangelib.protocol import BaseProtocol, NoVerifyHTTPAdapter
 import warnings
 from urllib3.exceptions import InsecureRequestWarning
 from decouple import config
-from exchangelib.errors import UnauthorizedError
+from exchangelib.errors import UnauthorizedError, ErrorServerBusy
 
 from exchange.models import Contacts_Prop
 
@@ -43,36 +43,36 @@ class ExchangeService:
             Contact.register(property_name_to_set, ContactRegisterExtendedProperty)
         return
 
-    @staticmethod
-    def contact_register_all_properties():
-        # Постараться удалить этот метод
-        contacts_prop_db = Contacts_Prop.objects.filter()
-
-        all_properties_arr = []
-        property_name_arr = []
-        for c_prop_i in contacts_prop_db:
-            property_name_str = c_prop_i.property_name
-            property_type_str = c_prop_i.property_type
-            property_set_id_str = property_set_id_conf
-            # property_set_id_str = c_prop_i.property_set_id #from DB
-
-            if property_name_str not in ExchangeService.ignore_register_property_list:
-                property_name_arr.append(property_name_str)
-                all_properties_arr.append({
-                    "property_name": c_prop_i.property_name,
-                    "property_type": c_prop_i.property_type,
-                })
-
-                if not hasattr(Contact, property_name_str):
-                    class CustomExtendedProperty(ExtendedProperty):
-                        property_set_id = property_set_id_str
-                        # property_tag = 0x881A001F
-                        property_name = property_name_str
-                        property_type = property_type_str
-
-                    Contact.register(property_name_str, CustomExtendedProperty)
-
-        return property_name_arr, all_properties_arr
+    # @staticmethod
+    # def contact_register_all_properties():
+    #     # Постараться удалить этот метод
+    #     contacts_prop_db = Contacts_Prop.objects.filter()
+    #
+    #     all_properties_arr = []
+    #     property_name_arr = []
+    #     for c_prop_i in contacts_prop_db:
+    #         property_name_str = c_prop_i.property_name
+    #         property_type_str = c_prop_i.property_type
+    #         property_set_id_str = property_set_id_conf
+    #         # property_set_id_str = c_prop_i.property_set_id #from DB
+    #
+    #         if property_name_str not in ExchangeService.ignore_register_property_list:
+    #             property_name_arr.append(property_name_str)
+    #             all_properties_arr.append({
+    #                 "property_name": c_prop_i.property_name,
+    #                 "property_type": c_prop_i.property_type,
+    #             })
+    #
+    #             if not hasattr(Contact, property_name_str):
+    #                 class CustomExtendedProperty(ExtendedProperty):
+    #                     property_set_id = property_set_id_str
+    #                     # property_tag = 0x881A001F
+    #                     property_name = property_name_str
+    #                     property_type = property_type_str
+    #
+    #                 Contact.register(property_name_str, CustomExtendedProperty)
+    #
+    #     return property_name_arr, all_properties_arr
 
     @staticmethod
     def contact_register_and_get_all_properties(**kwargs):
@@ -150,7 +150,19 @@ class ExchangeService:
     @staticmethod
     def get_exchange_folder():
         account = ExchangeService.get_exchange_account()
-        public_folders_root = account.public_folders_root
+
+        for attempt in range(3):
+            try:
+                public_folders_root = account.public_folders_root
+                break
+            except ErrorServerBusy as e:
+                if attempt == 2:
+                    raise
+                import time
+                time.sleep(2 ** attempt)  # экспоненциальный бэкофф: 1, 2, 4 сек
+        else:
+            raise RuntimeError("Exchange public_folders_root unavailable after 3 retries")
+
         folder = public_folders_root
         for i in folder_path.split("/"):
             folder = folder / i

@@ -178,9 +178,13 @@ class ExchangeUpdatesService(ExchangeService):
     def do_update_from_exchange(exc_contacts, ignore_diff_properties: bool = False) -> list[str]:
         list_of_changed_emails = []
         if exc_contacts:
-            property_name_arr, _ = ExchangeService.contact_register_all_properties()
+            # property_name_arr, _ = ExchangeService.contact_register_all_properties()
+            contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
+
             for contact in exc_contacts:
                 try:
+                    # костыль, для обновления контакта. А то заметил что do_update_from_exchange_by_id работает, а do_update_from_exchange несовсем.
+                    contact = ExchangeService.find_user_by_email_or_id(contact_exc_id=contact.id)[0]
                     email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact, ignore_diff_properties=ignore_diff_properties)
                     list_of_changed_emails.append(email)
                 except:
@@ -191,7 +195,9 @@ class ExchangeUpdatesService(ExchangeService):
                         f"Lost contact exc: {contact.id}__{contact.file_as}\n{error_text}\n"
                     )
 
-            ExchangeService.contact_deregister_properties(property_name_arr)
+            # ExchangeService.contact_deregister_properties(property_name_arr)
+            for contacts_prop in contacts_prop_list:
+                ExchangeService.contact_deregister_properties([contacts_prop.property_name])
             ExchangeUpdatesService.set_last_modified_date_from_contacts(exc_contacts)
         return list_of_changed_emails
 

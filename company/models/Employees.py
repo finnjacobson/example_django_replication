@@ -268,24 +268,68 @@ class Employees(models.Model):
         # return self.email if self.email is not None else ""
 
     def save(self, *args, **kwargs):
+        old = None
         if self.pk:
-            old = Employees.objects.get(pk=self.pk)
-            if old.fire_crew_id != self.fire_crew_id:
-                if self.fire_crew:
-                    FireCrewHistory.objects.create(
-                        employee=self,
-                        firecrew=self.fire_crew,
-                        action=FireCrewHistory.Action.ADDED
+            try:
+                old = Employees.objects.get(pk=self.pk)
+            except Employees.DoesNotExist:
+                pass
+
+        fire_crew_changed = old and old.fire_crew_id != self.fire_crew_id
+
+        if fire_crew_changed:
+            if self.fire_crew:
+                FireCrewHistory.objects.create(
+                    employee=self,
+                    firecrew=self.fire_crew,
+                    action=FireCrewHistory.Action.ADDED
+                )
+            if old.fire_crew:
+                FireCrewHistory.objects.create(
+                    employee=self,
+                    firecrew=old.fire_crew,
+                    action=FireCrewHistory.Action.REMOVED
+                )
+
+            try:
+                from core.tasks import update_exc_contact_by_id_with_data_task
+                from synchronization.services.SyncInstantService import SyncInstantService
+                from exchange.models import Contacts_Prop
+
+                param_value = self.fire_crew.name if self.fire_crew else None
+
+                if settings.DEBUG:
+                    update_exc_contact_by_id_with_data_task.run(
+                        contact_exc_id=self.contact_id,
+                        data={"Crew": param_value}
                     )
-                if old.fire_crew:
-                    FireCrewHistory.objects.create(
-                        employee=self,
-                        firecrew=old.fire_crew,
-                        action=FireCrewHistory.Action.REMOVED
+                else:
+                    update_exc_contact_by_id_with_data_task.delay(
+                        contact_exc_id=self.contact_id,
+                        data={"Crew": param_value}
                     )
 
+                SyncInstantService.handle_changed_properties_exchange(
+                    employee_obj=self,
+                    changed_properties_exchange={
+                        Contacts_Prop.objects.get(property_name="Crew"): param_value
+                    }
+                )
+            except Exception as e:
+                import logging
+                logger = logging.getLogger("my_log")
+                logger.error(
+                    "\n================ ERROR handle_crew in save()\n"
+                    f"file           : models.Employees\n"
+                    f"error_message  : {str(e)}\n"
+                )
+
         if self.email and self.contact_id:
-            self.email = get_unique_email(self.email, self.contact_id, exclude_employee_id=self.pk if self.pk else None)
+            self.email = get_unique_email(
+                self.email,
+                self.contact_id,
+                exclude_employee_id=self.pk if self.pk else None
+            )
 
         super().save(*args, **kwargs)
 

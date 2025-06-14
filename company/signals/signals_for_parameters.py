@@ -60,10 +60,6 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
 
 
 @receiver(post_save, sender=Employees_Parameters)
-def sync_employees_parameters_on_save2(sender, instance, created, **kwargs):
-    handle_crews(instance)
-
-@receiver(post_save, sender=Employees_Parameters)
 def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
     sync_employee_core_fields_from_param(instance)
     try_send_employee_to_paychex_if_training_completed(instance)
@@ -119,39 +115,3 @@ def create_change_queue(instance: Employees_Parameters):
         contacts_prop=instance.contacts_prop,
         new_value=instance.value
     )
-
-def handle_crews(instance: Employees_Parameters):
-    if instance.contacts_prop.property_name == "Crew" and instance.value and instance.employee:
-        crew = FireCrew.objects.filter(name=instance.value).first()
-
-        if crew:
-            if instance.employee.fire_crew_id != crew.id:
-                try:
-                    instance.employee.fire_crew = crew
-                    instance.employee.save(update_fields=["fire_crew"])
-                    # print("Save:", crew.name)
-                    return True
-                except Exception as e:
-                    logger = logging.getLogger("my_log")
-                    logger.error(
-                        "\n================ handle_crews ================\n"
-                        f"User_email    : {instance.employee.email}\n"
-                        f"Crew          : {instance.value}\n"
-                        f"Exception     : {str(e)}\n"
-                    )
-        else:
-            if instance.employee.fire_crew_id is not None:
-                try:
-                    instance.employee.fire_crew = None
-                    instance.employee.save(update_fields=["fire_crew"])
-                    # print("Save:", None)
-                    return True
-                except Exception as e:
-                    logger = logging.getLogger("my_log")
-                    logger.error(
-                        "\n================ handle_crews (unset) ================\n"
-                        f"User_email    : {instance.employee.email}\n"
-                        f"Crew (not found) : {instance.value}\n"
-                        f"Exception     : {str(e)}\n"
-                    )
-    return False
