@@ -6,7 +6,7 @@ After=network.target
 User=ubuntu
 Group=ubuntu
 WorkingDirectory=/home/ubuntu/Project/app
-ExecStart=/home/ubuntu/Project/app/bin/gunicorn --workers 3 --bind unix:/home/ubuntu/Project/app/dbfightfire/gunicorn.sock dbfightfire.wsgi:application
+ExecStart=/home/ubuntu/Project/venv/bin/gunicorn --workers 3 --bind unix:/home/ubuntu/Project/app/gunicorn.sock core.wsgi:application
 
 [Install]
 WantedBy=multi-user.target
