@@ -1,0 +1,299 @@
+import csv
+from datetime import datetime
+from io import TextIOWrapper
+from typing import Union
+from django.core.files.uploadedfile import UploadedFile
+from django.db import connection
+from django.utils.timezone import make_aware
+
+from company.models import Fire, Crew, FireRun, Employees, Employees_Parameters, DayOnFire
+from company.services.EmployeesService import get_employee_by_full_name, get_employee_by_full_name_1, find_employee_by_name
+from core.models import Import_Row
+from core.models.ImportRow import Status
+import logging
+
+
+class CsvService:
+    def __init__(self):
+        self.file = None
+        self.rows_processed = 0
+        self.rows_skipped = 0
+        self.errors = []
+
+    def set_file(self, uploaded_file: Union[UploadedFile, TextIOWrapper]):
+        self.file = uploaded_file
+
+    def import_data2(self):
+        decoded = self._get_decoded_file()
+        reader = csv.DictReader(decoded)
+        with connection.cursor() as cursor:
+            cursor.execute(f"TRUNCATE TABLE {Import_Row._meta.db_table};")
+
+        for row_num, row in enumerate(reader, start=1):
+            Import_Row.objects.create(
+                raw_data=row,
+                status=Status.PENDING.name
+            )
+
+        return {
+            "status": "ok",
+        }
+
+    def import_data(self):
+        decoded = self._get_decoded_file()
+        reader = csv.DictReader(decoded)
+
+        with connection.cursor() as cursor:
+            cursor.execute(f"TRUNCATE TABLE {Import_Row._meta.db_table};")
+            cursor.execute(f"DELETE FROM {FireRun._meta.db_table};")
+            cursor.execute(f"DELETE FROM {Crew._meta.db_table};")
+            cursor.execute(f"DELETE FROM {Fire._meta.db_table};")
+        #     Fire number: OR-WIF-240208, Incident name: 208 MF, Incident type: 3, Agency: USFS, State: OR
+
+        rows = []
+        for row in reader:
+            rows.append(Import_Row(
+                raw_data=row,
+                status=Status.PENDING.name
+            ))
+
+        Import_Row.objects.bulk_create(rows, batch_size=1000)
+
+        return {
+            "status": "ok",
+        }
+
+    def handle_data(self):
+        rows = Import_Row.objects.filter(status=Status.PENDING.name)
+        for row in rows:
+            print("row", row.raw_data)
+            try:
+                fire_instance, _ = self._process_Fire(row.raw_data)  # 🔥Fire
+                crew_instance, _ = self._process_Crew(row.raw_data, fire_instance=fire_instance)  # 👥Crew
+                fire_run_instance = self._process_FireRun(row.raw_data, crew_instance=crew_instance)  # 🚒FireRun
+                # 📅DayOnFire
+                # 📝Evaluation
+                row.status = Status.OK.name
+                row.save(update_fields=["status"])
+                # self.rows_processed += 1
+            except Exception as e:
+                row.error = str(f"Row {row.id + 1}: {str(e)}")
+                row.status = Status.FAILED.name
+                row.save(update_fields=["error", "status"])
+                # self.rows_skipped += 1
+                # self.errors.append(f"Row {row.id}: {str(e)}")
+
+        # return {
+        #     "processed": self.rows_processed,
+        #     "skipped": self.rows_skipped,
+        #     "errors": self.errors,
+        # }
+
+    @staticmethod
+    def get_status():
+        return {
+            "ok": Import_Row.objects.filter(status=Status.OK.name).count(),
+            "failed": Import_Row.objects.filter(status=Status.FAILED.name).count(),
+            "pending": Import_Row.objects.filter(status=Status.PENDING.name).count(),
+        }
+
+    @staticmethod
+    def get_errors():
+        return list(Import_Row.objects.filter(status=Status.FAILED.name).values_list("error", flat=True))
+
+    def _get_decoded_file(self) -> TextIOWrapper:
+        if isinstance(self.file, UploadedFile):
+            return TextIOWrapper(self.file.file, encoding="utf-8-sig")
+        return self.file
+
+    # 🔥Fire
+    def _process_Fire(self, row: dict):
+        fire_number = row.get("Fire Number").strip()
+        incident_type = row.get("Incident Type").strip()
+        incident_name = row.get("Incident Name").strip()
+        agency = row.get("Agency").strip()
+        state = row.get("State").strip()
+
+        return Fire.objects.get_or_create(
+            fire_number=fire_number,
+            incident_type=incident_type,
+            incident_name=incident_name,
+            agency=agency,
+            state=state,
+            # reliability_leaving=None
+        )
+
+    # 👥Crew
+    def _process_Crew(self, row: dict, fire_instance: Fire):
+        crew_name = row.get("Crew Boss").strip()
+        c_number = row.get("Crew Number").strip()
+        contract = row.get("Contract Number").strip()
+
+        firefighter_name = crew_name
+        # В функцию не выношу, просто это раскопирую везде -=
+        employee_qs = get_employee_by_file_as(firefighter_name)
+        count = employee_qs.count()
+
+        if count == 0 or count > 1:
+            last_first = firefighter_name.split(",", 1)
+            last_name = last_first[0].strip()
+            if " " in last_name:
+                firefighter_name_modified = firefighter_name.replace(last_name, last_name.replace(" ", "'"))
+                employee_qs = get_employee_by_file_as(firefighter_name_modified)
+                count = employee_qs.count()
+                if count == 1:
+                    logger = logging.getLogger("my_import_csv")
+                    emp_first = employee_qs.first().first_name
+                    emp_last = employee_qs.first().last_name
+                    emp_middle = employee_qs.first().middle_name
+                    logger.debug(
+                        f"crew_boss:\n"
+                        f"{firefighter_name} => {emp_last}, {emp_first} {emp_middle}\n"
+                    )
+
+        if count == 0:
+            raise Exception(f"No crew_boss found for: {firefighter_name}")
+        elif count > 1:
+            raise Exception(f"Multiple crew_boss found for: {firefighter_name}")
+
+        employee = employee_qs.first()
+        # В функцию не выношу, просто это раскопирую везде =-
+
+        crew = Crew.objects.get_or_create(
+            fire=fire_instance,
+            c_number=c_number,
+            crew_name=crew_name,
+            crew_boss=employee,
+            contract=contract,
+            # defaults={
+            #     "crew_name": crew_name,
+            #     "contract": contract,
+            # }
+        )
+        return crew
+
+    # 🚒FireRun
+    def _process_FireRun(self, row: dict, crew_instance: Crew):
+        firefighter_name = row.get("Firefighter Name").strip()
+
+        # В функцию не выношу, просто это раскопирую везде -=
+        employee_qs = get_employee_by_file_as(firefighter_name)
+        count = employee_qs.count()
+
+        if count == 0 or count > 1:
+            last_first = firefighter_name.split(",", 1)
+            last_name = last_first[0].strip()
+            if " " in last_name:
+                firefighter_name_modified = firefighter_name.replace(last_name, last_name.replace(" ", "'"))
+                employee_qs = get_employee_by_file_as(firefighter_name_modified)
+                count = employee_qs.count()
+                if count == 1:
+                    logger = logging.getLogger("my_import_csv")
+                    emp_first = employee_qs.first().first_name
+                    emp_last = employee_qs.first().last_name
+                    emp_middle = employee_qs.first().middle_name
+                    logger.debug(
+                        f"firefighter_name:\n"
+                        f"{firefighter_name} => {emp_last}, {emp_first} {emp_middle}\n"
+                    )
+
+        if count == 0:
+            raise Exception(f"No employee found for: {firefighter_name}")
+        elif count > 1:
+            raise Exception(f"Multiple employees found for: {firefighter_name}")
+
+        employee = employee_qs.first()
+        # В функцию не выношу, просто это раскопирую везде =-
+
+        crwb_potential = row.get("").strip()  # not used
+        rating = row.get("Rating").strip()
+        ranking = row.get("Ranking").strip()
+        professionalism_rating = row.get("").strip()  # not used
+        attitude_rating = row.get("").strip()  # not used
+        sawyer_rating = row.get("").strip()  # not used
+        month_year = row.get("Month/Year").strip()
+        hotline_shifts = row.get("Hotline Shifts").strip()
+        start_date = row.get("Start Date").strip() #TODO из строки в дату "8/29/2023"
+        job_code = row.get("Job Code").strip()
+        operational_periods = row.get("Operational Periods").strip()
+        total_shift_tickets = row.get("Total Shift Tickets").strip()
+        activity_code = row.get("Activity Code (WF)").strip()
+        fuel_type = row.get("Fuel Type 1-4").strip()
+        fire_size = row.get("Fire Size A, B, C, D, E, F, G").strip()
+        eval_hotline = row.get("Eval Hotline? (B/LC/HL/NA)").strip()
+        hotline_in_remarks = row.get("Hotline in Remarks? (Y/N)").strip()
+
+        parsed_datetime = datetime.strptime(start_date, "%m/%d/%Y")
+        start_date = make_aware(parsed_datetime)
+
+        return FireRun.objects.create(
+            employee=employee,
+            firefighter_name=firefighter_name,
+            crew=crew_instance,
+            CRWB_potential=crwb_potential,
+            rating=rating,
+            ranking=ranking,
+            professionalism_rating=professionalism_rating,
+            attitude_rating=attitude_rating,
+            sawyer_rating=sawyer_rating,
+            month_year=month_year,
+            start_date=start_date,
+            hotline_shifts=hotline_shifts,
+            job_title=job_code,
+            activity_code=activity_code,
+            fuel_type=fuel_type,
+            fire_size=fire_size,
+            eval_hotline=eval_hotline,
+            hotline_in_remarks=hotline_in_remarks,
+            operational_periods=int(operational_periods),
+            total_shift_tickets=int(total_shift_tickets),
+        )
+
+    # 📅DayOnFire
+    def _process_DayOnFire(self, row: dict, fire_run: FireRun):
+        return DayOnFire.objects.create(
+            # fire_run = fire_run
+            # crew_time_report =
+            # job_title =
+            # clockin1 =
+            # clockout1 =
+            # clockin2 =
+            # clockout2 =
+            # hours_per_day =
+            # document =
+            # job_title =
+            # total_shift_tickets =
+            # operational_periods =
+        )
+
+
+def get_employee_by_file_as(file_as):
+    employee_qs = Employees.objects.filter(
+        id__in=Employees_Parameters.objects.filter(
+            contacts_prop_id=157,
+            value=file_as
+        ).values_list("employee_id", flat=True)
+    )
+    count = employee_qs.count()
+
+    if count == 0 or count > 1:
+        employee_qs = get_employee_by_full_name(file_as)
+        count = employee_qs.count()
+
+    if count == 0 or count > 1:
+        employee_qs = get_employee_by_full_name_1(file_as)
+        count = employee_qs.count()
+
+    if count == 0 or count > 1:
+        employee_qs = find_employee_by_name(file_as)
+        count = employee_qs.count()
+        if count == 1:
+            logger = logging.getLogger("my_import_csv")
+            emp_first = employee_qs.first().first_name
+            emp_last = employee_qs.first().last_name
+            emp_middle = employee_qs.first().middle_name
+            logger.debug(
+                f"{file_as} => {emp_last}, {emp_first} {emp_middle}\n"
+            )
+
+    return employee_qs
