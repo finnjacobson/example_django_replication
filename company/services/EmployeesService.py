@@ -255,7 +255,7 @@ class EmployeesService:
         },
         {
             Interaction: {
-                # "??": "type_of_interaction",
+                "Type of interaction": "type_of_interaction",
                 "Last Communication with DB": "date",
                 # "notes": "notes",
                 # "??": "negative_interaction",
@@ -264,7 +264,7 @@ class EmployeesService:
         },
         {
             Interaction: {
-                # "??": "type_of_interaction",
+                "Type of interaction": "type_of_interaction",
                 "Last Attempted Communication": "date",
                 # "notes": "notes",
                 # "??": "negative_interaction",
@@ -605,6 +605,17 @@ class EmployeesService:
                 # "??": "course",
                 # "??": "test_score",
                 # "??": "instructor",
+                "Current Pack Test Date": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
                 "Pack Test Date": "date",
                 # "??": "online_component",
                 # "??": "location",
@@ -617,6 +628,17 @@ class EmployeesService:
                 # "??": "test_score",
                 # "??": "instructor",
                 "Driver Training": "date",
+                # "??": "online_component",
+                # "??": "location",
+                # "??": "document",
+            },
+        },
+        {
+            Student: {
+                # "??": "course",
+                # "??": "test_score",
+                # "??": "instructor",
+                "Current Refresher Date": "date",
                 # "??": "online_component",
                 # "??": "location",
                 # "??": "document",
@@ -864,14 +886,21 @@ class EmployeesService:
                         modified_by=modified_by,
                         updated_at=update_time
                     )
-                    new_obj.save()
-                    new_params_prop_to_val[contacts_prop_i] = value
+                    # text_body в параметры писать не будем. Data too long for column 'value' at row 1
+                    if contacts_prop_i.property_name != "text_body":
+                        new_obj.save()
+                        new_params_prop_to_val[contacts_prop_i] = value
 
         self._new_params = new_params_prop_to_val
         self._updated_params = existing_params_prop_to_val
         self._delete_params = to_delete_params_prop_to_val
 
-        self.generate_entities_from_contact_params(employee=self.employee_obj)
+        # EmployeesService.generate_entities_from_contact_params(employee=self.employee_obj)
+        from core.tasks import generate_entities_from_contact_params_task
+        if settings.DEBUG:
+            generate_entities_from_contact_params_task.run(employee_id=self.employee_obj.id)
+        else:
+            generate_entities_from_contact_params_task.delay(employee_id=self.employee_obj.id)
 
     # @staticmethod
     # def get_defaults_from_incoming_values(keys_map: dict, incoming_values: dict) -> dict:
@@ -960,9 +989,35 @@ class EmployeesService:
     #     for idoc in contact.identification_documents_entries.all():
     #         print(f"Restriction: {idoc.restriction}")
 
-    def generate_entities_from_contact_params(self, employee: Employees):
+    @staticmethod
+    def handle_contact_params(employee: Employees):
+        try:
+            crew_value = Employees_Parameters.objects.filter(
+                employee=employee,
+                contacts_prop__property_name="Crew"
+            ).values_list("value", flat=True).first()
+
+            new_crew = FireCrew.objects.filter(name=crew_value).only("id").first() if crew_value else None
+            current_crew_id = getattr(employee.fire_crew, "id", None)
+            new_crew_id = getattr(new_crew, "id", None)
+
+            if current_crew_id != new_crew_id:
+                employee.fire_crew = new_crew
+                employee.save(update_fields=["fire_crew"])
+
+        except Exception as e:
+            logger = logging_uniq_name.getLogger("my_log")
+            logger.error(
+                "\n================ ERROR handle_contact_params\n"
+                f"error_message  : {str(e)}\n"
+            )
+
+    @staticmethod
+    def generate_entities_from_contact_params(employee_id):
+        employee = Employees.objects.get(id=employee_id)
+        EmployeesService.handle_contact_params(employee=employee)
         with transaction.atomic():
-            for dictionary in self.dictionary_list:
+            for dictionary in EmployeesService.dictionary_list:
                 dictionary = copy.deepcopy(dictionary)
                 extra = dictionary.get("extra", None)
                 # print("___")
@@ -1215,6 +1270,7 @@ class EmployeesService:
                                 "Pack Test 2023",
                                 "Pack Test 2024",
                                 "Pack Test 2025",
+                                "Current Pack Test Date",
                             ]:
                                 # print("parameter.contacts_prop.property_name", parameter.contacts_prop.property_name)
                                 # print("value", value)
@@ -1229,6 +1285,12 @@ class EmployeesService:
                             ]:
                                 value = value.strftime("%Y-%m-%d")
                                 training_type = TrainingType.objects.get(name="Pack Test")
+
+                            if parameter.contacts_prop.property_name in [
+                                "Current Refresher Date",
+                            ]:
+                                value = value.strftime("%Y-%m-%d")
+                                training_type = TrainingType.objects.get(name="RT-130")
 
                             if parameter.contacts_prop.property_name in [
                                 "Driver Training",

@@ -755,11 +755,6 @@ class FireRunInline(admin.TabularInline):
     #
     # edit_link.short_description = ""
 
-    class Media:
-        js = ("admin/js/custom_fire_run_button.js",)
-        css = {
-            "all": ("admin/css/hide_default_add.css",)
-        }
 
 class DrawsInline(admin.TabularInline):
     model = Draws
@@ -1029,10 +1024,13 @@ class EmployeesAdmin(admin.ModelAdmin):
                 # "grappelli/css/admin_breadcrumbs.css",
                 # "core/custom_inline.css",
                 "admin/css/employee_params_form.css",
+                "admin/css/hide_default_add.css",
             )
         }
         js = (
             # "grappelli/js/admin_breadcrumbs.js",
             "admin/js/employee_params_form.js",
             "admin/js/employee_photo.js",
+            # "admin/js/custom_fire_run_button.js",
+            "admin/js/custom_inlines_button.js",
         )
