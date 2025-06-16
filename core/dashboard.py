@@ -271,6 +271,11 @@ class CustomIndexDashboard(Dashboard):
                         'external': False,
                     },
                     {
+                        'title': _('External PDF'),
+                        'url': reverse('external_pdf'),
+                        'external': False,
+                    },
+                    {
                         "title": _("Filters settings"),
                         "url": reverse("admin:core_saved_filter_changelist"),
                         "external": False,

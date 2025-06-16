@@ -1670,3 +1670,30 @@ def find_employee_by_name(firefighter_name: str):
             return query
 
     return Employees.objects.none()
+
+def get_employees_by_filter(filter_id: int):
+    from company.views.EmployeesParametersAjaxView import (
+        get_relation_param_to_annotation,
+        get_employees_all_prefetch_related,
+        parse_or_filter_groups,
+        apply_all_filters_with_or
+    )
+    from core.models import Saved_Filter
+
+    filter_obj = Saved_Filter.objects.get(id=filter_id)
+    display_fields = filter_obj.columns
+    params = filter_obj.params
+
+    relation_map = get_relation_param_to_annotation()
+
+    employees_qs = get_employees_all_prefetch_related().order_by("-updated_at")
+
+    for field in display_fields:
+        if field in relation_map and relation_map[field]:
+            alias, annotation = relation_map[field]
+            employees_qs = employees_qs.annotate(**{alias: annotation})
+
+    or_filter_groups, group_logic_map = parse_or_filter_groups(params.items())
+    employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
+
+    return employees_qs

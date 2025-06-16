@@ -1,14 +1,15 @@
 from celery import shared_task
 from company.models import Employees_Parameters
+from company.services.EmployeesService import get_employees_by_filter
 from privser.models import Custom_Fields, Contacts_Parameters
 from privser.models import Contacts as ContactsPrivser
 from synchronization.services.SyncInstantService import SyncInstantService
-from core.models import Saved_Filter
 
 
 @shared_task
 def sync_employees_task(direction, employee_filter_id, selected_fields):
     employees_qs = get_employees_by_filter(employee_filter_id)
+    # employees_qs = get_employees_by_filter(employee_filter_id)
     # employees_qs = Employees.objects.filter(email = "Test12@Automation.com")
 
     if direction == "privser_to_exc":
@@ -54,28 +55,28 @@ def sync_employees_task(direction, employee_filter_id, selected_fields):
                 SyncInstantService.handle_changed_properties_exchange(employee_obj=emp, changed_properties_exchange=changed_properties_new)
 
 
-def get_employees_by_filter(filter_id: int):
-    from company.views.EmployeesParametersAjaxView import (
-        get_relation_param_to_annotation,
-        get_employees_all_prefetch_related,
-        parse_or_filter_groups,
-        apply_all_filters_with_or
-    )
-
-    filter_obj = Saved_Filter.objects.get(id=filter_id)
-    display_fields = filter_obj.columns
-    params = filter_obj.params
-
-    relation_map = get_relation_param_to_annotation()
-
-    employees_qs = get_employees_all_prefetch_related().order_by("-updated_at")
-
-    for field in display_fields:
-        if field in relation_map and relation_map[field]:
-            alias, annotation = relation_map[field]
-            employees_qs = employees_qs.annotate(**{alias: annotation})
-
-    or_filter_groups, group_logic_map = parse_or_filter_groups(params.items())
-    employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
-
-    return employees_qs
+# def get_employees_by_filter(filter_id: int):
+#     from company.views.EmployeesParametersAjaxView import (
+#         get_relation_param_to_annotation,
+#         get_employees_all_prefetch_related,
+#         parse_or_filter_groups,
+#         apply_all_filters_with_or
+#     )
+#
+#     filter_obj = Saved_Filter.objects.get(id=filter_id)
+#     display_fields = filter_obj.columns
+#     params = filter_obj.params
+#
+#     relation_map = get_relation_param_to_annotation()
+#
+#     employees_qs = get_employees_all_prefetch_related().order_by("-updated_at")
+#
+#     for field in display_fields:
+#         if field in relation_map and relation_map[field]:
+#             alias, annotation = relation_map[field]
+#             employees_qs = employees_qs.annotate(**{alias: annotation})
+#
+#     or_filter_groups, group_logic_map = parse_or_filter_groups(params.items())
+#     employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
+#
+#     return employees_qs

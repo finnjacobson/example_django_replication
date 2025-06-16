@@ -23,13 +23,14 @@ from core.views.crews_management.CrewsManagement import (
     CrewsManagementView,
     CrewsManagementDataView,
     AssignEmployeeToCrewView,
-    RemoveEmployeeFromCrewView,
+    RemoveEmployeeFromCrewView, AssignCrewBossView,
 )
 from core.views.cropped.edit import CroppedEditView
 from core.views.csv.status import CsvImportStatusView
 from core.views.documents.students_docs import StudentsDocsView
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
+from core.views.external_pdf.external_pdf import ExternalPdfView
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
 from core.views.scans.scans import ScansView
 from dispatch.views.documents.get import DispatchDocsView
@@ -78,6 +79,7 @@ urlpatterns = [
     path("admin/crews-management/data/", CrewsManagementDataView.as_view(), name="crews_management_data"),
     path("admin/crews-management/assign-employee/", AssignEmployeeToCrewView.as_view(), name="assign_employee"),
     path("admin/crews-management/remove-employee/", RemoveEmployeeFromCrewView.as_view(), name="remove_employee"),
+    path("admin/crews-management/assign-crwb/", AssignCrewBossView.as_view(), name="assign_crwb"),
 
     path("admin/crews-management/settings/", FilterManagementView.as_view(), name="crews_management_settings"),
 
@@ -98,6 +100,7 @@ urlpatterns = [
     path("admin/update/contact/from/exchange/<str:obj_id>", update_contact_from_exchange_by_id, name="update_contact_from_exchange_by_id"),
     path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
     path("admin/external_sync/", ExternalSyncView.as_view(), name="external_sync"),
+    path("admin/external_pdf/", ExternalPdfView.as_view(), name="external_pdf"),
     path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),
     path("admin/csv/import/", CsvImportFormView.as_view(), name="csv_import"),
     path("admin/csv/import/status/", CsvImportStatusView.as_view(), name="csv_import_status"),
