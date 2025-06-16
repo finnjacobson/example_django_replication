@@ -545,7 +545,7 @@ class StudentInline(admin.TabularInline):
     extra = 0
     can_delete = True
     show_change_link = True
-    ordering = ("-updated_at",)
+    ordering = ("training_class__course__training_type__name", "-training_class__date")
 
     def get_training_type_name(self, instance):
         url = reverse("admin:%s_%s_change" % (Course._meta.app_label, Course._meta.model_name), args=[instance.training_class.course.pk])
@@ -812,6 +812,9 @@ def get_employee_params_dict(employee, params):
 @admin.register(Employees)
 class EmployeesAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False
 
     def get_model_perms(self, request):

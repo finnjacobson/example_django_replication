@@ -268,6 +268,13 @@ class Employees(models.Model):
         # return self.email if self.email is not None else ""
 
     def save(self, *args, **kwargs):
+        if self.email and self.contact_id:
+            self.email = get_unique_email(
+                self.email,
+                self.contact_id,
+                exclude_employee_id=self.pk if self.pk else None
+            )
+
         old = None
         if self.pk:
             try:
@@ -323,13 +330,6 @@ class Employees(models.Model):
                     f"file           : models.Employees\n"
                     f"error_message  : {str(e)}\n"
                 )
-
-        if self.email and self.contact_id:
-            self.email = get_unique_email(
-                self.email,
-                self.contact_id,
-                exclude_employee_id=self.pk if self.pk else None
-            )
 
         super().save(*args, **kwargs)
 
@@ -683,7 +683,7 @@ class CompanyManifest(models.Model):
         related_name="company_manifest_entries"
     )
     # year = models.IntegerField(blank=True, null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
-    date = models.DateField()
+    date = models.DateField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 

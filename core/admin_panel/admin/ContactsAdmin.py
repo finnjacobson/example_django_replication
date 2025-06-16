@@ -30,7 +30,7 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
 @admin.register(ContactsExchange)
 class ContactsAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
-        return True
+        return False
 
     search_fields = ("id", "email", "contact_id", "test")
     def get_queryset(self, request):
