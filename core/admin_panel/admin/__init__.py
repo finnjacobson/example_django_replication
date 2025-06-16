@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .TaskResultAdmin import TaskResultAdmin
+from . import TaskResultAdmin
 
 # from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin
 from .ContactsAdmin import ContactsAdmin
