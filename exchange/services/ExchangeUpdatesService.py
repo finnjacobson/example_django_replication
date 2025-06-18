@@ -3,6 +3,7 @@ import traceback
 from celery import group
 from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 # from django.db import IntegrityError
 from django.utils.timezone import localtime
@@ -14,8 +15,6 @@ from exchange.models import Contacts_Prop
 from exchange.services.ExchangeService import ExchangeService
 from core.tasks.exchange_tasks import update_from_exchange_task
 import logging
-
-TEST_ONLY_LOCAL = False
 
 
 # Памятка, какбы пропал смысл разбивать по интервалам дат, поскольку мы обновили все контакты новой формой и
@@ -60,7 +59,7 @@ class ExchangeUpdatesService(ExchangeService):
             # Это полезно, когда нужно запустить множество задач параллельно и потенциально обработать результаты в целом
             # Отработало хорошо. С Retry
 
-            if TEST_ONLY_LOCAL:
+            if settings.DEBUG:
                 # For local
                 for page_number in range(total_pages):
                     print("page_number: ", page_number)
@@ -133,17 +132,19 @@ class ExchangeUpdatesService(ExchangeService):
         return ExchangeUpdatesService.do_update_from_exchange(exc_contacts=exc_contacts, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
-    def do_update_from_exchange_by_id(contact_exc_id: str, ignore_diff_properties: bool = False):
+    def do_update_from_exchange_by_email(email: str, ignore_diff_properties: bool = False):
+
         contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
-        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_id=contact_exc_id)
+        contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email)
+
         try:
             ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
         except:
             error_text = traceback.format_exc()
             logger = logging.getLogger("my_log")
             logger.error(
-                "\n================ do_update_from_exchange_by_id ================\n"
-                f"Lost contact exc: {contact_exc.id}__{contact_exc.file_as}\n{error_text}\n"
+                "\n================ do_update_from_exchange_by_email ================\n"
+                f"Lost contact exc: {str(contact_exc)}\n{error_text}\n"
             )
         for contacts_prop in contacts_prop_list:
             ExchangeService.contact_deregister_properties([contacts_prop.property_name])
@@ -151,7 +152,7 @@ class ExchangeUpdatesService(ExchangeService):
     # @staticmethod
     # def do_update_from_exchange_by_email(email_exc: str, ignore_diff_properties: bool = False):
     #     contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
-    #     contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+    #     contact_exc, _ = ExchangeService.find_user_by_email(email=email)
     #     ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
     #     for contacts_prop in contacts_prop_list:
     #         ExchangeService.contact_deregister_properties([contacts_prop.property_name])
@@ -308,7 +309,7 @@ class ExchangeUpdatesService(ExchangeService):
             contact_email = next((email.email for email in contact.email_addresses if email.label == 'EmailAddress1'), None)
             if not contact_email and contact.email_addresses:
                 contact_email = contact.email_addresses[0].email
-        except Exception as e:
+        except Exception:
             contact_email = f"{contact.id}__{contact.file_as}"
             # str(contact.email_addresses)
             # print("Cant get Email[0].email")

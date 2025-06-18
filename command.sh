@@ -4,6 +4,7 @@
 echo "Commands:"
 options=(
 "repeatSyncParametersLogsCommand"
+"updateLastModifiedContactsPrivserCommand"
 "runUpdateFromExchangeCommand --ignore_diff_properties --update_all"
 "runUpdateFromPrivserCommand --ignore_diff_properties"
 "--run-syncdb"
@@ -14,6 +15,10 @@ do
     case $opt in
         "repeatSyncParametersLogsCommand")
             source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py repeatSyncParametersLogsCommand
+            break
+            ;;
+        "updateLastModifiedContactsPrivserCommand")
+            source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py updateLastModifiedContactsPrivserCommand
             break
             ;;
         "runUpdateFromExchangeCommand --ignore_diff_properties --update_all")

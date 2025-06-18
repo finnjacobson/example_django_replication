@@ -53,11 +53,11 @@ def sync_emp_relations(sender, instance, **kwargs):
         # отправка в Exchange
         try:
             # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
-            from core.tasks import update_exc_contact_by_id_with_data_task
+            from core.tasks import update_exc_contact_by_email_with_data_task
             if settings.DEBUG:
-                update_exc_contact_by_id_with_data_task.run(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
+                update_exc_contact_by_email_with_data_task.run(email=instance.employee.email, data={friendly_name: instance_value})
             else:
-                update_exc_contact_by_id_with_data_task.delay(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
+                update_exc_contact_by_email_with_data_task.delay(email=instance.employee.email, data={friendly_name: instance_value})
         except Exception:
             import logging
             print("================ERROR sync_emp_relations================")
@@ -123,12 +123,12 @@ def delete_emp_relations(sender, instance, **kwargs):
 
     # отправка в Exchange
     try:
-        # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
-        from core.tasks import update_exc_contact_by_id_with_data_task
+        # ExchangeApiService.update_exc_contact_by_email_with_data(email=instance.employee.email, data={friendly_name: None})
+        from core.tasks import update_exc_contact_by_email_with_data_task
         if settings.DEBUG:
-            update_exc_contact_by_id_with_data_task.run(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
+            update_exc_contact_by_email_with_data_task.run(email=instance.employee.email, data={friendly_name: None})
         else:
-            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=instance.employee.contact_id, data={friendly_name: None})
+            update_exc_contact_by_email_with_data_task.delay(email=instance.employee.email, data={friendly_name: None})
     except Exception:
         import logging
         print("================ERROR delete_emp_relations================")

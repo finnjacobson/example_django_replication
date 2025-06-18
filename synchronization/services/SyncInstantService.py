@@ -429,7 +429,7 @@ class SyncInstantService:
         if sync_parameters_exchange_dict and employee_obj:
             try:
                 from exchange.services.ExchangeApiService import ExchangeApiService
-                ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee_obj.contact_id, data=sync_parameters_exchange_dict)
+                ExchangeApiService.update_exc_contact_by_email_with_data(email=employee_obj.email, data=sync_parameters_exchange_dict)
             except Exception:
                 import logging
                 print("================ERROR update_remote_contacts================")
@@ -443,7 +443,7 @@ class SyncInstantService:
                 )
             try:
                 from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-                ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=employee_obj.contact_id, ignore_diff_properties=False)
+                ExchangeUpdatesService.do_update_from_exchange_by_email(email=employee_obj.email, ignore_diff_properties=False)
                 for sync_logs_obj in sync_logs_obj_list:
                     if sync_logs_obj.status_code in (sync_logs_obj.StatusCode.IN_PROGRESS, sync_logs_obj.StatusCode.NEW):
                         sync_logs_obj.body = {}

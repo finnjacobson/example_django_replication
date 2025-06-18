@@ -859,12 +859,12 @@ def update_employee_parameter(request):
 
         # отправка в Exchange
         try:
-            # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data={param_name: param_value})
-            from core.tasks import update_exc_contact_by_id_with_data_task
+            # ExchangeApiService.update_exc_contact_by_email_with_data(email=employee.email, data={param_name: param_value})
+            from core.tasks import update_exc_contact_by_email_with_data_task
             if settings.DEBUG:
-                update_exc_contact_by_id_with_data_task.run(contact_exc_id=employee.contact_id, data={param_name: param_value})
+                update_exc_contact_by_email_with_data_task.run(email=employee.email, data={param_name: param_value})
             else:
-                update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data={param_name: param_value})
+                update_exc_contact_by_email_with_data_task.delay(email=employee.email, data={param_name: param_value})
         except Exception:
             import logging
             print("================ERROR update_employee_parameter================")

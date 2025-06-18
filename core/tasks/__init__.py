@@ -5,5 +5,5 @@ from .set_manifested_status_tasks import set_manifested_status_tasks
 from .sync_employees_task import sync_employees_task
 from .import_tasks import import_handle_rows_task
 from .check_and_send_employee_to_paychex import check_and_send_employee_to_paychex
-from .employees_exc_tasks import update_exc_contact_by_id_with_data_task
+from .employees_exc_tasks import update_exc_contact_by_email_with_data_task
 from .generate_entities_from_contact_params_tasks import generate_entities_from_contact_params_task

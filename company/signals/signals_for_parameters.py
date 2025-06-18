@@ -1,7 +1,7 @@
 from datetime import datetime
 from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
-from company.models import Employees_Parameters, get_unique_email, Employee_Change_Queue, Employees, FireCrew
+from company.models import Employees_Parameters, Employee_Change_Queue
 from exchange.models import Contacts_Prop
 import logging
 
@@ -43,8 +43,8 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
             param_value = (instance.value or "").strip()
             current_value = (getattr(employee, model_field) or "").strip()
 
-            if prop_name == "Email" and param_value:
-                param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
+            # if prop_name == "Email" and param_value:
+            #     param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
 
             if param_value != current_value:
                 setattr(employee, model_field, param_value)

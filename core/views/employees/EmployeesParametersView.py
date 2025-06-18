@@ -42,11 +42,11 @@ def update_employee_parameters(request):
     # отправка в Exchange
     if updated_data:
         # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=employee.contact_id, data=updated_data)
-        from core.tasks import update_exc_contact_by_id_with_data_task
+        from core.tasks import update_exc_contact_by_email_with_data_task
         if settings.DEBUG:
-            update_exc_contact_by_id_with_data_task.run(contact_exc_id=employee.contact_id, data=updated_data)
+            update_exc_contact_by_email_with_data_task.run(email=employee.email, data=updated_data)
         else:
-            update_exc_contact_by_id_with_data_task.delay(contact_exc_id=employee.contact_id, data=updated_data)
+            update_exc_contact_by_email_with_data_task.delay(email=employee.email, data=updated_data)
 
     if changed_parameters and len(changed_parameters) > 0:
         from synchronization.services.SyncInstantService import SyncInstantService

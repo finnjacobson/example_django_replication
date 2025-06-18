@@ -334,7 +334,7 @@ class SyncService:
             raise TypeError(f"Invalid object type: {type(sync_obj).__name__}")
 
         # from exchange.services.ExchangeService import ExchangeService
-        # _, status = ExchangeService.find_user_by_email_or_id(contact_exc_id=sync_obj.employee)
+        # _, status = ExchangeService.find_user_by_email(email=sync_obj.employee.email)
 
         if not sync_obj.employee or not sync_obj.contact_privser:
             return Sync.StatusCode.USER_NOT_FOUND
@@ -473,8 +473,8 @@ class SyncService:
         if sync_parameters_exchange_dict and sync_obj.employee:
             from exchange.services.ExchangeApiService import ExchangeApiService
             from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-            ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=sync_obj.employee.contact_id, data=sync_parameters_exchange_dict)
-            ExchangeUpdatesService.do_update_from_exchange_by_id(contact_exc_id=sync_obj.employee.contact_id, ignore_diff_properties=False)
+            ExchangeApiService.update_exc_contact_by_email_with_data(email=sync_obj.employee.email, data=sync_parameters_exchange_dict)
+            ExchangeUpdatesService.do_update_from_exchange_by_email(email=sync_obj.employee.email, ignore_diff_properties=False)
 
     @staticmethod
     def update_all_sync_by_email(email):
