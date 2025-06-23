@@ -136,10 +136,12 @@ class IdentificationDocumentsInline(admin.TabularInline):
         "restriction",
         # "document",
         "document_preview",
+        "updated_at",
         # "edit_link",
     )
     readonly_fields = (
         "document_preview",
+        "updated_at",
         # "edit_link",
     )
     extra = 0

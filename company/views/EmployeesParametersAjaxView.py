@@ -4,6 +4,7 @@ from collections import defaultdict
 from urllib.parse import urlencode
 
 from django.apps import apps
+from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.cache import cache
 from django.db.models.functions import Cast
@@ -859,7 +860,6 @@ def update_employee_parameter(request):
 
         # отправка в Exchange
         try:
-            # ExchangeApiService.update_exc_contact_by_email_with_data(email=employee.email, data={param_name: param_value})
             from core.tasks import update_exc_contact_by_email_with_data_task
             if settings.DEBUG:
                 update_exc_contact_by_email_with_data_task.run(email=employee.email, data={param_name: param_value})

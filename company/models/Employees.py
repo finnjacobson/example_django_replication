@@ -2,7 +2,7 @@
 import os
 from enum import Enum
 
-from django.conf import settings
+from django.db.models import UniqueConstraint, Q
 from django.utils.html import format_html
 
 from django.db import models
@@ -197,7 +197,7 @@ class Employees(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    email = models.EmailField(max_length=512, unique=False)  # Опять убрал уникальность. Есть в Exchange такие, а я не хочу возиться
+    email = models.EmailField(max_length=512, unique=True)
     type = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in EmployeeType],
@@ -231,9 +231,9 @@ class Employees(models.Model):
     class Meta:
         verbose_name = "Employee"
         verbose_name_plural = "Employees"
-        constraints = [
-            models.UniqueConstraint(fields=["email", "contact_id"], name="unique_email_contact_company")
-        ]
+        # constraints = [
+        #     models.UniqueConstraint(fields=["email", "contact_id"], name="unique_email_contact_company")
+        # ]
         indexes = [
             models.Index(fields=["is_manifested"]),
         ]
@@ -268,12 +268,11 @@ class Employees(models.Model):
         # return self.email if self.email is not None else ""
 
     def save(self, *args, **kwargs):
-        if self.email and self.contact_id:
-            self.email = get_unique_email(
-                self.email,
-                self.contact_id,
-                exclude_employee_id=self.pk if self.pk else None
-            )
+        # if self.email:
+        #     self.email = get_unique_email(
+        #         self.email,
+        #         exclude_employee_id=self.pk if self.pk else None
+        #     )
 
         old = None
         if self.pk:
