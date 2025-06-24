@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.db import models
 
 
@@ -28,10 +29,10 @@ class Contacts(models.Model):
             models.UniqueConstraint(fields=["email", "contact_id"], name="unique_email_contact_exchange")
         ]
 
+    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
-    updated_at_readable.short_description = "Updated"
 
     # def save(self, *args, **kwargs):
     # if self.changed_properties and len(self.changed_properties) > 0:

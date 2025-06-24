@@ -168,23 +168,22 @@ class DispatchAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number")
     autocomplete_fields = ("crew", "fire", "equipment_group")
+
     # list_display_links = ("updated_at",)
 
+    @admin.display(description="")
     def docx_link(self, instance):
         if instance.pk:
             url = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "docx")
         return "-"
 
-    docx_link.short_description = ""
-
+    @admin.display(description="")
     def pdf_link(self, instance):
         if instance.pk:
             url = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "pdf")
         return "-"
-
-    pdf_link.short_description = ""
 
     list_display = (
         "__str__",
@@ -228,6 +227,7 @@ class DispatchAdmin(admin.ModelAdmin):
 
     list_filter = ("crew", "fire", "equipment_group")
 
+    @admin.display(description="Equipment")
     def all_equipment_display(self, obj):
         def render_section(title, items):
             if not items:
@@ -257,9 +257,6 @@ class DispatchAdmin(admin.ModelAdmin):
             render_section("Nomex:", eg.nomex_entries.all()),
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"
-
-    all_equipment_display.short_description = "Equipment"
-
 
 
 class EquipmentGroupForm(forms.ModelForm):
@@ -390,6 +387,7 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
         # "dispatch"
     )
 
+    @admin.display(description="Equipment")
     def all_equipment_display(self, obj):
         def render_section(title, items):
             if not items:
@@ -419,8 +417,6 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
             render_section("Nomex:", eg.nomex_entries.all()),
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"
-
-    all_equipment_display.short_description = "Equipment"
 
     # inlines = (
     #     NomexInline,

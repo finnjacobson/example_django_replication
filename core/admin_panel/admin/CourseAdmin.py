@@ -45,10 +45,9 @@ class TrainingClassInline(admin.TabularInline):
     #
     # updated_at_link.short_description = "Updated At"
 
+    @admin.display(description="Students Count")
     def students_count(self, obj):
         return obj.student_entries.count()
-
-    students_count.short_description = "Students Count"
 
 
 @admin.register(Course)
@@ -59,7 +58,7 @@ class CourseAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 50
-    search_fields = ("governing_body", )
+    search_fields = ("governing_body",)
     list_display = (
         "training_type",
         "inperson_required",
@@ -93,8 +92,6 @@ class CourseAdmin(admin.ModelAdmin):
         TrainingClassInline,
     )
 
+    @admin.display(description="Classes Count")
     def classes_count(self, obj):
         return obj.training_class_entries.count()
-
-    classes_count.short_description = "Classes Count"
-

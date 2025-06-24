@@ -35,8 +35,6 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
             return f"{obj.email[:36]}..."
         return obj.email
 
-    short_email.short_description = "Email"
-
     list_display = (
         "id",
         "short_email",

@@ -27,11 +27,10 @@ class FireRunInline(admin.TabularInline):
     can_delete = True
     ordering = ("-id",)
 
+    @admin.display(description="Updated At")
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
 
 
 class CrewTimeReportInline(admin.TabularInline):
@@ -52,11 +51,10 @@ class CrewTimeReportInline(admin.TabularInline):
     can_delete = True
     ordering = ("-id",)
 
+    @admin.display(description="Updated At")
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
 
 
 class EvaluationInline(admin.TabularInline):
@@ -79,11 +77,10 @@ class EvaluationInline(admin.TabularInline):
     can_delete = True
     ordering = ("-id",)
 
+    @admin.display(description="Updated At")
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
-
-    updated_at_link.short_description = "Updated At"
 
 
 @admin.register(Crew)
@@ -118,7 +115,7 @@ class CrewAdmin(admin.ModelAdmin):
         "c_number",
         "contract",
         ("updated_at",
-        "modified_by")
+         "modified_by")
     )
     readonly_fields = (
         "updated_at",
@@ -132,4 +129,3 @@ class CrewAdmin(admin.ModelAdmin):
         CrewTimeReportInline,
         EvaluationInline,
     )
-

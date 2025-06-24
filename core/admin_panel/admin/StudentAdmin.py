@@ -45,9 +45,8 @@ class StudentAdmin(admin.ModelAdmin):
 
     list_filter = ("training_class__course",)
 
-
+    @admin.display(description="Course")
     def get_course(self, obj):
         return obj.training_class.course if obj.training_class else None
 
-    get_course.short_description = "Course"
     get_course.admin_order_field = "training_class__course"

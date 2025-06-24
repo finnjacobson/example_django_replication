@@ -1,13 +1,13 @@
+from django.contrib import admin
 from django.db import models
 
 from exchange.models import Contacts_Prop
 
 
 class Custom_Fields(models.Model):
-
     privser_id = models.CharField(max_length=255, blank=True, null=True, unique=True)
     main_field = models.BooleanField(default=False)
-    privser_name = models.CharField(max_length=512, unique=False) #MySQL may not allow unique CharFields to have a max_length > 255
+    privser_name = models.CharField(max_length=512, unique=False)  # MySQL may not allow unique CharFields to have a max_length > 255
     privser_fieldKey = models.CharField(max_length=512, blank=True, null=True)
     privser_placeholder = models.CharField(max_length=255, blank=True, null=True)
     privser_dataType = models.CharField(max_length=255, blank=True, null=True)
@@ -21,10 +21,9 @@ class Custom_Fields(models.Model):
         verbose_name = "Custom field"
         verbose_name_plural = "Custom fields"
 
+    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
-
-    updated_at_readable.short_description = "Updated"
 
     def __str__(self):
         return self.privser_name

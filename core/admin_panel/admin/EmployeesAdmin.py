@@ -550,11 +550,10 @@ class StudentInline(admin.TabularInline):
     show_change_link = True
     ordering = ("training_class__course__training_type__name", "-training_class__date")
 
+    @admin.display(description="Course")
     def get_training_type_name(self, instance):
         url = reverse("admin:%s_%s_change" % (Course._meta.app_label, Course._meta.model_name), args=[instance.training_class.course.pk])
         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.training_class.course.training_type.name)
-
-    get_training_type_name.short_description = "Course"
 
     # def edit_link(self, instance):
     #     if instance.pk:
@@ -622,10 +621,13 @@ class FireInline(admin.TabularInline):
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
+
     def has_add_permission(self, request, obj=None):
         return False
+
     def has_delete_permission(self, request, obj=None):
         return False
+
     # autocomplete_fields = ("crew", )
 
     # def crew_display(self, instance):
@@ -638,47 +640,41 @@ class FireRunInline(admin.TabularInline):
     #
     # crew_display.short_description = "Crew"
 
+    @admin.display(description="Crew boss")
     def crew_crew_name(self, instance):
         if instance.crew:
             return instance.crew.crew_name
         return "-"
 
-    crew_crew_name.short_description = "Crew boss"
-
+    @admin.display(description="Agency")
     def crew_fire_agency(self, instance):
         if instance.crew and instance.crew.fire:
             return instance.crew.fire.agency
         return "-"
 
-    crew_fire_agency.short_description = "Agency"
-
+    @admin.display(description="State")
     def crew_fire_state(self, instance):
         if instance.crew and instance.crew.fire:
             return instance.crew.fire.state
         return "-"
 
-    crew_fire_state.short_description = "State"
-
+    @admin.display(description="Fire Number")
     def crew_fire_fire_number(self, instance):
         if instance.crew and instance.crew.fire:
             return instance.crew.fire.fire_number
         return "-"
 
-    crew_fire_fire_number.short_description = "Fire Number"
-
+    @admin.display(description="Management Type or Complexity Level")
     def crew_fire_incident_type(self, instance):
         if instance.crew and instance.crew.fire:
             return instance.crew.fire.incident_type
         return "-"
 
-    crew_fire_incident_type.short_description = "Management Type or Complexity Level"
-
+    @admin.display(description="Incident Name")
     def crew_fire_incident_name(self, instance):
         if instance.crew and instance.crew.fire:
             return instance.crew.fire.incident_name
         return "-"
-
-    crew_fire_incident_name.short_description = "Incident Name"
 
     fields = (
         "job_title",
@@ -699,7 +695,6 @@ class FireRunInline(admin.TabularInline):
         "ranking",
 
         # "crew_fire_fire_number",
-
 
         # "crew_display",
         # # "crew",
@@ -731,7 +726,6 @@ class FireRunInline(admin.TabularInline):
         "ranking",
 
         # "crew_fire_fire_number",
-
 
         # "crew_display",
         # # "crew",
@@ -892,15 +886,11 @@ class EmployeesAdmin(admin.ModelAdmin):
             obj.id
         )
 
-    refresh_link_exc.short_description = "Refresh from Exchange"
-
     @admin.display(description="Email")
     def short_email(self, obj):
         if len(obj.email) > 36:
             return f"{obj.email[:36]}..."
         return obj.email
-
-    short_email.short_description = "Email"
 
     list_display = (
         "short_email",
@@ -935,12 +925,11 @@ class EmployeesAdmin(admin.ModelAdmin):
     #     ("created_at", "updated_at"),
     # )
 
+    @admin.display(description="Crew")
     def crew_list(self, obj):
         if not obj.fire_crew or not obj.fire_crew.name:
             return "-"
         return obj.fire_crew.name
-
-    crew_list.short_description = "Crew"
 
     def employees_parameters_block_for_admin(self, obj, request):
         employee = Employees.objects.prefetch_related(
@@ -969,6 +958,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
         return mark_safe(html_content)
 
+    @admin.display(description="")
     def employees_info_block_for_admin(self, obj):
         html_content = render_to_string(
             "admin/employees/employees_info_block.html",
@@ -977,8 +967,6 @@ class EmployeesAdmin(admin.ModelAdmin):
             }
         )
         return mark_safe(html_content)
-
-    employees_info_block_for_admin.short_description = ""
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [

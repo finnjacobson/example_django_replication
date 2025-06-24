@@ -3,17 +3,18 @@ from django.utils.html import format_html
 
 from privser.models import Request_To_Privser
 
+
 @admin.register(Request_To_Privser)
 class RequestToPrivserAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    @admin.display(description="Execute")
     def execute_link(self, obj):
         return format_html(
             '<a class="button" style="background: var(--delete-button-bg);" href="/request/to/privser/{}">Execute</a>',
             obj.id
         )
-    execute_link.short_description = "Execute"
 
     search_fields = ("contacts__email",)
     list_display = (

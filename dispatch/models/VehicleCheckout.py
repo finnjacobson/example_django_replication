@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
 
@@ -33,33 +34,29 @@ class VehicleCheckout(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    @admin.display(description="Front")
     def picture_front_preview(self):
         if self.picture_front:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_front.url)
         return "No Image"
 
-    picture_front_preview.short_description = "Front"
-
+    @admin.display(description="Rear")
     def picture_rear_preview(self):
         if self.picture_rear:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_rear.url)
         return "No Image"
 
-    picture_rear_preview.short_description = "Rear"
-
+    @admin.display(description="Driver Side")
     def picture_driver_side_preview(self):
         if self.picture_driver_side:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_driver_side.url)
         return "No Image"
 
-    picture_driver_side_preview.short_description = "Driver Side"
-
+    @admin.display(description="Passenger Side")
     def picture_passenger_side_preview(self):
         if self.picture_passenger_side:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_passenger_side.url)
         return "No Image"
-
-    picture_passenger_side_preview.short_description = "Passenger Side"
 
     class Meta:
         verbose_name = "Vehicle Checkout"

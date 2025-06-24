@@ -48,6 +48,7 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
     def has_add_permission(self, request, obj=None):
         return False
 
+    @admin.display(description="Exchange Property")
     def related_exchange_property(self, obj):
         if obj.privser_custom_fields and hasattr(obj.privser_custom_fields, 'exchange_property'):
             if obj.privser_custom_fields.exchange_property:
@@ -57,8 +58,7 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
 
         return "-"
 
-    related_exchange_property.short_description = "Exchange Property"
-
+    @admin.display(description="Errors")
     def custom_column(self, obj):
         values = []
         if obj.exchange_property_not_found:
@@ -68,8 +68,6 @@ class SyncParametersInline(admin.TabularInline):  # admin.StackedInline
         if obj.body:
             values.append(json.dumps(obj.body, ensure_ascii=False))
         return ", ".join(values)
-
-    custom_column.short_description = "Errors"
 
     model = Sync_Parameters
     fields = (
@@ -117,6 +115,7 @@ class SyncParametersChangesInline(admin.TabularInline):
     def has_add_permission(self, request, obj=None):
         return False
 
+    @admin.display(description="Exchange Property")
     def related_exchange_property(self, obj):
         if obj.privser_custom_fields and hasattr(obj.privser_custom_fields, 'exchange_property'):
             if obj.privser_custom_fields.exchange_property:
@@ -126,8 +125,7 @@ class SyncParametersChangesInline(admin.TabularInline):
 
         return "-"
 
-    related_exchange_property.short_description = "Exchange Property"
-
+    @admin.display(description="Errors")
     def custom_column(self, obj):
         values = []
         if obj.exchange_property_not_found:
@@ -137,8 +135,6 @@ class SyncParametersChangesInline(admin.TabularInline):
         if obj.body:
             values.append(json.dumps(obj.body, ensure_ascii=False))
         return ", ".join(values)
-
-    custom_column.short_description = "Errors"
 
     model = ChangesInParameter
     fields = (
@@ -204,6 +200,7 @@ class SyncAdmin(admin.ModelAdmin):
         SyncParametersChangesInline
     )
 
+    @admin.display(description="Extra modification")
     def extra_link(self, obj):
         params = {"extra": "true"}
         return format_html(
@@ -211,24 +208,18 @@ class SyncAdmin(admin.ModelAdmin):
             urlencode(params)
         )
 
-    extra_link.short_description = "Extra modification"
-
-
+    @admin.display(description="Sync all parameters")
     def update_all_sync_by_email(self, obj):
         return format_html(
             '<a class="button" href="/admin/sync/update/all/{}">Run</a>',
             obj.id
         )
 
-    update_all_sync_by_email.short_description = "Sync all parameters"
-
     @admin.display(description="Email")
     def short_email(self, obj):
         if len(obj.email) > 36:
             return f"{obj.email[:36]}..."
         return obj.email
-
-    short_email.short_description = "Email"
 
     list_per_page = 100
     search_fields = ("id", "email")

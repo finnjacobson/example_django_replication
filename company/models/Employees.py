@@ -2,6 +2,7 @@
 import os
 from enum import Enum
 
+from django.contrib import admin
 from django.db.models import UniqueConstraint, Q
 from django.utils.html import format_html
 
@@ -106,6 +107,7 @@ class TaskBookType(Enum):
     ICT5 = "ICT5"
     SAWYER = "Sawyer"
 
+
 AVAILABILITY_STATUS = [
     ("Available", "Available"),
     ("Done For Season", "Done For Season"),
@@ -121,6 +123,7 @@ AVAILABILITY_STATUS = [
     ("Priority", "Priority"),
     ("Transfer", "Transfer"),
 ]
+
 
 # class AvailabilityStatus(Enum):
 #     AVAILABLE = "Available"
@@ -238,10 +241,9 @@ class Employees(models.Model):
             models.Index(fields=["is_manifested"]),
         ]
 
+    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
-
-    updated_at_readable.short_description = "Updated"
 
     @property
     def name(self):
@@ -253,12 +255,11 @@ class Employees(models.Model):
     def first_last_name(self):
         return " ".join(filter(None, [self.last_name, self.first_name]))
 
+    @admin.display(description="Photo")
     def document_preview(self):
         if self.document:
             return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.document.url)
         return format_html('<div class="img-click">No Image</div>')
-
-    document_preview.short_description = "Photo"
 
     def __str__(self):
         return self.name or self.email or "-"
@@ -349,7 +350,7 @@ def get_unique_email(email: str, contact_id: str, exclude_employee_id: int = Non
 class FireCrew(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=255, blank=True, null=True)
-    crew_boss  = models.ForeignKey(
+    crew_boss = models.ForeignKey(
         Employees,
         on_delete=models.SET_NULL,
         related_name="firecrew_entries",
@@ -526,12 +527,11 @@ class MSPA(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class IdentificationDocuments(models.Model):
@@ -587,12 +587,11 @@ class IdentificationDocuments(models.Model):
             parts.append(f"Restriction: {self.restriction}")
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class DispatchingStatus(models.Model):
@@ -879,12 +878,11 @@ class EmploymentPacket(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class IQCCard(models.Model):
@@ -930,12 +928,11 @@ class IQCCard(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class Interaction(models.Model):
@@ -1047,12 +1044,11 @@ class TaskBook(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class Availability(models.Model):
@@ -1296,6 +1292,7 @@ class TrainingClass(models.Model):
         #
         # return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             ext = os.path.splitext(self.document.name)[1].lower()
@@ -1304,8 +1301,6 @@ class TrainingClass(models.Model):
             else:
                 return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No file"
-
-    document_preview.short_description = "Preview"
 
 
 class Student(models.Model):
@@ -1354,6 +1349,7 @@ class Student(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             ext = os.path.splitext(self.document.name)[1].lower()
@@ -1362,8 +1358,6 @@ class Student(models.Model):
             else:
                 return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No file"
-
-    document_preview.short_description = "Preview"
 
 
 class RateOfPay(models.Model):
@@ -1461,7 +1455,7 @@ class Fire(models.Model):
 
 class Crew(models.Model):
     id = models.AutoField(primary_key=True)
-    crew_name = models.CharField(max_length=255, blank=True, null=True) # Логируем и заполняем из этого crew_boss
+    crew_name = models.CharField(max_length=255, blank=True, null=True)  # Логируем и заполняем из этого crew_boss
     crew_boss = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
@@ -1529,7 +1523,7 @@ class FireRun(models.Model):
         on_delete=models.CASCADE,
         related_name="fire_run_entries"
     )
-    firefighter_name = models.CharField(max_length=255, blank=True, null=True) # Логируем и заполняем из этого employee
+    firefighter_name = models.CharField(max_length=255, blank=True, null=True)  # Логируем и заполняем из этого employee
     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
     rating = models.CharField("Rating", max_length=10, blank=True, null=True)
     ranking = models.CharField("Ranking", max_length=10, blank=True, null=True)
@@ -1630,12 +1624,11 @@ class CrewTimeReport(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class Evaluation(models.Model):
@@ -1686,12 +1679,11 @@ class Evaluation(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class DayOnFire(models.Model):
@@ -1761,12 +1753,11 @@ class DayOnFire(models.Model):
 
         return ", ".join(parts)
 
+    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
         return "No Image"
-
-    document_preview.short_description = "Preview"
 
 
 class Draws(models.Model):

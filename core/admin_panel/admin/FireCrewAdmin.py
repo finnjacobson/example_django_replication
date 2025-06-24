@@ -40,13 +40,12 @@ class FireCrewAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
+    @admin.display(description="Cards")
     def card_link(self, instance):
         if instance.pk:
             url = reverse("cards_crew_create") + "?" + urlencode({"crew": instance.pk})
             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "cards")
         return "-"
-
-    card_link.short_description = "Cards"
 
     list_per_page = 100
     search_fields = ("employees__email", "name")
@@ -80,16 +79,15 @@ class FireCrewAdmin(admin.ModelAdmin):
     list_filter = ("name",)
     inlines = (FireCrewHistoryInline,)
 
+    @admin.display(description="Employees")
     def employee_count(self, obj):
         return obj.employees.count()
 
-    employee_count.short_description = "Employees"
-
+    @admin.display(description="Employee Emails")
     def employee_list(self, obj):
         return ", ".join(obj.employees.values_list("email", flat=True))
 
-    employee_list.short_description = "Employee Emails"
-
+    @admin.display(description="Employees in this crew")
     def employees_display(self, obj):
         employees = obj.employees.all()
         if not employees:
@@ -100,8 +98,6 @@ class FireCrewAdmin(admin.ModelAdmin):
             for employee in employees
         ]
         return mark_safe("<br>".join(employee_links))
-
-    employees_display.short_description = "Employees in this crew"
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [

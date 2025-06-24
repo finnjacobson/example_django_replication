@@ -7,19 +7,19 @@ from core.models import Saved_Filter
 @admin.register(Saved_Filter)
 class SavedFilterAdmin(admin.ModelAdmin):
     list_display_links = None
+
     def has_add_permission(self, request):
         return False
 
     list_per_page = 50
     search_fields = ("name", "params", "columns")
 
+    @admin.display(description="columns")
     def clickable_columns(self, obj):
         return format_html(
             '<a href="#" class="open-advanced-settings" data-id="{}">{}</a>',
             obj.pk, obj.columns,
         )
-
-    clickable_columns.short_description = "columns"
 
     list_display = (
         "name",

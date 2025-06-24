@@ -1,4 +1,6 @@
+from django.contrib import admin
 from django.db import models
+
 
 class Contacts(models.Model):
     class StatusCode(models.IntegerChoices):
@@ -28,20 +30,19 @@ class Contacts(models.Model):
             models.UniqueConstraint(fields=["email", "contact_id"], name="unique_email_contact_privser")
         ]
 
+    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
-    updated_at_readable.short_description = "Updated"
-
     # def save(self, *args, **kwargs):
-        # if self.changed_properties and len(self.changed_properties) > 0:
-        #     self.status_code = self.StatusCode.IN_PROGRESS
-        # if self.pk:
-        #     original = Contacts.objects.get(pk=self.pk)
-        #     if original.changed_properties != self.changed_properties:
-        #         self.status_code = self.StatusCode.IN_PROGRESS
+    # if self.changed_properties and len(self.changed_properties) > 0:
+    #     self.status_code = self.StatusCode.IN_PROGRESS
+    # if self.pk:
+    #     original = Contacts.objects.get(pk=self.pk)
+    #     if original.changed_properties != self.changed_properties:
+    #         self.status_code = self.StatusCode.IN_PROGRESS
 
-        # super().save(*args, **kwargs)
+    # super().save(*args, **kwargs)
 
     def __str__(self):
         return self.email if self.email is not None else ""

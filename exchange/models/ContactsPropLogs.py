@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.db import models
 
 
@@ -24,10 +25,9 @@ class Contacts_Prop_Logs(models.Model):
         verbose_name = "_logs"
         verbose_name_plural = "_logs"
 
+    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
-
-    updated_at_readable.short_description = "Updated"
 
     def __str__(self):
         return self.email

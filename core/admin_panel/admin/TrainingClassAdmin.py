@@ -36,6 +36,7 @@ class StudentInline(admin.TabularInline):
     #
     # updated_at_link.short_description = "Updated At"
 
+
 @admin.register(TrainingClass)
 class TrainingClassAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -91,8 +92,6 @@ class TrainingClassAdmin(admin.ModelAdmin):
         StudentInline,
     )
 
+    @admin.display(description="Students Count")
     def students_count(self, obj):
         return obj.student_entries.count()
-
-    students_count.short_description = "Students Count"
-
