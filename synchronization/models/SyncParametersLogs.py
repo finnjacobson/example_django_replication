@@ -74,12 +74,11 @@ class Sync_Parameters_Logs(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # def __str__(self):
-    #     return ""
-
     class Meta:
         verbose_name = "Sync_Parameters_Logs"
         verbose_name_plural = "Sync_Parameters_Logs"
         indexes = [
-            models.Index(fields=["email", "created_at"]),
+            models.Index(fields=["email"]),
+            models.Index(fields=["target_system"]),
+            models.Index(fields=["updated_at"]),
         ]

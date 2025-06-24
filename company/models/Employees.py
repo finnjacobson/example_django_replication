@@ -197,7 +197,7 @@ class Employees(models.Model):
         ERROR = 400, "Error"
 
     id = models.AutoField(primary_key=True)
-    email = models.EmailField(max_length=512, unique=True)
+    email = models.EmailField(max_length=255, unique=True)
     type = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in EmployeeType],
@@ -1272,7 +1272,11 @@ class TrainingClass(models.Model):
         ]
 
     def __str__(self):
-        return str(self.date.strftime("%m/%d/%Y")) if self.date is not None else ""
+        course_name = self.course.training_type.name if self.course and self.course.training_type else "No Type"
+        date_str = self.date.strftime("%m/%d/%Y") if self.date else "No Date"
+        return f"{course_name} - {date_str}"
+        # return str(self.date.strftime("%m/%d/%Y")) if self.date is not None else ""
+
         # parts = [
         #     # f"Employee: {self.employee}",
         #     f"Instructor: {self.instructor}" if self.instructor else "Instructor: None"

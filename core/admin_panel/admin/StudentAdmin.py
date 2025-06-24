@@ -10,7 +10,7 @@ class StudentAdmin(admin.ModelAdmin):
     #     return False
     list_per_page = 50
     search_fields = ("employee__email",)
-    autocomplete_fields = ("employee",)
+    autocomplete_fields = ("employee", "training_class",)
     list_display = (
         "employee",
         "get_course",

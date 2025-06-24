@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
+from django.conf import settings
 
 from company.models.Employees import *
 from company.services.EmployeesService import find_property_name_by_instance, EmployeesService, update_employee_parameters_raw

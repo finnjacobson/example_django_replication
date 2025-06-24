@@ -530,8 +530,9 @@ class TrainingClassInline(admin.TabularInline):
 
 class StudentInline(admin.TabularInline):
     model = Student
+    autocomplete_fields = ("training_class",)
     fields = (
-        "get_training_type_name",
+        # "get_training_type_name",
         "training_class",
         "test_score",
         "document_preview",
@@ -539,8 +540,8 @@ class StudentInline(admin.TabularInline):
         # "edit_link",
     )
     readonly_fields = (
-        "get_training_type_name",
-        "training_class",
+        # "get_training_type_name",
+        # "training_class",
         "document_preview",
         # "edit_link",
     )

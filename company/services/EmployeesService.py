@@ -1573,6 +1573,7 @@ def find_property_name_by_instance(instance):
 
     return None, None
 
+
 def get_employee_by_full_name(full_name: str):
     last_first = full_name.split(",", 1)
     if len(last_first) != 2:
@@ -1597,6 +1598,7 @@ def get_employee_by_full_name(full_name: str):
         query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
 
     return query
+
 
 def get_employee_by_full_name_1(full_name: str):
     last_first = full_name.split(",", 1)
@@ -1670,6 +1672,7 @@ def find_employee_by_name(firefighter_name: str):
             return query
 
     return Employees.objects.none()
+
 
 def get_employees_by_filter(filter_id: int):
     from company.views.EmployeesParametersAjaxView import (

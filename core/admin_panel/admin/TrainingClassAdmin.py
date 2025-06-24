@@ -44,7 +44,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
     #     return False
     autocomplete_fields = ("course",)
     list_per_page = 50
-    search_fields = ("instructor__email", "course__training_type__name", "location")
+    search_fields = ("instructor__email", "date", "course__training_type__name", "location")
     list_display = (
         # "employee",
         "date",
