@@ -787,7 +787,7 @@ class EmployeesStateFilter(admin.SimpleListFilter):
 
     def lookups(self, request, model_admin):
         types = Employees.objects.values("type").annotate(count=Count("type"))
-        return [(employee_type["type"], f"{employee_type["type"]} ({employee_type["count"]})") for employee_type in types]
+        return [(employee_type["type"], f"{employee_type['type']} ({employee_type['count']})") for employee_type in types]
 
     def queryset(self, request, queryset):
         if self.value():

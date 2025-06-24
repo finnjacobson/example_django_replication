@@ -5,6 +5,7 @@ from django.utils.html import format_html
 
 from synchronization.models import Sync_Parameters_Logs
 
+
 class StatusCodeFilter(admin.SimpleListFilter):
     title = "Status"
     parameter_name = "status_code"
@@ -20,6 +21,7 @@ class StatusCodeFilter(admin.SimpleListFilter):
         if self.value() is not None:
             return queryset.filter(status_code=self.value())
         return queryset
+
 
 @admin.register(Sync_Parameters_Logs)
 class SyncParametersLogsAdmin(admin.ModelAdmin):
@@ -56,17 +58,16 @@ class SyncParametersLogsAdmin(admin.ModelAdmin):
     )
     list_editable = ("status_code",)
     list_filter = (StatusCodeFilter, "source_system", "target_system", "created_at", "modified_by", "privser_custom_fields")
-    search_fields = ("employee__id", "employee__email",  "email", "contact_privser__email", "old_value", "new_value", "modified_by")
+    search_fields = ("employee__id", "employee__email", "email", "contact_privser__email", "old_value", "new_value", "modified_by")
     ordering = ("-created_at",)
 
+    @admin.display(description="")
     def execute_link(self, obj):
         url = reverse("sync_parameters_logs_execute", kwargs={"sync_parameters_logs_id": obj.id})
         return format_html(
             '<a class="button" style="background: var(--delete-button-bg);" href="{}">Execute</a>',
             url
         )
-
-    execute_link.short_description = ""
 
     fields = (
         (
