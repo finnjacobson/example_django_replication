@@ -6,6 +6,7 @@ from company.models.Employees import TrainingClass, Student
 class StudentInline(admin.TabularInline):
     show_change_link = False
     model = Student
+    autocomplete_fields = ("employee",)
     fields = (
         # "updated_at_link",
         "employee",
@@ -18,9 +19,9 @@ class StudentInline(admin.TabularInline):
     )
     readonly_fields = (
         # "updated_at_link",
-        "employee",
-        "test_score",
-        "training_class",
+        # "employee",
+        # "test_score",
+        # "training_class",
         # "document",
         "document_preview",
         # "updated_at",
@@ -43,7 +44,7 @@ class TrainingClassAdmin(admin.ModelAdmin):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
-    autocomplete_fields = ("course",)
+    autocomplete_fields = ("course", "instructor")
     list_per_page = 50
     search_fields = ("instructor__email", "date", "course__training_type__name", "location")
     list_display = (
