@@ -1,7 +1,7 @@
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse, HttpResponseRedirect
 
-from privser.models import Contacts
+from privser.models import Contacts, Contacts_Parameters
 from privser.services.PrivserUpdatesService import PrivserUpdatesService
 
 
@@ -29,6 +29,8 @@ def update_contact_from_privser_by_id(request, obj_id):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
+    priv_cont = Contacts.objects.get(id=obj_id)
+    Contacts_Parameters.objects.filter(contacts=priv_cont).delete()
     PrivserUpdatesService.update_all_fields_from_contact_id(contact_id=Contacts.objects.get(id=obj_id).contact_id, ignore_diff_properties=False)
 
     referer = request.META.get('HTTP_REFERER')
