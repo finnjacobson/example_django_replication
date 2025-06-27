@@ -129,6 +129,7 @@ class CustomIndexDashboard(Dashboard):
             # css_classes=("collapse closed",),
             models=(
                 # "synchronization.models.Sync.*",
+                "synchronization.models.SyncDeliveryLogs.Sync_Delivery_Logs",
                 "synchronization.models.SyncParametersLogs.Sync_Parameters_Logs",
                 "company.models.EmployeeChangeQueue.Employee_Change_Queue",
                 "core.models.MqttLog.Mqtt_Log",
@@ -305,40 +306,9 @@ class CustomIndexDashboard(Dashboard):
 
 
 
-# (<class 'django_celery_results.models.TaskResult'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'django_celery_results.models.GroupResult'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.ContactsExchange'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.Employees'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-# (<class 'exchange.models.ContactsProp.Contacts_Prop'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'privser.models.Contacts.Contacts'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-# (<class 'privser.models.CustomFields.Custom_Fields'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'privser.models.RequestFromPrivser.Request_From_Privser'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-# (<class 'core.models.DocumentationPage.Documentation_Page'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'synchronization.models.Sync.Sync'>, {'add': False, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.DispatchingStatus'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.EmergencyContact'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.MSPA'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.IdentificationDocuments'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.CompanyManifest'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.DrugTest'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.NomexCheckOut'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.NomexCheckIn'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.EmploymentPacket'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.IQCCard'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.Interaction'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.TaskBook'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.Availability'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.CurrentAssigned'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.RateOfPay'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.Course'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.TrainingClass'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.Student'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.Fire'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.Crew'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.FireRun'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.DayOnFire'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
-# (<class 'company.models.Employees.CrewTimeReport'>, {'add': True, 'change': True, 'delete': True, 'view': True})
-# (<class 'company.models.Employees.Evaluation'>, {'add': True, 'change': True, 'delete': True, 'view': True}),
+# python manage.py shell
+# >>> from django.contrib import admin
+# >>> admin.site._registry
 
 # 🔹 auth.models.models.Group
 # 🔹 auth.models.models.User

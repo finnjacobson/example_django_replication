@@ -7,6 +7,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from core.models import Saved_Filter
 from core.tasks import sync_employees_task
 from privser.models import Custom_Fields
+from django.conf import settings
 
 
 @method_decorator(staff_member_required, name="dispatch")
@@ -40,5 +41,11 @@ class ExternalSyncView(View):
         print("Filter:", employee_filter_id)
         print("Selected fields:", selected_fields)
 
-        task = sync_employees_task.delay(direction, employee_filter_id, selected_fields)
-        return JsonResponse({"status": "in_progress", "task_id": task.id})
+        if settings.DEBUG:
+            sync_employees_task.run(direction, employee_filter_id, selected_fields)
+            task_id = None
+        else:
+            task = sync_employees_task.delay(direction, employee_filter_id, selected_fields)
+            task_id = task.id
+
+        return JsonResponse({"status": "in_progress", "task_id": task_id})

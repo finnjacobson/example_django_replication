@@ -879,11 +879,28 @@ class EmployeesAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("email", "id")
 
-    @admin.display(description="Refresh from Exchange")
-    def refresh_link_exc(self, obj):
+    @admin.display(description="")
+    def pull_link_exc(self, obj):
+        url = reverse("update_contact_from_exchange_by_email", kwargs={"obj_id": obj.id})
         return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/exchange/{}">Refresh</a>',
-            obj.id
+            '<a class="button" style="background: var(--button-bg);" href="{}">pull from exchange</a>',
+            url
+        )
+
+    @admin.display(description="")
+    def force_push_link_exc(self, obj):
+        url = reverse("contact_forcepush_to_exchange", kwargs={"obj_id": obj.id})
+        return format_html(
+            '<a class="button" style="background: var(--button-bg);" href="{}">Force push to exchange</a>',
+            url
+        )
+
+    @admin.display(description="")
+    def force_push_link_privser(self, obj):
+        url = reverse("contact_forcepush_to_privser", kwargs={"obj_id": obj.id})
+        return format_html(
+            '<a class="button" style="background: var(--button-bg);" href="{}">Force push to privser</a>',
+            url
         )
 
     @admin.display(description="Email")
@@ -892,7 +909,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             return f"{obj.email[:36]}..."
         return obj.email
 
-    list_display = (
+    list_display = [
         "short_email",
         "phone",
         "type",
@@ -904,8 +921,34 @@ class EmployeesAdmin(admin.ModelAdmin):
         "last_modified_name",
         "last_modified_time",
         "updated_at",
-        "refresh_link_exc",
-    )
+        # "pull_link_exc",
+        # "force_push_link_exc",
+        # "force_push_link_privser",
+    ]
+
+    def get_list_display(self, request):
+        fields = [
+            "short_email",
+            "phone",
+            "type",
+            "first_name",
+            "middle_name",
+            "last_name",
+            "job_title",
+            "crew_list",
+            "last_modified_name",
+            "last_modified_time",
+            "updated_at",
+            # "pull_link_exc",
+            # "force_push_link_exc",
+            # "force_push_link_privser",
+        ]
+        if request.user.username in ["admin", "dima", "csnortland"]:
+            fields.append("pull_link_exc")
+            fields.append("force_push_link_exc")
+            fields.append("force_push_link_privser")
+        return fields
+
     list_editable = (
         "type",
         "first_name",
@@ -917,7 +960,9 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     # fields = (
     #     "email",
-    #     "refresh_link_exc",
+    #     "pull_link_exc",
+    #     "force_push_link_exc",
+    #     "force_push_link_privser",
     #     "contact_id",
     #     "type",
     #     "last_modified_name",
@@ -972,7 +1017,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         fieldsets = [
             (None, {
                 "fields": (
-                    ("fire_crew", "type", "refresh_link_exc",),
+                    ("fire_crew", "type") + (("pull_link_exc", "force_push_link_exc", "force_push_link_privser") if request.user.username in ["admin", "dima", "csnortland"] else ()),
                     ("document_preview", "employees_info_block_for_admin"),
                     "document",
                     (
@@ -995,10 +1040,12 @@ class EmployeesAdmin(admin.ModelAdmin):
             ))
         return fieldsets
 
-    readonly_fields = (
+    readonly_fields = [
         # "email",
         "document_preview",
-        "refresh_link_exc",
+        # "pull_link_exc",
+        # "force_push_link_exc",
+        # "force_push_link_privser",
         "employees_info_block_for_admin",
         "contact_id",
         "last_modified_name",
@@ -1006,7 +1053,28 @@ class EmployeesAdmin(admin.ModelAdmin):
         "datetime_created",
         "created_at",
         "updated_at",
-    )
+    ]
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = [
+            # "email",
+            "document_preview",
+            # "pull_link_exc",
+            # "force_push_link_exc",
+            # "force_push_link_privser",
+            "employees_info_block_for_admin",
+            "contact_id",
+            "last_modified_name",
+            "last_modified_time",
+            "datetime_created",
+            "created_at",
+            "updated_at",
+        ]
+        if request.user.username in ["admin", "dima", "csnortland"]:
+            fields.append("pull_link_exc")
+            fields.append("force_push_link_exc")
+            fields.append("force_push_link_privser")
+        return fields
 
     # list_filter = ("status_code", "email")
     list_filter = (EmployeesStateFilter,)

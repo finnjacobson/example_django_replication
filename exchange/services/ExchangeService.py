@@ -43,36 +43,6 @@ class ExchangeService:
             Contact.register(property_name_to_set, ContactRegisterExtendedProperty)
         return
 
-    # @staticmethod
-    # def contact_register_all_properties():
-    #     # Постараться удалить этот метод
-    #     contacts_prop_db = Contacts_Prop.objects.filter()
-    #
-    #     all_properties_arr = []
-    #     property_name_arr = []
-    #     for c_prop_i in contacts_prop_db:
-    #         property_name_str = c_prop_i.property_name
-    #         property_type_str = c_prop_i.property_type
-    #         property_set_id_str = property_set_id_conf
-    #         # property_set_id_str = c_prop_i.property_set_id #from DB
-    #
-    #         if property_name_str not in ExchangeService.ignore_register_property_list:
-    #             property_name_arr.append(property_name_str)
-    #             all_properties_arr.append({
-    #                 "property_name": c_prop_i.property_name,
-    #                 "property_type": c_prop_i.property_type,
-    #             })
-    #
-    #             if not hasattr(Contact, property_name_str):
-    #                 class CustomExtendedProperty(ExtendedProperty):
-    #                     property_set_id = property_set_id_str
-    #                     # property_tag = 0x881A001F
-    #                     property_name = property_name_str
-    #                     property_type = property_type_str
-    #
-    #                 Contact.register(property_name_str, CustomExtendedProperty)
-    #
-    #     return property_name_arr, all_properties_arr
 
     @staticmethod
     def contact_register_and_get_all_properties(**kwargs):
@@ -218,12 +188,6 @@ class ExchangeService:
     def get_total_contacts():
         folder = ExchangeService.get_exchange_folder()
         return folder.all().count()
-
-    # @staticmethod
-    # def get_all_properties_for_contact(contact, property_name_arr):
-    #     property_name_arr, all_properties_arr = ExchangeService.contact_register_all_properties()
-    #     for property_name in property_name_arr:
-    #         old_value_from_exchange = getattr(contact, property_name, None)
 
 
 """

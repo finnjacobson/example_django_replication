@@ -8,7 +8,7 @@ server {
 server {
     listen 443 ssl http2;
     server_name connect.privser.com ec2-52-88-131-53.us-west-2.compute.amazonaws.com;
-    client_max_body_size 50M;
+    client_max_body_size 500M;
 
     ssl_certificate /etc/letsencrypt/live/connect.privser.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/connect.privser.com/privkey.pem;
@@ -47,6 +47,7 @@ server {
 server {
     listen 443 ssl http2;
     server_name 52.88.131.53;
+    client_max_body_size 500M;
 
     ssl_certificate /etc/letsencrypt/live/connect.privser.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/connect.privser.com/privkey.pem;

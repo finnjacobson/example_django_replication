@@ -32,7 +32,7 @@ class Contacts_Parameters(models.Model):
         return custom_fields_obj_first.privser_name
 
     def __str__(self):
-        return ""
+        return f"{self.name} = {self.value}"
 
     class Meta:
         verbose_name = "Parameters"
