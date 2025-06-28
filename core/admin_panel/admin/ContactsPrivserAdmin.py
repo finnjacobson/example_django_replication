@@ -55,7 +55,7 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
     @admin.display(description="Refresh from Privser")
     def refresh_link_privser(self, obj):
         return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/privser/{}">Refresh</a>',
+            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/privser/{}">Force PULL All</a>',
             obj.id
         )
 

@@ -21,6 +21,14 @@ from django.utils.timezone import now
 
 
 class EmployeesService:
+    def __init__(self):
+        self.employee_obj = None
+        self._contact_parameters = {}
+        self._new_params = {}
+        self._old_params = {}
+        self._updated_params = {}
+        self._delete_params = {}
+
     # field_mappings = {
     #     "varchar": ("issue_date", "mspa_defaults"),
     #     "MSPA Expiration Date": ("expiration_date", "mspa_defaults"),
@@ -1340,6 +1348,8 @@ class EmployeesService:
                             #     obj.modified_by = employee.last_modified_name
                             #     obj.save(update_fields=["modified_by"])
                             obj = model_class.objects.filter(**lookup).first()
+                            # print("defaults", defaults)
+                            # print("lookup", lookup)
                             if obj is None:
                                 obj = model_class.objects.create(**{**lookup, **defaults})
                                 obj.modified_by = employee.last_modified_name

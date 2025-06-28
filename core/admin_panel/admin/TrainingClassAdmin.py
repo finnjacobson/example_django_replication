@@ -1,4 +1,7 @@
+from datetime import datetime
+
 from django.contrib import admin
+from django.db.models import Q
 
 from company.models.Employees import TrainingClass, Student
 
@@ -47,6 +50,45 @@ class TrainingClassAdmin(admin.ModelAdmin):
     autocomplete_fields = ("course", "instructor")
     list_per_page = 50
     search_fields = ("instructor__email", "date", "course__training_type__name", "location")
+
+    def get_search_results(self, request, queryset, search_term):
+        # просто проба сделать поиск по дурацкой американской дате
+        filters = Q()
+
+        # Попытка: MM/DD/YYYY
+        try:
+            date_obj = datetime.strptime(search_term, "%m/%d/%Y").date()
+            filters |= Q(date=date_obj)
+        except ValueError:
+            pass
+
+        # Попытка: MM/YYYY
+        try:
+            date_obj = datetime.strptime(search_term, "%m/%Y")
+            filters |= Q(date__year=date_obj.year, date__month=date_obj.month)
+        except ValueError:
+            pass
+
+        # Попытка: YYYY
+        try:
+            year = int(search_term)
+            filters |= Q(date__year=year)
+        except ValueError:
+            pass
+
+        # Попытка: одно число — ищем по году, месяцу, дню
+        try:
+            single_number = int(search_term)
+            filters |= Q(date__year=single_number) | Q(date__month=single_number) | Q(date__day=single_number)
+        except ValueError:
+            pass
+
+        if filters:
+            queryset = queryset.filter(filters)
+            return queryset, False
+
+        return super().get_search_results(request, queryset, search_term)
+
     list_display = (
         # "employee",
         "date",

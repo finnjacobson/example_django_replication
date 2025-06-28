@@ -883,7 +883,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     def pull_link_exc(self, obj):
         url = reverse("update_contact_from_exchange_by_email", kwargs={"obj_id": obj.id})
         return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="{}">pull from exchange</a>',
+            '<a class="button" style="background: var(--button-bg);" href="{}">PULL from Exchange</a>',
             url
         )
 
@@ -891,7 +891,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     def force_push_link_exc(self, obj):
         url = reverse("contact_forcepush_to_exchange", kwargs={"obj_id": obj.id})
         return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="{}">Force push to exchange</a>',
+            '<a class="button" style="background: var(--button-bg);" href="{}">Force PUSH to Exchange</a>',
             url
         )
 
@@ -899,7 +899,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     def force_push_link_privser(self, obj):
         url = reverse("contact_forcepush_to_privser", kwargs={"obj_id": obj.id})
         return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="{}">Force push to privser</a>',
+            '<a class="button" style="background: var(--button-bg);" href="{}">Force PUSH to Privser</a>',
             url
         )
 
