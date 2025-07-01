@@ -230,6 +230,7 @@ class Employees(models.Model):
     is_manifested = models.BooleanField(default=False)
     document = models.ImageField(upload_to=model_directory_path_ava, blank=True, null=True, verbose_name="Photo")
     document_modified_time = models.DateTimeField(blank=True, null=True)
+    created_in_exchange = models.SmallIntegerField(default=0)
 
     class Meta:
         verbose_name = "Employee"
