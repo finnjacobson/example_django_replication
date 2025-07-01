@@ -1,9 +1,13 @@
 import time
 import traceback
 
+from django.conf import settings
+
 from company.models import Employees
+from company.services.EmployeesService import EmployeesService
 from core.services.SanitazerService import SanitazerService
 from company.models.EmployeesParameters import Employees_Parameters
+from exchange.models import Contacts_Prop
 from privser.models.ContactsParameters import Contacts_Parameters as Contacts_Parameters_Privser
 from privser.models.CustomFields import Custom_Fields
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
@@ -172,9 +176,12 @@ class SyncInstantService:
         # Creating a new user in the system
         employee_obj = Employees.objects.filter(email=email).first()
         if not employee_obj:
+            return #TODO2 Временно не создаем никого!
             from exchange.services.ExchangeService import ExchangeService
             from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-            exc_contact = ExchangeService.create_contact_with_email(email_address=email) # создать в Exchange
+            exc_contact = ExchangeService.find_user_by_email(contact_exc_email=email)
+            if not exc_contact:
+                exc_contact = ExchangeService.create_contact_with_email(email_address=email) # создать в Exchange
             ExchangeUpdatesService.do_update_from_exchange(exc_contacts=[exc_contact], ignore_diff_properties=True) # чтобы создать у нас в системе
             employee_obj = Employees.objects.filter(email=email).first()
 
@@ -372,21 +379,21 @@ class SyncInstantService:
             #   "field_value": "9039160788"
             # }
 
-            notes = sync_main_fields_privser_dict.pop("Notes", None)
-            if notes:
-                response = privser_api2_service.create_note(
-                    contact_id=contact_privser_id,
-                    body=notes
-                )
-                note_id_new = response.get("note").get("id")
-
-                response = privser_api2_service.get_all_notes(contact_privser_id)
-                from privser.services.PrivserService import PrivserService
-                privser_service = PrivserService()
-                ids = privser_service.all_notes_ids_from_res(response)
-                ids.remove(note_id_new)
-                for note_id in ids:
-                    privser_api2_service.delete_note(contact_id=contact_privser_id, note_id=note_id)
+            # notes = sync_main_fields_privser_dict.pop("Notes", None)
+            # if notes:
+            #     response = privser_api2_service.create_note(
+            #         contact_id=contact_privser_id,
+            #         body=notes
+            #     )
+            #     note_id_new = response.get("note").get("id")
+            # 
+            #     response = privser_api2_service.get_all_notes(contact_privser_id)
+            #     from privser.services.PrivserService import PrivserService
+            #     privser_service = PrivserService()
+            #     ids = privser_service.all_notes_ids_from_res(response)
+            #     ids.remove(note_id_new)
+            #     for note_id in ids:
+            #         privser_api2_service.delete_note(contact_id=contact_privser_id, note_id=note_id)
 
             response_privser = privser_api2_service.update_contacts_fields(
                 contact_privser_id,
@@ -427,33 +434,77 @@ class SyncInstantService:
 
         # UPDATE IN EXCHANGE:
         if sync_parameters_exchange_dict and employee_obj:
+            employees_service = EmployeesService()
+            employees_service.set_contact(employee_obj=employee_obj)
+
+            response = {}
+            updated_data = {}
             try:
-                from exchange.services.ExchangeApiService import ExchangeApiService
-                ExchangeApiService.update_exc_contact_by_email_with_data(email=employee_obj.email, data=sync_parameters_exchange_dict)
-            except Exception:
-                import logging
-                print("================ERROR update_remote_contacts================")
-                print("User_id: ", employee_obj.contact_id)
-                print("sync_parameters_exchange_dict: ", sync_parameters_exchange_dict)
-                logger = logging.getLogger("my_log")
-                logger.error(
-                    "\n================ ERROR update_remote_contacts ================\n"
-                    f"User_id    : {employee_obj.contact_id}\n"
-                    f"sync_parameters_exchange_dict : {sync_parameters_exchange_dict}\n\n\n"
-                )
-            try:
-                from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
-                ExchangeUpdatesService.do_update_from_exchange_by_email(email=employee_obj.email, ignore_diff_properties=False)
-                for sync_logs_obj in sync_logs_obj_list:
-                    if sync_logs_obj.status_code in (sync_logs_obj.StatusCode.IN_PROGRESS, sync_logs_obj.StatusCode.NEW):
-                        sync_logs_obj.body = {}
-                        sync_logs_obj.status_code = sync_logs_obj.StatusCode.COMPLETED
-                        sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
+                for property_name, new_property_value in sync_parameters_exchange_dict.items():
+                    contacts_prop_obj = Contacts_Prop.objects.filter(property_name=property_name).first()
+                    if contacts_prop_obj:
+                        employees_service.set_contact_parameters(contacts_prop_obj, new_property_value)
+                        updated_data[contacts_prop_obj.property_name] = new_property_value
+                    else:
+                        response[property_name] = "not found"
+
+                employees_service.do_update_or_create_contact_parameters(modified_by="privser")
+                changed_parameters = employees_service.get_all_changed_parameters_obj()
+
+                print("sync_parameters_exchange_dict", sync_parameters_exchange_dict)
+                print("changed_parameters", changed_parameters)
+
+                # отправка в Exchange
+                if updated_data:
+                    from core.tasks import update_exc_contact_by_email_with_data_task
+                    if settings.DEBUG:
+                        update_exc_contact_by_email_with_data_task.run(email=employee_obj.email, data=sync_parameters_exchange_dict)
+                    else:
+                        update_exc_contact_by_email_with_data_task.delay(email=employee_obj.email, data=sync_parameters_exchange_dict)
+
+                    for sync_logs_obj in sync_logs_obj_list:
+                        if sync_logs_obj.status_code in (sync_logs_obj.StatusCode.IN_PROGRESS, sync_logs_obj.StatusCode.NEW):
+                            sync_logs_obj.body = {}
+                            sync_logs_obj.status_code = sync_logs_obj.StatusCode.COMPLETED
+                            sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
             except Exception:
                 for sync_logs_obj in sync_logs_obj_list:
                     sync_logs_obj.body = traceback.format_exc()
                     sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR_API
                     sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
+
+
+
+            # вроде тут мы отправляем в Эксч и потом от туда забираем, чтобы обновить в Джанго.
+            # написал логику выше, эту нужно удалить !!!
+            # Надо поменять это и обновлять в Джанго и потом отправть в Эксчендж
+            # try:
+            #     from exchange.services.ExchangeApiService import ExchangeApiService
+            #     ExchangeApiService.update_exc_contact_by_email_with_data(email=employee_obj.email, data=sync_parameters_exchange_dict)
+            # except Exception:
+            #     import logging
+            #     print("================ERROR update_remote_contacts================")
+            #     print("User_id: ", employee_obj.contact_id)
+            #     print("sync_parameters_exchange_dict: ", sync_parameters_exchange_dict)
+            #     logger = logging.getLogger("my_log")
+            #     logger.error(
+            #         "\n================ ERROR update_remote_contacts ================\n"
+            #         f"User_id    : {employee_obj.contact_id}\n"
+            #         f"sync_parameters_exchange_dict : {sync_parameters_exchange_dict}\n\n\n"
+            #     )
+            # try:
+            #     from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
+            #     ExchangeUpdatesService.do_update_from_exchange_by_email(email=employee_obj.email, ignore_diff_properties=False)
+            #     for sync_logs_obj in sync_logs_obj_list:
+            #         if sync_logs_obj.status_code in (sync_logs_obj.StatusCode.IN_PROGRESS, sync_logs_obj.StatusCode.NEW):
+            #             sync_logs_obj.body = {}
+            #             sync_logs_obj.status_code = sync_logs_obj.StatusCode.COMPLETED
+            #             sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
+            # except Exception:
+            #     for sync_logs_obj in sync_logs_obj_list:
+            #         sync_logs_obj.body = traceback.format_exc()
+            #         sync_logs_obj.status_code = sync_logs_obj.StatusCode.ERROR_API
+            #         sync_logs_obj.save(update_fields=["status_code", "updated_at", "body"])
 
     @staticmethod
     def get_correct_status(sync_logs_obj: Sync_Parameters_Logs):

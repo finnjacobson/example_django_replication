@@ -14,6 +14,8 @@ class AvailabilityAdmin(admin.ModelAdmin):
     list_display = (
         "employee",
         "availability_status",
+        "location_state",
+        "location_city",
         "date_of_change",
         "date_of_expected_future_change",
         "notes",
@@ -21,6 +23,8 @@ class AvailabilityAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
+        "location_state",
+        "location_city",
         "availability_status",
     )
     ordering = ("-updated_at",)
@@ -28,6 +32,8 @@ class AvailabilityAdmin(admin.ModelAdmin):
     fields = (
         "employee",
         "availability_status",
+        "location_state",
+        "location_city",
         "date_of_change",
         "date_of_expected_future_change",
         "notes",
@@ -40,4 +46,4 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("availability_status", "date_of_change", "date_of_expected_future_change")
+    list_filter = ("availability_status", "date_of_change", "date_of_expected_future_change", "location_state", "location_city",)

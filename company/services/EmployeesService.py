@@ -294,7 +294,8 @@ class EmployeesService:
             Availability: {
                 "Availability status": "availability_status",
                 "Date of expected future change": "date_of_expected_future_change",
-                "Current State Dispatching From": "location",
+                "Current State Dispatching From": "location_state",
+                "Current City Dispatching From": "location_city",
                 "Travel Time": "travel_time",
                 # "??": "notes",
             },

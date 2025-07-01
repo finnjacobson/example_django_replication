@@ -9,9 +9,19 @@ from company.models import Employees, DispatchStatus, DispatchingStatus, Student
 def crew_view(request):
     employee = Employees.objects.get(id=request.session["employee_id"])
 
+    job_title = employee.get_param_value("job_title") or ""
+    if "crwb" not in job_title.lower():
+        context = {
+            "employee": employee,
+            "crew_map": [],
+        }
+
+        return render(request, "pwa_crwb/crwb_front/crew.html", context)
+
     # crew_employees = Employees.objects.filter(fire_crew=employee.fire_crew)
 
-    if employee.fire_crew:
+    crew = employee.fire_crew
+    if crew:
         employees_qs = (
             Employees.objects
             .select_related("fire_crew")
@@ -42,7 +52,7 @@ def crew_view(request):
                     output_field=CharField()
                 )
             )
-            .filter(fire_crew=employee.fire_crew)
+            .filter(fire_crew=crew)
         )
     else:
         employees_qs = ()

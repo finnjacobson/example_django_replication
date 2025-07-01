@@ -333,6 +333,25 @@ class Employees(models.Model):
 
         super().save(*args, **kwargs)
 
+    def get_param_value(self, property_name: str):
+        # Получить значение параметра "Birthday" у конкретного сотрудника
+        # birthday = Employees.get_param_value("Birthday")
+        # from company.models import Employees_Parameters
+        # try:
+        return self.employees_parameters_entries.select_related("contacts_prop").get(
+            contacts_prop__property_name=property_name
+        ).value
+        # except Employees_Parameters.DoesNotExist:
+        #     return None
+
+    @classmethod
+    def filter_by_param(cls, property_name: str, value: str):
+        # Получить всех, у кого параметр "Location" = "Oregon"
+        # emps = Employees.filter_by_param("Location", "Oregon")
+        return cls.objects.filter(
+            employees_parameters_entries__contacts_prop__property_name=property_name,
+            employees_parameters_entries__value=value
+        ).distinct()
 
 def get_unique_email(email: str, contact_id: str, exclude_employee_id: int = None) -> str:
     base_email = email
