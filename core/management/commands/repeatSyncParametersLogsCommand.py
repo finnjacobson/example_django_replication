@@ -26,7 +26,7 @@ class Command(BaseCommand):
 
         if system=="new_delivery":
             ids = list(Sync_Delivery_Logs.objects.filter(
-                status_code__in = (Sync_Delivery_Logs.StatusCode.NEW.value, Sync_Delivery_Logs.StatusCode.NOT_PROCESSED.value)
+                status_code__in = (Sync_Delivery_Logs.StatusCode.NEW.value, Sync_Delivery_Logs.StatusCode.NOT_PROCESSED.value, Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value)
             ).values_list("id", flat=True))
 
             for sync_delivery_log_id in ids:

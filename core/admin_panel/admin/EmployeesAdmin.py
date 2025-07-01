@@ -944,7 +944,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             # "force_push_link_exc",
             # "force_push_link_privser",
         ]
-        if request.user.username in ["admin", "dima", "csnortland"]:
+        if request.user.username in ["admin", "dima", "csnortland", "operations"]:
             fields.append("pull_link_exc")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")
@@ -1018,7 +1018,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         fieldsets = [
             (None, {
                 "fields": (
-                    ("fire_crew", "type") + (("pull_link_exc", "force_push_link_exc", "force_push_link_privser") if request.user.username in ["admin", "dima", "csnortland"] else ()),
+                    ("fire_crew", "type") + (("pull_link_exc", "force_push_link_exc", "force_push_link_privser") if request.user.username in ["admin", "dima", "csnortland", "operations"] else ()),
                     ("document_preview", "employees_info_block_for_admin"),
                     "document",
                     (
@@ -1071,7 +1071,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             "created_at",
             "updated_at",
         ]
-        if request.user.username in ["admin", "dima", "csnortland"]:
+        if request.user.username in ["admin", "dima", "csnortland", "operations"]:
             fields.append("pull_link_exc")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")

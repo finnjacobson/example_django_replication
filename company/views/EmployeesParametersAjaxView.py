@@ -833,11 +833,21 @@ def get_editable_fields():
     return fields
 
 
-#TODO есть аналогичный метод.. Проверить с ним.. Один удалить ...
+# есть аналогичный метод.. Проверить с ним.. Один удалить ...
 @csrf_exempt  # Отключает CSRF для тестов (можно передавать CSRF-токен в `POST`)
 def update_employee_parameter(request):
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
+
+    from core.tasks import handle_sync_delivery_log_task
+    from exchange.models import Contacts_Prop
+    from synchronization.models import Sync_Delivery_Logs
+    from synchronization.services.SyncDeliveryService import SyncDeliveryService
+
+    if request.user.is_authenticated:
+        username = request.user.username
+    else:
+        username = "django"
 
     employee_id = request.POST.get("id")
     param_name = request.POST.get("param_name")
@@ -845,46 +855,47 @@ def update_employee_parameter(request):
 
     try:
         contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
-
         employee = Employees.objects.get(id=employee_id)
         # employee.last_modified_time = datetime.now().astimezone()
-        employee.last_modified_name = request.user.username
+        employee.last_modified_name = username
         employee.save()
 
-        # Конеченное место для сохранения и отправления в Exchange, но я уже устал и надо "быстро и срочно"
         employees_service = EmployeesService()
         employees_service.set_contact(employee_obj=employee)
+
         employees_service.set_contact_parameters(contacts_prop_obj, param_value)
-        employees_service.do_update_or_create_contact_parameters(modified_by=request.user.username)
+
+        employees_service.do_update_or_create_contact_parameters(modified_by=username)
         changed_parameters = employees_service.get_all_changed_parameters_obj()
+        old_parameters = employees_service.get_old_parameters_obj()
 
-        # отправка в Exchange
-        try:
-            from core.tasks import update_exc_contact_by_email_with_data_task
+        sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+            employee=employee,
+            changed_parameters=changed_parameters,
+            old_parameters=old_parameters,
+            target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+            modified_by=username
+        )
+        for sync_delivery_log_id in sync_delivery_log_ids:
             if settings.DEBUG:
-                update_exc_contact_by_email_with_data_task.run(email=employee.email, data={param_name: param_value})
+                handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                update_exc_contact_by_email_with_data_task.delay(email=employee.email, data={param_name: param_value})
-        except Exception:
-            import logging
-            print("================ERROR update_employee_parameter================")
-            print("User_email: ", employee.email)
-            print("data: ", {param_name: param_value})
-            logger = logging.getLogger("my_log")
-            logger.error(
-                "\n================ ERROR update_employee_parameter ================\n"
-                f"User_email    : {employee.email}\n"
-                f"data          : {param_name}\n\n\n"
-                f"param_value   : {param_value}\n\n\n"
-            )
+                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
-        # print("changed_parameters", changed_parameters)
-        if changed_parameters and len(changed_parameters) > 0:
-            from synchronization.services.SyncInstantService import SyncInstantService
-            SyncInstantService.handle_changed_properties_exchange(employee_obj=employee, changed_properties_exchange=changed_parameters)
+        sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+            employee=employee,
+            changed_parameters=changed_parameters,
+            old_parameters=old_parameters,
+            target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+            modified_by=username
+        )
+        for sync_delivery_log_id in sync_delivery_log_ids:
+            if settings.DEBUG:
+                handle_sync_delivery_log_task.run(sync_delivery_log_id)
+            else:
+                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
-        created = False
-        return JsonResponse({"status": "success", "message": "updated" if not created else "created"})
+        return JsonResponse({"status": "success"})
 
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)})

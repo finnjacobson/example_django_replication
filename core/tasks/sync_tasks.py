@@ -1,5 +1,9 @@
+import traceback
+
 from celery import shared_task
 
+from core.exceptions import StopTask
+from synchronization.models import Sync_Delivery_Logs
 from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
 
@@ -11,4 +15,17 @@ from synchronization.services.SyncDeliveryService import SyncDeliveryService
     retry_jitter=True  # Добавляет случайную задержку для предотвращения одновременных повторов
 )
 def handle_sync_delivery_log_task(sync_delivery_logs_id):
-    SyncDeliveryService.handle_sync_delivery_log(sync_delivery_logs_id)
+    try:
+        SyncDeliveryService.handle_sync_delivery_log(sync_delivery_logs_id)
+    except StopTask as e:
+        Sync_Delivery_Logs.objects.filter(id=sync_delivery_logs_id).update(
+            status_code=e.status_code,
+            body={"message": e.message}
+        )
+        return
+    except Exception:
+        Sync_Delivery_Logs.objects.filter(id=sync_delivery_logs_id).update(
+            status_code=Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value,
+            body={"error": traceback.format_exc()}
+        )
+        raise

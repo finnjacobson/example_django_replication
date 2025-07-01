@@ -3,6 +3,8 @@ import http.client
 import json
 from decouple import config
 
+from synchronization.models import Sync_Delivery_Logs
+
 
 class PrivserAPI2Service:
     api_url = config("PRIVSER_API2_URL", default=None)
@@ -123,6 +125,28 @@ class PrivserAPI2Service:
 
         conn.request("PUT", f"/contacts/{contact_id}", json.dumps(payload), headers=self._get_headers())
         return self._get_data_from_res(conn.getresponse())
+
+    @staticmethod
+    def check_uploaded_custom_field_with(custom_fields_list, response_privser, raise_on_mismatch=False):
+        sent = {f["id"]: f["field_value"] for f in custom_fields_list}
+
+        received = {
+            f["id"]: f["value"]
+            for f in response_privser.get("contact", {}).get("customFields", [])
+        }
+
+        diff = {k: v for k, v in sent.items() if received.get(k) != v}
+
+        if diff:
+            if raise_on_mismatch:
+                from core.exceptions import StopTask
+                raise StopTask(f"Fields not updated correctly: {diff}", status_code=Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value)
+            else:
+                print("❌ Не обновились поля:", diff)
+        # else:
+        #     print("✅ Все поля обновлены корректно")
+
+        return diff
 
     def upload_custom_field_file(self, contact_id: str, field_id: str, file_field):
         import os

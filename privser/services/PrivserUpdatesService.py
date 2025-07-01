@@ -297,6 +297,49 @@ class PrivserUpdatesService(PrivserService):
 
         return email
 
+        #     меняю это на новый модуль
+        #     if created:
+        #         current_properties_in_db_arr[key] = None
+        #     else:
+        #         current_properties_in_db_arr[key] = contacts_parameters_obj.value
+        #         if contacts_parameters_obj.value != value:
+        #             try:
+        #                 contacts_parameters_obj.value = value
+        #                 contacts_parameters_obj.save(update_fields=["value", "updated_at"])
+        #             except Exception as e:
+        #                 contacts_parameters_obj.value = "ERROR_TEXT"
+        #                 contacts_parameters_obj.save(update_fields=["value", "updated_at"])
+        #
+        #     new_properties_from_aws_arr[key] = value
+        #
+        # if not ignore_diff_properties:
+        #     diff_properties = {}
+        #     for key in current_properties_in_db_arr.keys() & new_properties_from_aws_arr.keys():
+        #         if str(current_properties_in_db_arr[key]) != str(new_properties_from_aws_arr[key]):
+        #             diff_properties[key] = new_properties_from_aws_arr[key]
+        #
+        #     # пробую удалить сохранение changed_properties и отдавать только в обработку Sync
+        #     # changed_properties_new = contacts_obj.changed_properties | diff_properties
+        #     # contacts_obj.changed_properties = changed_properties_new
+        #
+        #     changed_properties_new = diff_properties
+        #     # contacts_obj.changed_properties = changed_properties_new
+        #
+        #     if changed_properties_new and len(changed_properties_new) > 0:
+        #         # from synchronization.services.SyncService import SyncService
+        #         # # попробую убрать таску и поставить в реал тайм (вроде сработало)
+        #         # # SyncService.handle_changed_properties_task(email, changed_properties_privser=changed_properties_new)
+        #         # SyncService.handle_changed_properties_privser(contact_privser_id=contacts_obj.id, changed_properties_privser=changed_properties_new)
+        #         # contacts_obj.status_code = ContactsPrivser.StatusCode.IN_PROGRESS
+        #         from synchronization.services.SyncInstantService import SyncInstantService
+        #         SyncInstantService.handle_changed_properties_privser(contact_privser_obj=contacts_obj, changed_properties_privser=changed_properties_new)
+        #     contacts_obj.test = 13
+        # else:
+        #     contacts_obj.test = 12
+        # contacts_obj.save()
+        #
+        # return email
+
     @staticmethod
     def save_or_update_contacts_photos_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         import requests

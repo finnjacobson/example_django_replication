@@ -159,6 +159,44 @@ class SanitazerService:
 
     @staticmethod
     def datetime_str_to_datetime(input_string):
+        if not input_string:
+            return None
+
+        if isinstance(input_string, datetime):
+            return make_aware(input_string) if is_naive(input_string) else input_string
+
+        if isinstance(input_string, date):
+            return make_aware(datetime.combine(input_string, datetime.min.time()))
+
+        # Try ISO format with timezone (e.g. '2025-06-13 00:00:00-07:00')
+        try:
+            dt = datetime.fromisoformat(input_string)
+            return dt if dt.tzinfo else make_aware(dt)
+        except ValueError:
+            pass
+
+        formats = [
+            "%Y-%m-%d %H:%M:%S",
+            "%Y/%m/%d %H:%M:%S",
+            "%m-%d-%Y %H:%M:%S",
+            "%m/%d/%Y %H:%M:%S",
+            "%m-%d-%Y",
+            "%m/%d/%Y",
+            "%Y-%m-%d",
+            "%Y/%m/%d",
+        ]
+
+        for fmt in formats:
+            try:
+                dt = datetime.strptime(input_string, fmt)
+                return make_aware(dt)
+            except ValueError:
+                continue
+
+        return None
+
+    @staticmethod
+    def datetime_str_to_datetime_OLD(input_string):
         if not input_string:  # Check for empty or None input
             return None
 
