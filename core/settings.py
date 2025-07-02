@@ -280,10 +280,10 @@ LOGGING = {
     },
 }
 
-CELERY_BROKER_URL = "redis://localhost:6379/0"
 # Хранилище результатов выполнения задач (опционально)
 # CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 # Сериализация задач и результатов
+CELERY_BROKER_URL = "redis://localhost:6379/0"
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
@@ -293,18 +293,18 @@ CELERY_TASK_TRACK_STARTED = True  # Отслеживает статус зада
 CELERY_TASK_ACKS_LATE = True  # Задача будет помечена как выполненная только после завершения
 CELERY_TASK_REJECT_ON_WORKER_LOST = True  # Повтор задач, если воркер потерян
 CELERY_TASK_DEFAULT_RETRY_DELAY = 30  # Задержка перед ретраем
-CELERY_TASK_MAX_RETRIES = 5  # Максимальное количество ретраев
+CELERY_TASK_MAX_RETRIES = 50  # Максимальное количество ретраев
 CELERY_TASK_ANNOTATIONS = {
     'push_update_exc_contact': {
-        'rate_limit': '1/s'
+        'rate_limit': '0.5/s'
     }
 }
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 # CELERY_TASK_TIME_LIMIT = 43200  # 12 часов
 # # Дополнительно можно установить "мягкое" ограничение времени выполнения
 # # Если задача превышает этот лимит, она получит предупреждение
 # CELERY_TASK_SOFT_TIME_LIMIT = 43000  # Чуть меньше жёсткого лимита
 
-CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 MEDIA_ROOT = BASE_DIR / "uploaded_documents"
 MEDIA_URL = "/uploaded_documents/"

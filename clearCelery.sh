@@ -1,27 +1,29 @@
 #!/bin/bash
+set -e
+
 source /home/ubuntu/Project/venv/bin/activate
 cd /home/ubuntu/Project/app
 
-# Убедись, что все воркеры остановлены
-# pkill -f 'celery worker'
-pkill -f 'celery -A core worker'
-celery -A core control shutdown
+echo "Stopping all Celery workers..."
+
+# Остановка всех celery воркеров (основной и throttled)
+sudo systemctl stop celery
+sudo systemctl stop celery-throttled
 sleep 2
 
-# Полная очистка очередей
+# Чистим все очереди (будет работать, если Redis общий)
+echo "Purging Celery queues..."
 echo "y" | celery -A core purge
 redis-cli FLUSHALL
 
-# Перезапуск Celery
-sudo systemctl restart celery --no-block
+# Перезапуск всех воркеров
+echo "Restarting Celery workers..."
+sudo systemctl start celery --no-block
+sudo systemctl start celery-throttled --no-block
 
-# Проверка состояния
+# Проверка статусов
 sleep 2
-systemctl is-active --quiet celery
-if [ $? -eq 0 ]; then
-  echo "Celery restarted successfully and queues cleared."
-else
-  echo "Failed to restart Celery or clear queues."
-fi
+systemctl is-active --quiet celery && echo "Celery active." || echo "Celery failed!"
+systemctl is-active --quiet celery-throttled && echo "Celery-throttled active." || echo "Celery-throttled failed!"
 
 echo "--=DONE=--"

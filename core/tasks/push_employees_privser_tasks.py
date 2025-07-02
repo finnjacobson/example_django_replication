@@ -9,7 +9,7 @@ from privser.services.PrivserAPI2Service import PrivserAPI2Service
     name="push_update_privser_contact",
     autoretry_for=(Exception,),  # Автоматически ретраить при любых исключениях
     retry_kwargs={'max_retries': 15, 'countdown': 60},  # До 5 повторов, с задержкой 60 сек
-    retry_backoff=True,  # Экспоненциальное увеличение задержки между ретраями
+    retry_backoff=False,  # Экспоненциальное увеличение задержки между ретраями
     retry_jitter=True  # Добавляет случайную задержку для предотвращения одновременных повторов
 )
 def update_privser_contact_task(contact_id, main_fields, custom_fields_list, log_id=None):

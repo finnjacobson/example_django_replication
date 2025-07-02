@@ -8,8 +8,8 @@ from paychex.services.PaychexService import PaychexService
 @shared_task(
     name="check_and_send_employee_to_paychex",
     autoretry_for=(Exception,),
-    retry_kwargs={'max_retries': 5, 'countdown': 60},
-    retry_backoff=True,
+    retry_kwargs={'max_retries': 15, 'countdown': 90},
+    retry_backoff=False,
     retry_jitter=True
 )
 def check_and_send_employee_to_paychex(employee_id: int):

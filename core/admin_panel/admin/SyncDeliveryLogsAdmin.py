@@ -45,6 +45,7 @@ class SyncDeliveryLogsAdmin(admin.ModelAdmin):
         # "updated_at",
         "status_code",
         "created_at",
+        "updated_at",
         "body",
     )
     list_editable = ("status_code",)
