@@ -36,12 +36,13 @@ from core.views.scans.scans import ScansView
 from dispatch.views.documents.get import DispatchDocsView
 from dispatch.views.documents.get_pdf import DispatchDocsPdfView
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
-from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_id
+from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_email
 from paychex.views.paychex.test import PaychexTestView
 from privser.views.Privser.api import handle_requested_data
 from privser.views.Privser.request_to_privser import update_contact_from_privser_by_id
-from synchronization.views.Synchronization.request_to_privser import sync_update_all_by_email
+# from synchronization.views.Synchronization.request_to_privser import sync_update_all_by_email
 from synchronization.views.Synchronization.sync_parameters_logs import sync_parameters_logs_execute
+from synchronization.views.Synchronization.sync_delivery_logs import sync_delivery_logs_execute
 from core.views.csv.form import CsvImportFormView
 
 # from privser.views.Privser.create_request_to_privser_from_contact import create_request_to_privser_from_contact
@@ -92,13 +93,16 @@ urlpatterns = [
     path("admin/save-chart/", save_chart, name="save_chart"),
     path("admin/docs/<str:slug>/", documentation_view, name="documentation"),
     path("admin/sync_parameters_logs/execute/<int:sync_parameters_logs_id>", sync_parameters_logs_execute, name="sync_parameters_logs_execute"),
+    path("admin/sync_delivery_logs/execute/<int:sync_delivery_logs_id>", sync_delivery_logs_execute, name="sync_delivery_logs_execute"),
     # path("admin/set_all_identified_fields_to_exchange/", set_all_identified_fields_to_exchange, name="set_all_identified_fields_to_exchange"),
     # path("admin/create_test_request_to_exchange/", create_test_request_to_exchange, name="create_test_request_to_exchange"),
     # path("admin/create_test_request_to_privser/", create_test_request_to_privser, name="create_test_request_to_privser"),
     path('admin/update_fields_from_privser/', update_fields_from_privser, name='update_fields_from_privser'),
     path("admin/update/contact/from/privser/<str:obj_id>", update_contact_from_privser_by_id, name="update_contact_from_privser_by_id"),
-    path("admin/update/contact/from/exchange/<str:obj_id>", update_contact_from_exchange_by_id, name="update_contact_from_exchange_by_id"),
-    path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
+    path("admin/update/contact/forcepush/privser/<str:obj_id>", forcepush_to_privser, name="contact_forcepush_to_privser"),
+    path("admin/update/contact/from/exchange/<str:obj_id>", update_contact_from_exchange_by_email, name="update_contact_from_exchange_by_email"),
+    path("admin/update/contact/forcepush/exchange/<str:obj_id>", forcepush_to_exchange, name="contact_forcepush_to_exchange"),
+    # path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
     path("admin/external_sync/", ExternalSyncView.as_view(), name="external_sync"),
     path("admin/external_pdf/", ExternalPdfView.as_view(), name="external_pdf"),
     path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),

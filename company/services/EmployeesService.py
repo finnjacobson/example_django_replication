@@ -6,6 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 from typing import Dict, Any, Optional
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import transaction
 
@@ -793,15 +794,6 @@ class EmployeesService:
         #     }
         # },
     ]
-
-    employee_obj = None
-    _new_params, _updated_params, _delete_params = {}, {}, {}
-    _prop_obj_by_property_name_dict = {}
-    _contact_parameters = {}
-
-    @classmethod
-    def get_contact(contact_id, email):
-        Employees.objects.get(contact_id=contact_id, email=email)
 
     def set_contact(self, employee_obj):
         self.employee_obj = employee_obj

@@ -294,6 +294,11 @@ CELERY_TASK_ACKS_LATE = True  # Задача будет помечена как 
 CELERY_TASK_REJECT_ON_WORKER_LOST = True  # Повтор задач, если воркер потерян
 CELERY_TASK_DEFAULT_RETRY_DELAY = 30  # Задержка перед ретраем
 CELERY_TASK_MAX_RETRIES = 5  # Максимальное количество ретраев
+CELERY_TASK_ANNOTATIONS = {
+    'push_update_exc_contact': {
+        'rate_limit': '1/s'
+    }
+}
 # CELERY_TASK_TIME_LIMIT = 43200  # 12 часов
 # # Дополнительно можно установить "мягкое" ограничение времени выполнения
 # # Если задача превышает этот лимит, она получит предупреждение

@@ -256,6 +256,14 @@ class Employees(models.Model):
     def first_last_name(self):
         return " ".join(filter(None, [self.last_name, self.first_name]))
 
+    @property
+    def get_email(self):
+        return self.get_param_value("email")
+
+    @property
+    def get_job_title(self):
+        return self.get_param_value("job_title")
+
     @admin.display(description="Photo")
     def document_preview(self):
         if self.document:
@@ -354,17 +362,18 @@ class Employees(models.Model):
             employees_parameters_entries__value=value
         ).distinct()
 
-def get_unique_email(email: str, contact_id: str, exclude_employee_id: int = None) -> str:
-    base_email = email
-    suffix = 1
-    while True:
-        qs = Employees.objects.filter(email=email, contact_id=contact_id)
-        if exclude_employee_id:
-            qs = qs.exclude(id=exclude_employee_id)
-        if not qs.exists():
-            return email
-        email = f"{base_email}_duplicate_{suffix}"
-        suffix += 1
+
+# def get_unique_email(email: str, contact_id: str, exclude_employee_id: int = None) -> str:
+#     base_email = email
+#     suffix = 1
+#     while True:
+#         qs = Employees.objects.filter(email=email, contact_id=contact_id)
+#         if exclude_employee_id:
+#             qs = qs.exclude(id=exclude_employee_id)
+#         if not qs.exists():
+#             return email
+#         email = f"{base_email}_duplicate_{suffix}"
+#         suffix += 1
 
 
 class FireCrew(models.Model):
@@ -588,6 +597,13 @@ class IdentificationDocuments(models.Model):
         indexes = [
             models.Index(fields=["employee", "updated_at"]),
         ]
+        # constraints = [
+        #     UniqueConstraint(
+        #         fields=["number", "employee"],
+        #         condition=~Q(number__in=["", "X", "0", "None", "none"]) & Q(number__isnull=False),
+        #         name="unique_number_per_employee"
+        #     )
+        # ]
 
     def __str__(self):
         parts = [
@@ -1090,7 +1106,8 @@ class Availability(models.Model):
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     travel_time = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    location = models.CharField(max_length=255, blank=True, null=True)
+    location_state = models.CharField("Current Location, State", max_length=255, blank=True, null=True)
+    location_city = models.CharField("Current Location, City", max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 

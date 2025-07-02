@@ -191,7 +191,7 @@ class PrivserUpdatesService(PrivserService):
     @staticmethod
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         contact_id = fields_arr.pop("id")
-        email = fields_arr.pop("email", contact_id)
+        email = fields_arr.get("email", contact_id)
         fields_arr.pop("searchAfter", None)  # just delete as unnecessary
 
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
