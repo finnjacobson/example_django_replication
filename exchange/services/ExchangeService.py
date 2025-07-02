@@ -1,10 +1,11 @@
 from django.utils.timezone import localtime
 from exchangelib import Credentials, Account, Configuration, ExtendedProperty, DELEGATE, Contact, NTLM
+from exchangelib.indexed_properties import EmailAddress
 from exchangelib.protocol import BaseProtocol, NoVerifyHTTPAdapter
 import warnings
 from urllib3.exceptions import InsecureRequestWarning
 from decouple import config
-from exchangelib.errors import UnauthorizedError, ErrorServerBusy
+from exchangelib.errors import UnauthorizedError, ErrorServerBusy, MultipleObjectsReturned, DoesNotExist
 
 from exchange.models import Contacts_Prop
 
@@ -118,7 +119,12 @@ class ExchangeService:
             raise RuntimeError("-== Failed to log in. Check your credentials. ==-") from e
 
     @staticmethod
-    def get_exchange_folder():
+    def get_exchange_folder(folder_path_extra = None):
+        if folder_path_extra:
+            folder_path_var = folder_path_extra
+        else:
+            folder_path_var = folder_path
+
         account = ExchangeService.get_exchange_account()
 
         for attempt in range(3):
@@ -134,7 +140,7 @@ class ExchangeService:
             raise RuntimeError("Exchange public_folders_root unavailable after 3 retries")
 
         folder = public_folders_root
-        for i in folder_path.split("/"):
+        for i in folder_path_var.split("/"):
             folder = folder / i
         return folder
 
@@ -146,9 +152,9 @@ class ExchangeService:
                     Contact.deregister(property_name)
 
     @staticmethod
-    def find_user_by_email_or_id(contact_exc_email=None, contact_exc_id=None):
-        folder = ExchangeService.get_exchange_folder()
-        contact_exc = None
+    def find_user_by_email(contact_exc_email=None, folder = None):
+        if not folder:
+            folder = ExchangeService.get_exchange_folder()
         try:
             if contact_exc_email:
                 contact_exc = folder.get(email_addresses=contact_exc_email)

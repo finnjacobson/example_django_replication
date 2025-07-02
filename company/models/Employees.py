@@ -1,9 +1,10 @@
 # https://dbdiagram.io/d/67463e5de9daa85acacf7d52
 import os
 from enum import Enum
+from django.conf import settings
 
 from django.contrib import admin
-from django.db.models import UniqueConstraint, Q
+from django.db.models import UniqueConstraint
 from django.utils.html import format_html
 
 from django.db import models
@@ -307,51 +308,64 @@ class Employees(models.Model):
                     action=FireCrewHistory.Action.REMOVED
                 )
 
-            try:
-                from core.tasks import update_exc_contact_by_id_with_data_task
-                from synchronization.services.SyncInstantService import SyncInstantService
-                from exchange.models import Contacts_Prop
+            #     новый метод отправки
+            from company.services.EmployeesService import EmployeesService
+            from exchange.models import Contacts_Prop
+            from synchronization.services.SyncDeliveryService import SyncDeliveryService
+            from synchronization.models import Sync_Delivery_Logs
+            from core.tasks import handle_sync_delivery_log_task
 
-                param_value = self.fire_crew.name if self.fire_crew else None
+            param_value = self.fire_crew.name if self.fire_crew else None
+            employees_service = EmployeesService()
+            employees_service.set_contact(employee_obj=self)
 
+            contacts_prop_obj = Contacts_Prop.objects.get(property_name="Crew")
+            employees_service.set_contact_parameters(contacts_prop_obj, param_value)
+
+            modified_by = get_current_user()
+            if modified_by:
+                modified_by = str(modified_by)
+            else:
+                modified_by = "automation"
+            employees_service.do_update_or_create_contact_parameters(modified_by=modified_by)
+            changed_parameters = employees_service.get_all_changed_parameters_obj()
+            old_parameters = employees_service.get_old_parameters_obj()
+
+            sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+                employee=self,
+                changed_parameters=changed_parameters,
+                old_parameters=old_parameters,
+                target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+                modified_by=modified_by
+            )
+            for sync_delivery_log_id in sync_delivery_log_ids:
                 if settings.DEBUG:
-                    update_exc_contact_by_id_with_data_task.run(
-                        contact_exc_id=self.contact_id,
-                        data={"Crew": param_value}
-                    )
+                    handle_sync_delivery_log_task.run(sync_delivery_log_id)
                 else:
-                    update_exc_contact_by_id_with_data_task.delay(
-                        contact_exc_id=self.contact_id,
-                        data={"Crew": param_value}
-                    )
+                    handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
-                SyncInstantService.handle_changed_properties_exchange(
-                    employee_obj=self,
-                    changed_properties_exchange={
-                        Contacts_Prop.objects.get(property_name="Crew"): param_value
-                    }
-                )
-            except Exception as e:
-                import logging
-                logger = logging.getLogger("my_log")
-                logger.error(
-                    "\n================ ERROR handle_crew in save()\n"
-                    f"file           : models.Employees\n"
-                    f"error_message  : {str(e)}\n"
-                )
+            sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+                employee=self,
+                changed_parameters=changed_parameters,
+                old_parameters=old_parameters,
+                target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+                modified_by=modified_by
+            )
+            for sync_delivery_log_id in sync_delivery_log_ids:
+                if settings.DEBUG:
+                    handle_sync_delivery_log_task.run(sync_delivery_log_id)
+                else:
+                    handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         super().save(*args, **kwargs)
 
     def get_param_value(self, property_name: str):
-        # Получить значение параметра "Birthday" у конкретного сотрудника
-        # birthday = Employees.get_param_value("Birthday")
-        # from company.models import Employees_Parameters
-        # try:
-        return self.employees_parameters_entries.select_related("contacts_prop").get(
-            contacts_prop__property_name=property_name
-        ).value
-        # except Employees_Parameters.DoesNotExist:
-        #     return None
+        try:
+            return self.employees_parameters_entries.select_related("contacts_prop").get(
+                contacts_prop__property_name=property_name
+            ).value
+        except:
+            return None
 
     @classmethod
     def filter_by_param(cls, property_name: str, value: str):

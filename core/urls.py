@@ -18,6 +18,8 @@ from core.views.ColumnsSettingsView import columns_settings_view_json, update_co
 from core.views.api.EmployeeDataAPIView import EmployeeDataAPIView
 from core.views.api.indeed import handle_requested_data_indeed
 from core.views.api.n8n import handle_requested_data_n8n
+from core.views.api.push_to_exchange import forcepush_to_exchange
+from core.views.api.push_to_privser import forcepush_to_privser
 from core.views.cards.cards import CardsView, CrewCardsView
 from core.views.crews_management.CrewsManagement import (
     CrewsManagementView,

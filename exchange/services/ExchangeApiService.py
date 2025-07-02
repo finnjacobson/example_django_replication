@@ -1,30 +1,18 @@
 from operator import attrgetter
-
 from exchangelib import HTMLBody
+from exchangelib.errors import ErrorIrresolvableConflict, DoesNotExist
 from exchangelib.indexed_properties import PhoneNumber, EmailAddress
+
+from company.models import Employees
 from core.services.SanitazerService import SanitazerService
 from exchange.services.ExchangeService import ExchangeService
 
 
 class ExchangeApiService(ExchangeService):
     @staticmethod
-    def update_exc_contact_by_id_with_data(contact_exc_id: str, data, ignore_diff_properties: bool = False):
-        if not isinstance(data, dict):
-            return
-
-        property_name_list = list(data.keys())
-        ExchangeService.contact_register_and_get_all_properties(property_name_list=property_name_list)
-
-        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_id=contact_exc_id)
-        ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
-
-        ExchangeService.contact_deregister_properties(property_name_list)
-
-    @staticmethod
-    def update_exc_contact_by_email_with_data(email_exc: str, data):
+    def update_exc_contact_by_email_with_data(email: str, data, ignore_diff_properties: bool = False):
         """
-        Только метод для тествов. В коде пользуем ТОЛЬКО ПО ID
-        :param email_exc:
+        :param email:
         :param data:
         :return:
         """
@@ -34,7 +22,21 @@ class ExchangeApiService(ExchangeService):
         property_name_list = list(data.keys())
         ExchangeService.contact_register_and_get_all_properties(property_name_list=property_name_list)
 
-        contact_exc, _ = ExchangeService.find_user_by_email_or_id(contact_exc_email=email_exc)
+        try:
+            contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email)
+        except DoesNotExist:
+            updated = Employees.objects.filter(email=email, created_in_exchange=0).update(created_in_exchange=1)
+            if updated:
+                contact_exc = ExchangeService.create_contact_with_email(email_address=email)
+            else:
+                # Кто-то другой уже создаёт — пробуем подождать и найти повторно
+                try:
+                    contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email)
+                except DoesNotExist:
+                    # Всё ещё нет — выходим
+                    ExchangeService.contact_deregister_properties(property_name_list)
+                    return
+
         ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
 
         print("contact_exc", contact_exc)
@@ -86,22 +88,20 @@ class ExchangeApiService(ExchangeService):
             #     old_value_from_exchange = SanitazerService.format_phone_sanitize_to_str(old_value_from_exchange)
             #     new_property_value = SanitazerService.format_phone_sanitize_to_str(new_property_value)
 
-            new_property_value = SanitazerService.normalize_to_str_by_property_type_for_exchange(
-                value=new_property_value,
-                property_type=contacts_prop_obj.property_type
-            )
-
-            try:
-                setattr(contact_item, property_name, new_property_value)
-                if property_name != "body":
-                    contact_item.save(update_fields=[property_name])
-            except Exception as e:
-                import logging
-                logger = logging.getLogger("my_log")
-                logger.error(
-                    "\n================ ERROR __update_exc_contact\n"
-                    f"User_exc    : {contact_item.file_as}\n"
-                    f"model_field   : {property_name}\n"
-                    f"value         : {new_property_value}\n"
-                    f"error         : {str(e)}\n"
+            if property_name not in ("phone_numbers", "email_addresses"):
+                new_property_value = SanitazerService.normalize_to_str_by_property_type_for_exchange(
+                    value=new_property_value,
+                    property_type=contacts_prop_obj.property_type
                 )
+
+            setattr(contact_item, property_name, new_property_value)
+            if property_name != "body":
+                try:
+                    contact_item.save(update_fields=[property_name])
+                except ErrorIrresolvableConflict:
+                    # Обновляем контакт и пробуем снова
+                    fresh_item = contact_item.account.contacts.get(id=contact_item.id)
+                    setattr(fresh_item, property_name, new_property_value)
+                    fresh_item.save(update_fields=[property_name])
+                    contact_item = fresh_item  # обновляем локальную переменную на актуальную
+                    raise

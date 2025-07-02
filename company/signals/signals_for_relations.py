@@ -38,39 +38,54 @@ from exchange.models import Contacts_Prop
 @receiver(post_save, sender=Evaluation)
 @receiver(post_save, sender=DayOnFire)
 def sync_emp_relations(sender, instance, **kwargs):
+    # print("sync_emp_relations(), instance", instance)
     friendly_name, instance_value = find_property_name_by_instance(instance)
+    # print("sync_emp_relations(), friendly_name, instance_value", friendly_name, instance_value)
     if friendly_name:
+        from core.tasks import handle_sync_delivery_log_task
+        from synchronization.models import Sync_Delivery_Logs
+        from synchronization.services.SyncDeliveryService import SyncDeliveryService
+
         contacts_prop_instance = Contacts_Prop.objects.get(property_name=friendly_name)
+
         employees_service = EmployeesService()
         employees_service.set_contact(employee_obj=instance.employee)
         employees_service.set_contact_parameters(contacts_prop_instance, instance_value)
+
         employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
-        # changed_parameters = employees_service.get_all_changed_parameters_obj()
+        changed_parameters = employees_service.get_all_changed_parameters_obj()
+        old_parameters = employees_service.get_old_parameters_obj()
+
+        sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+            employee=instance.employee,
+            changed_parameters=changed_parameters,
+            old_parameters=old_parameters,
+            target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+            modified_by="signals_for_relations"
+        )
+        for sync_delivery_log_id in sync_delivery_log_ids:
+            if settings.DEBUG:
+                handle_sync_delivery_log_task.run(sync_delivery_log_id)
+            else:
+                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+
+        sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+            employee=instance.employee,
+            changed_parameters=changed_parameters,
+            old_parameters=old_parameters,
+            target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+            modified_by="signals_for_relations"
+        )
+        for sync_delivery_log_id in sync_delivery_log_ids:
+            if settings.DEBUG:
+                handle_sync_delivery_log_task.run(sync_delivery_log_id)
+            else:
+                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         if sender == CompanyManifest:
             from core.services.ManifestService import ManifestService
             transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
 
-        # отправка в Exchange
-        try:
-            # ExchangeApiService.update_exc_contact_by_id_with_data(contact_exc_id=instance.employee.contact_id, data={friendly_name: instance_value})
-            from core.tasks import update_exc_contact_by_email_with_data_task
-            if settings.DEBUG:
-                update_exc_contact_by_email_with_data_task.run(email=instance.employee.email, data={friendly_name: instance_value})
-            else:
-                update_exc_contact_by_email_with_data_task.delay(email=instance.employee.email, data={friendly_name: instance_value})
-        except Exception:
-            import logging
-            print("================ERROR sync_emp_relations================")
-            print("User_id: ", instance.employee.contact_id)
-            print("data: ", {friendly_name: instance_value})
-            logger = logging.getLogger("my_log")
-            logger.error(
-                "\n================ ERROR sync_emp_relations ================\n"
-                f"User_id    : {instance.employee.contact_id}\n"
-                f"friendly_name : {friendly_name}\n\n\n"
-                f"param_value   : {instance_value}\n\n\n"
-            )
 
 @receiver(post_delete, sender=FireCrew)
 @receiver(post_delete, sender=FireCrewHistory)
@@ -110,38 +125,48 @@ def delete_emp_relations(sender, instance, **kwargs):
     if not friendly_name:
         return
 
-
+    from core.tasks import handle_sync_delivery_log_task
+    from synchronization.models import Sync_Delivery_Logs
+    from synchronization.services.SyncDeliveryService import SyncDeliveryService
     contacts_prop_instance = Contacts_Prop.objects.get(property_name=friendly_name)
+
     employees_service = EmployeesService()
     employees_service.set_contact(employee_obj=instance.employee)
     employees_service.set_contact_parameters(contacts_prop_instance, None)
+
     employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
-    # changed_parameters = employees_service.get_all_changed_parameters_obj()
+    changed_parameters = employees_service.get_all_changed_parameters_obj()
+    old_parameters = employees_service.get_old_parameters_obj()
+
+    sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+        employee=instance.employee,
+        changed_parameters=changed_parameters,
+        old_parameters=old_parameters,
+        target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+        modified_by="signals_for_relations"
+    )
+    for sync_delivery_log_id in sync_delivery_log_ids:
+        if settings.DEBUG:
+            handle_sync_delivery_log_task.run(sync_delivery_log_id)
+        else:
+            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+
+    sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+        employee=instance.employee,
+        changed_parameters=changed_parameters,
+        old_parameters=old_parameters,
+        target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+        modified_by="signals_for_relations"
+    )
+    for sync_delivery_log_id in sync_delivery_log_ids:
+        if settings.DEBUG:
+            handle_sync_delivery_log_task.run(sync_delivery_log_id)
+        else:
+            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     if sender == CompanyManifest:
         from core.services.ManifestService import ManifestService
         transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
-
-    # отправка в Exchange
-    try:
-        # ExchangeApiService.update_exc_contact_by_email_with_data(email=instance.employee.email, data={friendly_name: None})
-        from core.tasks import update_exc_contact_by_email_with_data_task
-        if settings.DEBUG:
-            update_exc_contact_by_email_with_data_task.run(email=instance.employee.email, data={friendly_name: None})
-        else:
-            update_exc_contact_by_email_with_data_task.delay(email=instance.employee.email, data={friendly_name: None})
-    except Exception:
-        import logging
-        print("================ERROR delete_emp_relations================")
-        print("User_id: ", instance.employee.contact_id)
-        print("data: ", {friendly_name: friendly_name})
-        logger = logging.getLogger("my_log")
-        logger.error(
-            "\n================ ERROR delete_emp_relations ================\n"
-            f"User_id    : {instance.employee.contact_id}\n"
-            f"friendly_name : {friendly_name}\n\n\n"
-            f"param_value   : {None}\n\n\n"
-        )
 
 
 @receiver(post_save, sender=Availability)

@@ -5,7 +5,8 @@ from django.conf import settings
 from rest_framework.permissions import BasePermission
 
 from company.models import Employees
-from company.services.EmployeesService import update_employee_parameters, get_employee_parameters
+from company.services.EmployeesService import get_employee_parameters, update_employee_parameters_raw
+from exchange.models import Contacts_Prop
 
 
 class TokenAuthPermission(BasePermission):
@@ -18,6 +19,7 @@ class EmployeeDataAPIView(APIView):
     permission_classes = [TokenAuthPermission]
 
     def post(self, request, *args, **kwargs):
+        employee = None
         data = request.data
         employee_id = data.get("employee_id")
         employee_email = data.get("employee_email")
@@ -27,16 +29,25 @@ class EmployeeDataAPIView(APIView):
             return Response({"error": "Invalid data"}, status=status.HTTP_400_BAD_REQUEST)
 
         if employee_email:
-            employees_qs = list(Employees.objects.filter(email=employee_email))
-            if len(employees_qs) == 0:
-                return Response({"error": "Employee with this email not found"}, status=status.HTTP_404_NOT_FOUND)
-            if len(employees_qs) > 1:
-                return Response({"error": "Multiple employees found with this email"}, status=status.HTTP_409_CONFLICT)
-            employee_id = employees_qs[0].id
+            employee = Employees.objects.filter(email=employee_email).first()
+        elif employee_id:
+            employee = Employees.objects.filter(id=employee_id).first()
 
-        response = update_employee_parameters(employee_id=employee_id, parameters=parameters)
-        if response:
-            return Response({"status": "partial_error", "errors": response}, status=status.HTTP_206_PARTIAL_CONTENT)
+        if request.user.is_authenticated:
+            username = request.user.username
+        else:
+            username = "django"
+
+        parameters_dict = {}
+        for param in parameters:
+            param_name = param.get("name")
+            param_value = param.get("value")
+            contacts_prop_obj = Contacts_Prop.objects.filter(property_name=param_name).first()
+            if contacts_prop_obj:
+                parameters_dict[contacts_prop_obj] = param_value
+
+
+        update_employee_parameters_raw(employee=employee, parameters=parameters_dict, modified_name=username)
 
         return Response({"status": "ok"}, status=status.HTTP_200_OK)
 

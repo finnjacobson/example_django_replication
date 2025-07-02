@@ -809,10 +809,11 @@ class EmployeesService:
             status_code=Employees.StatusCode.NEW,
             # contact_parameters=None
     ):
-        self.employee_obj, created = Employees.objects.get_or_create(
-            contact_id=contact_id,
+        employee_obj, created = Employees.objects.get_or_create(
+            # contact_id=contact_id, Этот contact_id не хотим пользовать глючный он в эксчендж
             email=email,
             defaults={
+                "contact_id": contact_id,
                 "last_modified_time": last_modified_time,
                 "last_modified_name": last_modified_name,
                 "datetime_created": datetime_created,
@@ -829,11 +830,19 @@ class EmployeesService:
             self.employee_obj.status_code = status_code
             self.employee_obj.test = 52
             self.employee_obj.save()
+            employee_obj.contact_id = contact_id
+            employee_obj.last_modified_time = last_modified_time
+            employee_obj.last_modified_name = last_modified_name
+            employee_obj.datetime_created = datetime_created
+            employee_obj.status_code = status_code
+            employee_obj.save()
 
-        return self.employee_obj, created
+        self.set_contact(employee_obj=employee_obj)
+        return employee_obj, created
 
     def set_contact_parameters(self, contacts_prop: Contacts_Prop, value):
-        self._contact_parameters[contacts_prop] = value
+        if contacts_prop is not None:
+            self._contact_parameters[contacts_prop] = value
         return self
 
     def get_contact_parameters(self) -> Dict[Contacts_Prop, Any]:
@@ -850,7 +859,12 @@ class EmployeesService:
         # self.do_update_or_create_contact_relations_fields(relations_fields=relations_fields)
 
     def do_update_or_create_contact_parameters_fields(self, parameters_fields: Dict[Contacts_Prop, Any], modified_by: Optional[str] = None):
+        if not self.employee_obj:
+            return
+        logger = logging_uniq_name.getLogger("my_log")
+
         new_params_prop_to_val = {}
+        old_params_prop_to_val = {}
         existing_params_prop_to_val = {}
         to_delete_params_prop_to_val = {}
 
@@ -865,39 +879,76 @@ class EmployeesService:
 
         update_time = now()
 
+        # with transaction.atomic():
         for contacts_prop_i, value in parameters_fields.items():
-            if contacts_prop_i:
-                obj = existing_objs_dict.get(contacts_prop_i.id)
-                if obj:
-                    if value in [None, "", []]:
-                        to_delete_params_prop_to_val[contacts_prop_i] = None
+            if not contacts_prop_i:
+                continue
+
+            obj = existing_objs_dict.get(contacts_prop_i.id)
+            if obj:
+                old_value = obj.value
+                # print("______________: ", self.employee_obj.id)
+                # print("self.employee_obj: ", self.employee_obj)
+                # print("old_value, value: ", old_value, value)
+                if value in [None, "", []]:
+                    try:
                         obj.delete()
-                        sync_employee_core_fields_from_param(obj)
-                    elif str(obj.value) != str(value):
+                        to_delete_params_prop_to_val[contacts_prop_i] = None
+                        old_params_prop_to_val[contacts_prop_i] = old_value
+                    except Exception as e:
+                        logger.error(
+                            "\n================ DELETE do_update_or_create_contact_parameters_fields ================\n"
+                            f"employee_obj.id : {self.employee_obj.id}\n"
+                            f"contacts_prop_i : {contacts_prop_i.property_name}\n"
+                            f"value           : {value}\n"
+                            f"Error           : {e}\n"
+                        )
+                elif str(old_value) != str(value):
+                    try:
                         obj.value = value
                         obj.modified_by = modified_by
                         obj.updated_at = update_time
                         obj.save()
                         existing_params_prop_to_val[contacts_prop_i] = value
-                elif value not in [None, "", []]:
-                    new_obj = Employees_Parameters(
-                        contacts_prop=contacts_prop_i,
-                        employee=self.employee_obj,
-                        value=value,
-                        modified_by=modified_by,
-                        updated_at=update_time
-                    )
-                    # text_body в параметры писать не будем. Data too long for column 'value' at row 1
+                        old_params_prop_to_val[contacts_prop_i] = old_value
+                    except Exception as e:
+                        logger.error(
+                            "\n================ UPDATE do_update_or_create_contact_parameters_fields ================\n"
+                            f"employee_obj.id : {self.employee_obj.id}\n"
+                            f"contacts_prop_i : {contacts_prop_i.property_name}\n"
+                            f"value           : {value}\n"
+                            f"Error           : {e}\n"
+                        )
+            else:
+                if value not in [None, "", []]:
                     if contacts_prop_i.property_name != "text_body":
-                        new_obj.save()
-                        new_params_prop_to_val[contacts_prop_i] = value
+                        try:
+                            new_obj = Employees_Parameters(
+                                contacts_prop=contacts_prop_i,
+                                employee=self.employee_obj,
+                                value=value,
+                                modified_by=modified_by,
+                                updated_at=update_time
+                            )
+                            new_obj.save()
+                            old_params_prop_to_val[contacts_prop_i] = None
+                            new_params_prop_to_val[contacts_prop_i] = value
+                        except Exception as e:
+                            logger.error(
+                                "\n================ CREATE do_update_or_create_contact_parameters_fields ================\n"
+                                f"employee_obj.id : {self.employee_obj.id}\n"
+                                f"contacts_prop_i : {contacts_prop_i.property_name}\n"
+                                f"value           : {value}\n"
+                                f"Error           : {e}\n"
+                            )
 
+        self._old_params = old_params_prop_to_val
         self._new_params = new_params_prop_to_val
         self._updated_params = existing_params_prop_to_val
         self._delete_params = to_delete_params_prop_to_val
 
-        # EmployeesService.generate_entities_from_contact_params(employee=self.employee_obj)
         from core.tasks import generate_entities_from_contact_params_task
+        # generate_entities_from_contact_params_task.run(employee_id=self.employee_obj.id)
         if settings.DEBUG:
             generate_entities_from_contact_params_task.run(employee_id=self.employee_obj.id)
         else:
@@ -964,6 +1015,9 @@ class EmployeesService:
     def get_new_parameters_obj(self):
         return self._new_params
 
+    def get_old_parameters_obj(self):
+        return self._old_params
+
     def get_updated_parameters_obj(self):
         return self._updated_params
 
@@ -991,32 +1045,24 @@ class EmployeesService:
     #         print(f"Restriction: {idoc.restriction}")
 
     @staticmethod
-    def handle_contact_params(employee: Employees):
-        try:
-            crew_value = Employees_Parameters.objects.filter(
-                employee=employee,
-                contacts_prop__property_name="Crew"
-            ).values_list("value", flat=True).first()
+    def sync_crew_from_contact_params(employee: Employees):
+        crew_value = Employees_Parameters.objects.filter(
+            employee=employee,
+            contacts_prop__property_name="Crew"
+        ).values_list("value", flat=True).first()
 
-            new_crew = FireCrew.objects.filter(name=crew_value).only("id").first() if crew_value else None
-            current_crew_id = getattr(employee.fire_crew, "id", None)
-            new_crew_id = getattr(new_crew, "id", None)
+        new_crew = FireCrew.objects.filter(name=crew_value).only("id").first() if crew_value else None
 
-            if current_crew_id != new_crew_id:
-                employee.fire_crew = new_crew
-                employee.save(update_fields=["fire_crew"])
+        current_crew_id = getattr(employee.fire_crew, "id", None)
+        new_crew_id = getattr(new_crew, "id", None)
 
-        except Exception as e:
-            logger = logging_uniq_name.getLogger("my_log")
-            logger.error(
-                "\n================ ERROR handle_contact_params\n"
-                f"error_message  : {str(e)}\n"
-            )
+        if current_crew_id != new_crew_id:
+            Employees.objects.filter(pk=employee.pk).update(fire_crew_id=new_crew_id)
 
     @staticmethod
     def generate_entities_from_contact_params(employee_id):
         employee = Employees.objects.get(id=employee_id)
-        EmployeesService.handle_contact_params(employee=employee)
+        EmployeesService.sync_crew_from_contact_params(employee=employee)
         with transaction.atomic():
             for dictionary in EmployeesService.dictionary_list:
                 dictionary = copy.deepcopy(dictionary)
@@ -1168,7 +1214,6 @@ class EmployeesService:
 
                         # if model_class.__name__ == Availability.__name__ and model_class.__module__ == Availability.__module__:
                         # Перенес в сигналы
-
 
                         if model_class.__name__ == Student.__name__ and model_class.__module__ == Student.__module__:
                             if parameter.contacts_prop.property_name in [
@@ -1374,16 +1419,16 @@ class EmployeesService:
             date_updated=None,
             date_updated_str: str = None
     ):
-        with transaction.atomic():
-            obj, created = Employee_Last_Updates.objects.update_or_create(
-                type=type_api.name,
-                defaults={
-                    "contact_id": contact_id,
-                    "date_updated": date_updated,
-                    "date_updated_str": str(date_updated_str),
-                    "updated_at": now(),
-                }
-            )
+        # with transaction.atomic():
+        obj, created = Employee_Last_Updates.objects.update_or_create(
+            type=type_api.name,
+            defaults={
+                "contact_id": contact_id,
+                "date_updated": date_updated,
+                "date_updated_str": str(date_updated_str),
+                "updated_at": now(),
+            }
+        )
         return obj
 
     @staticmethod
@@ -1436,66 +1481,10 @@ def get_employee_parameters(employee: Employees, parameters: list[dict]):
     return response
 
 
-def update_employee_parameters(employee_id: int, parameters: list[dict]):
-    modified_name = "api"
-    employee = Employees.objects.filter(id=employee_id).first()
-    if not employee:
-        return {"employee": "not found"}
-    # employee.last_modified_time = datetime.now().astimezone()
-    employee.last_modified_name = modified_name
-    employee.save()
-
-    employees_service = EmployeesService()
-    employees_service.set_contact(employee_obj=employee)
-
-    response = {}
-    updated_data = {}
-    try:
-        for param in parameters:
-            param_name = param.get("name")
-            param_value = param.get("value")
-            contacts_prop_obj = Contacts_Prop.objects.filter(property_name=param_name).first()
-            if contacts_prop_obj:
-                employees_service.set_contact_parameters(contacts_prop_obj, param_value)
-                updated_data[contacts_prop_obj.property_name] = param_value
-            else:
-                response[param_name] = "not found"
-
-        employees_service.do_update_or_create_contact_parameters(modified_by=modified_name)
-        changed_parameters = employees_service.get_all_changed_parameters_obj()
-
-        # отправка в Exchange
-        if updated_data:
-            try:
-                # ExchangeApiService.update_exc_contact_by_email_with_data(email=employee.email, data=updated_data)
-                from core.tasks import update_exc_contact_by_email_with_data_task
-                if settings.DEBUG:
-                    update_exc_contact_by_email_with_data_task.run(email=employee.email, data=updated_data)
-                else:
-                    update_exc_contact_by_email_with_data_task.delay(email=employee.email, data=updated_data)
-            except Exception:
-                print("================ERROR update_employee_parameters================")
-                print("User_id: ", employee.contact_id)
-                print("data: ", updated_data)
-                logger = logging_uniq_name.getLogger("my_log")
-                logger.error(
-                    "\n================ ERROR update_employee_parameters ================\n"
-                    f"User_email    : {employee.email}\n"
-                    f"data          : {updated_data}\n\n\n"
-                )
-
-        if changed_parameters:
-            from synchronization.services.SyncInstantService import SyncInstantService
-            SyncInstantService.handle_changed_properties_exchange(employee_obj=employee, changed_properties_exchange=changed_parameters)
-    except Exception as e:
-        response["error"] = str(e)
-
-    return response
-
-def update_employee_parameters_raw(employee: Employees, parameters: dict, modified_name = None):
-    # updated_data = {}
-    # updated_data[Contacts_Prop.objects.get(id=43)] = "OR-3"
-    # updated_data[Contacts_Prop.objects.get(id=123)] = "J_T_3"
+def update_employee_parameters_raw(employee: Employees, parameters: dict, modified_name=None):
+    from core.tasks import handle_sync_delivery_log_task
+    from synchronization.models import Sync_Delivery_Logs
+    from synchronization.services.SyncDeliveryService import SyncDeliveryService
     if modified_name:
         # employee.last_modified_time = datetime.now().astimezone()
         employee.last_modified_name = modified_name
@@ -1504,43 +1493,38 @@ def update_employee_parameters_raw(employee: Employees, parameters: dict, modifi
     employees_service = EmployeesService()
     employees_service.set_contact(employee_obj=employee)
 
-    updated_data = {}
     for contacts_prop_i, param_value in parameters.items():
-        # new_obj = Employees_Parameters(
-        #     contacts_prop=contacts_prop_i,
-        #     employee=employee,
-        #     value=param_value,
-        #     updated_at=now(),
-        #     **({"modified_by": modified_name} if modified_name else {})
-        # )
-        # new_obj.save()
-
         employees_service.set_contact_parameters(contacts_prop_i, param_value)
-        employees_service.do_update_or_create_contact_parameters(modified_by=modified_name)
 
-        updated_data[contacts_prop_i.property_name] = param_value
+    employees_service.do_update_or_create_contact_parameters(modified_by=modified_name)
+    changed_parameters = employees_service.get_all_changed_parameters_obj()
+    old_parameters = employees_service.get_old_parameters_obj()
 
-    # отправка в Exchange
-    if updated_data:
-        try:
-            # ExchangeApiService.update_exc_contact_by_email_with_data(email=employee.email, data=updated_data)
-            from core.tasks import update_exc_contact_by_email_with_data_task
-            if settings.DEBUG:
-                update_exc_contact_by_email_with_data_task.run(email=employee.email, data=updated_data)
-            else:
-                update_exc_contact_by_email_with_data_task.delay(email=employee.email, data=updated_data)
-        except Exception:
-            print("================ERROR update_employee_parameters_raw================")
-            print("User_id: ", employee.contact_id)
-            print("data: ", updated_data)
-            logger = logging_uniq_name.getLogger("my_log")
-            logger.error(
-                "\n================ ERROR update_employee_parameters_raw ================\n"
-                f"User_email    : {employee.email}\n"
-                f"data          : {updated_data}\n\n\n"
-            )
+    sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+        employee=employee,
+        changed_parameters=changed_parameters,
+        old_parameters=old_parameters,
+        target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+        modified_by=modified_name
+    )
+    for sync_delivery_log_id in sync_delivery_log_ids:
+        if settings.DEBUG:
+            handle_sync_delivery_log_task.run(sync_delivery_log_id)
+        else:
+            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
-    return updated_data
+    sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+        employee=employee,
+        changed_parameters=changed_parameters,
+        old_parameters=old_parameters,
+        target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+        modified_by=modified_name
+    )
+    for sync_delivery_log_id in sync_delivery_log_ids:
+        if settings.DEBUG:
+            handle_sync_delivery_log_task.run(sync_delivery_log_id)
+        else:
+            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
 
 def find_property_name_by_instance(instance):

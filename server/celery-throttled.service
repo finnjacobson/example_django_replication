@@ -1,0 +1,18 @@
+#/etc/systemd/system/celery-throttled.service
+[Unit]
+Description=Celery Worker for throttled Exchange tasks
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/Project/app
+Environment="DJANGO_SETTINGS_MODULE=core.settings"
+
+ExecStart=/home/ubuntu/Project/venv/bin/celery -A core worker -Q exchange_throttled --concurrency=1 --loglevel=INFO --logfile=/home/ubuntu/Project/app/logs/celery/throttled.log
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
