@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, BooleanField, DecimalField
+from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, BooleanField, DecimalField, FileField
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService
@@ -41,7 +41,7 @@ def get_value_suggestions():
             "employees__type": [status.name for status in EmployeeType],
             "identification_documents_entries__type": [status.name for status in IdentificationDocumentsType],
             "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
-            "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter(visibility=True, param_mirror=False).values_list("property_name", flat=True)),
+            "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter(visibility=True).values_list("property_name", flat=True)),
             "draws_entries__type": DRAWTYPE_CHOICES,
         }
         cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h
@@ -274,6 +274,8 @@ def get_all_filterable_fields_info(root_model, max_depth=2):
                 return "str"
             elif isinstance(field, DecimalField):
                 return "str"
+            elif isinstance(field, FileField):
+                return "str"
             return None
 
         def walk(model, path="", depth=0, visited=None):
@@ -478,10 +480,16 @@ def get_employees_all_prefetch_related():
                 )
             else:
                 model_class = apps.get_model(app, model_name)
+                fields = [f.name for f in model_class._meta.get_fields()]
+                if "updated_at" in fields:
+                    queryset = model_class.objects.order_by("-updated_at")
+                else:
+                    print(f"[!] Model '{model_class.__name__}' has no 'updated_at' field. Loading without ordering.")
+                    queryset = model_class.objects.all()
                 prefetches.append(
                     Prefetch(
                         prefix,
-                        queryset=model_class.objects.order_by("-updated_at"),
+                        queryset=queryset,
                         to_attr=f"{prefix}_rel"
                     )
                 )

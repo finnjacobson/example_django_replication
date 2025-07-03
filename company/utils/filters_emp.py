@@ -245,7 +245,14 @@ def filter_employees_by_student_filters(qs, filters):
             op = "gte" if operator == "more" else "lte"
             filters_for_subquery &= Q(**{f"{target}__{op}": cmp_date})
         elif operator == "is empty":
-            filters_for_subquery &= ~Q(**{f"{target}__isnull": False}) & ~Q(**{f"{target}": ""})
+            # было так:
+            # filters_for_subquery &= ~Q(**{f"{target}__isnull": False}) & ~Q(**{f"{target}": ""})
+            filters_for_subquery &= Q(**{f"{target}__isnull": True}) | Q(**{f"{target}": ""})
+            # Это еще один вариант от чата ГПТ
+            # if isinstance(Student._meta.get_field(target), (CharField, TextField, FileField)):
+            #     filters_for_subquery &= Q(**{f"{target}__isnull": True}) | Q(**{f"{target}": ""})
+            # else:
+            #     filters_for_subquery &= Q(**{f"{target}__isnull": True})
         elif operator == "is not empty":
             filters_for_subquery &= Q(**{f"{target}__isnull": False}) & ~Q(**{f"{target}": ""})
         else:
