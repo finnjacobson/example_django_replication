@@ -146,16 +146,21 @@ class SanitazerService:
 
         utc_tz = EWSTimeZone.localzone()
 
-        ews_datetime = EWSDateTime(
-            year=value.year,
-            month=value.month,
-            day=value.day,
-            hour=value.hour,
-            minute=value.minute,
-            second=value.second,
-            tzinfo=utc_tz
-        )
-        return ews_datetime
+        try:
+            ews_datetime = EWSDateTime(
+                year=value.year,
+                month=value.month,
+                day=value.day,
+                hour=value.hour,
+                minute=value.minute,
+                second=value.second,
+                tzinfo=utc_tz
+            )
+            return ews_datetime
+        except Exception as e:
+            from core.exceptions import StopTask
+            from synchronization.models import Sync_Delivery_Logs
+            raise StopTask(str(e), status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
 
     @staticmethod
     def datetime_str_to_datetime(input_string):
