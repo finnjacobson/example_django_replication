@@ -14,6 +14,7 @@ class Sync_Delivery_Logs(models.Model):
         NO_DATA_CHANGES = "No Data Changes", "No Data Changes"
         NO_DATA_LINKS = "No Data Links", "No Data Links"
         NO_CONTACT_LINK = "No Contact Link", "No Contact Link"
+        MULTIPLE_CONTACT_LINK = "Multiple Contact Link", "Multiple Contact Link"
         NO_PARAMETER_LINK = "No Parameter Link", "No Parameter Link"
         CANCELED = "Canceled", "Canceled"
         PROCESSING_ERROR = "Processing Error", "Processing Error"

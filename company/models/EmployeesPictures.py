@@ -19,6 +19,7 @@ class Employees_Pictures(models.Model):
     photo_privser_cropped_picture_for_red_card = models.ImageField(upload_to=model_directory_path_photo, blank=True, null=True, verbose_name="Photo priv cropped picture for red card")
     photo_privser_passport_picture = models.ImageField(upload_to=model_directory_path_photo, blank=True, null=True, verbose_name="Photo priv passport")
     photo_privser_picture_at_field_training = models.ImageField(upload_to=model_directory_path_photo, blank=True, null=True, verbose_name="Photo priv picture at field training")
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return ""

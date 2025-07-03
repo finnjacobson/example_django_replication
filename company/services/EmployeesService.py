@@ -823,13 +823,6 @@ class EmployeesService:
         )
 
         if not created:
-            self.employee_obj.contact_id = contact_id
-            self.employee_obj.last_modified_time = last_modified_time
-            self.employee_obj.last_modified_name = last_modified_name
-            self.employee_obj.datetime_created = datetime_created
-            self.employee_obj.status_code = status_code
-            self.employee_obj.test = 52
-            self.employee_obj.save()
             employee_obj.contact_id = contact_id
             employee_obj.last_modified_time = last_modified_time
             employee_obj.last_modified_name = last_modified_name

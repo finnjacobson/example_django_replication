@@ -15,7 +15,7 @@ F_L = {
     "Course": "Course ",
     "employees": "Employees",
     "employees_parameters_entries": "Employees parameters",
-    "employees_parameters_entries__contacts_prop__property_name": "Course ",
+    "employees_parameters_entries__contacts_prop__property_name": "property_name ",
     "test_score": "Score",
     "updated_at": "updated at",
 }

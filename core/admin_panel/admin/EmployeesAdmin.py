@@ -149,14 +149,6 @@ class IdentificationDocumentsInline(admin.TabularInline):
     show_change_link = True
     ordering = ("-updated_at",)
 
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
-
 
 class DispatchingStatusInline(admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
@@ -375,8 +367,8 @@ class TaskBookInline(admin.TabularInline):
         "completed_date",
         "updated_date",
         "final_evaluator",
-        # "document",
         "document_preview",
+        "document",
         # "edit_link",
     )
     readonly_fields = (
