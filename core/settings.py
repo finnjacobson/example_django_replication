@@ -292,11 +292,11 @@ CELERY_RESULT_EXTENDED = True  # Расширяет сохранение дан�
 CELERY_TASK_TRACK_STARTED = True  # Отслеживает статус задачи как STARTED
 CELERY_TASK_ACKS_LATE = True  # Задача будет помечена как выполненная только после завершения
 CELERY_TASK_REJECT_ON_WORKER_LOST = True  # Повтор задач, если воркер потерян
-CELERY_TASK_DEFAULT_RETRY_DELAY = 30  # Задержка перед ретраем
+CELERY_TASK_DEFAULT_RETRY_DELAY = 20  # Задержка перед ретраем
 CELERY_TASK_MAX_RETRIES = 50  # Максимальное количество ретраев
 CELERY_TASK_ANNOTATIONS = {
     'push_update_exc_contact': {
-        'rate_limit': '0.5/s'
+        'rate_limit': '10/s'
     }
 }
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
