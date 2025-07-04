@@ -1,9 +1,10 @@
+from django import forms
 from django.contrib import admin
 from django.utils.text import slugify
 from django.db.models import Prefetch
 # from django.db.models import OuterRef, Subquery, CharField, Prefetch
 
-from company.models.Employees import ContactsExchange
+from company.models.Employees import EmployeesNew
 from company.models.EmployeesParameters import Employees_Parameters
 from exchange.models import Contacts_Prop
 
@@ -27,12 +28,111 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
     can_delete = False
     ordering = ("-updated_at",)
 
-@admin.register(ContactsExchange)
-class ContactsAdmin(admin.ModelAdmin):
+
+# class DriverLicenseParametersInline(admin.TabularInline): #admin.StackedInline
+#     model = Employees_Parameters
+#     extra = 0
+#     verbose_name_plural = "Driver License Info"
+#
+#
+#     DL_FIELDS = [
+#         "Driver's License Issue Date",
+#         "Driver's License Expiration Date",
+#         "Driver's License State, Number",
+#         "Driver's License Endorsements",
+#         "Driver's License Restrictions",
+#     ]
+#
+#     def get_queryset(self, request):
+#         qs = super().get_queryset(request)
+#         return qs.select_related("contacts_prop").filter(
+#             contacts_prop__property_name__in=self.DL_FIELDS
+#         )
+
+# ----------------------------
+# 1. Custom Form for Inline
+# ----------------------------
+class DriverLicenseParameterForm(forms.ModelForm):
+    class Meta:
+        model = Employees_Parameters
+        fields = ["value"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        instance = getattr(self, "instance", None)
+        if instance and getattr(instance, "contacts_prop", None):
+            self.fields["value"].label = instance.contacts_prop.property_name
+
+
+# ----------------------------
+# 2. Inline для DL-группы
+# ----------------------------
+class DriverLicenseParametersInline(admin.TabularInline):
+    model = Employees_Parameters
+    form = DriverLicenseParameterForm
+    extra = 0
+    can_delete = False
+    verbose_name_plural = "Driver's License"
+
+    DL_FIELDS = [
+        "Driver's License Issue Date",
+        "Driver's License Expiration Date",
+        "Driver's License State, Number",
+        "Driver's License Endorsements",
+        "Driver's License Restrictions",
+    ]
+
+    def get_formset(self, request, obj=None, **kwargs):
+        if obj:
+            self.ensure_dl_params_exist(obj)
+        return super().get_formset(request, obj, **kwargs)
+
+    def ensure_dl_params_exist(self, employee):
+        from exchange.models import Contacts_Prop
+
+        existing_props = set(
+            Employees_Parameters.objects.filter(
+                employee=employee,
+                contacts_prop__property_name__in=self.DL_FIELDS
+            ).values_list("contacts_prop__property_name", flat=True)
+        )
+
+        missing = set(self.DL_FIELDS) - existing_props
+
+        for prop_name in missing:
+            try:
+                prop = Contacts_Prop.objects.get(property_name=prop_name)
+                Employees_Parameters.objects.create(
+                    employee=employee,
+                    contacts_prop=prop,
+                    value=""
+                )
+            except Contacts_Prop.DoesNotExist:
+                continue
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related("contacts_prop").filter(
+            contacts_prop__property_name__in=self.DL_FIELDS
+        )
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    fields = ["value"]
+
+    template = "admin/edit_inline/custom_tabular.html"
+
+@admin.register(EmployeesNew)
+class EmployeesNewAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
     search_fields = ("id", "email", "contact_id", "test")
+
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related(
             Prefetch(
@@ -42,7 +142,7 @@ class ContactsAdmin(admin.ModelAdmin):
             )
         )
         # Это для сортировки
-        # qs = ContactsExchange.objects.prefetch_related(
+        # qs = EmployeesNew.objects.prefetch_related(
         #     Prefetch(
         #         "employees_parameters_entries",
         #         queryset=Employees_Parameters.objects.select_related("contacts_prop"),
@@ -69,7 +169,7 @@ class ContactsAdmin(admin.ModelAdmin):
 
     def get_dynamic_fields(self):
         param_names = Contacts_Prop.objects.filter(
-            visibility=True, param_mirror=False
+            visibility=True,
         ).values_list("property_name", flat=True)
 
         dynamic_fields = []
@@ -97,7 +197,6 @@ class ContactsAdmin(admin.ModelAdmin):
 
         return dynamic_fields
 
-
     def get_list_display(self, request):
         """Формирует list_display, добавляя динамические поля с сортировкой."""
         base_fields = (
@@ -123,10 +222,10 @@ class ContactsAdmin(admin.ModelAdmin):
         self.list_display = self.get_list_display(request)
         return super().changelist_view(request, extra_context)
 
-
-    # inlines = (
-    #     EmployeesParametersInline,
-    # )
+    inlines = (
+        DriverLicenseParametersInline,
+        EmployeesParametersInline,
+    )
 
     # list_filter = ("status_code", "email")
     # list_filter = ("status_code",)
