@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib import admin
+from django.contrib.admin.widgets import AdminDateWidget
 from django.utils.text import slugify
 from django.db.models import Prefetch
 # from django.db.models import OuterRef, Subquery, CharField, Prefetch
@@ -29,30 +30,9 @@ class EmployeesParametersInline(admin.TabularInline):  # admin.StackedInline
     ordering = ("-updated_at",)
 
 
-# class DriverLicenseParametersInline(admin.TabularInline): #admin.StackedInline
-#     model = Employees_Parameters
-#     extra = 0
-#     verbose_name_plural = "Driver License Info"
-#
-#
-#     DL_FIELDS = [
-#         "Driver's License Issue Date",
-#         "Driver's License Expiration Date",
-#         "Driver's License State, Number",
-#         "Driver's License Endorsements",
-#         "Driver's License Restrictions",
-#     ]
-#
-#     def get_queryset(self, request):
-#         qs = super().get_queryset(request)
-#         return qs.select_related("contacts_prop").filter(
-#             contacts_prop__property_name__in=self.DL_FIELDS
-#         )
-
 # ----------------------------
-# 1. Custom Form for Inline
 # ----------------------------
-class DriverLicenseParameterForm(forms.ModelForm):
+class ParameterForm(forms.ModelForm):
     class Meta:
         model = Employees_Parameters
         fields = ["value"]
@@ -60,16 +40,20 @@ class DriverLicenseParameterForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         instance = getattr(self, "instance", None)
-        if instance and getattr(instance, "contacts_prop", None):
-            self.fields["value"].label = instance.contacts_prop.property_name
 
+        if instance and getattr(instance, "contacts_prop", None):
+            prop = instance.contacts_prop
+            self.fields["value"].label = prop.property_name
+
+            if prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+                self.fields["value"].widget = AdminDateWidget() #AdminSplitDateTime AdminSplitDateTime
 
 # ----------------------------
-# 2. Inline для DL-группы
+# 1. Driver's License
 # ----------------------------
 class DriverLicenseParametersInline(admin.TabularInline):
     model = Employees_Parameters
-    form = DriverLicenseParameterForm
+    form = ParameterForm
     extra = 0
     can_delete = False
     verbose_name_plural = "Driver's License"
@@ -125,6 +109,69 @@ class DriverLicenseParametersInline(admin.TabularInline):
     fields = ["value"]
 
     template = "admin/edit_inline/custom_tabular.html"
+
+
+
+# ----------------------------
+# 2. Passport
+# ----------------------------
+class PassportParametersInline(admin.TabularInline):
+    model = Employees_Parameters
+    form = ParameterForm
+    extra = 0
+    can_delete = False
+    verbose_name_plural = "Passport"
+
+    FIELDS = [
+        "Passport Number",
+        "Passport Expiration Date",
+    ]
+
+    def get_formset(self, request, obj=None, **kwargs):
+        if obj:
+            self.ensure_params_exist(obj)
+        return super().get_formset(request, obj, **kwargs)
+
+    def ensure_params_exist(self, employee):
+        from exchange.models import Contacts_Prop
+
+        existing_props = set(
+            Employees_Parameters.objects.filter(
+                employee=employee,
+                contacts_prop__property_name__in=self.FIELDS
+            ).values_list("contacts_prop__property_name", flat=True)
+        )
+
+        missing = set(self.FIELDS) - existing_props
+
+        for prop_name in missing:
+            try:
+                prop = Contacts_Prop.objects.get(property_name=prop_name)
+                Employees_Parameters.objects.create(
+                    employee=employee,
+                    contacts_prop=prop,
+                    value=""
+                )
+            except Contacts_Prop.DoesNotExist:
+                continue
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related("contacts_prop").filter(
+            contacts_prop__property_name__in=self.FIELDS
+        )
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    fields = ["value"]
+
+    template = "admin/edit_inline/custom_tabular.html"
+
+
 
 @admin.register(EmployeesNew)
 class EmployeesNewAdmin(admin.ModelAdmin):
@@ -224,6 +271,7 @@ class EmployeesNewAdmin(admin.ModelAdmin):
 
     inlines = (
         DriverLicenseParametersInline,
+        PassportParametersInline,
         EmployeesParametersInline,
     )
 
