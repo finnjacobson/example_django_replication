@@ -5,6 +5,8 @@ class Contacts_Prop(models.Model):
         STRING = "String", "String"
         SYSTEM_TIME = "SystemTime", "SystemTime"
         DOUBLE = "Double", "Double"
+        BOOL = "Bool", "Bool"
+        DOCUMENT = "Document", "Document"
 
     id = models.AutoField(primary_key=True)
     property_name = models.CharField(max_length=255, unique=True)
