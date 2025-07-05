@@ -12,8 +12,8 @@ class SyncDeliveryService:
     @staticmethod
     def add_sync_delivery_log(
             employee: Employees,
-            changed_parameters: dict = None,
-            old_parameters: dict = None,
+            changed_parameters: dict = None,  # dict[Contacts_Prop, new_value]
+            old_parameters: dict = None,  # dict[Contacts_Prop, old_value]
             target_system=None,
             modified_by=None
     ):
@@ -29,6 +29,8 @@ class SyncDeliveryService:
             changed_parameters = {}
         if old_parameters is None:
             old_parameters = {}
+        if not changed_parameters:
+            return []
 
         for contacts_prop_instance, new_value in changed_parameters.items():
             old_value = old_parameters.get(contacts_prop_instance)
@@ -112,9 +114,11 @@ class SyncDeliveryService:
             #     for note_id in ids:
             #         privser_api2_service.delete_note(contact_id=contact_privser_id, note_id=note_id)
 
-            privser_contact_id = Contacts.objects.get(email=log_i_email).contact_id
-            custom_fields = Custom_Fields.objects.filter(exchange_property=log_instance.contacts_prop).first()
-
+            try:
+                privser_contact_id = Contacts.objects.get(email=log_i_email).contact_id
+                custom_fields = Custom_Fields.objects.filter(exchange_property=log_instance.contacts_prop).first()
+            except Exception as e:
+                raise StopTask(str(e), status_code=Sync_Delivery_Logs.StatusCode.NO_CONTACT_LINK.value)
 
             if not custom_fields:
                 raise StopTask("Custom fields no matches", status_code=Sync_Delivery_Logs.StatusCode.NO_DATA_LINKS.value)
