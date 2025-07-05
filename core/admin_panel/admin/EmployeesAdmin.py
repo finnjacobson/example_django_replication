@@ -989,6 +989,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             "admin/employees/employees_parameters_block.html",
             {
                 "employee_id": employee.id,
+                "employee_email": employee.get_email,
                 "data": data,
             },
             request=request

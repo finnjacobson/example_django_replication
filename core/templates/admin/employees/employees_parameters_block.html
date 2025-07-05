@@ -3,6 +3,7 @@
         {% csrf_token %}
         <div class="employee-parameters-form">
             <input type="hidden" id="employee-id" value="{{ employee_id }}">
+            <input type="hidden" id="employee-email" value="{{ employee_email }}">
             <table>
                 <tbody>
                 {% for key, value in data.items %}

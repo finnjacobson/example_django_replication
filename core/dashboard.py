@@ -76,7 +76,7 @@ class CustomIndexDashboard(Dashboard):
         # ))
 
         self.children.append(modules.ModelList(
-            _("Properties"),
+            _("History"),
             column=1,
             collapsible=False,
             models=(
@@ -105,7 +105,7 @@ class CustomIndexDashboard(Dashboard):
             collapsible=False,
             # css_classes=("collapse closed",),
             models=(
-                "company.models.Employees.ContactsExchange",
+                # "company.models.Employees.EmployeesNew",
                 "exchange.models.ContactsProp.Contacts_Prop",
             ),
         ), )

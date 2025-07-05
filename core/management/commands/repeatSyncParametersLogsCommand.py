@@ -29,7 +29,8 @@ class Command(BaseCommand):
                 status_code__in=(
                     Sync_Delivery_Logs.StatusCode.NEW.value,
                     Sync_Delivery_Logs.StatusCode.NOT_PROCESSED.value,
-                    Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value
+                    Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value,
+                    Sync_Delivery_Logs.StatusCode.EXTERNAL_API_ERROR.value,
                 )
             ).values_list("id", flat=True))
 
