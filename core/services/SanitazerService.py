@@ -49,6 +49,7 @@ class SanitazerService:
         if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
             if output_format is None:
                 output_format = "%Y-%m-%d %H:%M:%S"
+            # output_format - правильно надо было бы переименовать в input_format
             return datetime.strptime(value, output_format) #дата со временем
             # return datetime.strptime(value, output_format).date() #дата без времени
 
@@ -68,7 +69,12 @@ class SanitazerService:
         if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
             return SanitazerService.datetime_str_to_ewsdatetime(value)
         elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
-            return Decimal(value)
+            try:
+                return Decimal(str(value).strip())
+            except Exception as e:
+                from core.exceptions import StopTask
+                from synchronization.models import Sync_Delivery_Logs
+                raise StopTask(f"Invalid decimal value: {value!r} — {e}", status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
         elif property_type == Contacts_Prop.TypeChoices.STRING:
             if value:
                 return str(value)
