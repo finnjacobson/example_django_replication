@@ -163,6 +163,7 @@ class PrivserUpdatesService(PrivserService):
     def update_all_fields_from_contact(contact_response, ignore_diff_properties: bool = False):
         fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
         PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+        PrivserUpdatesService.save_or_update_contacts_photos_from_arr(fields_arr, False)
 
     @staticmethod
     def update_all_fields_from_contact_id(contact_id, ignore_diff_properties: bool = False):
@@ -178,7 +179,10 @@ class PrivserUpdatesService(PrivserService):
         # # fields_arr["Notes"] = note_text
         # note_list = privser_service.all_notes_to_list_from_res(response)
         # fields_arr["Notes"] = note_list
-        return PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+        # Это для апдейта картинок
+        res = PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+        PrivserUpdatesService.save_or_update_contacts_photos_from_arr(fields_arr, False)
+        return res
 
     # @staticmethod
     # def update_all_fields_from_contact_email(contact_email, ignore_diff_properties: bool = False):
@@ -194,7 +198,7 @@ class PrivserUpdatesService(PrivserService):
     @staticmethod
     def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
         contact_id = fields_arr.pop("id")
-        email = fields_arr.get("email", contact_id)
+        email = fields_arr.get("email", None)
         fields_arr.pop("searchAfter", None)  # just delete as unnecessary
 
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
@@ -400,22 +404,29 @@ class PrivserUpdatesService(PrivserService):
                 continue
 
             images_dict = fields_arr[api_fieldname]
-            file_identifier, image_entry = list(images_dict.items())[0]  # <-- получаем и ID файла
+
+            if not isinstance(images_dict, dict) or not images_dict:
+                continue
+
+            file_identifier, image_entry = next(iter(images_dict.items()))  # <-- получаем и ID файла
+            if not isinstance(image_entry, dict):
+                continue
 
             url = image_entry.get("url")
             if not url:
                 continue
 
             # Проверка: если уже есть файл — пропускаем
-            existing_field = getattr(employees_pictures_instance, model_fieldname)
-            if existing_field and existing_field.name:
-                continue
+            # existing_field = getattr(employees_pictures_instance, model_fieldname)
+            # if existing_field and existing_field.name:
+            #     continue
 
             # Скачиваем файл
             response = requests.get(url)
             if response.status_code == 200:
                 # Формируем имя файла через UUID
-                extension = os.path.splitext(image_entry.get("meta", {}).get("originalname", "image.jpg"))[1] or ".jpg"
+                original_name = image_entry.get("meta", {}).get("originalname")
+                extension = os.path.splitext(original_name)[1] if original_name else ".jpg"
                 filename = f"{file_identifier}{extension}"
 
                 content = ContentFile(response.content)
