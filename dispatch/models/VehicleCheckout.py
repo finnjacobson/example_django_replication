@@ -37,25 +37,41 @@ class VehicleCheckout(models.Model):
     @admin.display(description="Front")
     def picture_front_preview(self):
         if self.picture_front:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_front.url)
+            return format_html(
+                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                self.picture_front.url,
+                self.picture_front.url,
+            )
         return "No Image"
 
     @admin.display(description="Rear")
     def picture_rear_preview(self):
         if self.picture_rear:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_rear.url)
+            return format_html(
+                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                self.picture_rear.url,
+                self.picture_rear.url,
+            )
         return "No Image"
 
     @admin.display(description="Driver Side")
     def picture_driver_side_preview(self):
         if self.picture_driver_side:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_driver_side.url)
+            return format_html(
+                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                self.picture_driver_side.url,
+                self.picture_driver_side.url,
+            )
         return "No Image"
 
     @admin.display(description="Passenger Side")
     def picture_passenger_side_preview(self):
         if self.picture_passenger_side:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_passenger_side.url)
+            return format_html(
+                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                self.picture_passenger_side.url,
+                self.picture_passenger_side.url,
+            )
         return "No Image"
 
     class Meta:
