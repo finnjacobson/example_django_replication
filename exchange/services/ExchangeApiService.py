@@ -94,14 +94,20 @@ class ExchangeApiService(ExchangeService):
                     property_type=contacts_prop_obj.property_type
                 )
 
-            setattr(contact_item, property_name, new_property_value)
             if property_name != "body":
                 try:
+                    setattr(contact_item, property_name, new_property_value)
                     contact_item.save(update_fields=[property_name])
-                except ErrorIrresolvableConflict:
-                    # Обновляем контакт и пробуем снова
-                    fresh_item = contact_item.account.contacts.get(id=contact_item.id)
-                    setattr(fresh_item, property_name, new_property_value)
-                    fresh_item.save(update_fields=[property_name])
-                    contact_item = fresh_item  # обновляем локальную переменную на актуальную
-                    raise
+                except Exception as e:
+                    from core.exceptions import StopTask
+                    from synchronization.models import Sync_Delivery_Logs
+                    raise StopTask(str(e), status_code=Sync_Delivery_Logs.StatusCode.EXTERNAL_API_ERROR.value)
+                # try:
+                #     contact_item.save(update_fields=[property_name])
+                # except ErrorIrresolvableConflict:
+                #     # Обновляем контакт и пробуем снова
+                #     fresh_item = contact_item.account.contacts.get(id=contact_item.id)
+                #     setattr(fresh_item, property_name, new_property_value)
+                #     fresh_item.save(update_fields=[property_name])
+                #     contact_item = fresh_item  # обновляем локальную переменную на актуальную
+                #     raise

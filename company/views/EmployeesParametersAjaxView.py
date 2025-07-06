@@ -41,7 +41,7 @@ def get_value_suggestions():
             "employees__type": [status.name for status in EmployeeType],
             "identification_documents_entries__type": [status.name for status in IdentificationDocumentsType],
             "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
-            "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter(visibility=True).values_list("property_name", flat=True)),
+            "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter().values_list("property_name", flat=True).order_by("property_name")),
             "draws_entries__type": DRAWTYPE_CHOICES,
         }
         cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h

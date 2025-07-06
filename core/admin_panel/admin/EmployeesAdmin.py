@@ -47,13 +47,11 @@ class EmployeesPicturesInline(admin.TabularInline):
         ("photo_privser_picture_at_field_training_preview", "photo_privser_picture_at_field_training"),
         ("photo_privser_cropped_picture_for_red_card_preview", "photo_privser_cropped_picture_for_red_card"),
         # ("photo_privser_passport_picture_preview", "photo_privser_passport_picture"),
-        # "edit_link",
     )
     readonly_fields = (
         "photo_privser_picture_at_field_training_preview",
         "photo_privser_cropped_picture_for_red_card_preview",
         # "photo_privser_passport_picture_preview",
-        # "edit_link",
     )
     extra = 0
     can_delete = True
@@ -71,11 +69,9 @@ class EmergencyContactInline(admin.TabularInline):
         "relation_to_you",
         "is_primary",
         "relationship",
-        # "edit_link",
     )
     readonly_fields = (
         "relationship",
-        # "edit_link",
     )
     extra = 0
     can_delete = True
@@ -235,23 +231,13 @@ class NomexCheckOutInline(admin.TabularInline):
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        # "edit_link",
     )
     readonly_fields = (
-        # "edit_link",
     )
     extra = 0
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
 
 
 class NomexCheckInInline(admin.TabularInline):
@@ -260,23 +246,14 @@ class NomexCheckInInline(admin.TabularInline):
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        # "edit_link",
     )
     readonly_fields = (
-        # "edit_link",
     )
     extra = 0
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
 
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
 
 
 class EmploymentPacketInline(admin.TabularInline):
@@ -369,34 +346,22 @@ class TaskBookInline(admin.TabularInline):
         "final_evaluator",
         "document_preview",
         "document",
-        # "edit_link",
     )
     readonly_fields = (
         "document_preview",
-        # "edit_link",
     )
     extra = 0
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
 
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
-
 
 class NotesInline(admin.TabularInline):
     model = Notes
     fields = (
         "body",
-        # "edit_link",
     )
     readonly_fields = (
-        # "edit_link",
     )
     extra = 0
     can_delete = True
@@ -471,23 +436,13 @@ class CourseInline(admin.TabularInline):
         "training_type",
         "inperson_required",
         "governing_body",
-        # "edit_link",
     )
     readonly_fields = (
-        # "edit_link",
     )
     extra = 0
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
 
 
 class TrainingClassInline(admin.TabularInline):
@@ -530,13 +485,11 @@ class StudentInline(admin.TabularInline):
         "test_score",
         "document_preview",
         "document",
-        # "edit_link",
     )
     readonly_fields = (
         # "get_training_type_name",
         # "training_class",
         "document_preview",
-        # "edit_link",
     )
     extra = 0
     can_delete = True
@@ -548,14 +501,6 @@ class StudentInline(admin.TabularInline):
         url = reverse("admin:%s_%s_change" % (Course._meta.app_label, Course._meta.model_name), args=[instance.training_class.course.pk])
         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.training_class.course.training_type.name)
 
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
-
 
 class RateOfPayInline(admin.TabularInline):
     model = RateOfPay
@@ -565,23 +510,13 @@ class RateOfPayInline(admin.TabularInline):
         "office_rate",
         "year",
         "date",
-        # "edit_link",
     )
     readonly_fields = (
-        # "edit_link",
     )
     extra = 0
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
 
 
 class FireInline(admin.TabularInline):
@@ -593,23 +528,13 @@ class FireInline(admin.TabularInline):
         "reliability_leaving",
         "agency",
         "state",
-        # "edit_link",
     )
     readonly_fields = (
-        # "edit_link",
     )
     extra = 0
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
 
 
 class FireRunInline(admin.TabularInline):
@@ -737,14 +662,6 @@ class FireRunInline(admin.TabularInline):
     show_change_link = False
     ordering = ("job_title",)
 
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
-
 
 class DrawsInline(admin.TabularInline):
     model = Draws
@@ -753,7 +670,6 @@ class DrawsInline(admin.TabularInline):
     show_change_link = True
     ordering = ("-updated_at",)
     readonly_fields = (
-        # "edit_link",
     )
 
     fields = (
@@ -762,16 +678,7 @@ class DrawsInline(admin.TabularInline):
         "amount",
         "signature",
         "payer",
-        # "edit_link",
     )
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
 
 
 class EmployeesStateFilter(admin.SimpleListFilter):

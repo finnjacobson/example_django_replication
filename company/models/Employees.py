@@ -467,8 +467,8 @@ class ContactsExchange(Employees):
     class Meta:
         app_label = "exchange"
         proxy = True
-        verbose_name = "Contact"
-        verbose_name_plural = "Contacts"
+        verbose_name = "Employee params"
+        verbose_name_plural = "Employees params"
 
 
 class EmergencyContact(models.Model):

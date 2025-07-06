@@ -1,6 +1,7 @@
 from django.db import models
 
 from company.models import Employees
+from core.utils import model_directory_path_property
 from exchange.models import Contacts_Prop
 
 
@@ -23,6 +24,8 @@ class Employees_Parameters(models.Model):
     )
     value = models.CharField(max_length=512, blank=True, null=True, db_index=True)
     value_date = models.DateTimeField(blank=True, null=True)
+    value_file = models.FileField(upload_to=model_directory_path_property, blank=True, null=True)
+    value_bool = models.BooleanField(default=False)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
     sync_updated_at = models.DateTimeField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)

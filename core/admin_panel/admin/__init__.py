@@ -2,7 +2,7 @@ from django.contrib import admin
 from . import TaskResultAdmin
 
 # from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin
-from .ContactsAdmin import ContactsAdmin
+# from .EmployeesNewAdmin import EmployeesNewAdmin
 from .EmployeesAdmin import EmployeesAdmin
 # from .ChangesInContactsAdmin import ChangesInContactsAdmin
 from .ContactsPrivserAdmin import ContactsPrivserAdmin

@@ -45,3 +45,24 @@ def update_contact_from_privser_by_id(request, obj_id):
 
     referer = request.META.get('HTTP_REFERER')
     return HttpResponseRedirect(referer)
+
+@staff_member_required
+def update_contact_from_privser_by_email(request, obj_email):
+    if not request.user.is_authenticated:
+        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+
+    priv_cont = Contacts.objects.get(email=obj_email)
+    Contacts_Parameters.objects.filter(contacts=priv_cont).delete()
+
+    email = priv_cont.email
+    print("email: ", email)
+    cont = PrivserAPI2Service().get_contacts_by_email(email=email)
+
+    contact_id = cont.get("id")
+
+    print("cont: ", contact_id)
+
+    PrivserUpdatesService.update_all_fields_from_contact_id(contact_id=contact_id, ignore_diff_properties=False)
+
+    referer = request.META.get('HTTP_REFERER')
+    return HttpResponseRedirect(referer)

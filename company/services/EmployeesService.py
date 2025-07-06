@@ -1404,6 +1404,8 @@ class EmployeesService:
                                 f"error_message          : {str(e)}\n"
                                 f"traceback      : {traceback.format_exc()}\n"
                             )
+                            if settings.DEBUG:
+                                raise
 
     @staticmethod
     def save_or_update_employee_last_updates(

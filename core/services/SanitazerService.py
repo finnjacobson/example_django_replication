@@ -52,7 +52,19 @@ class SanitazerService:
             # output_format - правильно надо было бы переименовать в input_format
             return datetime.strptime(value, output_format) #дата со временем
             # return datetime.strptime(value, output_format).date() #дата без времени
-
+        elif property_type == Contacts_Prop.TypeChoices.BOOL:
+            if isinstance(value, bool):
+                return value
+            if isinstance(value, str):
+                return value.strip().lower() in ["true", "1", "yes", "on"]
+            if isinstance(value, (int, float)):
+                return value != 0
+            return False
+        elif property_type == Contacts_Prop.TypeChoices.DOUBLE:
+            try:
+                return Decimal(str(value).strip())
+            except Exception:
+                return None
         if value is not None:
             return str(value).strip()
         else:

@@ -314,7 +314,7 @@ class CustomIndexDashboard(Dashboard):
 # 🔹 auth.models.models.User
 # 🔹 django_celery_results.models.models.TaskResult
 # 🔹 django_celery_results.models.models.GroupResult
-# 🔹 exchange.models.Employees.ContactsExchange
+# 🔹 exchange.models.Employees.EmployeesNew
 # 🔹 company.models.Employees.Employees
 # 🔹 privser.models.Contacts.Contacts
 # 🔹 exchange.models.ContactsProp.Contacts_Prop
