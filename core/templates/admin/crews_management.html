@@ -18,7 +18,65 @@
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
     <script type="text/javascript" src="{% static 'employees_table/js/Sortable.min.js' %}"></script>
 
+
     <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
+
+    <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+    <script>
+        let zIndexCounter = 500;
+
+        interact('.crew-zone')
+            .draggable({
+                inertia: false,  // ⛔ инерция отключена
+                modifiers: [
+                    interact.modifiers.restrictRect({
+                        restriction: 'parent',
+                        endOnly: true
+                    })
+                ],
+                listeners: {
+                    start(event) {
+                        zIndexCounter += 1;
+                        event.target.style.zIndex = zIndexCounter;
+                        event.target.setAttribute("data-dragged", "false");
+                    },
+                    move(event) {
+                        const target = event.target;
+                        const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+                        const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+                        const scale = parseFloat(target.getAttribute("data-scale")) || 1;
+
+                        target.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                        target.setAttribute('data-x', x);
+                        target.setAttribute('data-y', y);
+                        target.setAttribute("data-dragged", "true");
+                    },
+                    end(event) {
+                        const target = event.target;
+                        if (target.getAttribute("data-dragged") === "true") {
+                            target.setAttribute("data-just-dragged", "true");
+
+                            const duration = event.interaction?.inertia?.duration || 0;
+                            setTimeout(() => {
+                                target.removeAttribute("data-just-dragged");
+                            }, duration + 100); // буфер — 100 мс
+
+                            document.activeElement?.blur();
+                        }
+                        target.removeAttribute("data-dragged");
+                    }
+                }
+            });
+
+        document.addEventListener("click", function (e) {
+            const target = e.target.closest(".crew-zone");
+            if (target?.getAttribute("data-just-dragged")) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+    </script>
+
 {% endblock %}
 
 {% block content %}
@@ -67,108 +125,153 @@
     </div>
 
     <script>
-    document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function () {
 // 🔹 Column Settings
-        let settingsModal = document.getElementById("settings-modal");
-        let openSettingsBtn = document.getElementById("open-settings");
-        let closeSettingsBtn = settingsModal.querySelector(".close-modal");
-        let contactsList = document.getElementById("contacts-list");
-        let settingsChanged = false;
+            let settingsModal = document.getElementById("settings-modal");
+            let openSettingsBtn = document.getElementById("open-settings");
+            let closeSettingsBtn = settingsModal.querySelector(".close-modal");
+            let contactsList = document.getElementById("contacts-list");
+            let settingsChanged = false;
 
-        openSettingsBtn.addEventListener("click", function () {
-            fetch("{% url "columns_settings_json" %}?type=CREWS_ZONES_MODAL")
-                .then(response => response.json())
-                .then(data => {
-                    contactsList.innerHTML = "";
-                    data.forEach(setting => {
-                        let li = document.createElement("li");
-                        li.classList.add("contact-item");
-                        li.setAttribute("data-name", setting.field_name);
-                        li.innerHTML = `
+            openSettingsBtn.addEventListener("click", function () {
+                fetch("{% url "columns_settings_json" %}?type=CREWS_ZONES_MODAL")
+                    .then(response => response.json())
+                    .then(data => {
+                        contactsList.innerHTML = "";
+                        data.forEach(setting => {
+                            let li = document.createElement("li");
+                            li.classList.add("contact-item");
+                            li.setAttribute("data-name", setting.field_name);
+                            li.innerHTML = `
                     <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
                     ${setting.field_name}
                 `;
-                        contactsList.appendChild(li);
-                    });
-
-                    new Sortable(contactsList, {
-                        animation: 150,
-                        onEnd: () => settingsChanged = true
-                    });
-
-                    document.querySelectorAll(".visibility-toggle").forEach(input => {
-                        input.addEventListener("change", () => {
-                            settingsChanged = true;
+                            contactsList.appendChild(li);
                         });
-                    });
 
-                    settingsModal.classList.add("open");
-                })
-                .catch(error => console.error("Settings load error:", error));
-        });
+                        new Sortable(contactsList, {
+                            animation: 150,
+                            onEnd: () => settingsChanged = true
+                        });
 
-        closeSettingsBtn.addEventListener("click", function () {
-            settingsModal.classList.remove("open");
-            if (settingsChanged) {
-                saveSettings();
-            }
-        });
+                        document.querySelectorAll(".visibility-toggle").forEach(input => {
+                            input.addEventListener("change", () => {
+                                settingsChanged = true;
+                            });
+                        });
 
-        function saveSettings() {
-            let visibleFields = [];
-            document.querySelectorAll(".contact-item").forEach(item => {
-                let isChecked = item.querySelector(".visibility-toggle").checked;
-                let name = item.getAttribute("data-name");
-                if (isChecked) {
-                    visibleFields.push(name);
+                        settingsModal.classList.add("open");
+                    })
+                    .catch(error => console.error("Settings load error:", error));
+            });
+
+            closeSettingsBtn.addEventListener("click", function () {
+                settingsModal.classList.remove("open");
+                if (settingsChanged) {
+                    saveSettings();
                 }
             });
 
-            fetch("{% url "update_columns_settings" %}?type=CREWS_ZONES_MODAL", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({columns_settings: visibleFields})
-            })
-                .then(response => response.json())
-                .then(data => {
-                    console.log("Column settings updated");
-                    location.reload();
+            function saveSettings() {
+                let visibleFields = [];
+                document.querySelectorAll(".contact-item").forEach(item => {
+                    let isChecked = item.querySelector(".visibility-toggle").checked;
+                    let name = item.getAttribute("data-name");
+                    if (isChecked) {
+                        visibleFields.push(name);
+                    }
+                });
+
+                fetch("{% url "update_columns_settings" %}?type=CREWS_ZONES_MODAL", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({columns_settings: visibleFields})
                 })
-                .catch(error => console.error("Settings save error:", error));
-        }
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log("Column settings updated");
+                        location.reload();
+                    })
+                    .catch(error => console.error("Settings save error:", error));
+            }
 
-        document.getElementById("select-all").addEventListener("click", () => {
-            document.querySelectorAll(".visibility-toggle").forEach(input => {
-                input.checked = true;
-            });
-            settingsChanged = true;
-        });
-
-        document.getElementById("deselect-all").addEventListener("click", () => {
-            document.querySelectorAll(".visibility-toggle").forEach(input => {
-                input.checked = false;
-            });
-            settingsChanged = true;
-        });
-
-        document.getElementById("sort-alpha").addEventListener("click", () => {
-            const items = Array.from(contactsList.querySelectorAll(".contact-item"));
-            items.sort((a, b) => {
-                const nameA = a.getAttribute("data-name").toLowerCase();
-                const nameB = b.getAttribute("data-name").toLowerCase();
-                return nameA.localeCompare(nameB);
+            document.getElementById("select-all").addEventListener("click", () => {
+                document.querySelectorAll(".visibility-toggle").forEach(input => {
+                    input.checked = true;
+                });
+                settingsChanged = true;
             });
 
-            items.forEach(item => contactsList.appendChild(item));
-            settingsChanged = true;
+            document.getElementById("deselect-all").addEventListener("click", () => {
+                document.querySelectorAll(".visibility-toggle").forEach(input => {
+                    input.checked = false;
+                });
+                settingsChanged = true;
+            });
+
+            document.getElementById("sort-alpha").addEventListener("click", () => {
+                const items = Array.from(contactsList.querySelectorAll(".contact-item"));
+                items.sort((a, b) => {
+                    const nameA = a.getAttribute("data-name").toLowerCase();
+                    const nameB = b.getAttribute("data-name").toLowerCase();
+                    return nameA.localeCompare(nameB);
+                });
+
+                items.forEach(item => contactsList.appendChild(item));
+                settingsChanged = true;
+            });
         });
-    });
 
-</script>
+    </script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.querySelector(".crew-container");
+            const grip = container.querySelector(".resize-grip");
+
+            let isResizing = false;
+            let startY = 0;
+            let startHeight = 0;
+
+            grip.addEventListener("mousedown", function (e) {
+                isResizing = true;
+                startY = e.clientY;
+                startHeight = container.offsetHeight;
+                document.body.style.cursor = "ns-resize";
+                document.body.style.userSelect = "none";
+            });
+
+            document.addEventListener("mousemove", function (e) {
+                if (!isResizing) return;
+                const dy = e.clientY - startY;
+                let newHeight = startHeight + dy;
+
+                if (newHeight < 150) newHeight = 150;
+// верхняя граница .crew-container относительно документа
+                const containerTop = container.getBoundingClientRect().top + window.scrollY;
+
+// сколько доступно до самого низа страницы (включая скролл)
+                const maxHeight = document.body.scrollHeight - containerTop - 10;
+
+                if (newHeight > maxHeight) newHeight = maxHeight;
+
+                container.style.height = newHeight + "px";
+            });
+
+            document.addEventListener("mouseup", function () {
+                if (isResizing) {
+                    isResizing = false;
+                    document.body.style.cursor = "";
+                    document.body.style.userSelect = "";
+                }
+            });
+        });
 
 
+    </script>
 
     <div id="loading-overlay">
         <div class="spinner"></div>
@@ -177,7 +280,7 @@
         {#    <div id="open-advanced-settings">Settings..</div>#}
         <div class="crew-container">
             {% for crew in crews %}
-                <div class="crew-zone" data-crew-id="{{ crew.id }}">
+                <div id="{{ crew.name }}_{{ crew.id }}" class="crew-zone" data-crew-id="{{ crew.id }}" data-x="0" data-y="0" data-scale="1">
                     <div class="tab-link-wrap">
                         <a class="cards" href="/admin/cards/crew/?crew={{ crew.id }}" target="_blank" rel="noopener noreferrer">Cards</a>
                         <a class="dispatch" href="{% url "admin:dispatch_dispatch_add" %}" target="_blank" rel="noopener noreferrer">Dispatch</a>
@@ -206,20 +309,21 @@
                         </tr>
                         </thead>
                         <tbody class="crew-list">
-{#                        {% for _ in ""|rjust:crew.employees.count %}#}
-{#                            <tr>#}
-{#                                <td></td>#}
-{#                                <td></td>#}
-{#                                <td></td>#}
-{#                                <td></td>#}
-{#                                <td></td>#}
-{#                                <td></td>#}
-{#                            </tr>#}
-{#                        {% endfor %}#}
+                        {#                        {% for _ in ""|rjust:crew.employees.count %}#}
+                        {#                            <tr>#}
+                        {#                                <td></td>#}
+                        {#                                <td></td>#}
+                        {#                                <td></td>#}
+                        {#                                <td></td>#}
+                        {#                                <td></td>#}
+                        {#                                <td></td>#}
+                        {#                            </tr>#}
+                        {#                        {% endfor %}#}
                         </tbody>
                     </table>
                 </div>
             {% endfor %}
+            <div class="resize-grip"></div>
         </div>
 
         <div class="tables-container">
