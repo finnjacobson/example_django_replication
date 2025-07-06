@@ -56,19 +56,17 @@ class FireCrewAdmin(admin.ModelAdmin):
         "employee_list",
         "employee_count",
         "card_link",
+        "group",
+        "visible",
         # "modified_by",
     )
     list_editable = (
+        "group",
+        "visible",
         "name",
     )
     ordering = ("-updated_at",)
 
-    fields = (
-        "name",
-        "crew_boss",
-        "updated_at",
-        "modified_by",
-    )
     readonly_fields = (
         "crew_boss",
         "updated_at",
@@ -76,7 +74,7 @@ class FireCrewAdmin(admin.ModelAdmin):
         "employees_display",
     )
 
-    list_filter = ("name",)
+    list_filter = ("name", "group", "visible",)
     inlines = (FireCrewHistoryInline,)
 
     @admin.display(description="Employees")
@@ -102,7 +100,7 @@ class FireCrewAdmin(admin.ModelAdmin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
             (None, {
-                "fields": ("name", "crew_boss", "updated_at", "modified_by")
+                "fields": ("name", "crew_boss", "group", "visible", "updated_at", "modified_by")
             }),
         ]
         if obj:

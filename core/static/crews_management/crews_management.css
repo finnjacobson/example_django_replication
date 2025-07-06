@@ -14,6 +14,21 @@
     gap: 20px;
 }
 
+.form-crews-group {
+    position: absolute;
+    font-weight: bold;
+    top: 37px;
+    right: 150px;
+    z-index: 1000;
+}
+
+.form-crews-group select{
+    font-weight: bold;
+    font-style: italic;
+    font-family: sans-serif;
+    font-size: 15px;
+}
+
 .tables-container {
     display: flex;
     gap: 20px;

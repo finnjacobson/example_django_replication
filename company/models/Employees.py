@@ -399,6 +399,8 @@ class FireCrew(models.Model):
         related_name="firecrew_entries",
         blank=True, null=True
     )
+    visible = models.BooleanField(default=True)
+    group = models.CharField(max_length=50, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
