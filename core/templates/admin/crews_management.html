@@ -25,48 +25,57 @@
     <script>
         let zIndexCounter = 500;
 
-        interact('.crew-zone')
-            .draggable({
-                inertia: false,  // ⛔ инерция отключена
-                modifiers: [
-                    interact.modifiers.restrictRect({
-                        restriction: 'parent',
-                        endOnly: true
-                    })
-                ],
-                listeners: {
-                    start(event) {
-                        zIndexCounter += 1;
-                        event.target.style.zIndex = zIndexCounter;
-                        event.target.setAttribute("data-dragged", "false");
-                    },
-                    move(event) {
-                        const target = event.target;
-                        const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
-                        const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
-                        const scale = parseFloat(target.getAttribute("data-scale")) || 1;
+        interact('.crew-zone').draggable({
+            inertia: false,
+            modifiers: [
+                interact.modifiers.restrictRect({
+                    restriction: 'parent',
+                    endOnly: true
+                })
+            ],
+            listeners: {
+                start(event) {
+                    zIndexCounter += 1;
+                    event.target.style.zIndex = zIndexCounter;
+                    event.target.setAttribute("data-dragged", "false");
+                },
+                move(event) {
+                    const target = event.target;
+                    const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+                    const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+                    const scale = parseFloat(target.getAttribute("data-scale")) || 1;
 
-                        target.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-                        target.setAttribute('data-x', x);
-                        target.setAttribute('data-y', y);
-                        target.setAttribute("data-dragged", "true");
-                    },
-                    end(event) {
-                        const target = event.target;
-                        if (target.getAttribute("data-dragged") === "true") {
-                            target.setAttribute("data-just-dragged", "true");
+                    target.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                    target.setAttribute('data-x', x);
+                    target.setAttribute('data-y', y);
+                    target.setAttribute("data-dragged", "true");
+                },
+                end(event) {
+                    const target = event.target;
+                    if (target.getAttribute("data-dragged") === "true") {
+                        target.setAttribute("data-just-dragged", "true");
 
-                            const duration = event.interaction?.inertia?.duration || 0;
-                            setTimeout(() => {
-                                target.removeAttribute("data-just-dragged");
-                            }, duration + 100); // буфер — 100 мс
+                        const duration = event.interaction?.inertia?.duration || 0;
+                        setTimeout(() => {
+                            target.removeAttribute("data-just-dragged");
+                        }, duration + 100);
 
-                            document.activeElement?.blur();
-                        }
-                        target.removeAttribute("data-dragged");
+                        document.activeElement?.blur();
+                    }
+                    target.removeAttribute("data-dragged");
+
+                    const id = target.id;
+                    if (id) {
+                        const pos = {
+                            x: parseFloat(target.getAttribute("data-x")) || 0,
+                            y: parseFloat(target.getAttribute("data-y")) || 0,
+                            scale: parseFloat(target.getAttribute("data-scale")) || 1
+                        };
+                        localStorage.setItem("crew-pos-" + id, JSON.stringify(pos));
                     }
                 }
-            });
+            }
+        });
 
         document.addEventListener("click", function (e) {
             const target = e.target.closest(".crew-zone");
@@ -75,14 +84,35 @@
                 e.stopPropagation();
             }
         }, true);
-    </script>
-
-    <script>
 
         document.addEventListener("DOMContentLoaded", function () {
             const container = document.querySelector(".crew-container");
             const grip = container.querySelector(".resize-grip");
 
+            // 🟩 ВОССТАНОВЛЕНИЕ ВЫСОТЫ
+            const savedHeight = localStorage.getItem("crew-container-height");
+            if (savedHeight) {
+                container.style.height = savedHeight + "px";
+            }
+
+            // 🟩 ВОССТАНОВЛЕНИЕ ПОЗИЦИЙ
+            document.querySelectorAll(".crew-zone").forEach(el => {
+                const id = el.id;
+                const saved = localStorage.getItem("crew-pos-" + id);
+                if (saved) {
+                    try {
+                        const {x, y, scale} = JSON.parse(saved);
+                        el.setAttribute("data-x", x);
+                        el.setAttribute("data-y", y);
+                        el.setAttribute("data-scale", scale);
+                        el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                    } catch (e) {
+                        console.warn("Bad saved data:", id);
+                    }
+                }
+            });
+
+            // 🟩 РЕСАЙЗ ПО ВЕРТИКАЛИ
             let isResizing = false;
             let startY = 0;
             let startHeight = 0;
@@ -99,17 +129,14 @@
                 if (!isResizing) return;
                 const dy = e.clientY - startY;
                 let newHeight = startHeight + dy;
-
                 if (newHeight < 150) newHeight = 150;
-// верхняя граница .crew-container относительно документа
+
                 const containerTop = container.getBoundingClientRect().top + window.scrollY;
-
-// сколько доступно до самого низа страницы (включая скролл)
                 const maxHeight = document.body.scrollHeight - containerTop - 10;
-
                 if (newHeight > maxHeight) newHeight = maxHeight;
 
                 container.style.height = newHeight + "px";
+                localStorage.setItem("crew-container-height", newHeight);
             });
 
             document.addEventListener("mouseup", function () {
@@ -119,10 +146,23 @@
                     document.body.style.userSelect = "";
                 }
             });
+
+            // 🟩 КНОПКА СБРОСА
+            const resetBtn = document.createElement("button");
+            resetBtn.textContent = "Reset Positions";
+            resetBtn.id = "reset-positions";
+            document.body.appendChild(resetBtn);
+
+            resetBtn.addEventListener("click", () => {
+                document.querySelectorAll(".crew-zone").forEach(el => {
+                    localStorage.removeItem("crew-pos-" + el.id);
+                });
+                localStorage.removeItem("crew-container-height");
+                location.reload();
+            });
         });
-
-
     </script>
+
 
 {% endblock %}
 
