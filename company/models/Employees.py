@@ -1057,7 +1057,7 @@ class TaskBook(models.Model):
     updated_date = models.DateField(blank=True, null=True)
     final_evaluator = models.CharField(max_length=255, blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
