@@ -77,6 +77,53 @@
         }, true);
     </script>
 
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.querySelector(".crew-container");
+            const grip = container.querySelector(".resize-grip");
+
+            let isResizing = false;
+            let startY = 0;
+            let startHeight = 0;
+
+            grip.addEventListener("mousedown", function (e) {
+                isResizing = true;
+                startY = e.clientY;
+                startHeight = container.offsetHeight;
+                document.body.style.cursor = "ns-resize";
+                document.body.style.userSelect = "none";
+            });
+
+            document.addEventListener("mousemove", function (e) {
+                if (!isResizing) return;
+                const dy = e.clientY - startY;
+                let newHeight = startHeight + dy;
+
+                if (newHeight < 150) newHeight = 150;
+// верхняя граница .crew-container относительно документа
+                const containerTop = container.getBoundingClientRect().top + window.scrollY;
+
+// сколько доступно до самого низа страницы (включая скролл)
+                const maxHeight = document.body.scrollHeight - containerTop - 10;
+
+                if (newHeight > maxHeight) newHeight = maxHeight;
+
+                container.style.height = newHeight + "px";
+            });
+
+            document.addEventListener("mouseup", function () {
+                if (isResizing) {
+                    isResizing = false;
+                    document.body.style.cursor = "";
+                    document.body.style.userSelect = "";
+                }
+            });
+        });
+
+
+    </script>
+
 {% endblock %}
 
 {% block content %}
@@ -223,53 +270,6 @@
                 settingsChanged = true;
             });
         });
-
-    </script>
-
-    <script>
-
-        document.addEventListener("DOMContentLoaded", function () {
-            const container = document.querySelector(".crew-container");
-            const grip = container.querySelector(".resize-grip");
-
-            let isResizing = false;
-            let startY = 0;
-            let startHeight = 0;
-
-            grip.addEventListener("mousedown", function (e) {
-                isResizing = true;
-                startY = e.clientY;
-                startHeight = container.offsetHeight;
-                document.body.style.cursor = "ns-resize";
-                document.body.style.userSelect = "none";
-            });
-
-            document.addEventListener("mousemove", function (e) {
-                if (!isResizing) return;
-                const dy = e.clientY - startY;
-                let newHeight = startHeight + dy;
-
-                if (newHeight < 150) newHeight = 150;
-// верхняя граница .crew-container относительно документа
-                const containerTop = container.getBoundingClientRect().top + window.scrollY;
-
-// сколько доступно до самого низа страницы (включая скролл)
-                const maxHeight = document.body.scrollHeight - containerTop - 10;
-
-                if (newHeight > maxHeight) newHeight = maxHeight;
-
-                container.style.height = newHeight + "px";
-            });
-
-            document.addEventListener("mouseup", function () {
-                if (isResizing) {
-                    isResizing = false;
-                    document.body.style.cursor = "";
-                    document.body.style.userSelect = "";
-                }
-            });
-        });
-
 
     </script>
 
