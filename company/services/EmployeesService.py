@@ -1378,9 +1378,10 @@ class EmployeesService:
                             # if created:
                             #     obj.modified_by = employee.last_modified_name
                             #     obj.save(update_fields=["modified_by"])
+                            # print("model_class: ", model_class)
+                            # print("defaults: ", defaults)
+                            # print("lookup: ", lookup)
                             obj = model_class.objects.filter(**lookup).first()
-                            # print("defaults", defaults)
-                            # print("lookup", lookup)
                             if obj is None:
                                 obj = model_class.objects.create(**{**lookup, **defaults})
                                 obj.modified_by = employee.last_modified_name

@@ -3,7 +3,7 @@ from django.db.models import Count, Prefetch
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
-
+from django import forms
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
 
@@ -788,6 +788,14 @@ class EmployeesAdmin(admin.ModelAdmin):
         )
 
     @admin.display(description="")
+    def refresh_link_privser(self, obj):
+        url = reverse("update_contact_from_privser_by_email", kwargs={"obj_email": obj.email})
+        return format_html(
+            '<a class="button" style="background: var(--button-bg);" href="{}">PULL from Privser</a>',
+            url
+        )
+
+    @admin.display(description="")
     def force_push_link_exc(self, obj):
         url = reverse("contact_forcepush_to_exchange", kwargs={"obj_id": obj.id})
         return format_html(
@@ -845,6 +853,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         ]
         if request.user.username in ["admin", "dima", "csnortland", "operations"]:
             fields.append("pull_link_exc")
+            fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")
         return fields
@@ -973,6 +982,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         ]
         if request.user.username in ["admin", "dima", "csnortland", "operations"]:
             fields.append("pull_link_exc")
+            fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")
         return fields
