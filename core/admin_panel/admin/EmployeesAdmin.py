@@ -811,6 +811,14 @@ class EmployeesAdmin(admin.ModelAdmin):
             url
         )
 
+    @admin.display(description="")
+    def remove_link(self, obj):
+        url = reverse("remove_from_system", kwargs={"obj_id": obj.id})
+        return format_html(
+            '<a class="button" style="color: red" href="{}">Remove</a>',
+            url
+        )
+
     @admin.display(description="Email")
     def short_email(self, obj):
         if len(obj.email) > 36:
@@ -856,6 +864,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")
+            fields.append("remove_link")
         return fields
 
     list_editable = (
@@ -985,6 +994,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")
+            fields.append("remove_link")
         return fields
 
     # list_filter = ("status_code", "email")

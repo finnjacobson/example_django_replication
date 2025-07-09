@@ -5,6 +5,7 @@ echo "Commands:"
 options=(
 "repeatSyncParametersLogsCommand"
 "updateLastModifiedContactsPrivserCommand"
+"updateRecordsFromFireRunCommand"
 "runUpdateFromExchangeCommand --ignore_diff_properties --update_all"
 "runUpdateFromPrivserCommand --ignore_diff_properties"
 "--run-syncdb"
@@ -19,6 +20,10 @@ do
             ;;
         "updateLastModifiedContactsPrivserCommand")
             source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py updateLastModifiedContactsPrivserCommand
+            break
+            ;;
+        "updateRecordsFromFireRunCommand")
+            source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py updateRecordsFromFireRunCommand
             break
             ;;
         "runUpdateFromExchangeCommand --ignore_diff_properties --update_all")

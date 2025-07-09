@@ -719,15 +719,15 @@ class EmployeesTableData(View):
                                 employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
                                 search_filters &= Q(fire_crew_str__icontains=filter_value)
                             elif column_name == "File As":
-                                # search_filters &= (
-                                #         Q(first_name__icontains=filter_value) |
-                                #         Q(last_name__icontains=filter_value) |
-                                #         Q(middle_name__icontains=filter_value)
-                                # )
-                                search_filters &= Q(
-                                    employees_parameters_entries__contacts_prop__property_name="file_as",
-                                    employees_parameters_entries__value__icontains=filter_value
+                                search_filters &= (
+                                        Q(first_name__icontains=filter_value) |
+                                        Q(last_name__icontains=filter_value) |
+                                        Q(middle_name__icontains=filter_value)
                                 )
+                                # search_filters &= Q(
+                                #     employees_parameters_entries__contacts_prop__property_name="file_as",
+                                #     employees_parameters_entries__value__icontains=filter_value
+                                # )
                             else:
                                 search_filters &= Q(**{f"{column_name}__icontains": filter_value})
 
@@ -770,7 +770,7 @@ class EmployeesTableData(View):
             data = []
             for employee in employees_qs:
                 url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
-                link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, employee.name or "-")
+                link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, employee.file_as or "-")
                 row = {
                     "id": employee.id,
                     "File As": link_edit,

@@ -18,7 +18,7 @@ from core.views.ColumnsSettingsView import columns_settings_view_json, update_co
 from core.views.api.EmployeeDataAPIView import EmployeeDataAPIView
 from core.views.api.indeed import handle_requested_data_indeed
 from core.views.api.n8n import handle_requested_data_n8n
-from core.views.api.push_to_exchange import forcepush_to_exchange
+from core.views.api.push_to_exchange import forcepush_to_exchange, remove_from_system
 from core.views.api.push_to_privser import forcepush_to_privser
 from core.views.cards.cards import CardsView, CrewCardsView
 from core.views.crews_management.CrewsManagement import (
@@ -105,6 +105,7 @@ urlpatterns = [
     path("admin/update/contact/forcepush/privser/<str:obj_id>", forcepush_to_privser, name="contact_forcepush_to_privser"),
     path("admin/update/contact/from/exchange/<str:obj_id>", update_contact_from_exchange_by_email, name="update_contact_from_exchange_by_email"),
     path("admin/update/contact/forcepush/exchange/<str:obj_id>", forcepush_to_exchange, name="contact_forcepush_to_exchange"),
+    path("admin/remove/contact/<str:obj_id>", remove_from_system, name="remove_from_system"),
     # path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
     path("admin/external_sync/", ExternalSyncView.as_view(), name="external_sync"),
     path("admin/external_pdf/", ExternalPdfView.as_view(), name="external_pdf"),

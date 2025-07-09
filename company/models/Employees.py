@@ -247,15 +247,26 @@ class Employees(models.Model):
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
+    # @property
+    # def name(self):
+    #     if self.last_name and self.first_name:
+    #         return f"{self.last_name}, {self.first_name} {self.middle_name or ''}".strip()
+    #     return " ".join(filter(None, [self.last_name, self.first_name, self.middle_name]))
+
     @property
-    def name(self):
-        if self.last_name and self.first_name:
-            return f"{self.last_name}, {self.first_name} {self.middle_name or ''}".strip()
-        return " ".join(filter(None, [self.last_name, self.first_name, self.middle_name]))
+    def file_as(self):
+        surname = self.get_param_value("surname")
+        given_name = self.get_param_value("given_name")
+        middle_name = self.get_param_value("middle_name")
+        if surname:
+            rest = " ".join(part for part in [given_name, middle_name] if part)
+            return f"{surname}, {rest}" if rest else surname
+        else:
+            return " ".join(part for part in [given_name, middle_name] if part)
 
     @property
     def first_last_name(self):
-        return " ".join(filter(None, [self.last_name, self.first_name]))
+        return " ".join(filter(None, [self.get_param_value("given_name"), self.get_param_value("surname")]))
 
     @property
     def get_email(self):
@@ -272,7 +283,7 @@ class Employees(models.Model):
         return format_html('<div class="img-click">No Image</div>')
 
     def __str__(self):
-        return self.name or self.email or "-"
+        return self.file_as or self.email or "-"
         # if len(self.email) > 36:
         #     return f"{self.email[:36]}..."
         # return self.email
