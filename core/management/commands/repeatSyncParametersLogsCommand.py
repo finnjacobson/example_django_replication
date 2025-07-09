@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
+from django.db import transaction
 
 from core.tasks import handle_sync_delivery_log_task
 from synchronization.models import Sync_Parameters_Logs, Sync_Delivery_Logs
@@ -38,7 +39,8 @@ class Command(BaseCommand):
                 if settings.DEBUG:
                     handle_sync_delivery_log_task.run(sync_delivery_log_id)
                 else:
-                    handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                    transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                    # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
                 print("sync_parameters_logs_id: ", sync_delivery_log_id)
 
         print("-=end=-")

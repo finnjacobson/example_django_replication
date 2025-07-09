@@ -7,7 +7,7 @@ from django.contrib import admin
 from django.db.models import UniqueConstraint
 from django.utils.html import format_html
 
-from django.db import models
+from django.db import models, transaction
 
 from core.middleware import get_current_user
 from core.utils import model_directory_path, model_directory_path_ava
@@ -353,7 +353,8 @@ class Employees(models.Model):
                 if settings.DEBUG:
                     handle_sync_delivery_log_task.run(sync_delivery_log_id)
                 else:
-                    handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                    transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                    # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
             sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
                 employee=self,
@@ -366,7 +367,8 @@ class Employees(models.Model):
                 if settings.DEBUG:
                     handle_sync_delivery_log_task.run(sync_delivery_log_id)
                 else:
-                    handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                    transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                    # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         super().save(*args, **kwargs)
 

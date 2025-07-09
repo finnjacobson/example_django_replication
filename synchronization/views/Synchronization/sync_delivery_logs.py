@@ -12,7 +12,7 @@ def sync_delivery_logs_execute(request, sync_delivery_logs_id):
     if settings.DEBUG:
         handle_sync_delivery_log_task.run(sync_delivery_logs_id)
     else:
-        handle_sync_delivery_log_task.delay(sync_delivery_logs_id)
+        handle_sync_delivery_log_task.delay(sync_delivery_logs_id) #good
 
     referer = request.META.get('HTTP_REFERER')
     return HttpResponseRedirect(referer)

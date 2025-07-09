@@ -888,7 +888,8 @@ def update_employee_parameter(request):
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
             employee=employee,
@@ -901,7 +902,8 @@ def update_employee_parameter(request):
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         return JsonResponse({"status": "success"})
 

@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
+from django.db import transaction
 from django.http import JsonResponse, HttpResponseRedirect
 from company.models import Employees
 from core.tasks import handle_sync_delivery_log_task
@@ -36,7 +37,8 @@ def forcepush_to_privser(request, obj_id):
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     referer = request.META.get('HTTP_REFERER')
     return HttpResponseRedirect(referer)

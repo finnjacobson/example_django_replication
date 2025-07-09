@@ -76,7 +76,7 @@ def sync_employees_task(direction, employee_filter_id, selected_fields):
                 if settings.DEBUG:
                     handle_sync_delivery_log_task.run(sync_delivery_log_id)
                 else:
-                    handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                    handle_sync_delivery_log_task.delay(sync_delivery_log_id) #good
 
     # if direction == "privser_to_exc_OLD":
     #     for emp in employees_qs:

@@ -55,7 +55,7 @@ def update_employee_parameters(request):
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+            handle_sync_delivery_log_task.delay(sync_delivery_log_id) #good
 
     sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
         employee=employee,
@@ -68,6 +68,6 @@ def update_employee_parameters(request):
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+            handle_sync_delivery_log_task.delay(sync_delivery_log_id) #good
 
     return JsonResponse({"status": "ok"})

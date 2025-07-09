@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse, HttpResponseRedirect
+from django.shortcuts import redirect
+
 from company.models import Employees
 from core.tasks import handle_sync_delivery_log_task
 from synchronization.models import Sync_Delivery_Logs
@@ -36,7 +38,23 @@ def forcepush_to_exchange(request, obj_id):
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+            from django.db import transaction
+            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     referer = request.META.get('HTTP_REFERER')
     return HttpResponseRedirect(referer)
+
+@staff_member_required
+def remove_from_system(request, obj_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+
+    from django.db import connection
+
+    table = Employees._meta.db_table
+
+    with connection.cursor() as cursor:
+        cursor.execute(f"DELETE FROM {table} WHERE id = %s", [obj_id])
+
+    return redirect("employees_table")

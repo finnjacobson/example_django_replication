@@ -10,7 +10,6 @@ from exchange.models import Contacts_Prop
 
 @receiver(post_save, sender=FireCrew)
 @receiver(post_save, sender=FireCrewHistory)
-@receiver(post_save, sender=ContactsExchange)
 @receiver(post_save, sender=EmergencyContact)
 @receiver(post_save, sender=MSPA)
 @receiver(post_save, sender=IdentificationDocuments)
@@ -67,7 +66,8 @@ def sync_emp_relations(sender, instance, **kwargs):
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
             employee=instance.employee,
@@ -80,7 +80,8 @@ def sync_emp_relations(sender, instance, **kwargs):
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         if sender == CompanyManifest:
             from core.services.ManifestService import ManifestService
@@ -89,7 +90,6 @@ def sync_emp_relations(sender, instance, **kwargs):
 
 @receiver(post_delete, sender=FireCrew)
 @receiver(post_delete, sender=FireCrewHistory)
-@receiver(post_delete, sender=ContactsExchange)
 @receiver(post_delete, sender=EmergencyContact)
 @receiver(post_delete, sender=MSPA)
 @receiver(post_delete, sender=IdentificationDocuments)
@@ -149,7 +149,8 @@ def delete_emp_relations(sender, instance, **kwargs):
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
         employee=instance.employee,
@@ -162,7 +163,8 @@ def delete_emp_relations(sender, instance, **kwargs):
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     if sender == CompanyManifest:
         from core.services.ManifestService import ManifestService

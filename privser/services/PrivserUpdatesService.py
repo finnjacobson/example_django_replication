@@ -1,5 +1,7 @@
 from datetime import datetime
 from django.conf import settings
+from django.db import transaction
+
 from company.models import Employees
 from company.services.EmployeesService import EmployeesService
 from core.models.EmployeeLastUpdates import ApiType
@@ -328,7 +330,8 @@ class PrivserUpdatesService(PrivserService):
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         return email
 
