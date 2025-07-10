@@ -47,11 +47,14 @@ class SanitazerService:
     @staticmethod
     def normalize_from_str_by_property_type(value, property_type=None, output_format="%Y-%m-%d %H:%M:%S"):
         if property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
-            if output_format is None:
-                output_format = "%Y-%m-%d %H:%M:%S"
-            # output_format - правильно надо было бы переименовать в input_format
-            return datetime.strptime(value, output_format) #дата со временем
-            # return datetime.strptime(value, output_format).date() #дата без времени
+            return SanitazerService.datetime_str_to_datetime(value)
+            # if isinstance(value, datetime):
+            #     return value
+            # if output_format is None:
+            #     output_format = "%Y-%m-%d %H:%M:%S"
+            # # output_format - правильно надо было бы переименовать в input_format
+            # return datetime.strptime(value, output_format) #дата со временем
+            # # return datetime.strptime(value, output_format).date() #дата без времени
         elif property_type == Contacts_Prop.TypeChoices.BOOL:
             if isinstance(value, bool):
                 return value
