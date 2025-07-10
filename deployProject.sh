@@ -9,21 +9,20 @@ source /home/ubuntu/Project/venv/bin/activate
 /home/ubuntu/Project/venv/bin/python manage.py migrate --noinput
 /home/ubuntu/Project/venv/bin/python manage.py collectstatic --noinput
 
-# Перезапуск Gunicorn
 echo "Restarting gunicorn..."
 sudo systemctl restart gunicorn
 sudo systemctl status gunicorn --no-pager
 
-# Перезапуск основного Celery
-echo "Restarting celery..."
-sudo systemctl restart celery --no-block || echo "Celery restart failed"
+echo "Restarting celery (default)..."
+sudo systemctl restart celery || echo "Celery restart failed"
 
-# Перезапуск throttled Celery
 echo "Restarting celery-throttled..."
-sudo systemctl restart celery-throttled --no-block || echo "celery-throttled restart failed"
+sudo systemctl restart celery-throttled || echo "celery-throttled restart failed"
 
-# Перезапуск MQTT listener
+echo "Restarting one_by_one..."
+sudo systemctl restart one_by_one || echo "one_by_one restart failed"
+
 echo "Restarting mqtt_listener..."
 sudo systemctl restart mqtt_listener || echo "mqtt_listener restart failed"
 
-echo "--=DONE=--"
+echo "--= DONE =--"
