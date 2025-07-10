@@ -166,9 +166,10 @@ def delete_emp_relations(sender, instance, **kwargs):
             transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
             # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
-    if sender == CompanyManifest:
-        from core.services.ManifestService import ManifestService
-        transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
+    # if sender == CompanyManifest:
+    #     # перенес это на изменение параметров...
+    #     from core.services.ManifestService import ManifestService
+    #     transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
 
 
 @receiver(post_save, sender=Availability)

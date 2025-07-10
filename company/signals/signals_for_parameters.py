@@ -1,7 +1,10 @@
 from datetime import datetime
+
+from django.db import transaction
 from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
 from company.models import Employees_Parameters, Employee_Change_Queue
+from core.services.ManifestService import ManifestService
 from exchange.models import Contacts_Prop
 import logging
 
@@ -63,6 +66,11 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
 def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
     sync_employee_core_fields_from_param(instance)
     try_send_employee_to_paychex_if_training_completed(instance)
+
+
+    if instance.contacts_prop.property_name in ("Manifest Date, 2025", "Manifest Date"):
+        transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee_id))
+
 
     if created:
         create_change_queue(instance)
