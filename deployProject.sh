@@ -20,7 +20,7 @@ echo "Restarting celery-throttled..."
 sudo systemctl restart celery-throttled || echo "celery-throttled restart failed"
 
 echo "Restarting one_by_one..."
-sudo systemctl restart one_by_one || echo "one_by_one restart failed"
+sudo systemctl restart celery-one_by_one || echo "one_by_one restart failed"
 
 echo "Restarting mqtt_listener..."
 sudo systemctl restart mqtt_listener || echo "mqtt_listener restart failed"
