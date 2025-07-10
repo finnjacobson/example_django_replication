@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.views import View
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -25,9 +26,10 @@ class CsvImportFormView(View):
         importer.set_file(file)
         importer.import_data()
 
-
-        # importer.handle_data()
-        import_handle_rows_task.apply_async()
+        if settings.DEBUG:
+            importer.handle_data()
+        else:
+            import_handle_rows_task.apply_async()
 
         return render(request, self.template_name, {
             "title": title,

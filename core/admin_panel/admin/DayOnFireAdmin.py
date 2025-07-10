@@ -22,10 +22,10 @@ class DayOnFireAdmin(admin.ModelAdmin):
         # "modified_by",
     )
     list_editable = (
-        "fire_run",
-        "crew_time_report",
-        "job_title",
-        "hours_per_day",
+        # "fire_run",
+        # "crew_time_report",
+        # "job_title",
+        # "hours_per_day",
     )
     ordering = ("-updated_at",)
 
@@ -49,4 +49,4 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("fire_run", "job_title",)
+    list_filter = ("job_title",)

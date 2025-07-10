@@ -5,6 +5,7 @@ from core.services.CsvService import CsvService
 
 @shared_task(
     name="import_handle_rows",
+    queue="one_by_one"
 )
 def import_handle_rows_task(**kwargs):
     importer = CsvService()

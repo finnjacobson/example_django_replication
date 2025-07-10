@@ -10,7 +10,7 @@ Group=ubuntu
 WorkingDirectory=/home/ubuntu/Project/app
 Environment="DJANGO_SETTINGS_MODULE=core.settings"
 
-ExecStart=/home/ubuntu/Project/venv/bin/celery -A core worker -Q exchange_throttled --concurrency=1 --loglevel=INFO --logfile=/home/ubuntu/Project/app/logs/celery/throttled.log
+ExecStart=/home/ubuntu/Project/venv/bin/celery -A core worker -Q exchange_throttled --concurrency=1 --loglevel=WARNING --logfile=/home/ubuntu/Project/app/logs/celery/throttled.log
 Restart=always
 RestartSec=10
 

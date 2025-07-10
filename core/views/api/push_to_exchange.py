@@ -35,6 +35,12 @@ def forcepush_to_exchange(request, obj_id):
         modified_by=username
     )
     for sync_delivery_log_id in sync_delivery_log_ids:
+        # try:
+        #     print("no_queue = True: True")
+        #     handle_sync_delivery_log_task.run(sync_delivery_log_id, no_queue = True)
+        # except Exception as e:
+        #     return JsonResponse({"errors": str(e)})
+        # handle_sync_delivery_log_task.run(sync_delivery_log_id, no_queue = True)
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
