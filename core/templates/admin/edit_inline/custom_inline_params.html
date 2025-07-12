@@ -1,27 +1,26 @@
 <!-- group -->
 {% for group_name, fields in grouped_params.items %}
-<div class="param-container inline-group grp-group grp-tabular" id="id_{{ group_name }}">
-    <h2 class="grp-collapse-handler">{{ group_name }}</h2>
+    <div class="param-container inline-group grp-group grp-tabular" id="id_{{ group_name }}">
+        <h2 class="grp-collapse-handler">{{ group_name }}</h2>
 
-    <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 0 5px 10px">
+        <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 0 5px 10px">
 
-        {% for field_id, field in fields.items %}
-            <div style="min-width: 280px; display: inline-block">
-                <label class="" style="display: block; font-weight: bold;">
-                    {{ field.name }}
-                </label>
-                <span class="">
+            {% for field_id, field in fields.items %}
+                <div style="min-width: 280px; display: inline-block">
+                    <label class="" style="display: block; font-weight: bold;">
+                        {{ field.name }}
+                    </label>
+                    <span class="">
                     {% if field.type == 'SystemTime' %}
                         <input type="text" name="{{ field_id }}" class="vDateField" value="{{ field.value }}">
                     {% else %}
                         <input type="text" name="{{ field_id }}" value="{{ field.value }}">
                     {% endif %}
                 </span>
-            </div>
-        {% endfor %}
+                </div>
+            {% endfor %}
 
 
-
+        </div>
     </div>
-</div>
 {% endfor %}
