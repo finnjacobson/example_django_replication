@@ -1,9 +1,11 @@
 from django.contrib import admin
+# from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget, AdminRadioSelect
+# from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Count, Prefetch
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django import forms
+# from django import forms
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
 
@@ -11,6 +13,300 @@ from company.models import Employees_Parameters, Employees_Pictures
 from company.models.Employees import *
 
 from exchange.models import Contacts_Prop
+# from django.db.models import Case, When
+
+# ----------------------------
+# class ParameterForm(forms.ModelForm):
+#     correcting_errors_in_exchange_to_date_type = [
+#         "ETA, Late, Dispatch",
+#         "Driver's License Issue Date",
+#         "Driver's License Expiration Date",
+#     ]
+#     CHOICE_FIELDS = {
+#         "Availability status": AVAILABILITY_STATUS,
+#         "Dispatch Call Status": [(status.label, status.label) for status in DispatchStatus],
+#         "Type of interaction": INTERACTION_STATUS,
+#     }
+#
+#     class Meta:
+#         model = Employees_Parameters
+#         fields = ["value", "value_file"]
+#
+#     def __init__(self, *args, **kwargs):
+#         super().__init__(*args, **kwargs)
+#         instance = getattr(self, "instance", None)
+#
+#         if instance and getattr(instance, "contacts_prop", None):
+#             prop = instance.contacts_prop
+#
+#             if "value" in self.fields:
+#                 self.fields["value"].label = prop.property_name
+#
+#             if prop.property_name in self.CHOICE_FIELDS:
+#                 self.fields["value"] = forms.ChoiceField(
+#                     choices=self.CHOICE_FIELDS[prop.property_name],
+#                     required=False,
+#                     label=prop.property_name,
+#                 )
+#             elif prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME or prop.property_name in self.correcting_errors_in_exchange_to_date_type:
+#                 fmt = prop.datetime_format or "%m/%d/%Y"
+#                 if "value" in self.fields:
+#                     self.fields["value"].widget = AdminDateWidget(format=fmt)
+#                 if instance.value_date:
+#                     self.initial["value"] = instance.value_date.strftime(fmt)
+#             elif prop.property_type == Contacts_Prop.TypeChoices.BOOL:
+#                 if "value" in self.fields:
+#                     self.fields["value"].widget = forms.CheckboxInput()
+#                 self.initial["value"] = instance.value_bool
+#             elif prop.property_type == Contacts_Prop.TypeChoices.DOCUMENT:
+#                 if "value" in self.fields:
+#                     self.fields["value"].widget = AdminFileWidget()
+#                 if instance.value_file:
+#                     self.initial["value"] = instance.value_file
+#
+#     def clean(self):
+#         cleaned_data = super().clean()
+#         instance = self.instance
+#         prop = instance.contacts_prop if instance else None
+#
+#         if prop and prop.property_type == Contacts_Prop.TypeChoices.DOCUMENT:
+#             upload = self.files.get(self.add_prefix("value"))
+#             if isinstance(upload, UploadedFile):
+#                 instance.value_file = upload
+#                 # cleaned_data["value"] = upload  # если хочешь сохранять имя файла
+#         if prop and prop.property_type == Contacts_Prop.TypeChoices.BOOL:
+#             val = bool(cleaned_data.get("value") in [True, "True", "true", "on", 1])
+#             cleaned_data["value"] = "True" if val else "False"
+#             instance.value_bool = bool(val)
+#
+#         return cleaned_data
+
+
+# # ----------------------------
+# # 0. Base
+# # ----------------------------
+# class BaseEmployeeParameterInline(admin.TabularInline):
+#     model = Employees_Parameters
+#     form = ParameterForm
+#     extra = 0
+#     can_delete = False
+#     verbose_name_plural = "Base"
+#
+#     FIELDS = []
+#
+#     def get_formset(self, request, obj=None, **kwargs):
+#         if obj:
+#             self.ensure_params_exist(obj)
+#         return super().get_formset(request, obj, **kwargs)
+#
+#     def ensure_params_exist(self, employee):
+#         from exchange.models import Contacts_Prop
+#
+#         existing_props = set(
+#             Employees_Parameters.objects.filter(
+#                 employee=employee,
+#                 contacts_prop__property_name__in=self.FIELDS
+#             ).values_list("contacts_prop__property_name", flat=True)
+#         )
+#
+#         missing = set(self.FIELDS) - existing_props
+#
+#         for prop_name in missing:
+#             try:
+#                 prop = Contacts_Prop.objects.get(property_name=prop_name)
+#                 Employees_Parameters.objects.create(
+#                     employee=employee,
+#                     contacts_prop=prop,
+#                     value=""
+#                 )
+#             except Contacts_Prop.DoesNotExist:
+#                 continue
+#
+#     def get_queryset(self, request):
+#         qs = super().get_queryset(request).select_related("contacts_prop").filter(
+#             contacts_prop__property_name__in=self.FIELDS
+#         )
+#
+#         whens = [When(contacts_prop__property_name=name, then=pos) for pos, name in enumerate(self.FIELDS)]
+#         return qs.order_by(Case(*whens))
+#
+#     def has_add_permission(self, request, obj=None):
+#         return False
+#
+#     def has_delete_permission(self, request, obj=None):
+#         return False
+#
+#     def get_readonly_fields(self, request, obj=None):
+#         return self.fields  # автоматически делает все поля read-only
+#
+#     fields = ["value"]
+#
+#     template = "admin/edit_inline/custom_tabular.html"
+
+
+# # ----------------------------
+# #  DriverLicenseParameters
+# # ----------------------------
+# class DriverLicenseParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Driver's License"
+#     FIELDS = [
+#         "Driver's License Issue Date",
+#         "Driver's License Expiration Date",
+#         "Driver's License State, Number",
+#         "Driver's License Endorsements",
+#         "Driver's License Restrictions",
+#     ]
+
+
+# # ----------------------------
+# #  PassportParameters
+# # ----------------------------
+# class PassportParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Passport"
+#     FIELDS = [
+#         "Passport Number",
+#         "Passport Expiration Date",
+#     ]
+
+
+# # ----------------------------
+# #  SsnParameters
+# # ----------------------------
+# class SsnParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Social Security Number"
+#     FIELDS = [
+#         "Social Security Number",
+#     ]
+
+
+
+# # ----------------------------
+# #  MedicalCardParameters
+# # ----------------------------
+# class MedicalCardParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Medical Card"
+#     FIELDS = [
+#         "Medical Card Expiration Date",
+#     ]
+
+
+# # ----------------------------
+# #  AvailabilityParameters
+# # ----------------------------
+# class AvailabilityParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Availability"
+#     FIELDS = [
+#         "Availability status",
+#         "Date of change",
+#         "Date of expected future change",
+#         "Current State Dispatching From",
+#         "Current City Dispatching From",
+#         "Travel Time",
+#         "Availability notes",
+#     ]
+#     # ParameterForm.CHOICE_FIELDS = {
+#     #     "Availability status": AVAILABILITY_STATUS,
+#     # }
+
+
+# # ----------------------------
+# #  DispatchingStatusParameters
+# # ----------------------------
+# class DispatchingStatusParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Dispatching statuses"
+#     FIELDS = [
+#         "Dispatch Status Update Date",
+#         "Dispatch Status Update Time",
+#         "Dispatch Call Status",
+#         "Dispatch Category",
+#         "ETA, Late, Dispatch",
+#         "Dispatch location",
+#         "Dispatch notes",
+#     ]
+#     # ParameterForm.CHOICE_FIELDS = {
+#     #     "Dispatch Call Status": [(status.label, status.label) for status in DispatchStatus],
+#     # }
+
+
+# # ----------------------------
+# #  DrugTestParameters
+# # ----------------------------
+# class DrugTestParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Drug test"
+#     FIELDS = [
+#         "Drug Test date",
+#         "Drug Test preseason",
+#     ]
+
+
+# # ----------------------------
+# #  EmploymentPacketParameters
+# # ----------------------------
+# class EmploymentPacketParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Employment Packet"
+#     FIELDS = [
+#         "Employee Packet",
+#         "Current Pack Test Date",
+#         "Current Pack Test Date signed",
+#         "Pack Test document",
+#     ]
+
+
+# # ----------------------------
+# #  InteractionsParameters
+# # ----------------------------
+# class InteractionsParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Interactions"
+#     FIELDS = [
+#         "Type of interaction",
+#         "Last Attempted Communication",
+#         "Negative interaction",
+#         "Interaction notes",
+#     ]
+#     # ParameterForm.CHOICE_FIELDS = {
+#     #     "Type of interaction": INTERACTION_STATUS,
+#     # }
+
+
+# # ----------------------------
+# #  IQCCardParameters
+# # ----------------------------
+# class IQCCardParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "IQC Card"
+#     FIELDS = [
+#         "IQC Position",
+#         "Packtest Results",
+#         "IQC Issue date",
+#         "Pack Test document",
+#     ]
+
+
+# # ----------------------------
+# #  CompanyManifestParameters
+# # ----------------------------
+# class CompanyManifestParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "Manifest"
+#     FIELDS = [
+#         "Manifest Date, 2025",
+#         "Manifest Date, 2024",
+#         "Manifest Date, 2023",
+#         "Manifest Date, 2022",
+#         "Manifest Date, 2021",
+#         "Manifest Date",
+#     ]
+
+
+# # ----------------------------
+# #  MSPAParameters
+# # ----------------------------
+# class MSPAParametersInline(BaseEmployeeParameterInline):
+#     verbose_name_plural = "MSPA"
+#     FIELDS = [
+#         "MSPA Issue date",
+#         "MSPA Expiration Date",
+#         "MSPA Number",
+#         "MSPA document",
+#     ]
 
 
 # admin.StackedInline
@@ -78,151 +374,101 @@ class EmergencyContactInline(admin.TabularInline):
     show_change_link = True
     ordering = ("-updated_at",)
 
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+
+# class MSPAInline(admin.TabularInline):
+#     # def has_add_permission(self, request, obj=None):
+#     #     return False
+#
+#     model = MSPA
+#     fields = (
+#         "issue_date",
+#         "expiration_date",
+#         "MSPA_number",
+#         # "document",
+#         "document_preview",
+#     )
+#     readonly_fields = (
+#         "document_preview",
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
-class MSPAInline(admin.TabularInline):
-    # def has_add_permission(self, request, obj=None):
-    #     return False
-
-    model = MSPA
-    fields = (
-        "issue_date",
-        "expiration_date",
-        "MSPA_number",
-        # "document",
-        "document_preview",
-        # "edit_link",
-    )
-    readonly_fields = (
-        "document_preview",
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class IdentificationDocumentsInline(admin.TabularInline):
+#     # def has_add_permission(self, request, obj=None):
+#     #     return False
+#
+#     model = IdentificationDocuments
+#     fields = (
+#         "type",
+#         "issue_date",
+#         "expiration_date",
+#         "number",
+#         "endorsement",
+#         "restriction",
+#         # "document",
+#         "document_preview",
+#         "updated_at",
+#     )
+#     readonly_fields = (
+#         "document_preview",
+#         "updated_at",
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
-class IdentificationDocumentsInline(admin.TabularInline):
-    # def has_add_permission(self, request, obj=None):
-    #     return False
-
-    model = IdentificationDocuments
-    fields = (
-        "type",
-        "issue_date",
-        "expiration_date",
-        "number",
-        "endorsement",
-        "restriction",
-        # "document",
-        "document_preview",
-        "updated_at",
-        # "edit_link",
-    )
-    readonly_fields = (
-        "document_preview",
-        "updated_at",
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
+# class DispatchingStatusInline(admin.TabularInline):
+#     # def has_add_permission(self, request, obj=None):
+#     #     return False
+#
+#     model = DispatchingStatus
+#     fields = (
+#         "date",
+#         "positive_interaction",
+#         "dispatch_status",
+#         "dispatch_category",
+#         "ETA",
+#         "location",
+#         "notes",
+#     )
+#     readonly_fields = (
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
-class DispatchingStatusInline(admin.TabularInline):
-    # def has_add_permission(self, request, obj=None):
-    #     return False
-
-    model = DispatchingStatus
-    fields = (
-        "date",
-        "positive_interaction",
-        "dispatch_status",
-        "dispatch_category",
-        "ETA",
-        "location",
-        "notes",
-        # "edit_link",
-    )
-    readonly_fields = (
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class CompanyManifestInline(admin.TabularInline):
+#     model = CompanyManifest
+#     fields = (
+#         "date",
+#     )
+#     readonly_fields = (
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
-class CompanyManifestInline(admin.TabularInline):
-    model = CompanyManifest
-    fields = (
-        "date",
-        # "edit_link",
-    )
-    readonly_fields = (
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
-
-
-class DrugTestInline(admin.TabularInline):
-    model = DrugTest
-    fields = (
-        "date",
-        "result",
-        # "edit_link",
-    )
-    readonly_fields = (
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class DrugTestInline(admin.TabularInline):
+#     model = DrugTest
+#     fields = (
+#         "date",
+#         "result",
+#     )
+#     readonly_fields = (
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
 class NomexCheckOutInline(admin.TabularInline):
@@ -255,85 +501,54 @@ class NomexCheckInInline(admin.TabularInline):
     ordering = ("-updated_at",)
 
 
-
-class EmploymentPacketInline(admin.TabularInline):
-    model = EmploymentPacket
-    fields = (
-        "packet_name",
-        "date_sent",
-        "date_signed",
-        # "document",
-        "document_preview",
-        # "edit_link",
-    )
-    readonly_fields = (
-        "document_preview",
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class EmploymentPacketInline(admin.TabularInline):
+#     model = EmploymentPacket
+#     fields = (
+#         "packet_name",
+#         "date_sent",
+#         "date_signed",
+#         # "document",
+#         "document_preview",
+#     )
+#     readonly_fields = (
+#         "document_preview",
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
-class IQCCardInline(admin.TabularInline):
-    model = IQCCard
-    fields = (
-        "position",
-        "pack_test",
-        "document",
-        "date",
-        # "edit_link",
-    )
-    readonly_fields = (
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class IQCCardInline(admin.TabularInline):
+#     model = IQCCard
+#     fields = (
+#         "position",
+#         "pack_test",
+#         "date",
+#         "document",
+#     )
+#     readonly_fields = (
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
-class InteractionInline(admin.TabularInline):
-    model = Interaction
-    fields = (
-        "type_of_interaction",
-        "date",
-        "negative_interaction",
-        "notes",
-        # "edit_link",
-    )
-    readonly_fields = (
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class InteractionInline(admin.TabularInline):
+#     model = Interaction
+#     fields = (
+#         "type_of_interaction",
+#         "date",
+#         "negative_interaction",
+#         "notes",
+#     )
+#     readonly_fields = (
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
 class TaskBookInline(admin.TabularInline):
@@ -368,66 +583,38 @@ class NotesInline(admin.TabularInline):
     show_change_link = True
     ordering = ("-updated_at",)
 
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+
+# class AvailabilityInline(admin.TabularInline):
+#     model = Availability
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
+#     readonly_fields = (
+#     )
+#
+#     fields = (
+#         "availability_status",
+#         "date_of_change",
+#         "date_of_expected_future_change",
+#         "location_state",
+#         "location_city",
+#         "travel_time",
+#         "notes",
+#     )
 
 
-class AvailabilityInline(admin.TabularInline):
-    model = Availability
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-    readonly_fields = (
-        # "edit_link",
-    )
-
-    fields = (
-        "availability_status",
-        "date_of_change",
-        "date_of_expected_future_change",
-        "location_state",
-        "location_city",
-        "travel_time",
-        "notes",
-        # "edit_link",
-    )
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
-
-
-class CurrentAssignedInline(admin.TabularInline):
-    model = CurrentAssigned
-    fields = (
-        "date",
-        # "edit_link",
-    )
-    readonly_fields = (
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class CurrentAssignedInline(admin.TabularInline):
+#     model = CurrentAssigned
+#     fields = (
+#         "date",
+#     )
+#     readonly_fields = (
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
 class CourseInline(admin.TabularInline):
@@ -445,35 +632,25 @@ class CourseInline(admin.TabularInline):
     ordering = ("-updated_at",)
 
 
-class TrainingClassInline(admin.TabularInline):
-    model = TrainingClass
-    # fk_name = "employee"
-    fields = (
-        "instructor",
-        "course",
-        "test_score",
-        "date",
-        "location",
-        # "document",
-        "document_preview",
-        # "edit_link",
-    )
-    readonly_fields = (
-        "document_preview",
-        # "edit_link",
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
-
-    # def edit_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-    #     return "-"
-    #
-    # edit_link.short_description = ""
+# class TrainingClassInline(admin.TabularInline):
+#     model = TrainingClass
+#     # fk_name = "employee"
+#     fields = (
+#         "instructor",
+#         "course",
+#         "test_score",
+#         "date",
+#         "location",
+#         # "document",
+#         "document_preview",
+#     )
+#     readonly_fields = (
+#         "document_preview",
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
 class StudentInline(admin.TabularInline):
@@ -702,8 +879,61 @@ def crew_list_display(obj):
 
 
 def get_employee_params_dict(employee, params):
-    param_dict = {p.contacts_prop.id: p.value for p in getattr(employee, "parameters", [])}
+    # param_dict = {p.contacts_prop.id: p.value for p in getattr(employee, "parameters", [])}
+    # param_dict = {
+    #     p.contacts_prop.id: (
+    #         p.value_bool if p.contacts_prop.property_type == Contacts_Prop.TypeChoices.BOOL else p.value
+    #     )
+    #     for p in getattr(employee, "parameters", [])
+    # }
+
+    param_dict = {}
+    for p in getattr(employee, "parameters", []):
+        if p.contacts_prop.property_type == Contacts_Prop.TypeChoices.BOOL:
+            param_dict[p.contacts_prop.id] = p.value_bool
+        elif p.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+            param_dict[p.contacts_prop.id] = p.value_date.strftime("%m/%d/%Y") if p.value_date else None
+        else:
+            param_dict[p.contacts_prop.id] = p.value
     return {param: param_dict.get(param[0], "") for param in params}
+
+def get_grouped_parameters(employee, field_groups: dict):
+    result = {}
+
+    param_map = {}
+
+    for p in getattr(employee, "employees_parameters_entries").select_related("contacts_prop"):
+        prop_name = p.contacts_prop.property_name
+        prop_type = p.contacts_prop.property_type
+        prop_id = p.contacts_prop.id
+
+        if prop_type == Contacts_Prop.TypeChoices.BOOL:
+            value = p.value_bool
+        elif prop_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+            value = p.value_date.strftime("%m/%d/%Y") if p.value_date else ""
+        else:
+            value = p.value
+
+        param_map[prop_name] = {
+            "id": prop_id,
+            "type": prop_type,
+            "value": value
+        }
+
+    for group_name, property_names in field_groups.items():
+        group_values = {}
+        for prop_name in property_names:
+            if prop_name in param_map:
+                prop_data = param_map[prop_name]
+                group_values[prop_data["id"]] = {
+                    "name": prop_name,
+                    "value": prop_data["value"],
+                    "type": prop_data["type"],
+                }
+        if group_values:
+            result[group_name] = group_values
+
+    return result
 
 
 @admin.register(Employees)
@@ -720,51 +950,62 @@ class EmployeesAdmin(admin.ModelAdmin):
     def changelist_view(self, request, extra_context=None):
         return redirect(reverse("employees_table"))
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related(
-            "emergency_contact_entries",
-            "mspa_entries",
-            "identification_documents_entries",
-            "dispatching_status_entries",
-            "company_manifest_entries",
-            "drug_test_entries",
-            "nomex_checkout_entries",
-            "nomex_checkin_entries",
-            "employment_packet_entries",
-            "IQC_card_entries",
-            "interaction_entries",
-            "task_book_entries",
-            "availability_entries",
-            "current_assigned_entries",
-            "training_class_entries_as_instructor",
-            "student_entries",
-            "rate_of_pay_entries",
-            "fire_run_entries",
-            "draws_entries",
-        )
+    # def get_queryset(self, request):
+    #     return super().get_queryset(request).prefetch_related(
+    #         "emergency_contact_entries",
+    #         "mspa_entries",
+    #         "identification_documents_entries",
+    #         "dispatching_status_entries",
+    #         "company_manifest_entries",
+    #         "drug_test_entries",
+    #         "nomex_checkout_entries",
+    #         "nomex_checkin_entries",
+    #         "employment_packet_entries",
+    #         "IQC_card_entries",
+    #         "interaction_entries",
+    #         "task_book_entries",
+    #         "availability_entries",
+    #         "current_assigned_entries",
+    #         "training_class_entries_as_instructor",
+    #         "student_entries",
+    #         "rate_of_pay_entries",
+    #         "fire_run_entries",
+    #         "draws_entries",
+    #     )
 
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
         if obj:
-            full_name = " ".join(filter(None, [obj.name]))
-            full_info = ", ".join(filter(None, [full_name, obj.get_email, obj.get_job_title]))
+            full_info = ", ".join(filter(None, [obj.file_as, obj.get_email, obj.get_job_title]))
             self.model._meta.verbose_name = full_info
         return obj
 
     inlines = (
         # EmployeesParametersInline,
-        AvailabilityInline,
-        TrainingClassInline,
-        CurrentAssignedInline,
-        DispatchingStatusInline,
-        DrugTestInline,
+        # AvailabilityParametersInline, # - new
+        # AvailabilityInline, # - old
+        # TrainingClassInline, # - old
+        # CurrentAssignedInline, # - old
+        # DispatchingStatusParametersInline, # - new
+        # DispatchingStatusInline, # - old
+        # DrugTestParametersInline, # - new
+        # DrugTestInline, # - old
         EmergencyContactInline,
-        EmploymentPacketInline,
-        IdentificationDocumentsInline,
-        InteractionInline,
-        IQCCardInline,
-        CompanyManifestInline,
-        MSPAInline,
+        # EmploymentPacketParametersInline, # - new
+        # EmploymentPacketInline, # - old
+        # DriverLicenseParametersInline, # - new
+        # PassportParametersInline, # - new
+        # SsnParametersInline, # - new
+        # MedicalCardParametersInline, # - new
+        # IdentificationDocumentsInline, # - old
+        # InteractionsParametersInline, # - new
+        # InteractionInline, # - old
+        # IQCCardParametersInline, # - new
+        # IQCCardInline, # - old
+        # CompanyManifestParametersInline, # - new
+        # CompanyManifestInline, # - old
+        # MSPAParametersInline, # - new
+        # MSPAInline, # - old
         NomexCheckInInline,
         NomexCheckOutInline,
         RateOfPayInline,
@@ -789,7 +1030,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     @admin.display(description="")
     def refresh_link_privser(self, obj):
-        url = reverse("update_contact_from_privser_by_email", kwargs={"obj_email": obj.email})
+        url = reverse("update_contact_from_privser_by_email", kwargs={"obj_email": obj.get_email})
         return format_html(
             '<a class="button" style="background: var(--button-bg);" href="{}">PULL from Privser</a>',
             url
@@ -895,6 +1136,74 @@ class EmployeesAdmin(admin.ModelAdmin):
         return obj.fire_crew.name
 
     def employees_parameters_block_for_admin(self, obj, request):
+        FIELDS = [
+            "Available for Dispatch",
+            "Crew",
+            "Currency Exp. Date",
+            "Current Refresher Date",
+            "Date of Last Fire",
+            "Dispatch Center",
+            "DOB",
+            "E-Verify",
+            "Email",
+            "EMT",
+            "End of Season Call",
+            "EXPERIENCE AND LSA",
+            "Eye Color",
+            "Female (Company Manifest)",
+            "Field Training",
+            "Field Training Completion Date",
+            "File Updated Through",
+            # "file_as",
+            "Finger Print Experation",
+            "First Aid (Instructor)",
+            "First Aid Online",
+            "First Aid Skills Session",
+            "First Aid/CPR",
+            "given_name",
+            "ICA Number",
+            "ICS Certification Date",
+            "Identification Type",
+            "Instructor 1",
+            "job_title",
+            "Last Fire",
+            "Last Login LD",
+            "Male (For Company Manifest)",
+            "middle_name",
+            "MobilePhone",
+            "MSPA Conviction Question 1",
+            "MSPA Conviction Question 2",
+            "Payroll ID",
+            "Race/Ethnicity",
+            "Ranking 1 to 10",
+            "Rating",
+            "Ready",
+            "Rec(fd) CRWB Fire Days",
+            "Rec(fd) CRWB Hotline Fires",
+            "Rec(fd) CRWB(T) Fire Days",
+            "Rec(fd) CRWB(T) Hotline Fires",
+            "Rec(fd) F1 Fire Days",
+            "Rec(fd) F1 Hotline Fires",
+            "Rec(fd) F1(T) Fire Days",
+            "Rec(fd) F1(T) Hotline Fires",
+            "Rec(fd) F2 Fire Days",
+            "Rec(fd) F2 Hotline Fires",
+            "Records CRWB(T) Fire Days",
+            "Records CRWB(T) Hotline Fires",
+            "Records F1 Fire Days",
+            "Records F1 Hotline Fires",
+            "Records F1(T) Fire Days",
+            "Records F1(T) Hotline Fires",
+            "Records F2 Fire Days",
+            "Records F2 Hotline Fires",
+            "Sawyer",
+            "surname",
+            "Test-LN-12",
+            "Unvailable Date",
+            "WFTG Profile",
+            "Not Eligible to Work (Button)",
+        ]
+
         employee = Employees.objects.prefetch_related(
             Prefetch(
                 "employees_parameters_entries",
@@ -904,7 +1213,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         ).get(id=obj.id)
 
         all_params = list(
-            Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
+            Contacts_Prop.objects.filter(property_name__in=FIELDS)
             .values_list("id", "property_name", "property_type").order_by("property_name")
         )
 
@@ -916,6 +1225,96 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "employee_id": employee.id,
                 "employee_email": employee.get_email,
                 "data": data,
+            },
+            request=request
+        )
+
+        return mark_safe(html_content)
+
+
+    def employees_parameters_custom_block_for_admin(self, obj, request):
+        FIELDS = {
+            "Driver's License": [
+                "Driver's License Issue Date",
+                "Driver's License Expiration Date",
+                "Driver's License State, Number",
+                "Driver's License Endorsements",
+                "Driver's License Restrictions",
+            ],
+            "Passport": [
+                "Passport Number",
+                "Passport Expiration Date",
+            ],
+            "Social Security Number": [
+                "Social Security Number",
+            ],
+            "Medical Card": [
+                "Medical Card Expiration Date",
+            ],
+            "Availability": [
+                "Availability status",
+                "Date of change",
+                "Date of expected future change",
+                "Current State Dispatching From",
+                "Current City Dispatching From",
+                "Travel Time",
+                "Availability notes",
+            ],
+            "Dispatching statuses": [
+                "Dispatch Status Update Date",
+                "Dispatch Status Update Time",
+                "Dispatch Call Status",
+                "Dispatch Category",
+                "ETA, Late, Dispatch",
+                "Dispatch location",
+                "Dispatch notes",
+            ],
+            "Drug test": [
+                "Drug Test date",
+                "Drug Test preseason",
+            ],
+            "Employment Packet": [
+                "Employee Packet",
+                "Current Pack Test Date",
+                "Current Pack Test Date signed",
+                "Pack Test document",
+            ],
+            "Interactions": [
+                "Type of interaction",
+                "Last Attempted Communication",
+                "Negative interaction",
+                "Interaction notes",
+            ],
+            "IQC Card": [
+                "IQC Position",
+                "Packtest Results",
+                "IQC Issue date",
+                "Pack Test document",
+            ],
+            "Manifest": [
+                "Manifest Date, 2025",
+                "Manifest Date, 2024",
+                "Manifest Date, 2023",
+                "Manifest Date, 2022",
+                "Manifest Date, 2021",
+                "Manifest Date",
+            ],
+            "MSPA": [
+                "MSPA Issue date",
+                "MSPA Expiration Date",
+                "MSPA Number",
+                "MSPA document",
+            ],
+        }
+
+        grouped_params = get_grouped_parameters(obj, FIELDS)
+
+        # print("grouped_params: ", grouped_params)
+
+        html_content = render_to_string(
+            "admin/edit_inline/custom_inline_params.html",
+            {
+                "grouped_params": grouped_params,
             },
             request=request
         )
@@ -936,7 +1335,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         fieldsets = [
             (None, {
                 "fields": (
-                    ("fire_crew", "type") + (("pull_link_exc", "force_push_link_exc", "force_push_link_privser") if request.user.username in ["admin", "dima", "csnortland", "operations"] else ()),
+                    ("fire_crew", "type") + (("pull_link_exc", "refresh_link_privser", "force_push_link_exc", "force_push_link_privser", "remove_link") if request.user.username in ["admin", "dima", "csnortland", "operations"] else ()),
                     ("document_preview", "employees_info_block_for_admin"),
                     "document",
                     (
@@ -946,6 +1345,7 @@ class EmployeesAdmin(admin.ModelAdmin):
                         "last_modified_time",
                         "datetime_created",
                     ),
+                    "is_manifested",
                 ),
             }),
         ]
@@ -955,6 +1355,12 @@ class EmployeesAdmin(admin.ModelAdmin):
                 None, {
                 "fields": (),
                 "description": self.employees_parameters_block_for_admin(obj, request)
+            }
+            ))
+            fieldsets.append((
+                None, {
+                "fields": (),
+                "description": self.employees_parameters_custom_block_for_admin(obj, request)
             }
             ))
         return fieldsets
@@ -972,6 +1378,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         "datetime_created",
         "created_at",
         "updated_at",
+        "is_manifested",
     ]
 
     def get_readonly_fields(self, request, obj=None):
@@ -988,6 +1395,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             "datetime_created",
             "created_at",
             "updated_at",
+            "is_manifested",
         ]
         if request.user.username in ["admin", "dima", "csnortland", "operations"]:
             fields.append("pull_link_exc")
@@ -999,6 +1407,17 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     # list_filter = ("status_code", "email")
     list_filter = (EmployeesStateFilter,)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+
+        # Здесь уже всё сохранено, можно запускать задачу
+        obj = form.instance
+        from core.tasks import generate_entities_from_contact_params_task
+        if settings.DEBUG:
+            generate_entities_from_contact_params_task.run(employee_id=obj.id)
+        else:
+            generate_entities_from_contact_params_task.delay(employee_id=obj.id)
 
     class Media:
         css = {
