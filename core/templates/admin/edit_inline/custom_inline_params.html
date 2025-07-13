@@ -1,25 +1,37 @@
-<!-- group -->
 {% for group_name, fields in grouped_params.items %}
     <div class="param-container inline-group grp-group grp-tabular" id="id_{{ group_name }}">
         <h2 class="grp-collapse-handler">{{ group_name }}</h2>
 
         <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 0 5px 10px">
 
-            {% for field_id, field in fields.items %}
+            {% for field in fields %}
                 <div style="min-width: 280px; display: inline-block">
-                    <label class="" style="display: block; font-weight: bold;">
+                    <label style="display: block; font-weight: bold;">
                         {{ field.name }}
                     </label>
-                    <span class="">
-                    {% if field.type == 'SystemTime' %}
-                        <input type="text" name="{{ field_id }}" class="vDateField" value="{{ field.value }}">
-                    {% else %}
-                        <input type="text" name="{{ field_id }}" value="{{ field.value }}">
-                    {% endif %}
-                </span>
+                    <span>
+                        {% if field.is_checkbox %}
+                            <input type="checkbox" name="{{ field.id }}" {% if field.value %}checked{% endif %}>
+                        {% elif field.is_date %}
+                            <input type="text" name="{{ field.id }}" class="vDateField" value="{{ field.value }}">
+                        {% elif field.is_file %}
+                            {% if field.value %}
+                                <a href="{{ field.value }}" target="_blank">Existing file</a><br>
+                            {% endif %}
+                            <input type="file" name="{{ field.id }}">
+                        {% elif field.choices %}
+                            <select name="{{ field.id }}">
+                                <option value="">---------</option>
+                                {% for val, label in field.choices %}
+                                    <option value="{{ val }}" {% if val == field.value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <input type="text" name="{{ field.id }}" value="{{ field.value }}">
+                        {% endif %}
+                    </span>
                 </div>
             {% endfor %}
-
 
         </div>
     </div>
