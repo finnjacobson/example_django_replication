@@ -93,9 +93,12 @@ class CrewsManagementDataView(View):
                 continue
             display_fields = filter_obj.columns
             params = filter_obj.params
-            employees_qs = get_employees_all_prefetch_related().filter(
+            employees_qs = (get_employees_all_prefetch_related().filter(
                 is_manifested=True, fire_crew__isnull=True
-            ).order_by("-updated_at")
+            ).exclude(
+                employees_parameters_entries__contacts_prop__property_name="Not Eligible to Work (Button)",
+                employees_parameters_entries__value_bool=True
+            ).order_by("-updated_at"))
 
             # аннотируем только нужные поля
             for field in display_fields:

@@ -86,3 +86,8 @@ textarea.vLargeTextField {
     color: #6c6c6c;
     font-weight: normal;
 }
+
+.param-container table.grp-table td,
+.param-container table.grp-table th {
+    padding: 5px 10px;
+}
