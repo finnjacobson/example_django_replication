@@ -7,7 +7,7 @@ def default_columns():
 class Saved_Filter(models.Model):
     name = models.CharField(max_length=255, unique=True)
     params = models.JSONField()
-    order = models.PositiveIntegerField(default=0)
+    order = models.IntegerField(default=0)
     columns = models.JSONField(default=default_columns)
     columns_main = models.JSONField(default=dict)
     dashboard = models.BooleanField(default=False)

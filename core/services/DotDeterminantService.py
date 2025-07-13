@@ -29,7 +29,8 @@ class DotDeterminantService:
         periods_count = len(operational_periods)
 
 
-        if job_title in (JobTitle.FFT1.value, JobTitle.CRWB.value, JobTitle.ENGB.value):
+        # if job_title in (JobTitle.FFT1.value, JobTitle.CRWB.value, JobTitle.ENGB.value):
+        if any(sub in job_title for sub in (JobTitle.FFT1.value, JobTitle.CRWB.value, JobTitle.ENGB.value)):
             color = DotColor.BLUE.value
         elif periods_count == 0:
             color = DotColor.YELLOW.value

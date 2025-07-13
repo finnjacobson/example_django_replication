@@ -53,12 +53,7 @@ class CrewsManagementView(View):
         filters = get_filters(request.user)
         filters_all = list(Saved_Filter.objects.values("id", "name"))
 
-        group = request.GET.get("group")
-        crews = FireCrew.objects.filter(visible=True)
-        if group and group != "ALL":
-            crews = crews.filter(group=group)
-
-        groups = (
+        groups_qs = (
             FireCrew.objects
             .filter(visible=True)
             .exclude(group__isnull=True)
@@ -67,9 +62,14 @@ class CrewsManagementView(View):
             .distinct()
         )
 
+        selected_groups = request.GET.getlist("group")
+        crews = FireCrew.objects.filter(visible=True)
+        if selected_groups:
+            crews = crews.filter(group__in=selected_groups)
+
         context = {
-            "groups": groups,
-            "selected_group": group or "ALL",
+            "groups": groups_qs,
+            "selected_groups": selected_groups,
             "filters": filters,
             "filters_all": filters_all,
             "crews": crews,

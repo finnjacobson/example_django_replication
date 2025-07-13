@@ -170,12 +170,18 @@
     <a href="{% url "admin:company_firecrew_add" %}" class="add-crew">➕ Add Fire Crew</a>
 
     <form method="get" class="form-crews-group">
-        <select name="group" onchange="this.form.submit()">
-            <option value="ALL" {% if selected_group == "ALL" %}selected{% endif %}>ALL</option>
-            {% for group in groups %}
-                <option value="{{ group }}" {% if group == selected_group %}selected{% endif %}>{{ group }}</option>
-            {% endfor %}
-        </select>
+        {% for group in groups %}
+            <label>
+                <input
+                    type="checkbox"
+                    name="group"
+                    value="{{ group }}"
+                    {% if group in selected_groups %}checked{% endif %}
+                    onchange="this.form.submit()"
+                >
+                {{ group }}
+            </label><br>
+        {% endfor %}
     </form>
 
 

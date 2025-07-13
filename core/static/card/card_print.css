@@ -327,6 +327,12 @@
     left: 218px;
 }
 
+.print-area .signature {
+    width: 92px;
+    top: 445px;
+    left: 24px;
+}
+
 .scale {
     display: flex;
     align-items: center;

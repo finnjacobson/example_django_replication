@@ -17,9 +17,13 @@
 .form-crews-group {
     position: absolute;
     font-weight: bold;
-    top: 37px;
-    right: 260px;
-    z-index: 1000;
+    top: 63px;
+    right: 0;
+    padding: 2px 5px 2px 2px;
+    background: white;
+    border-radius: 0 0 0 5px;
+    box-shadow: -3px 5px 6px rgb(0 0 0 / 10%);
+    z-index: 1200;
 }
 
 .form-crews-group select {
