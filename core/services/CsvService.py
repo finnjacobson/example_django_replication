@@ -215,13 +215,17 @@ class CsvService:
         hotline_shifts = row.get("Hotline Shifts").strip()
         start_date = row.get("Start Date").strip() #TODO из строки в дату "8/29/2023"
         job_code = row.get("Job Code").strip()
-        operational_periods = row.get("Operational Periods").strip()
-        total_shift_tickets = row.get("Total Shift Tickets").strip()
+        operational_periods = row.get("Operational Periods")
+        total_shift_tickets = row.get("Total Shift Tickets")
         activity_code = row.get("Activity Code (WF)").strip()
         fuel_type = row.get("Fuel Type 1-4").strip()
         fire_size = row.get("Fire Size A, B, C, D, E, F, G").strip()
         eval_hotline = row.get("Eval Hotline? (B/LC/HL/NA)").strip()
         hotline_in_remarks = row.get("Hotline in Remarks? (Y/N)").strip()
+
+
+        operational_periods = int(operational_periods.strip()) if operational_periods and operational_periods.strip().isdigit() else 0
+        total_shift_tickets = int(total_shift_tickets.strip()) if total_shift_tickets and total_shift_tickets.strip().isdigit() else 0
 
         parsed_datetime = datetime.strptime(start_date, "%m/%d/%Y")
         start_date = make_aware(parsed_datetime)
@@ -245,8 +249,8 @@ class CsvService:
             fire_size=fire_size,
             eval_hotline=eval_hotline,
             hotline_in_remarks=hotline_in_remarks,
-            operational_periods=int(operational_periods),
-            total_shift_tickets=int(total_shift_tickets),
+            operational_periods=operational_periods,
+            total_shift_tickets=total_shift_tickets,
         )
 
     # 📅DayOnFire

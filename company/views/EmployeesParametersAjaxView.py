@@ -231,7 +231,7 @@ def group_rel_fields_by_prefix(rel_fields):
     return dict(grouped)
 
 #1
-def get_all_filterable_fields_info(root_model, max_depth=2):
+def get_all_filterable_fields_info(root_model, max_depth=5):
     cache_key = "all_filterable_fields_info"
     fields = cache.get(cache_key)
 

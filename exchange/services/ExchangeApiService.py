@@ -44,11 +44,6 @@ class ExchangeApiService(ExchangeService):
 
     @staticmethod
     def __update_exc_contact(contact_item, data):
-        # TODO Мы не будем обновлять пока данные в старой папке, а в новой надо создавать нового сотрудника
-        from core.exceptions import StopTask
-        from synchronization.models import Sync_Delivery_Logs
-        raise StopTask("Update logic disabled", status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
-
         from exchange.models import Contacts_Prop
         for property_name, new_property_value in data.items():
             contacts_prop_obj = Contacts_Prop.objects.get(property_name=property_name)

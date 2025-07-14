@@ -1,10 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
     const empId = document.getElementById("employee-id")?.value;
+    const empEmail = document.getElementById("employee-email")?.value;
     const fireRunGroup = document.querySelector("#fire_run_entries-group");
     if (fireRunGroup) {
         const customDiv = document.createElement("div");
         customDiv.innerHTML = '<a href="/admin/exhibit/get/docx?id='+empId+'" class="fire_run_button_run">Exhibit-N.docx</a>';
-        customDiv.style.marginTop = "10px";
+        customDiv.style.margin = "0 10px";
         // fireRunGroup.parentNode.insertBefore(customDiv, fireRunGroup.nextSibling);
         fireRunGroup.appendChild(customDiv);  // 👈 вставляем внутрь, в самый конец
     }
@@ -33,5 +34,103 @@ document.addEventListener("DOMContentLoaded", function () {
         // fireRunGroup.parentNode.insertBefore(customDiv, studentGroup.nextSibling);
         studentGroup.appendChild(customDiv);
     }
+
+    // const dlGroup = document.querySelector("#driver_license_parameters-group");
+    // if (dlGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q='+empEmail+'&type__exact=DL">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     dlGroup.appendChild(customDiv);
+    // }
+    //
+    // const passportGroup = document.querySelector("#passport_parameters-group");
+    // if (passportGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q='+empEmail+'&type__exact=PASSPORT">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     passportGroup.appendChild(customDiv);
+    // }
+    //
+    // const ssnGroup = document.querySelector("#ssn_parameters-group");
+    // if (ssnGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q='+empEmail+'&type__exact=SSN">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     ssnGroup.appendChild(customDiv);
+    // }
+    //
+    // const medicalGroup = document.querySelector("#medical_card_parameters-group");
+    // if (medicalGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q='+empEmail+'&type__exact=MEDICAL_CARD">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     medicalGroup.appendChild(customDiv);
+    // }
+    //
+    // const availabilityGroup = document.querySelector("#availability_parameters-group");
+    // if (availabilityGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/availability/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     availabilityGroup.appendChild(customDiv);
+    // }
+    //
+    // const dispatchingstatusesGroup = document.querySelector("#dispatching_statuses_parameters-group");
+    // if (dispatchingstatusesGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/dispatchingstatus/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     dispatchingstatusesGroup.appendChild(customDiv);
+    // }
+    //
+    // const drugtestparametersGroup = document.querySelector("#drug_test_parameters-group");
+    // if (drugtestparametersGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/drugtest/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     drugtestparametersGroup.appendChild(customDiv);
+    // }
+    //
+    // const employmentpacketGroup = document.querySelector("#employment_packet_parameters-group");
+    // if (employmentpacketGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/employmentpacket/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     employmentpacketGroup.appendChild(customDiv);
+    // }
+    //
+    // const interactionGroup = document.querySelector("#interaction_parameters-group");
+    // if (interactionGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/interaction/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     interactionGroup.appendChild(customDiv);
+    // }
+    //
+    // const iqccardGroup = document.querySelector("#iqc_card_parameters-group");
+    // if (iqccardGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/iqccard/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     iqccardGroup.appendChild(customDiv);
+    // }
+    //
+    // const manifestGroup = document.querySelector("#manifest_parameters-group");
+    // if (manifestGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/companymanifest/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     manifestGroup.appendChild(customDiv);
+    // }
+    //
+    // const mspaGroup = document.querySelector("#mspa_parameters-group");
+    // if (mspaGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/mspa/?q='+empEmail+'">History</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     mspaGroup.appendChild(customDiv);
+    // }
+
+
 });
 
