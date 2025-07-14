@@ -22,31 +22,33 @@ class ExchangeApiService(ExchangeService):
         property_name_list = list(data.keys())
         ExchangeService.contact_register_and_get_all_properties(property_name_list=property_name_list)
 
+
         try:
-            contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email)
-        except DoesNotExist:
-            updated = Employees.objects.filter(email=email, created_in_exchange=0).update(created_in_exchange=1)
-            if updated:
-                contact_exc = ExchangeService.create_contact_with_email(email_address=email)
-            else:
-                # Кто-то другой уже создаёт — пробуем подождать и найти повторно
-                try:
+            try:
+                contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email)
+            except DoesNotExist:
+                updated = Employees.objects.filter(email=email, created_in_exchange=0).update(created_in_exchange=1)
+                if updated:
+                    contact_exc = ExchangeService.create_contact_with_email(email_address=email)
+                else:
+                    from time import sleep
+                    sleep(2)
                     contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email)
-                except DoesNotExist:
-                    # Всё ещё нет — выходим
-                    ExchangeService.contact_deregister_properties(property_name_list)
-                    return
 
-        ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
+            ExchangeApiService.__update_exc_contact(contact_item=contact_exc, data=data)
+        except Exception:
+            raise
 
-        print("contact_exc", contact_exc)
-        print("contact_exc_id", contact_exc.id)
-        print("data", data)
-        print("property_name_list", property_name_list)
-        ExchangeService.contact_deregister_properties(property_name_list)
+        finally:
+            ExchangeService.contact_deregister_properties(property_name_list)
 
     @staticmethod
     def __update_exc_contact(contact_item, data):
+        # TODO Мы не будем обновлять пока данные в старой папке, а в новой надо создавать нового сотрудника
+        from core.exceptions import StopTask
+        from synchronization.models import Sync_Delivery_Logs
+        raise StopTask("Update logic disabled", status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
+
         from exchange.models import Contacts_Prop
         for property_name, new_property_value in data.items():
             contacts_prop_obj = Contacts_Prop.objects.get(property_name=property_name)

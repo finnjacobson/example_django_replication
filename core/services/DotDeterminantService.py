@@ -30,6 +30,7 @@ class DotDeterminantService:
 
 
         # if job_title in (JobTitle.FFT1.value, JobTitle.CRWB.value, JobTitle.ENGB.value):
+        job_title = str(job_title or "")
         if any(sub in job_title for sub in (JobTitle.FFT1.value, JobTitle.CRWB.value, JobTitle.ENGB.value)):
             color = DotColor.BLUE.value
         elif periods_count == 0:
