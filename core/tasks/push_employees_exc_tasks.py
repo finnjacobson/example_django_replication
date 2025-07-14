@@ -3,6 +3,7 @@ from celery import shared_task
 from exchangelib.errors import MultipleObjectsReturned, DoesNotExist
 
 from core.exceptions import StopTask
+from core.task_toggle import is_task_enabled
 from exchange.services.ExchangeApiService import ExchangeApiService
 
 
@@ -15,6 +16,9 @@ from exchange.services.ExchangeApiService import ExchangeApiService
     retry_jitter=True  # Добавляет случайную задержку для предотвращения одновременных повторов
 )
 def update_exc_contact_by_email_with_data_task(email, data, log_id=None):
+    if not is_task_enabled("update_exc_contact_by_email_with_data_task"):
+        return None
+
     from synchronization.models import Sync_Delivery_Logs
 
     try:

@@ -2,6 +2,7 @@ import traceback
 from celery import shared_task
 
 from core.exceptions import StopTask
+from core.task_toggle import is_task_enabled
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
 
 
@@ -13,6 +14,9 @@ from privser.services.PrivserAPI2Service import PrivserAPI2Service
     retry_jitter=True  # Добавляет случайную задержку для предотвращения одновременных повторов
 )
 def update_privser_contact_task(contact_id, main_fields, custom_fields_list, log_id=None):
+    if not is_task_enabled("update_privser_contact_task"):
+        return None
+
     from synchronization.models import Sync_Delivery_Logs
 
     try:

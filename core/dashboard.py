@@ -267,6 +267,11 @@ class CustomIndexDashboard(Dashboard):
                         'external': False,
                     },
                     {
+                        'title': _('Background tasks'),
+                        'url': reverse('admin:core_task_toggle_changelist'),
+                        'external': False,
+                    },
+                    {
                         'title': _('External Sync'),
                         'url': reverse('external_sync'),
                         'external': False,

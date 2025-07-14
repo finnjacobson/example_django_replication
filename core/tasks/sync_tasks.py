@@ -3,6 +3,7 @@ import traceback
 from celery import shared_task
 
 from core.exceptions import StopTask
+from core.task_toggle import is_task_enabled
 from synchronization.models import Sync_Delivery_Logs
 from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
@@ -15,6 +16,9 @@ from synchronization.services.SyncDeliveryService import SyncDeliveryService
     retry_jitter=True  # Добавляет случайную задержку для предотвращения одновременных повторов
 )
 def handle_sync_delivery_log_task(sync_delivery_logs_id):
+    if not is_task_enabled("handle_sync_delivery_log_task"):
+        return None
+
     try:
         SyncDeliveryService.handle_sync_delivery_log(sync_delivery_logs_id)
     except StopTask as e:

@@ -1,5 +1,7 @@
 from celery import shared_task
 
+from core.task_toggle import is_task_enabled
+
 
 @shared_task(
     name="update_from_exchange",
@@ -9,6 +11,9 @@ from celery import shared_task
     retry_jitter=True  # Добавляет случайную задержку для предотвращения одновременных повторов
 )
 def update_from_exchange_task(**kwargs):
+    if not is_task_enabled("update_from_exchange_task"):
+        return None
+
     from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
     return ExchangeUpdatesService.do_update_from_exchange_sub(
         offset=kwargs.get('offset'),
@@ -27,6 +32,9 @@ def update_from_exchange_task(**kwargs):
     retry_jitter=True
 )
 def update_unprocessed_from_exchange_task(**kwargs):
+    if not is_task_enabled("update_unprocessed_from_exchange_task"):
+        return None
+
     from exchange.services.ExchangeUpdatesService import ExchangeUpdatesService
     return ExchangeUpdatesService.do_update_unprocessed_from_exchange(
         ignore_diff_properties=kwargs.get('ignore_diff_properties', False)

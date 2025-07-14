@@ -1,5 +1,7 @@
 from celery import shared_task
 
+from core.task_toggle import is_task_enabled
+
 
 @shared_task(
     name="update_from_privser",
@@ -10,6 +12,9 @@ from celery import shared_task
     rate_limit="10/s"
 )
 def update_from_privser_task(**kwargs):
+    if not is_task_enabled("update_from_privser_task"):
+        return None
+
     from privser.services.PrivserUpdatesService import PrivserUpdatesService
     return PrivserUpdatesService.update_all_fields_from_contact_id(
         contact_id=kwargs.get("contact_id"),

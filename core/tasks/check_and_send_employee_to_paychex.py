@@ -1,6 +1,7 @@
 from celery import shared_task
 from django.utils.timezone import now
 from company.models import Employees, Employees_Parameters
+from core.task_toggle import is_task_enabled
 from exchange.models import Contacts_Prop
 from paychex.services.PaychexService import PaychexService
 
@@ -13,6 +14,9 @@ from paychex.services.PaychexService import PaychexService
     retry_jitter=True
 )
 def check_and_send_employee_to_paychex(employee_id: int):
+    if not is_task_enabled("check_and_send_employee_to_paychex"):
+        return
+
     try:
         employee = Employees.objects.get(id=employee_id)
     except Employees.DoesNotExist:

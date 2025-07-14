@@ -45,6 +45,7 @@ from .EvaluationAdmin import EvaluationAdmin
 from .DayOnFireAdmin import DayOnFireAdmin
 from .CrewTimeReportAdmin import CrewTimeReportAdmin
 from .SavedFilterAdmin import SavedFilterAdmin
+from .TaskToggleAdmin import TaskToggleAdmin
 from .NotesAdmin import NotesAdmin
 from .DispatchAdmin import *
 from .NomexAdmin import NomexAdmin
