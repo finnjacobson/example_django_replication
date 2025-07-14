@@ -43,15 +43,15 @@ class Command(BaseCommand):
         ignore_diff_properties = options["ignore_diff_properties"]
         param1 = options.get("param1")
         param2 = options.get("param2")
-        query = options.get("query")
+        query_str = options.get("query")
 
-        if query:
-            query = json.loads(options.get("query"))
+        if query_str:
+            query_str = json.loads(options.get("query"))
 
         formatted_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
 
-        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, query=query, ignore_diff_properties=ignore_diff_properties)
+        PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, query=query_str, ignore_diff_properties=ignore_diff_properties)
 
         formatted_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         self.stdout.write(self.style.NOTICE(str(formatted_datetime)))
