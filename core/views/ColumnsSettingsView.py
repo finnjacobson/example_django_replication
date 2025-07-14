@@ -10,6 +10,7 @@ from company.services.EmployeesService import EmployeesService
 from core.models import Fields_Settings, Saved_Filter
 from core.models.FieldsSettings import Type
 
+NUMBER_OF_COLUMNS_FOR_FILTER = 6
 
 @staff_member_required
 @csrf_exempt
@@ -82,7 +83,7 @@ def columns_settings_update_for_filter(request, filter_id):
         data = json.loads(request.body)
         # user = request.user
 
-        columns = data.get("columns", [])[:4]
+        columns = data.get("columns", [])[:NUMBER_OF_COLUMNS_FOR_FILTER]
         if columns:
             saved_filter_instance = Saved_Filter.objects.get(id=filter_id)
             saved_filter_instance.columns = columns
