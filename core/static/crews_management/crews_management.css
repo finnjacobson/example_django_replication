@@ -2,6 +2,10 @@
     display: none;
 }
 
+#page-content {
+    margin-top: 15px;
+}
+
 .add-crew {
     position: absolute;
     top: 42px;
@@ -392,6 +396,30 @@
     content: "Saw: ";
 }
 
+#global-sort-bar {
+    position: absolute;
+    background: white;
+    top: 63px;
+    right: 115px;
+    box-shadow: -3px 5px 6px rgb(0 0 0 / 10%);
+    border-radius: 0 0 0 5px;
+    z-index: 1200;
+}
+
+#global-sort-bar span {
+    cursor: pointer;
+    color: #405e88e3;
+    padding: 5px;
+    margin-right: 5px;
+    font-weight: bold;
+    user-select: none;
+}
+
+#global-sort-bar span.info {
+    cursor: default;
+    color: #bababa;
+    font-style: italic;
+}
 
 /*.counters > span.red {*/
 /*    background-color: rgba(200, 50, 50, 0.2);*/

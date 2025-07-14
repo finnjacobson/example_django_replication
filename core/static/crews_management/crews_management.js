@@ -576,4 +576,43 @@ grp.jQuery(document).ready(function () {
         });
     });
 
+    // для глобавльной ордеринг колонок во всех таблицах с коммандами.
+    let globalSortState = {
+        column: null,
+        order: "asc"
+    };
+
+    document.querySelectorAll("#global-sort-bar span").forEach(span => {
+        span.addEventListener("click", () => {
+            let column = parseInt(span.getAttribute("data-column"));
+
+            if (globalSortState.column === column) {
+                globalSortState.order = globalSortState.order === "asc" ? "desc" : "asc";
+            } else {
+                globalSortState.column = column;
+                globalSortState.order = "asc";
+            }
+
+            // UI update
+            document.querySelectorAll("#global-sort-bar span").forEach(s => s.classList.remove("active"));
+            span.classList.add("active");
+
+            // Применить сортировку ко всем crew зон
+            document.querySelectorAll(".crew-zone table").forEach(table => {
+                let crewId = table.closest(".crew-zone").getAttribute("data-crew-id");
+                sortCrewTable(table, column, globalSortState.order);
+                localStorage.setItem(`crew_sort_${crewId}`, column);
+                localStorage.setItem(`crew_order_${crewId}`, globalSortState.order);
+
+                // Обновить визуальные стрелки
+                table.querySelectorAll("th").forEach((th, idx) => {
+                    th.classList.remove("sort-asc", "sort-desc");
+                    if (idx === column) {
+                        th.classList.add(globalSortState.order === "asc" ? "sort-asc" : "sort-desc");
+                    }
+                });
+            });
+        });
+    });
+
 });
