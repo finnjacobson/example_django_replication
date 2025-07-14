@@ -281,6 +281,13 @@
     border-left: none;
 }
 
+.crew-table th.sort-asc::after {
+    content: " ▲";
+}
+.crew-table th.sort-desc::after {
+    content: " ▼";
+}
+
 .remove-btn {
     color: rgba(255, 0, 0, 0.22);
 }

@@ -99,21 +99,32 @@ function sortCrewTable(table, columnIndex, order) {
     let tbody = table.querySelector("tbody");
     let rows = Array.from(tbody.querySelectorAll("tr"));
 
-    rows.sort((a, b) => {
-        let textA = a.cells[columnIndex].textContent.trim();
-        let textB = b.cells[columnIndex].textContent.trim();
+    // Отделяем boss-строку, если есть чекбокс с checked
+    let bossRowIndex = rows.findIndex(row => {
+        let checkbox = row.querySelector('input[type="checkbox"]');
+        return checkbox && checkbox.checked;
+    });
 
-        let numA = parseFloat(textA);
-        let numB = parseFloat(textB);
+    let bossRow = null;
+    if (bossRowIndex !== -1) {
+        bossRow = rows.splice(bossRowIndex, 1)[0]; // удаляем из массива
+    }
+
+    rows.sort((rowA, rowB) => {
+        let cellA = rowA.cells[columnIndex].textContent.trim();
+        let cellB = rowB.cells[columnIndex].textContent.trim();
+
+        let numA = parseFloat(cellA);
+        let numB = parseFloat(cellB);
 
         if (!isNaN(numA) && !isNaN(numB)) {
             return order === "asc" ? numA - numB : numB - numA;
         }
-
-        return order === "asc" ? textA.localeCompare(textB) : textB.localeCompare(textA);
+        return order === "asc" ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
     });
 
     tbody.innerHTML = "";
+    if (bossRow) tbody.appendChild(bossRow); // босс всегда первым
     rows.forEach(row => tbody.appendChild(row));
 }
 
@@ -123,13 +134,6 @@ function crewZoneSortHandler(event) {
     let table = th.closest("table");
     let columnIndex = th.cellIndex;
     let crewId = table.closest(".crew-zone").getAttribute("data-crew-id");
-
-    // Убираем стрелки со всех заголовков этой таблицы
-    table.querySelectorAll("thead th").forEach(header => {
-        if (header.cellIndex < 5) {
-            header.textContent = header.textContent.replace(/[\u25B2\u25BC]/g, "").trim();
-        }
-    });
 
     let currentSort = localStorage.getItem(`crew_sort_${crewId}`);
     let currentOrder = localStorage.getItem(`crew_order_${crewId}`) || "asc";
@@ -143,8 +147,14 @@ function crewZoneSortHandler(event) {
     localStorage.setItem(`crew_sort_${crewId}`, columnIndex);
     localStorage.setItem(`crew_order_${crewId}`, currentOrder);
 
+    // убираем классы со всех th
+    table.querySelectorAll("th").forEach(header => {
+        header.classList.remove("sort-asc", "sort-desc");
+    });
+
+    th.classList.add(currentOrder === "asc" ? "sort-asc" : "sort-desc");
+
     sortCrewTable(table, columnIndex, currentOrder);
-    th.textContent = th.textContent.replace(/[\u25B2\u25BC]/g, "").trim() + (currentOrder === "asc" ? " ▲" : " ▼");
 }
 
 
@@ -176,7 +186,7 @@ function enableCrewZoneSorting() {
         let order = localStorage.getItem(`crew_order_${crewId}`);
 
         if (sort !== null && parseInt(sort) === th.cellIndex) {
-            th.innerHTML = th.textContent + (order === "desc" ? " ▼" : " ▲");
+            th.classList.add(order === "desc" ? "sort-desc" : "sort-asc");
         }
     });
 }
@@ -326,6 +336,18 @@ function updateCrewZones(crewData) {
             counterForSaw.classList.remove("red");
         }
     });
+    // Применить сортировку по умолчанию после построения
+    document.querySelectorAll(".crew-zone table").forEach(table => {
+        let crewId = table.closest(".crew-zone").getAttribute("data-crew-id");
+        let sort = localStorage.getItem(`crew_sort_${crewId}`);
+        let order = localStorage.getItem(`crew_order_${crewId}`) || "asc";
+        if (sort !== null) {
+            sortCrewTable(table, parseInt(sort), order);
+        } else {
+            // даже если сортировки нет — всё равно поднимем boss наверх
+            sortCrewTable(table, 0, "asc"); // сортировка по первой колонке как дефолт
+        }
+    });
     enableCrewZoneSorting();
 }
 
@@ -365,10 +387,9 @@ function editEmployeeById(employeeId) {
 
 function updateSortIndicators(table, columnIndex, order) {
     table.querySelectorAll("th").forEach((th, i) => {
+        th.classList.remove("sort-asc", "sort-desc");
         if (i === columnIndex) {
-            th.textContent = th.textContent.replace(/[\u25B2\u25BC]/g, "").trim() + (order === "asc" ? " ▲" : " ▼");
-        } else {
-            th.textContent = th.textContent.replace(/[\u25B2\u25BC]/g, "").trim();
+            th.classList.add(order === "asc" ? "sort-asc" : "sort-desc");
         }
     });
 }
