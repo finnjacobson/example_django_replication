@@ -257,23 +257,25 @@ function updateCrewZones(crewData) {
             // actionTd.appendChild(editBtn);
 
 
-            let bossRadio = document.createElement("input");
-            bossRadio.type = "radio";
-            bossRadio.name = `crew-boss-${crewId}`;
-            bossRadio.title = "Set Crew Boss";
-            bossRadio.checked = emp.is_boss === true;
-            bossRadio.addEventListener("change", function () {
+            let bossCheckbox = document.createElement("input");
+            bossCheckbox.type = "checkbox";
+            bossCheckbox.title = "Set Crew Boss";
+            bossCheckbox.checked = emp.is_boss === true;
+
+            bossCheckbox.addEventListener("change", function () {
+                let newBoss = bossCheckbox.checked ? emp.id : null;
+
                 fetch("/admin/crews-management/assign-crwb/", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify({employee_id: emp.id, crew_id: crewId}),
+                    body: JSON.stringify({employee_id: newBoss, crew_id: crewId}),
                 })
                     .then(response => response.json())
                     .then(data => {
                         if (data.status === "success") {
-                            loadEmployeesData(); // обновим интерфейс
+                            loadEmployeesData(); // перерисовать всех, чтобы сбросить лишние checkbox
                         } else {
                             console.error("Failed to assign crew boss");
                         }
@@ -283,7 +285,7 @@ function updateCrewZones(crewData) {
 
             // oneTd.prepend(bossRadio);
 
-            crwbTd.appendChild(bossRadio);
+            crwbTd.appendChild(bossCheckbox);
             tr.appendChild(crwbTd);
             tr.appendChild(oneTd);
             tr.appendChild(twoTd);

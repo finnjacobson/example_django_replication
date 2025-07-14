@@ -274,12 +274,14 @@ class AssignCrewBossView(View):
         crew_id = data.get("crew_id")
 
         try:
-            employee = Employees.objects.get(pk=employee_id)
             crew = FireCrew.objects.get(pk=crew_id)
-
-            # safety check: работник должен быть в этой команде
-            if employee.fire_crew_id != crew.id:
-                return JsonResponse({"status": "error", "message": "Employee not in this crew"}, status=400)
+            if employee_id is not None:
+                employee = Employees.objects.get(pk=employee_id)
+                # safety check: работник должен быть в этой команде
+                if employee.fire_crew_id != crew.id:
+                    return JsonResponse({"status": "error", "message": "Employee not in this crew"}, status=400)
+            else:
+                employee = None
 
             crew.crew_boss = employee
             crew.save(update_fields=["crew_boss"])
