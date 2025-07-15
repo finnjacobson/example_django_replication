@@ -62,8 +62,8 @@ class Dispatch(models.Model):
         blank=True,
         null=True
     )
-    manifest = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
-    resource_order = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    manifest = models.FileField(upload_to=model_directory_path, blank=True, null=True)
+    resource_order = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 

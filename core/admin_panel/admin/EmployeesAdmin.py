@@ -707,7 +707,7 @@ class FireInline(admin.TabularInline):
         "fire_number",
         "incident_name",
         "incident_type",
-        "reliability_leaving",
+        # "reliability_leaving",
         "agency",
         "state",
     )
@@ -904,8 +904,12 @@ def get_employee_params_dict(employee, params):
 
 
 def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict = None):
+    from company.models import Employees_Parameters
+    from exchange.models import Contacts_Prop
+
     result = {}
 
+    # Кэш всех параметров с привязанными пропами
     all_params = {
         p.contacts_prop.property_name: (p.contacts_prop, p)
         for p in employee.employees_parameters_entries.select_related("contacts_prop")
@@ -917,8 +921,21 @@ def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict
         for prop_name in property_names:
             if prop_name in all_params:
                 prop, instance = all_params[prop_name]
-                data = resolve_param_behavior(prop, instance)
-                group_fields.append(data)
+            else:
+                try:
+                    prop = Contacts_Prop.objects.get(property_name=prop_name)
+                    instance = Employees_Parameters(
+                        employee=employee,
+                        contacts_prop=prop,
+                        value="",
+                        value_date=None,
+                        value_bool=False,
+                    )
+                except Contacts_Prop.DoesNotExist:
+                    continue  # игнорируем несуществующие поля
+
+            data = resolve_param_behavior(prop, instance)
+            group_fields.append(data)
 
         if group_fields:
             result[group_name] = {
@@ -927,6 +944,7 @@ def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict
             }
 
     return result
+
 
 
 @admin.register(Employees)

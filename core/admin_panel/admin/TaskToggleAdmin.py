@@ -12,3 +12,4 @@ class TaskToggleAdmin(admin.ModelAdmin):
 
     list_display = ("name", "is_enabled",)
     list_editable = ("is_enabled",)
+    ordering = ("id",)

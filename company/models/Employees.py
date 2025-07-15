@@ -265,10 +265,6 @@ class Employees(models.Model):
             return " ".join(part for part in [given_name, middle_name] if part)
 
     @property
-    def first_last_name(self):
-        return " ".join(filter(None, [self.get_param_value("given_name"), self.get_param_value("surname")]))
-
-    @property
     def get_email(self):
         return self.get_param_value("email")
 
@@ -552,7 +548,7 @@ class MSPA(models.Model):
     expiration_date = models.DateField(blank=True, null=True)
     MSPA_number = models.CharField(max_length=255, blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -608,7 +604,7 @@ class IdentificationDocuments(models.Model):
     issue_date = models.DateField(blank=True, null=True)
     expiration_date = models.DateField(blank=True, null=True)
     number = models.CharField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     endorsement = models.CharField(max_length=255, blank=True, null=True)
     restriction = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -910,7 +906,7 @@ class EmploymentPacket(models.Model):
     date_sent = models.DateField(blank=True, null=True)
     date_signed = models.DateField(blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -959,7 +955,7 @@ class IQCCard(models.Model):
     )
     position = models.CharField(max_length=255, blank=True, null=True)
     pack_test = models.CharField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     date = models.DateField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -1513,8 +1509,8 @@ class Fire(models.Model):
         if self.state:
             parts.append(f"State: {self.state}")
 
-        if self.reliability_leaving is not None:
-            parts.append(f"Reliability leaving: {self.reliability_leaving}")
+        # if self.reliability_leaving is not None:
+        #     parts.append(f"Reliability leaving: {self.reliability_leaving}")
 
         return ", ".join(parts) if parts else "Fire"
 
@@ -1665,7 +1661,7 @@ class CrewTimeReport(models.Model):
         blank=True, null=True
     )
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     hotline_in_remarks = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -1715,7 +1711,7 @@ class Evaluation(models.Model):
         null=True
     )
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1776,7 +1772,7 @@ class DayOnFire(models.Model):
     clockin2 = models.DateTimeField(blank=True, null=True)
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.IntegerField(blank=True, null=True)
-    document = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     # job_title = models.CharField(max_length=255, blank=True, null=True)
     # total_shift_tickets = models.IntegerField(blank=True, null=True)
     # operational_periods = models.IntegerField(blank=True, null=True)
