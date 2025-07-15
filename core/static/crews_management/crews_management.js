@@ -221,9 +221,10 @@ function updateCrewZones(crewData) {
             crwbTd.classList.add("edit-crwb");
 
             let oneTd = document.createElement("td");
-            oneTd.textContent = emp.one;
+
+            oneTd.innerHTML = `<span class="clickable-name">${emp.one}</span>`;
             oneTd.classList.add("edit-one");
-            oneTd.addEventListener("click", function () {
+            oneTd.querySelector("span").addEventListener("click", function () {
                 editEmployeeById(emp.id);
             });
 

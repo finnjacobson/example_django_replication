@@ -26,57 +26,98 @@
     <script>
         let zIndexCounter = 500;
 
-        interact('.crew-zone').draggable({
-            inertia: false,
-            modifiers: [
-                interact.modifiers.restrictRect({
-                    restriction: 'parent',
-                    endOnly: true
-                })
-            ],
-            listeners: {
-                start(event) {
-                    zIndexCounter += 1;
-                    event.target.style.zIndex = zIndexCounter;
-                    event.target.setAttribute("data-dragged", "false");
-                },
-                move(event) {
-                    const target = event.target;
-                    const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
-                    const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
-                    const scale = parseFloat(target.getAttribute("data-scale")) || 1;
+        interact('.crew-zone')
+            .draggable({
+                inertia: false,
+                ignoreFrom: '.edit-one',
+                modifiers: [
+                    interact.modifiers.restrictRect({
+                        restriction: 'parent',
+                        endOnly: true
+                    })
+                ],
+                listeners: {
+                    start(event) {
+                        zIndexCounter += 1;
+                        event.target.style.zIndex = zIndexCounter;
+                        event.target.setAttribute("data-dragged", "false");
+                    },
+                    move(event) {
+                        const target = event.target;
+                        const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+                        const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+                        const scale = parseFloat(target.getAttribute("data-scale")) || 1;
 
-                    target.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-                    target.setAttribute('data-x', x);
-                    target.setAttribute('data-y', y);
-                    target.setAttribute("data-dragged", "true");
-                },
-                end(event) {
-                    const target = event.target;
-                    if (target.getAttribute("data-dragged") === "true") {
-                        target.setAttribute("data-just-dragged", "true");
+                        target.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                        target.setAttribute('data-x', x);
+                        target.setAttribute('data-y', y);
+                        target.setAttribute("data-dragged", "true");
+                    },
+                    end(event) {
+                        const target = event.target;
+                        if (target.getAttribute("data-dragged") === "true") {
+                            target.setAttribute("data-just-dragged", "true");
 
-                        const duration = event.interaction?.inertia?.duration || 0;
-                        setTimeout(() => {
-                            target.removeAttribute("data-just-dragged");
-                        }, duration + 100);
+                            const duration = event.interaction?.inertia?.duration || 0;
+                            setTimeout(() => {
+                                target.removeAttribute("data-just-dragged");
+                            }, duration + 100);
 
-                        document.activeElement?.blur();
-                    }
-                    target.removeAttribute("data-dragged");
+                            document.activeElement?.blur();
+                        }
+                        target.removeAttribute("data-dragged");
 
-                    const id = target.id;
-                    if (id) {
-                        const pos = {
-                            x: parseFloat(target.getAttribute("data-x")) || 0,
-                            y: parseFloat(target.getAttribute("data-y")) || 0,
-                            scale: parseFloat(target.getAttribute("data-scale")) || 1
-                        };
-                        localStorage.setItem("crew-pos-" + id, JSON.stringify(pos));
+                        const id = target.id;
+                        if (id) {
+                            const pos = {
+                                x: parseFloat(target.getAttribute("data-x")) || 0,
+                                y: parseFloat(target.getAttribute("data-y")) || 0,
+                                scale: parseFloat(target.getAttribute("data-scale")) || 1,
+                                z: parseInt(target.style.zIndex) || 500
+                            };
+                            localStorage.setItem("crew-pos-" + id, JSON.stringify(pos));
+                        }
                     }
                 }
-            }
-        });
+            })
+
+            // 🟩 SCALE через resize
+            .resizable({
+                edges: {right: true, bottom: true},
+                listeners: {
+                    move(event) {
+                        const target = event.target;
+
+                        let scale = parseFloat(target.getAttribute("data-scale")) || 1;
+                        scale += event.deltaRect.width * 0.003;
+                        if (scale < 0.5) scale = 0.5;
+                        if (scale > 1.2) scale = 1.2;
+
+                        const x = parseFloat(target.getAttribute("data-x")) || 0;
+                        const y = parseFloat(target.getAttribute("data-y")) || 0;
+
+                        target.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                        target.setAttribute("data-scale", scale.toFixed(2));
+
+                        const id = target.id;
+                        if (id) {
+                            const pos = {
+                                x,
+                                y,
+                                scale
+                            };
+                            localStorage.setItem("crew-pos-" + id, JSON.stringify(pos));
+                        }
+                    }
+                },
+                modifiers: [
+                    interact.modifiers.restrictEdges({
+                        outer: 'parent'
+                    })
+                ]
+            })
+        ;
+
 
         document.addEventListener("click", function (e) {
             const target = e.target.closest(".crew-zone");
@@ -102,11 +143,12 @@
                 const saved = localStorage.getItem("crew-pos-" + id);
                 if (saved) {
                     try {
-                        const {x, y, scale} = JSON.parse(saved);
+                        const {x, y, scale, z} = JSON.parse(saved);
                         el.setAttribute("data-x", x);
                         el.setAttribute("data-y", y);
                         el.setAttribute("data-scale", scale);
                         el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                        if (z) el.style.zIndex = z;
                     } catch (e) {
                         console.warn("Bad saved data:", id);
                     }
@@ -156,7 +198,9 @@
 
             resetBtn.addEventListener("click", () => {
                 document.querySelectorAll(".crew-zone").forEach(el => {
-                    localStorage.removeItem("crew-pos-" + el.id);
+                    const id = el.id;
+                    localStorage.removeItem("crew-pos-" + id);
+                    localStorage.removeItem("crew-collapsed-" + id);
                 });
                 localStorage.removeItem("crew-container-height");
                 location.reload();
@@ -188,7 +232,7 @@
 
     <div id="global-sort-bar">
         <span class="info">Sort crews by:</span>
-        <span data-column="1">Name</span>
+        <span data-column="1">file_as</span>
         <span data-column="2">Job title</span>
         <span data-column="3">Sawyer</span>
         <span data-column="4">MSPA</span>
@@ -351,6 +395,24 @@
                     });
                 });
             });
+            // для collapse
+            document.querySelectorAll(".zone-collapse").forEach(link => {
+                const zone = link.closest(".crew-zone");
+                const id = zone.id;
+
+                // Восстановление состояния
+                const collapsed = localStorage.getItem("crew-collapsed-" + id);
+                if (collapsed === "true") {
+                    zone.classList.add("collapsed");
+                }
+
+                // Обработка клика
+                link.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    zone.classList.toggle("collapsed");
+                    localStorage.setItem("crew-collapsed-" + id, zone.classList.contains("collapsed"));
+                });
+            });
         });
 
     </script>
@@ -365,6 +427,7 @@
                 <div id="{{ crew.name }}_{{ crew.id }}" class="crew-zone" data-crew-id="{{ crew.id }}" data-x="0" data-y="0" data-scale="1">
                     <div class="tab-link-wrap">
                         <a class="crew disable-crew" data-url="{% url "firecrew_visible_disable" crew.id %}" href="#" rel="noopener noreferrer">✖</a>
+                        <a class="zone-collapse" href="#" rel="noopener noreferrer">⚊</a>
                         <a class="cards" href="/admin/cards/crew/?crew={{ crew.id }}" target="_blank" rel="noopener noreferrer">Cards</a>
                         <a class="dispatch" href="{% url "admin:dispatch_dispatch_add" %}" target="_blank" rel="noopener noreferrer">Dispatch</a>
                     </div>
@@ -383,7 +446,7 @@
                         <thead class="crew-header">
                         <tr>
                             <th></th>
-                            <th>Name</th>
+                            <th>file_as</th>
                             <th>Job title</th>
                             <th>Sawyer (S-212)</th>
                             <th>MSPA (Driver)</th>

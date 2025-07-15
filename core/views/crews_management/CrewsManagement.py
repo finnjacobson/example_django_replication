@@ -192,7 +192,7 @@ class CrewsManagementDataView(View):
         for emp in employees_qs:
             crew_map[str(emp.fire_crew_id)].append({
                 "id": emp.id,
-                "one": emp.first_last_name or emp.email,
+                "one": emp.file_as or emp.email,
                 "two": emp.job_title,
                 "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
                 "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
