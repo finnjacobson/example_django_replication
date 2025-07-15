@@ -152,7 +152,7 @@
     min-height: 70px;
     text-align: left;
     position: relative;
-    border-radius: 5px;
+    border-radius: 5px 0 5px 5px;
     box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #407588e3;
     z-index: 500;
     flex-grow: 0;
@@ -235,15 +235,15 @@
     position: absolute;
     top: -13px;
     left: 0;
-    width: 98%;
+    width: 100%;
 }
 
 .crew-zone .tab-link-wrap > a {
     background: linear-gradient(#06455bde, #407588e3);
     color: #fff;
     float: right;
-    padding-left: 12px;
-    padding-right: 8px;
+    padding-left: 10px;
+    padding-right: 10px;
     font-weight: normal;
     font-size: smaller;
     border-radius: 10px 10px 0 0;

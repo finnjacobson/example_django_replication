@@ -4,7 +4,7 @@ from django.db.models import Subquery, OuterRef, CharField, DateField, Prefetch
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseRedirect
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, MSPA, Employees_Parameters
@@ -185,7 +185,7 @@ class CrewsManagementDataView(View):
                     output_field=CharField()
                 )
             )
-            .filter(fire_crew__isnull=False)
+            .filter(fire_crew__isnull=False, fire_crew__visible=True)
         )
 
         crew_map = defaultdict(list)
@@ -290,3 +290,11 @@ class AssignCrewBossView(View):
 
         except (Employees.DoesNotExist, FireCrew.DoesNotExist):
             return JsonResponse({"status": "error", "message": "Employee or Crew not found"}, status=404)
+
+@staff_member_required
+def firecrew_visible_disable(request, crew_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+
+    FireCrew.objects.filter(id=crew_id).update(visible=False)
+    return JsonResponse({"status": "ok"})

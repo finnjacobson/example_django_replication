@@ -330,6 +330,31 @@
 
     </script>
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // для disable-crew
+            document.querySelectorAll(".disable-crew").forEach(link => {
+                link.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    const url = this.dataset.url;
+
+                    fetch(url, {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value,
+                            "Content-Type": "application/json"
+                        }
+                    }).then(res => {
+                        if (res.ok) {
+                            this.closest(".crew-zone").remove();
+                        }
+                    });
+                });
+            });
+        });
+
+    </script>
+
     <div id="loading-overlay">
         <div class="spinner"></div>
     </div>
@@ -339,6 +364,7 @@
             {% for crew in crews %}
                 <div id="{{ crew.name }}_{{ crew.id }}" class="crew-zone" data-crew-id="{{ crew.id }}" data-x="0" data-y="0" data-scale="1">
                     <div class="tab-link-wrap">
+                        <a class="crew disable-crew" data-url="{% url "firecrew_visible_disable" crew.id %}" href="#" rel="noopener noreferrer">✖</a>
                         <a class="cards" href="/admin/cards/crew/?crew={{ crew.id }}" target="_blank" rel="noopener noreferrer">Cards</a>
                         <a class="dispatch" href="{% url "admin:dispatch_dispatch_add" %}" target="_blank" rel="noopener noreferrer">Dispatch</a>
                     </div>
@@ -386,7 +412,7 @@
         <div class="tables-container">
             {% for filter in filters %}
                 <div class="table-wrapper" data-filter-id="{{ filter.id }}">
-                    <div class="open-advanced-settings" data-id="{{ filter.id }}">edit</div>
+                    <div class="open-advanced-settings" data-id="{{ filter.id }}">☷</div>
                     <div class="table-header">
                         <div class="counters">
                             <span class="filter-counter">0</span>
