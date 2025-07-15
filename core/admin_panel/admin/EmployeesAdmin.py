@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib import admin
 # from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget, AdminRadioSelect
 # from django.core.files.uploadedfile import UploadedFile
@@ -5,14 +7,18 @@ from django.db.models import Count, Prefetch
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.html import format_html_join
 # from django import forms
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
 
 from company.models import Employees_Parameters, Employees_Pictures
 from company.models.Employees import *
+from core.resolve_param_behavior import resolve_param_behavior
 
 from exchange.models import Contacts_Prop
+
+
 # from django.db.models import Case, When
 
 # ----------------------------
@@ -177,7 +183,6 @@ from exchange.models import Contacts_Prop
 #     FIELDS = [
 #         "Social Security Number",
 #     ]
-
 
 
 # # ----------------------------
@@ -897,41 +902,29 @@ def get_employee_params_dict(employee, params):
             param_dict[p.contacts_prop.id] = p.value
     return {param: param_dict.get(param[0], "") for param in params}
 
-def get_grouped_parameters(employee, field_groups: dict):
+
+def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict = None):
     result = {}
 
-    param_map = {}
-
-    for p in getattr(employee, "employees_parameters_entries").select_related("contacts_prop"):
-        prop_name = p.contacts_prop.property_name
-        prop_type = p.contacts_prop.property_type
-        prop_id = p.contacts_prop.id
-
-        if prop_type == Contacts_Prop.TypeChoices.BOOL:
-            value = p.value_bool
-        elif prop_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
-            value = p.value_date.strftime("%m/%d/%Y") if p.value_date else ""
-        else:
-            value = p.value
-
-        param_map[prop_name] = {
-            "id": prop_id,
-            "type": prop_type,
-            "value": value
-        }
+    all_params = {
+        p.contacts_prop.property_name: (p.contacts_prop, p)
+        for p in employee.employees_parameters_entries.select_related("contacts_prop")
+    }
 
     for group_name, property_names in field_groups.items():
-        group_values = {}
+        group_fields = []
+
         for prop_name in property_names:
-            if prop_name in param_map:
-                prop_data = param_map[prop_name]
-                group_values[prop_data["id"]] = {
-                    "name": prop_name,
-                    "value": prop_data["value"],
-                    "type": prop_data["type"],
-                }
-        if group_values:
-            result[group_name] = group_values
+            if prop_name in all_params:
+                prop, instance = all_params[prop_name]
+                data = resolve_param_behavior(prop, instance)
+                group_fields.append(data)
+
+        if group_fields:
+            result[group_name] = {
+                "fields": group_fields,
+                "html": extra_html_blocks.get(group_name) if extra_html_blocks else ""
+            }
 
     return result
 
@@ -1231,26 +1224,8 @@ class EmployeesAdmin(admin.ModelAdmin):
 
         return mark_safe(html_content)
 
-
     def employees_parameters_custom_block_for_admin(self, obj, request):
         FIELDS = {
-            "Driver's License": [
-                "Driver's License Issue Date",
-                "Driver's License Expiration Date",
-                "Driver's License State, Number",
-                "Driver's License Endorsements",
-                "Driver's License Restrictions",
-            ],
-            "Passport": [
-                "Passport Number",
-                "Passport Expiration Date",
-            ],
-            "Social Security Number": [
-                "Social Security Number",
-            ],
-            "Medical Card": [
-                "Medical Card Expiration Date",
-            ],
             "Availability": [
                 "Availability status",
                 "Date of change",
@@ -1269,6 +1244,29 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "Dispatch location",
                 "Dispatch notes",
             ],
+            "Interactions": [
+                "Type of interaction",
+                "Last Attempted Communication",
+                "Negative interaction",
+                "Interaction notes",
+            ],
+            "Driver's License": [
+                "Driver's License Issue Date",
+                "Driver's License Expiration Date",
+                "Driver's License State, Number",
+                "Driver's License Endorsements",
+                "Driver's License Restrictions",
+            ],
+            "Passport": [
+                "Passport Number",
+                "Passport Expiration Date",
+            ],
+            "Social Security Number": [
+                "Social Security Number",
+            ],
+            "Medical Card": [
+                "Medical Card Expiration Date",
+            ],
             "Drug test": [
                 "Drug Test date",
                 "Drug Test preseason",
@@ -1278,12 +1276,6 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "Current Pack Test Date",
                 "Current Pack Test Date signed",
                 "Pack Test document",
-            ],
-            "Interactions": [
-                "Type of interaction",
-                "Last Attempted Communication",
-                "Negative interaction",
-                "Interaction notes",
             ],
             "IQC Card": [
                 "IQC Position",
@@ -1307,14 +1299,74 @@ class EmployeesAdmin(admin.ModelAdmin):
             ],
         }
 
-        grouped_params = get_grouped_parameters(obj, FIELDS)
+        availability_table = render_table(
+            obj,
+            Availability,
+            columns = [
+                "availability_status",
+                "date_of_change",
+                "date_of_expected_future_change",
+                "location_state",
+                "location_city",
+                "travel_time",
+                "notes",
+            ],
+        )
+        dispatchingstatus_table = render_table(
+            obj,
+            DispatchingStatus,
+            columns = [
+                "date",
+                "time",
+                "dispatch_status",
+                "dispatch_category",
+                "ETA",
+                "location",
+                "notes",
+            ],
+        )
+        interaction_table = render_table(
+            obj,
+            Interaction,
+            columns = [
+                "type_of_interaction",
+                "date",
+                "negative_interaction",
+                "notes",
+            ],
+        )
 
-        # print("grouped_params: ", grouped_params)
+        html_blocks = {
+            "Availability": mark_safe(
+                availability_table +
+                format_html('<br><a style="margin: 5px 5px 0 10px;" target="_blank" href="/admin/company/availability/?q={}">History</a>', obj.get_email)
+            ),
+            "Dispatching statuses": mark_safe(
+                dispatchingstatus_table +
+                format_html('<br><a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/dispatchingstatus/?q={}">History</a>', obj.get_email)
+            ),
+            "Interactions": mark_safe(
+                interaction_table +
+                format_html('<br><a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/interaction/?q={}">History</a>', obj.get_email)
+            ),
+            "Driver's License": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=DL">History</a>', obj.get_email),
+            "Passport": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=PASSPORT">History</a>', obj.get_email),
+            "Social Security Number": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=SSN">History</a>', obj.get_email),
+            "Medical Card": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=MEDICAL_CARD">History</a>', obj.get_email),
+            "Drug test": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/drugtest/?q={}">History</a>', obj.get_email),
+            "Employment Packet": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/employmentpacket/?q={}">History</a>', obj.get_email),
+            "IQC Card": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/iqccard/?q={}">History</a>', obj.get_email),
+            "Manifest": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/companymanifest/?q={}">History</a>', obj.get_email),
+            "MSPA": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/mspa/?q={}">History</a>', obj.get_email),
+        }
+
+        grouped_params = get_grouped_parameters(obj, FIELDS, extra_html_blocks=html_blocks)
 
         html_content = render_to_string(
             "admin/edit_inline/custom_inline_params.html",
             {
                 "grouped_params": grouped_params,
+                "html_blocks": html_blocks,
             },
             request=request
         )
@@ -1335,7 +1387,9 @@ class EmployeesAdmin(admin.ModelAdmin):
         fieldsets = [
             (None, {
                 "fields": (
-                    ("fire_crew", "type") + (("pull_link_exc", "refresh_link_privser", "force_push_link_exc", "force_push_link_privser", "remove_link") if request.user.username in ["admin", "dima", "csnortland", "operations"] else ()),
+                    ("fire_crew", "type") + (
+                        ("pull_link_exc", "refresh_link_privser", "force_push_link_exc", "force_push_link_privser", "remove_link") if request.user.username in ["admin", "dima", "csnortland",
+                                                                                                                                                                "operations"] else ()),
                     ("document_preview", "employees_info_block_for_admin"),
                     "document",
                     (
@@ -1411,8 +1465,33 @@ class EmployeesAdmin(admin.ModelAdmin):
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
 
-        # Здесь уже всё сохранено, можно запускать задачу
         obj = form.instance
+
+        for key, file in request.FILES.items():
+            try:
+                param_id = int(key)
+            except ValueError:
+                continue  # пропускаем нецифровые ключи
+
+            param = Employees_Parameters.objects.filter(employee=obj, contacts_prop_id=param_id).first()
+            if param:
+                param.value_file = file
+                param.save()
+
+        for key in request.POST.keys():
+            if key.startswith("delete_"):
+                try:
+                    param_id = int(key.replace("delete_", ""))
+                except ValueError:
+                    continue
+
+                param = Employees_Parameters.objects.filter(employee=obj, contacts_prop_id=param_id).first()
+                if param and param.value_file:
+                    param.value_file.delete(save=False)
+                    param.value_file = None
+                    param.save()
+
+        # Запускаем генерацию сущностей
         from core.tasks import generate_entities_from_contact_params_task
         if settings.DEBUG:
             generate_entities_from_contact_params_task.run(employee_id=obj.id)
@@ -1436,3 +1515,54 @@ class EmployeesAdmin(admin.ModelAdmin):
             # "admin/js/custom_fire_run_button.js",
             "admin/js/custom_inlines_button.js",
         )
+
+def render_table(employee, instance_obj, columns):
+    # columns = [
+    #     "availability_status",
+    #     "date_of_change",
+    #     "date_of_expected_future_change",
+    #     "location_state",
+    #     "location_city",
+    #     "travel_time",
+    #     "notes",
+    # ]
+
+    def format_value(val):
+        if isinstance(val, date):
+            return val.strftime("%m/%d/%Y")
+        if val is None:
+            return ""
+        return str(val)
+
+    rows = instance_obj.objects.filter(employee=employee).order_by("-updated_at").values_list(*columns)[:10]
+
+    header = ""
+    # header = format_html(
+    #     "<tr>{}</tr>",
+    #     format_html_join(
+    #         "",
+    #         "<th style='min-width: 260px'>{}</th>",
+    #         ((col.replace("_", " ").title(),) for col in columns)
+    #     )
+    # )
+
+    body = format_html_join(
+        "", "<tr>{}</tr>",
+        (
+            (
+                format_html_join(
+                    "",
+                    "<td style='min-width: 260px'>{}</td>",
+                    ((format_value(val),) for val in row)
+                ),
+            )
+            for row in rows
+        )
+    )
+
+    # if not rows:
+    #     return format_html("<p>No availability records found.</p>")
+
+
+    return format_html('<table style="width: auto" class="grp-table">{}</table>', format_html("{}{}", header, body))
+
