@@ -17,6 +17,7 @@
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
     <script type="text/javascript" src="{% static 'employees_table/js/Sortable.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'employees_table/js/filter-advanced-settings.js' %}"></script>
 
 
     <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
@@ -385,6 +386,7 @@
         <div class="tables-container">
             {% for filter in filters %}
                 <div class="table-wrapper" data-filter-id="{{ filter.id }}">
+                    <div class="open-advanced-settings" data-id="{{ filter.id }}">edit</div>
                     <div class="table-header">
                         <div class="counters">
                             <span class="filter-counter">0</span>
@@ -408,6 +410,5 @@
             {% endfor %}
         </div>
     </div>
-
 
 {% endblock %}
