@@ -1,7 +1,12 @@
+{% load thumbnail %}
+
 <div style="display: flex; align-items: flex-start; border: 1px solid #ccc; width: 300px; height: 150px; padding: 10px; font-family: sans-serif; background: #f9f9f9;">
     {% if employee.document %}
-        <img src="{{ employee.document.url }}" alt="Avatar"
-             style="width: 100px; height: 100px; margin-right: 10px; object-fit: contain; background: white;"/>
+        {% thumbnail employee.document "200x200" crop=False upscale=False quality=60 as thumb %}
+            <img src="{{ thumb.url }}" width="{{ thumb.width }}" height="{{ thumb.height }}" alt="Avatar" style="width: 100px; height: 100px; margin-right: 10px; object-fit: contain; background: white;" />
+        {% endthumbnail %}
+{#        <img src="{{ employee.document.url }}" alt="Avatar"#}
+{#             style="width: 100px; height: 100px; margin-right: 10px; object-fit: contain; background: white;"/>#}
     {% endif %}
     <div>
         <div style="font-weight: bold; color: #000; font-size: 14px;">{{ employee.name }}</div>

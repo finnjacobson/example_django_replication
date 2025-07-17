@@ -68,6 +68,7 @@ class TruckAdmin(admin.ModelAdmin):
         "milage",
         # "passengers",
         "vin_number",
+        "equipment_group",
         # "gvwr",
         "color",
         "fuel_type",
@@ -82,7 +83,6 @@ class TruckAdmin(admin.ModelAdmin):
         # "picture_driver_side_preview",
         # "picture_passenger_side_preview",
         "make",
-        "equipment_group",
         # "qr_code_preview",
         # "updated_at",
     )
@@ -95,6 +95,7 @@ class TruckAdmin(admin.ModelAdmin):
         "milage",
         # "passengers",
         "vin_number",
+        "equipment_group",
         # "gvwr",
         "color",
         "fuel_type",
@@ -104,7 +105,6 @@ class TruckAdmin(admin.ModelAdmin):
         # "insurance_provider",
         "registration_state",
         "make",
-        "equipment_group",
     )
     ordering = ("-updated_at",)
 
@@ -143,4 +143,4 @@ class TruckAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = ("equipment_group",)
+    list_filter = ("owner", "equipment_group", "model", "year", "color", "fuel_type", "registration_state", "make",)

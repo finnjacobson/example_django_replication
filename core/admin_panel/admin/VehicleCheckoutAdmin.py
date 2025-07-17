@@ -3,6 +3,7 @@ from django.contrib.admin import RelatedOnlyFieldListFilter
 
 from dispatch.models.VehicleCheckout import VehicleCheckout
 
+
 @admin.register(VehicleCheckout)
 class VehicleCheckoutAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -10,9 +11,8 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
-
     list_per_page = 100
-    search_fields = ("license_plate", )
+    search_fields = ("license_plate",)
     list_filter = (
         ("employee", RelatedOnlyFieldListFilter),
         ("truck", RelatedOnlyFieldListFilter),
@@ -20,7 +20,6 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
     autocomplete_fields = ("truck", "employee",)
 
     list_display_links = ("created_at", "updated_at",)
-
 
     list_display = (
         # "__str__",
@@ -63,3 +62,13 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
+
+    class Media:
+        css = {
+            "all": (
+                "custom_modal/custom_modal.css",
+            )
+        }
+        js = (
+            "custom_modal/custom_modal.js",
+        )

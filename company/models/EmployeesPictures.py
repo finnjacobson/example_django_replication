@@ -1,12 +1,20 @@
 from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
+from sorl.thumbnail import get_thumbnail
 
 from core.utils import model_directory_path_photo
 from company.models import Employees
 
 
 class Employees_Pictures(models.Model):
+    THUMBNAIL_OPTIONS = {
+        "geometry": "200x200",
+        "crop": False,
+        "upscale": False,
+        "quality": 60,
+    }
+
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
@@ -31,13 +39,23 @@ class Employees_Pictures(models.Model):
     @admin.display(description="Photo exchange")
     def photo_exchange_preview(self):
         if self.photo_exchange:
-            return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.photo_exchange.url)
+            thumb = self.generate_thumbnail(self.photo_exchange)
+            return format_html(
+                '<a href="{}" target="_blank"><img loading="lazy" src="{}" /></a>',
+                self.photo_exchange.url,
+                thumb.url,
+            )
         return format_html('<div class="img-click">No Image</div>')
 
     @admin.display(description="Photo priv cropped picture for red card")
     def photo_privser_cropped_picture_for_red_card_preview(self):
         if self.photo_privser_cropped_picture_for_red_card:
-            return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.photo_privser_cropped_picture_for_red_card.url)
+            thumb = self.generate_thumbnail(self.photo_privser_cropped_picture_for_red_card)
+            return format_html(
+                '<a href="{}" target="_blank"><img loading="lazy" src="{}" /></a>',
+                self.photo_privser_cropped_picture_for_red_card.url,
+                thumb.url,
+            )
         from django.urls import reverse
         from urllib.parse import urlencode
         url_edit = reverse("pictures_cropped_edit") + "?" + urlencode({"id": str(self.id)})
@@ -46,11 +64,29 @@ class Employees_Pictures(models.Model):
     @admin.display(description="Photo priv passport")
     def photo_privser_passport_picture_preview(self):
         if self.photo_privser_passport_picture:
-            return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.photo_privser_passport_picture.url)
+            thumb = self.generate_thumbnail(self.photo_privser_passport_picture)
+            return format_html(
+                '<a href="{}" target="_blank"><img loading="lazy" src="{}" /></a>',
+                self.photo_privser_passport_picture.url,
+                thumb.url,
+            )
         return format_html('<div class="img-click">No Image</div>')
 
     @admin.display(description="Photo priv picture at field training")
     def photo_privser_picture_at_field_training_preview(self):
         if self.photo_privser_picture_at_field_training:
-            return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.photo_privser_picture_at_field_training.url)
+            thumb = self.generate_thumbnail(self.photo_privser_picture_at_field_training)
+            return format_html(
+                '<a href="{}" target="_blank"><img loading="lazy" src="{}" /></a>',
+                self.photo_privser_picture_at_field_training.url,
+                thumb.url,
+            )
         return format_html('<div class="img-click">No Image</div>')
+
+
+    def generate_thumbnail(self, image_field):
+        if not image_field:
+            return None
+        options = self.THUMBNAIL_OPTIONS.copy()
+        geometry = options.pop("geometry")
+        return get_thumbnail(image_field, geometry, **options)

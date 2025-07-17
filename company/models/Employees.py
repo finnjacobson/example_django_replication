@@ -8,6 +8,7 @@ from django.db.models import UniqueConstraint
 from django.utils.html import format_html
 
 from django.db import models, transaction
+from sorl.thumbnail import get_thumbnail
 
 from core.middleware import get_current_user
 from core.utils import model_directory_path, model_directory_path_ava
@@ -61,13 +62,6 @@ class DispatchStatus(Enum):
             if status.label == label:
                 return status.name
         return None
-
-    @classmethod
-    def get_label_and_color(cls, name):
-        status = cls.__members__.get(name)
-        if status:
-            return status.label, status.color
-        return None, None
 
 
 class EmergencyContactType(Enum):
@@ -282,7 +276,8 @@ class Employees(models.Model):
     @admin.display(description="Photo")
     def document_preview(self):
         if self.document:
-            return format_html('<img class="img-click" src="{}" style="height: 150px;" />', self.document.url)
+            thumb = get_thumbnail(self.document, "200x200", crop=False, upscale=False, quality=60)
+            return format_html('<img class="img-click" src="{}" />', thumb.url)
         return format_html('<div class="img-click">No Image</div>')
 
     def __str__(self):

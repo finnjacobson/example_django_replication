@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
-
+from sorl.thumbnail import get_thumbnail
 from company.models import Employees
 from core.utils import model_directory_path
 from dispatch.models.Dispatch import Truck
@@ -13,6 +13,13 @@ CHK_STATUS = [
 
 
 class VehicleCheckout(models.Model):
+    THUMBNAIL_OPTIONS = {
+        "geometry": "80x80",
+        "crop": False,
+        "upscale": False,
+        "quality": 60,
+    }
+
     truck = models.ForeignKey(Truck, on_delete=models.SET_NULL, related_name="vehicle_checkout_entries", null=True, blank=True)
     employee = models.ForeignKey(Employees, on_delete=models.SET_NULL, related_name="vehicle_checkout_entries", null=True, blank=True)
 
@@ -37,40 +44,44 @@ class VehicleCheckout(models.Model):
     @admin.display(description="Front")
     def picture_front_preview(self):
         if self.picture_front:
+            thumb = self.generate_thumbnail(self.picture_front)
             return format_html(
-                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                '<a href="{}" target="_blank" style="cursor: zoom-in;" onclick="event.preventDefault(); showModal(this.getAttribute(\'href\'))"><img loading="lazy" src="{}" /></a>',
                 self.picture_front.url,
-                self.picture_front.url,
+                thumb.url
             )
         return "No Image"
 
     @admin.display(description="Rear")
     def picture_rear_preview(self):
         if self.picture_rear:
+            thumb = self.generate_thumbnail(self.picture_rear)
             return format_html(
-                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                '<a href="{}" target="_blank" style="cursor: zoom-in;" onclick="event.preventDefault(); showModal(this.getAttribute(\'href\'))"><img loading="lazy" src="{}" /></a>',
                 self.picture_rear.url,
-                self.picture_rear.url,
+                thumb.url,
             )
         return "No Image"
 
     @admin.display(description="Driver Side")
     def picture_driver_side_preview(self):
         if self.picture_driver_side:
+            thumb = self.generate_thumbnail(self.picture_driver_side)
             return format_html(
-                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                '<a href="{}" target="_blank" style="cursor: zoom-in;" onclick="event.preventDefault(); showModal(this.getAttribute(\'href\'))"><img loading="lazy" src="{}" /></a>',
                 self.picture_driver_side.url,
-                self.picture_driver_side.url,
+                thumb.url,
             )
         return "No Image"
 
     @admin.display(description="Passenger Side")
     def picture_passenger_side_preview(self):
         if self.picture_passenger_side:
+            thumb = self.generate_thumbnail(self.picture_passenger_side)
             return format_html(
-                '<a href="{}" target="_blank"><img src="{}" style="max-height: 80px; max-width: 80px;" /></a>',
+                '<a href="{}" target="_blank" style="cursor: zoom-in;" onclick="event.preventDefault(); showModal(this.getAttribute(\'href\'))"><img loading="lazy" src="{}" /></a>',
                 self.picture_passenger_side.url,
-                self.picture_passenger_side.url,
+                thumb.url,
             )
         return "No Image"
 
@@ -82,3 +93,10 @@ class VehicleCheckout(models.Model):
         truck_str = str(self.truck) if self.truck else "Unknown Truck"
         employee_str = str(self.employee) if self.employee else "Unknown Employee"
         return f"{employee_str} — {truck_str} — {self.created_at.strftime('%Y-%m-%d %H:%M')}"
+
+    def generate_thumbnail(self, image_field):
+        if not image_field:
+            return None
+        options = self.THUMBNAIL_OPTIONS.copy()
+        geometry = options.pop("geometry")
+        return get_thumbnail(image_field, geometry, **options)
