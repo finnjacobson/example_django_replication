@@ -9,3 +9,4 @@ keys/
 db.sqlite3
 /uploaded_documents/
 crontab
+/cache/

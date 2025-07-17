@@ -6,7 +6,10 @@ from privser.services.PrivserUpdatesService import PrivserUpdatesService
 
 
 # python manage.py runUpdateFromPrivserCommand --ignore_diff_properties [1733418393723, 'NCebHd54oUoRTyTqcvYm']
-# python manage.py runUpdateFromPrivserCommand --ignore_diff_properties --query="startAfter=1678922881588&startAfterId=pvrye2Mpm6kv6EWCmqL6" тест последних пару страниц
+# python manage.py runUpdateFromPrivserCommand --ignore_diff_properties --query="startAfter=1679444050142&startAfterId=QArr9VUbIQ6CQHHMQqr5" тест последних пару страниц
+
+# python manage.py runUpdateFromPrivserCommand --ignore_diff_properties --query='{"searchAfter": [1679444050142, "QArr9VUbIQ6CQHHMQqr5"]}' - так сработало на проде через Git Bash
+
 # python manage.py runUpdateFromPrivserCommand --ignore_diff_properties - если падает, то смотрим в консоли query и стартуем с него
 # --query='{\"filters\": [{\"field\": \"dateUpdated\", \"operator\": \"range\", \"value\": {\"gt\": \"2025-01-25T00:00:00.000Z\"}}]}'
 # --query "{\"filters\": [{\"field\": \"dateUpdated\", \"operator\": \"range\", \"value\": {\"gt\": \"2025-01-10T00:00:00.000Z\"}}]}"

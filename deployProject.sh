@@ -25,4 +25,6 @@ sudo systemctl restart celery-one_by_one || echo "one_by_one restart failed"
 echo "Restarting mqtt_listener..."
 sudo systemctl restart mqtt_listener || echo "mqtt_listener restart failed"
 
+python manage.py preheatThumbnailsCommand
+
 echo "--= DONE =--"

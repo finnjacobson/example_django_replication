@@ -58,7 +58,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
 
     @admin.display(description="Color")
     def status_preview(self, obj):
-        label, color = DispatchStatus.get_label_and_color(obj.dispatch_status)
+        color = DispatchStatus.get_color_by_name(obj.dispatch_status)
         return mark_safe(
             f'<div style="width: 100px; height: 20px; background-color: {color}; border: 1px solid #000;"></div>'
         )

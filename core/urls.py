@@ -25,7 +25,7 @@ from core.views.crews_management.CrewsManagement import (
     CrewsManagementView,
     CrewsManagementDataView,
     AssignEmployeeToCrewView,
-    RemoveEmployeeFromCrewView, AssignCrewBossView, firecrew_visible_disable,
+    RemoveEmployeeFromCrewView, AssignCrewBossView, firecrew_visible_disable, firecrew_status_change,
 )
 from core.views.cropped.edit import CroppedEditView
 from core.views.csv.status import CsvImportStatusView
@@ -87,6 +87,7 @@ urlpatterns = [
     path("admin/crews-management/settings/", FilterManagementView.as_view(), name="crews_management_settings"),
 
     path("admin/firecrew/visible/disable/<int:crew_id>", firecrew_visible_disable, name="firecrew_visible_disable"),
+    path("admin/firecrew/status/change/<int:crew_id>", firecrew_status_change, name="firecrew_status_change"),
 
     path("admin/metrics-charts/", metrics_charts, name="metrics_charts"),
     path("admin/metrics-charts-dashboard/", metrics_charts_dashboard, name="metrics_charts_dashboard"),

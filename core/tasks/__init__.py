@@ -10,3 +10,4 @@ from .push_employees_privser_tasks import update_privser_contact_task
 from .generate_entities_from_contact_params_tasks import generate_entities_from_contact_params_task
 from .update_by_email_task import update_by_email_task
 from .sync_tasks import handle_sync_delivery_log_task
+from .check_possibility_firecrew_task import check_possibility_firecrew_task

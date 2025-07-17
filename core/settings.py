@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "persistent_message",
     "django_extensions",
+    "sorl.thumbnail",
     "django_celery_results",
     "ajax_datatable",
     "core.admin_panel",
@@ -84,6 +85,9 @@ INSTALLED_APPS = [
     "pwa_crwb",
     # "debug_toolbar",
 ]
+
+THUMBNAIL_DEBUG = False  # отключает лишний мусор в логах
+THUMBNAIL_KVSTORE = 'sorl.thumbnail.kvstores.cached_db_kvstore.KVStore'
 
 MIDDLEWARE = [
     "debug_toolbar.middleware.DebugToolbarMiddleware",
@@ -191,8 +195,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': BASE_DIR / 'cache/thumbnails',
+        'TIMEOUT': None,
     }
 }
 

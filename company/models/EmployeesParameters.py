@@ -1,6 +1,6 @@
 from django.db import models
 
-from company.models import Employees
+from company.models.Employees import Employees
 from core.utils import model_directory_path_property
 from exchange.models import Contacts_Prop
 

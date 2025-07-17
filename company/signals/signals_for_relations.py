@@ -83,9 +83,9 @@ def sync_emp_relations(sender, instance, **kwargs):
                 transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
                 # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
-        if sender == CompanyManifest:
-            from core.services.ManifestService import ManifestService
-            transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
+        # if sender == CompanyManifest:
+        #     from core.services.ManifestService import ManifestService
+        #     transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
 
 
 # @receiver(post_delete, sender=FireCrew)
@@ -172,8 +172,8 @@ def delete_emp_relations(sender, instance, **kwargs):
     #     transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
 
 
-@receiver(post_save, sender=Availability)
-def handle_availability(sender, instance, **kwargs):
+# @receiver(post_save, sender=Availability)
+# def handle_availability(sender, instance, **kwargs):
     # logic for Availabilty Object
     # we dont always sync every field into the object
     # depending on the item selected we sync different fields
@@ -202,17 +202,19 @@ def handle_availability(sender, instance, **kwargs):
     #
     # All other selection on list
     # =sync:  date of change = today
-    if instance.availability_status in ("Not Currently Available", "Injured"):
-        updated_data = {
-            Contacts_Prop.objects.get(property_name="Available for Dispatch"): instance.date_of_expected_future_change,
-            Contacts_Prop.objects.get(property_name="Ready"): None
-        }
-        update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
-        # print("Available for Dispatch::::::::::::::::", instance.date_of_expected_future_change)
-    if instance.availability_status in ("Available",):
-        updated_data = {
-            Contacts_Prop.objects.get(property_name="Available for Dispatch"): None,
-            Contacts_Prop.objects.get(property_name="Ready"): instance.date_of_expected_future_change
-        }
-        update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
-        # print("Ready::::::::::::::::", instance.date_of_expected_future_change)
+
+    # TODO это зацикливает историю. Надо перенести на параметры.
+    # if instance.availability_status in ("Not Currently Available", "Injured"):
+    #     updated_data = {
+    #         Contacts_Prop.objects.get(property_name="Available for Dispatch"): instance.date_of_expected_future_change,
+    #         Contacts_Prop.objects.get(property_name="Ready"): None
+    #     }
+    #     update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
+    #     # print("Available for Dispatch::::::::::::::::", instance.date_of_expected_future_change)
+    # if instance.availability_status in ("Available",):
+    #     updated_data = {
+    #         Contacts_Prop.objects.get(property_name="Available for Dispatch"): None,
+    #         Contacts_Prop.objects.get(property_name="Ready"): instance.date_of_expected_future_change
+    #     }
+    #     update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
+    #     # print("Ready::::::::::::::::", instance.date_of_expected_future_change)

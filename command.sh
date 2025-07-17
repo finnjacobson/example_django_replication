@@ -6,7 +6,9 @@ options=(
 "repeatSyncParametersLogsCommand"
 "updateLastModifiedContactsPrivserCommand"
 "updateRecordsFromFireRunCommand"
+"preheatThumbnailsCommand"
 "runUpdateFromExchangeCommand --ignore_diff_properties --update_all"
+"checkPossibilityFirecrewCommand"
 "runUpdateFromPrivserCommand --ignore_diff_properties"
 "--run-syncdb"
 "Exit"
@@ -26,8 +28,16 @@ do
             source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py updateRecordsFromFireRunCommand
             break
             ;;
+        "preheatThumbnailsCommand")
+            source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py thumbnail clear_delete_referenced && python manage.py thumbnail clear_delete_all && python manage.py preheatThumbnailsCommand
+            break
+            ;;
         "runUpdateFromExchangeCommand --ignore_diff_properties --update_all")
             source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py runUpdateFromExchangeCommand --ignore_diff_properties --update_all
+            break
+            ;;
+        "checkPossibilityFirecrewCommand")
+            source /home/ubuntu/Project/venv/bin/activate && cd /home/ubuntu/Project/app && python manage.py checkPossibilityFirecrewCommand
             break
             ;;
         "runUpdateFromPrivserCommand --ignore_diff_properties")

@@ -52,7 +52,7 @@ def update_contact_from_privser_by_email(request, obj_email):
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
     priv_cont = Contacts.objects.get(email=obj_email)
-    Contacts_Parameters.objects.filter(contacts=priv_cont).delete()
+    # Contacts_Parameters.objects.filter(contacts=priv_cont).delete()
 
     email = priv_cont.email
     print("email: ", email)

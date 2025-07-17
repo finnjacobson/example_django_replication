@@ -61,12 +61,12 @@ def crew_view(request):
     for emp in employees_qs:
         crew_map.append({
             "id": emp.id,
-            "one": emp.name,
+            "one": emp.file_as,
             "two": emp.job_title,
             "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
             "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
             "five": emp.emt_value,
-            "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
+            "status_color": DispatchStatus.get_color_by_label(emp.get_param_value("Dispatch Call Status")) or "RED",
         })
 
     context = {

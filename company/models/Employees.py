@@ -49,6 +49,13 @@ class DispatchStatus(Enum):
         return ""
 
     @classmethod
+    def get_color_by_name(cls, name):
+        for status in cls:
+            if status.name == name:
+                return status.color
+        return ""
+
+    @classmethod
     def get_name_by_label(cls, label):
         for status in cls:
             if status.label == label:

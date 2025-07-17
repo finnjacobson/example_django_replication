@@ -1,5 +1,6 @@
 from celery import shared_task
 
+from core.exceptions import StopTask
 from core.task_toggle import is_task_enabled
 
 
@@ -16,7 +17,10 @@ def update_from_privser_task(**kwargs):
         return None
 
     from privser.services.PrivserUpdatesService import PrivserUpdatesService
-    return PrivserUpdatesService.update_all_fields_from_contact_id(
-        contact_id=kwargs.get("contact_id"),
-        ignore_diff_properties=kwargs.get("ignore_diff_properties", False)  # По умолчанию False
-    )
+    try:
+        return PrivserUpdatesService.update_all_fields_from_contact_id(
+            contact_id=kwargs.get("contact_id"),
+            ignore_diff_properties=kwargs.get("ignore_diff_properties", False)
+        )
+    except StopTask as e:
+        return None

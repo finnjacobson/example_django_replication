@@ -3,6 +3,7 @@ import http.client
 import json
 from decouple import config
 
+from core.exceptions import StopTask
 from synchronization.models import Sync_Delivery_Logs
 
 
@@ -201,10 +202,10 @@ class PrivserAPI2Service:
             return data["contacts"][0]
         elif "contacts" not in data or len(data["contacts"]) == 0 and data["total"] == 0:
             # If no contacts are found, throw an exception
-            raise ValueError("No contact found with this email.")
+            raise StopTask("No contact found with this email.", status_code=Sync_Delivery_Logs.StatusCode.NO_CONTACT_LINK.value)
         else:
             # If more than one contact is found, throw an exception
-            raise ValueError("More than one contact found with this email.")
+            raise StopTask("More than one contact found with this email.", status_code=Sync_Delivery_Logs.StatusCode.MULTIPLE_CONTACT_LINK.value)
 
     def get_all_notes(self, contact_id):
         conn = self._get_conn()

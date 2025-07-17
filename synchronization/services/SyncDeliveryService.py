@@ -3,9 +3,11 @@ from django.conf import settings
 
 from core.exceptions import StopTask
 from core.services.SanitazerService import SanitazerService
+from core.task_toggle import is_task_enabled
 from privser.models import Custom_Fields, Contacts
 from synchronization.models.SyncDeliveryLogs import Sync_Delivery_Logs
 from core.tasks import update_exc_contact_by_email_with_data_task, update_privser_contact_task
+
 
 class SyncDeliveryService:
 
@@ -82,11 +84,12 @@ class SyncDeliveryService:
                     log_id=log_i_id,
                 )
             else:
-                update_exc_contact_by_email_with_data_task.delay(
-                    email=log_i_email,
-                    data={log_i_contacts_prop_name: log_i_new_value},
-                    log_id=log_i_id,
-                )
+                if is_task_enabled("update_exc_contact_by_email_with_data_task"):
+                    update_exc_contact_by_email_with_data_task.delay(
+                        email=log_i_email,
+                        data={log_i_contacts_prop_name: log_i_new_value},
+                        log_id=log_i_id,
+                    )
         elif log_i_target_system == Sync_Delivery_Logs.TargetSystemChoices.PRIVSER:
 
             # sync_main_fields_privser_dict = {'dateOfBirth': '2011-01-11 11:00:00', 'firstName': 'Test-8fn'}
@@ -142,7 +145,6 @@ class SyncDeliveryService:
                     "key": custom_fields.privser_name,
                     "field_value": sanitized_value
                 })
-
 
             if settings.DEBUG:
                 update_privser_contact_task.run(
