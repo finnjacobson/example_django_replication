@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.admin import RelatedOnlyFieldListFilter
 
 from dispatch.models.Dispatch import Radio
 
@@ -13,7 +14,7 @@ class RadioAdmin(admin.ModelAdmin):
     # list_display_links = ("updated_at",)
 
     list_per_page = 100
-    search_fields = ()
+    search_fields = ("model", "serial_number", "make",)
     autocomplete_fields = ("equipment_group",)
     list_display = (
         "__str__",
@@ -45,4 +46,9 @@ class RadioAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = ("equipment_group",)
+    list_filter = (
+        ("equipment_group", RelatedOnlyFieldListFilter),
+        "model",
+        "condition",
+        "make",
+    )

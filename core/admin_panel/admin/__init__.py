@@ -48,6 +48,7 @@ from .SavedFilterAdmin import SavedFilterAdmin
 from .TaskToggleAdmin import TaskToggleAdmin
 from .NotesAdmin import NotesAdmin
 from .DispatchAdmin import *
+from .ContractsAdmin import ContractsAdmin
 from .NomexAdmin import NomexAdmin
 from .SawAdmin import SawAdmin
 from .RadioAdmin import RadioAdmin

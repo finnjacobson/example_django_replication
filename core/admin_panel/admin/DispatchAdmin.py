@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django import forms
+from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.urls import reverse
 from django.utils.html import format_html_join
 from django.utils.http import urlencode
@@ -225,7 +226,11 @@ class DispatchAdmin(admin.ModelAdmin):
         "pdf_link",
     )
 
-    list_filter = ("crew", "fire", "equipment_group")
+    list_filter = (
+        ("crew", RelatedOnlyFieldListFilter),
+        ("fire", RelatedOnlyFieldListFilter),
+        ("equipment_group", RelatedOnlyFieldListFilter),
+    )
 
     @admin.display(description="Equipment")
     def all_equipment_display(self, obj):
@@ -382,10 +387,9 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = (
-        "name",
-        # "dispatch"
-    )
+    # list_filter = (
+    #     "name",
+    # )
 
     @admin.display(description="Equipment")
     def all_equipment_display(self, obj):

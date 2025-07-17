@@ -176,7 +176,16 @@ class CustomIndexDashboard(Dashboard):
             # css_classes=("collapse closed",),
             models=(
                 # "dispatch.models.Dispatch.*",
-                "dispatch.models.*",
+                "dispatch.models.Dispatch.Dispatch",
+                "dispatch.models.Dispatch.Equipment_group",
+                "dispatch.models.Contracts.Contracts",
+                "dispatch.models.Dispatch.Truck",
+                "dispatch.models.Dispatch.Phone",
+                "dispatch.models.Dispatch.Radio",
+                "dispatch.models.Dispatch.Saw",
+                "dispatch.models.Dispatch.Nomex",
+                "dispatch.models.VehicleCheckout.VehicleCheckout",
+                # "dispatch.models.*",
             ),
         ))
 

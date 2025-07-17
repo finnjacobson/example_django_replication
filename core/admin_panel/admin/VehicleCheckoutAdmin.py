@@ -13,10 +13,6 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("license_plate",)
-    list_filter = (
-        ("employee", RelatedOnlyFieldListFilter),
-        ("truck", RelatedOnlyFieldListFilter),
-    )
     autocomplete_fields = ("truck", "employee",)
 
     list_display_links = ("created_at", "updated_at",)
@@ -61,6 +57,12 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
         "picture_passenger_side_preview",
         "created_at",
         "updated_at",
+    )
+
+    list_filter = (
+        ("employee", RelatedOnlyFieldListFilter),
+        ("truck", RelatedOnlyFieldListFilter),
+        "status",
     )
 
     class Media:

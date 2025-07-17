@@ -1,10 +1,12 @@
 from django.contrib import admin
+from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
 from core.models import Mqtt_Log
 from core.services.MqttScansService import MqttScansService
 from dispatch.models.Dispatch import Phone
+
 
 def beacon_visits_block_for_admin(self, obj, request):
     if not obj.name:
@@ -24,6 +26,7 @@ def beacon_visits_block_for_admin(self, obj, request):
 
     return mark_safe(html)
 
+
 @admin.register(Phone)
 class PhoneAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -34,7 +37,7 @@ class PhoneAdmin(admin.ModelAdmin):
     # list_display_links = ("updated_at",)
 
     list_per_page = 100
-    search_fields = ()
+    search_fields = ("name", "model", "number", "os", "pin", "imei", "serial_number", "make",)
     autocomplete_fields = ("equipment_group",)
     list_display = (
         "__str__",
@@ -97,4 +100,10 @@ class PhoneAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = ("equipment_group",)
+    list_filter = (
+        ("equipment_group", RelatedOnlyFieldListFilter),
+        "model",
+        "os",
+        "condition",
+        "make",
+    )

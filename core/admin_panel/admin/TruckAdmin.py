@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.admin import RelatedOnlyFieldListFilter
 
 from dispatch.models.Dispatch import Truck
 from dispatch.models.VehicleCheckout import VehicleCheckout
@@ -143,4 +144,13 @@ class TruckAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = ("owner", "equipment_group", "model", "year", "color", "fuel_type", "registration_state", "make",)
+    list_filter = (
+        "owner",
+        ("equipment_group", RelatedOnlyFieldListFilter),
+        "model",
+        "year",
+        "color",
+        "fuel_type",
+        "registration_state",
+        "make",
+    )
