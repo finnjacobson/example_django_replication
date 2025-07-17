@@ -1,4 +1,5 @@
 {% load static %}
+{% load thumbnail %}
 <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
 <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
 <link rel="stylesheet" type="text/css" href="/static/card/card_print.css">
@@ -82,17 +83,17 @@
 
 <div class="card-layout">
 
-{#    <div class="card-menu">#}
-{#        <ul>#}
-{#            {% for i in crew_list %}#}
-{#                <li><a class="{% if i.active %}active{% endif %}" href="{{ i.url }}" rel="noreferrer noopener">{{ i.name }}</a></li>#}
-{#            {% endfor %}#}
-{#        </ul>#}
-{#    </div>#}
+    {#    <div class="card-menu">#}
+    {#        <ul>#}
+    {#            {% for i in crew_list %}#}
+    {#                <li><a class="{% if i.active %}active{% endif %}" href="{{ i.url }}" rel="noreferrer noopener">{{ i.name }}</a></li>#}
+    {#            {% endfor %}#}
+    {#        </ul>#}
+    {#    </div>#}
 
     <div class="card-wrapper">
 
-{#        <a class="link_employee_email" href="{{ employee_url }}" rel="noreferrer noopener">{{ employee_email }}</a>#}
+        {#        <a class="link_employee_email" href="{{ employee_url }}" rel="noreferrer noopener">{{ employee_email }}</a>#}
         <span class="employee_phone">{{ employee_phone }}</span>
         <span class="employee_email">{{ employee_email }}</span>
 
@@ -108,7 +109,10 @@
             <span class="crew_red">CREW</span>
             <div class="photo_area">
                 {% if pictures %}
-                    <img id="image" src="{{ pictures.url }}">
+                    {% thumbnail pictures "1540x1540" crop=False upscale=False quality=60 as thumb %}
+                        <img id="image" src="{{ thumb.url }}" alt="Avatar"/>
+                    {% endthumbnail %}
+                    {#<img id="image" src="{{ pictures.url }}">#}
                 {% else %}
                     <img id="image" src="/static/img/male-avatar-profile-picture.png">
                 {% endif %}
