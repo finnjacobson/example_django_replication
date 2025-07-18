@@ -10,10 +10,11 @@ class ContractType(models.TextChoices):
 
 
 class Contracts(models.Model):
-    dispatch = models.OneToOneField(Dispatch, null=True, on_delete=models.SET_NULL, verbose_name="Dispatch")
+    # dispatch = models.OneToOneField(Dispatch, null=True, on_delete=models.SET_NULL, verbose_name="Dispatch")
+    dispatch = models.ManyToManyField(Dispatch, blank=True, verbose_name="Dispatches")
     firecrew = models.OneToOneField(FireCrew, null=True, on_delete=models.SET_NULL, verbose_name="Crew")
 
-    number = models.CharField(max_length=100, blank=False, null=False, unique=True, verbose_name="Contract number")
+    number = models.CharField(max_length=100, blank=False, null=False, unique=False, verbose_name="Contract number")
     type_category = models.CharField(
         max_length=25,
         choices=ContractType.choices,

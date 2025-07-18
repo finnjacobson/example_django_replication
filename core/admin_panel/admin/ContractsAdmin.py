@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
+from django.utils.html import format_html, format_html_join
 
 from dispatch.models import Contracts
 
@@ -17,9 +18,19 @@ class ContractsAdmin(admin.ModelAdmin):
 
     list_display_links = ("created_at", "updated_at",)
 
+    @admin.display(description="Dispatches")
+    def get_dispatches(self, obj):
+        dispatches = obj.dispatch.all()
+        if not dispatches.exists():
+            return "-"
+        return format_html(
+            "<ul style='margin: 0; padding-left: 1.2em; list-style-type: disc;'>{}</ul>",
+            format_html_join("", "<li style='margin-bottom: 4px'>{}</li>", ((str(d),) for d in dispatches))
+        )
+
     list_display = (
         # "__str__",
-        "dispatch",
+        "get_dispatches",
         "firecrew",
         "number",
         "type_category",
@@ -34,7 +45,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_editable = (
-        "dispatch",
+        # "dispatch",
         "firecrew",
         "number",
         "type_category",
