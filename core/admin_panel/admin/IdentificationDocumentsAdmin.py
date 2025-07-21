@@ -12,6 +12,8 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email",)
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "type",
@@ -22,7 +24,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "restriction",
         "document",
         "document_preview",
-        # "updated_at",
+        "updated_at",
         # "modified_by",
     )
     list_editable = (

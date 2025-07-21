@@ -84,6 +84,8 @@ class TruckAdmin(admin.ModelAdmin):
         # "picture_driver_side_preview",
         # "picture_passenger_side_preview",
         "make",
+        "needs_maintenance",
+        "notes",
         # "qr_code_preview",
         # "updated_at",
     )
@@ -106,6 +108,8 @@ class TruckAdmin(admin.ModelAdmin):
         # "insurance_provider",
         "registration_state",
         "make",
+        "needs_maintenance",
+        # "notes",
     )
     ordering = ("-updated_at",)
 
@@ -133,6 +137,8 @@ class TruckAdmin(admin.ModelAdmin):
         ("picture_driver_side", "picture_driver_side_preview"),
         ("picture_passenger_side", "picture_passenger_side_preview"),
         ("qr_code", "qr_code_preview"),
+        "needs_maintenance",
+        "notes",
         "updated_at",
     )
     readonly_fields = (
@@ -153,4 +159,5 @@ class TruckAdmin(admin.ModelAdmin):
         "fuel_type",
         "registration_state",
         "make",
+        "needs_maintenance",
     )

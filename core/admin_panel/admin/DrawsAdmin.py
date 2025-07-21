@@ -11,7 +11,7 @@ class DrawsAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ()
+    search_fields = ("employee__email",)
     autocomplete_fields = ("employee",)
 
     list_display_links = ("updated_at",)
@@ -26,12 +26,12 @@ class DrawsAdmin(admin.ModelAdmin):
         "updated_at",
     )
     list_editable = (
-        "employee",
-        "date",
-        "type",
-        "amount",
-        "signature",
-        "payer",
+        # "employee",
+        # "date",
+        # "type",
+        # "amount",
+        # "signature",
+        # "payer",
     )
     ordering = ("-updated_at",)
 
@@ -48,4 +48,4 @@ class DrawsAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = ("employee",)
+    list_filter = ("type",)

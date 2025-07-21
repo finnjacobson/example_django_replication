@@ -12,6 +12,8 @@ class TaskBookAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "type_of_taskbook", "initiated_date", "completed_date")
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "type_of_taskbook",
@@ -21,6 +23,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "final_evaluator",
         "document",
         "document_preview",
+        "updated_at",
     )
     list_editable = (
         "type_of_taskbook",

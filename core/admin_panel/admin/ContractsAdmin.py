@@ -1,12 +1,85 @@
+# from django import forms
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.utils.html import format_html, format_html_join
 
-from dispatch.models import Contracts
+from dispatch.models import Contracts, Dispatch
+
+
+class DispatchInline(admin.TabularInline):
+    model = Dispatch
+    def has_add_permission(self, request, obj=None):
+        return False
+    show_change_link = True
+    can_delete = False
+    extra = 0
+
+
+    list_display = (
+        "crew",
+        "fire",
+        "contract",
+        "equipment_group",
+        "manifest",
+        "resource_order",
+        "modified_by",
+        "updated_at",
+    )
+    readonly_fields = (
+        "crew",
+        "fire",
+        "contract",
+        "equipment_group",
+        "manifest",
+        "resource_order",
+        "modified_by",
+        "updated_at",
+    )
+
+    ordering = ("-updated_at",)
+#     # autocomplete_fields = ["..."]  # что тебе надо, можно оставить пустым
+
+# class ContractsForm(forms.ModelForm):
+#     dispatches = forms.ModelMultipleChoiceField(
+#         queryset=Dispatch.objects.filter(contract__isnull=True),
+#         required=False,
+#         widget=admin.widgets.FilteredSelectMultiple("Dispatches", is_stacked=False)
+#     )
+#
+#     class Meta:
+#         model = Contracts
+#         fields = "__all__"
+#
+#     def __init__(self, *args, **kwargs):
+#         super().__init__(*args, **kwargs)
+#         if self.instance.pk:
+#             self.fields["dispatches"].queryset = (
+#                 Dispatch.objects.filter(contract__isnull=True) |
+#                 Dispatch.objects.filter(contract=self.instance)
+#             )
+#             self.fields["dispatches"].initial = self.instance.dispatch_entries.all()
+#
+#     def save(self, commit=True):
+#         instance = super().save(commit=False)
+#         if commit:
+#             instance.save()
+#
+#         if instance.pk:
+#             # Unbind previous
+#             Dispatch.objects.filter(contract=instance).update(contract=None)
+#
+#             # Rebind selected
+#             for d in self.cleaned_data["dispatches"]:
+#                 d.contract = instance
+#                 d.save()
+#
+#         return instance
 
 
 @admin.register(Contracts)
 class ContractsAdmin(admin.ModelAdmin):
+    # form = ContractsForm
+
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -14,13 +87,13 @@ class ContractsAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ()
-    autocomplete_fields = ("dispatch", "firecrew",)
+    autocomplete_fields = ("firecrew", "truck", )
 
     list_display_links = ("created_at", "updated_at",)
 
     @admin.display(description="Dispatches")
     def get_dispatches(self, obj):
-        dispatches = obj.dispatch.all()
+        dispatches = obj.dispatch_entries.all()
         if not dispatches.exists():
             return "-"
         return format_html(
@@ -32,7 +105,10 @@ class ContractsAdmin(admin.ModelAdmin):
         # "__str__",
         "get_dispatches",
         "firecrew",
+        "truck",
         "number",
+        "award_number",
+        "resource_number",
         "type_category",
         "type_number",
         "dispatch_address",
@@ -45,10 +121,11 @@ class ContractsAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_editable = (
-        # "dispatch",
         "firecrew",
+        "truck",
         "number",
-        "type_category",
+        "award_number",
+        "resource_number",
         "type_number",
         "dispatch_address",
         "region",
@@ -60,9 +137,12 @@ class ContractsAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
     fields = (
-        "dispatch",
+        # "dispatches",
         "firecrew",
+        "truck",
         "number",
+        "award_number",
+        "resource_number",
         "type_category",
         "type_number",
         "dispatch_address",
@@ -74,14 +154,18 @@ class ContractsAdmin(admin.ModelAdmin):
         ("created_at", "updated_at"),
     )
     readonly_fields = (
+        "type_category",
         "created_at",
         "updated_at",
     )
 
     list_filter = (
-        ("dispatch", RelatedOnlyFieldListFilter),
+        # ("dispatch", RelatedOnlyFieldListFilter),
         ("firecrew", RelatedOnlyFieldListFilter),
+        ("truck", RelatedOnlyFieldListFilter),
         "type_category",
         "region",
         "agency",
     )
+
+    inlines = [DispatchInline]

@@ -169,6 +169,7 @@ class DispatchAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number")
     autocomplete_fields = ("crew", "fire", "equipment_group")
+    list_display_links = ("updated_at",)
 
     # list_display_links = ("updated_at",)
 
@@ -190,13 +191,14 @@ class DispatchAdmin(admin.ModelAdmin):
         "__str__",
         "crew",
         "fire",
+        "contract",
         "all_equipment_display",
         "manifest_preview",
         "resource_order_preview",
         "equipment_group",
         "docx_link",
         "pdf_link",
-        # "updated_at",
+        "updated_at",
         # "modified_by",
     )
     list_editable = (
@@ -210,6 +212,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "equipment_group",
         "crew",
         "fire",
+        "contract",
         ("manifest", "manifest_preview"),
         ("resource_order", "resource_order_preview"),
         "all_equipment_display",
@@ -229,6 +232,7 @@ class DispatchAdmin(admin.ModelAdmin):
     list_filter = (
         ("crew", RelatedOnlyFieldListFilter),
         ("fire", RelatedOnlyFieldListFilter),
+        ("contract", RelatedOnlyFieldListFilter),
         ("equipment_group", RelatedOnlyFieldListFilter),
     )
 
@@ -357,14 +361,15 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("name",)
-    # autocomplete_fields = ("dispatch",)
+    # autocomplete_fields = ("dispatch")
     # list_display_links = ("updated_at",)
+    list_display_links = ("updated_at",)
 
     list_display = (
         "name",
         "all_equipment_display",
         # "dispatch",
-        # "updated_at",
+        "updated_at",
         # "modified_by",
     )
     list_editable = (

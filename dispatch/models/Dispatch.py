@@ -2,7 +2,6 @@ from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
 
-from company.models import FireCrew, Fire
 from core.utils import model_directory_path
 
 NOMEXTYPE_CHOICES = [
@@ -53,8 +52,9 @@ class Equipment_group(models.Model):
 
 
 class Dispatch(models.Model):
-    crew = models.ForeignKey(FireCrew, on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
-    fire = models.ForeignKey(Fire, on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
+    crew = models.ForeignKey("company.FireCrew", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
+    fire = models.ForeignKey("company.Fire", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
+    contract = models.ForeignKey("dispatch.Contracts", on_delete=models.SET_NULL, related_name="dispatch_entries", null=True, blank=True)
     equipment_group = models.OneToOneField(
         Equipment_group,
         on_delete=models.SET_NULL,
@@ -108,6 +108,8 @@ class Nomex(models.Model):
         blank=True,
         null=True
     )
+    needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
+    notes = models.TextField(blank=True, null=True, verbose_name="Notes")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -128,6 +130,8 @@ class Nomex(models.Model):
             parts.append(str(self.size))
         if self.condition:
             parts.append(str(self.condition))
+        if self.needs_maintenance:
+            parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -142,6 +146,8 @@ class Saw(models.Model):
         blank=True,
         null=True
     )
+    needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
+    notes = models.TextField(blank=True, null=True, verbose_name="Notes")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -162,6 +168,8 @@ class Saw(models.Model):
         #     parts.append(str(self.condition))
         if self.serial_number:
             parts.append(str(self.serial_number))
+        if self.needs_maintenance:
+            parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -176,6 +184,8 @@ class Radio(models.Model):
         blank=True,
         null=True
     )
+    needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
+    notes = models.TextField(blank=True, null=True, verbose_name="Notes")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -200,6 +210,8 @@ class Radio(models.Model):
             parts.append(str(self.condition))
         if self.make:
             parts.append(str(self.make))
+        if self.needs_maintenance:
+            parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -224,6 +236,8 @@ class Phone(models.Model):
         blank=True,
         null=True
     )
+    needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
+    notes = models.TextField(blank=True, null=True, verbose_name="Notes")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -252,6 +266,8 @@ class Phone(models.Model):
             parts.append(str(self.condition))
         if self.make:
             parts.append(str(self.make))
+        if self.needs_maintenance:
+            parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -287,6 +303,9 @@ class Truck(models.Model):
 
     insurance_provider = models.CharField(max_length=100, blank=True, null=True)
     registration_state = models.CharField(max_length=100, blank=True, null=True)
+
+    needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
+    notes = models.TextField(blank=True, null=True, verbose_name="Notes")
 
     qr_code = models.ImageField("QR Code", upload_to=model_directory_path, blank=True, null=True)
 
@@ -336,4 +355,6 @@ class Truck(models.Model):
             parts.append(str(self.year))
         if self.make:
             parts.append(str(self.make))
+        if self.needs_maintenance:
+            parts.append("Needs maintenance")
         return ", ".join(parts)

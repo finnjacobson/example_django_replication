@@ -23,6 +23,8 @@ class RadioAdmin(admin.ModelAdmin):
         "condition",
         "make",
         "equipment_group",
+        "needs_maintenance",
+        "notes",
         # "updated_at",
     )
     list_editable = (
@@ -31,6 +33,8 @@ class RadioAdmin(admin.ModelAdmin):
         "condition",
         "make",
         "equipment_group",
+        "needs_maintenance",
+        # "notes",
     )
     ordering = ("-updated_at",)
 
@@ -40,6 +44,8 @@ class RadioAdmin(admin.ModelAdmin):
         "serial_number",
         "condition",
         "make",
+        "needs_maintenance",
+        "notes",
         "updated_at",
     )
     readonly_fields = (
@@ -51,4 +57,5 @@ class RadioAdmin(admin.ModelAdmin):
         "model",
         "condition",
         "make",
+        "needs_maintenance",
     )

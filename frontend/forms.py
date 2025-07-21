@@ -19,4 +19,21 @@ class VehicleCheckoutForm(forms.ModelForm):
             "status": forms.Select(attrs={"class": "form-control"}),
             "truck": forms.Select(attrs={"class": "form-control"}),
             "license_plate": forms.TextInput(attrs={"class": "form-control"}),
+
+            "picture_front": forms.ClearableFileInput(attrs={
+                "accept": "image/*",
+                "capture": "environment",
+            }),
+            "picture_passenger_side": forms.ClearableFileInput(attrs={
+                "accept": "image/*",
+                "capture": "environment",
+            }),
+            "picture_rear": forms.ClearableFileInput(attrs={
+                "accept": "image/*",
+                "capture": "environment",
+            }),
+            "picture_driver_side": forms.ClearableFileInput(attrs={
+                "accept": "image/*",
+                "capture": "environment",
+            }),
         }

@@ -28,10 +28,12 @@ class ManifestAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "date",)
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "date",
-
+        "updated_at",
     )
     list_editable = (
         "date",

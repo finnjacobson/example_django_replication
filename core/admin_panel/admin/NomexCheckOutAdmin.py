@@ -11,11 +11,14 @@ class NomexCheckOutAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "date", "pants_serial_number", "shirt_serial_number")
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
+        "updated_at",
     )
     list_editable = (
         "pants_serial_number",

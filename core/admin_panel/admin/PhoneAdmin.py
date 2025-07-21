@@ -51,6 +51,8 @@ class PhoneAdmin(admin.ModelAdmin):
         "condition",
         "make",
         "equipment_group",
+        "needs_maintenance",
+        "notes",
         # "updated_at",
     )
     list_editable = (
@@ -64,6 +66,8 @@ class PhoneAdmin(admin.ModelAdmin):
         "condition",
         "make",
         "equipment_group",
+        "needs_maintenance",
+        # "notes",
     )
     ordering = ("-updated_at",)
 
@@ -81,6 +85,8 @@ class PhoneAdmin(admin.ModelAdmin):
                     "serial_number",
                     "condition",
                     "make",
+                    "needs_maintenance",
+                    "notes",
                     "updated_at",
                 ),
             }),
@@ -106,4 +112,5 @@ class PhoneAdmin(admin.ModelAdmin):
         "os",
         "condition",
         "make",
+        "needs_maintenance",
     )

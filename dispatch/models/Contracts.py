@@ -1,26 +1,30 @@
+from django.core.exceptions import ValidationError
 from django.db import models
-from company.models import FireCrew
 from core.utils import model_directory_path
-from dispatch.models import Dispatch
 
 
 class ContractType(models.TextChoices):
+    NONE = "", "--------"
     ENGINE = "Engine", "Engine"
     CREW = "Crew", "Crew"
 
 
 class Contracts(models.Model):
     # dispatch = models.OneToOneField(Dispatch, null=True, on_delete=models.SET_NULL, verbose_name="Dispatch")
-    dispatch = models.ManyToManyField(Dispatch, blank=True, verbose_name="Dispatches")
-    firecrew = models.OneToOneField(FireCrew, null=True, on_delete=models.SET_NULL, verbose_name="Crew")
+    # dispatch = models.ManyToManyField(Dispatch, blank=True, verbose_name="Dispatches")
+    firecrew = models.OneToOneField("company.FireCrew", blank=True, null=True, on_delete=models.SET_NULL, verbose_name="Crew")
+    truck = models.OneToOneField("dispatch.Truck", blank=True, null=True, on_delete=models.SET_NULL, verbose_name="Truck")
 
     number = models.CharField(max_length=100, blank=False, null=False, unique=False, verbose_name="Contract number")
+    award_number = models.CharField(max_length=100, blank=True, null=True, verbose_name="Award Number")
+    resource_number = models.CharField(max_length=100, blank=True, null=True, verbose_name="Resource Number")
     type_category = models.CharField(
         max_length=25,
         choices=ContractType.choices,
-        default=ContractType.ENGINE,
-        blank=False,
-        null=False,
+        default=ContractType.NONE,
+        blank=True,
+        null=True,
+        editable=False,
         verbose_name="Type category"
     )
     type_number = models.IntegerField(blank=True, null=True, verbose_name="Type number")
@@ -34,6 +38,17 @@ class Contracts(models.Model):
 
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        if bool(self.firecrew) == bool(self.truck):
+            raise ValidationError("Please specify either Crew or Truck, but not both.")
+
+    def save(self, *args, **kwargs):
+        if self.firecrew and not self.truck:
+            self.type_category = ContractType.CREW
+        elif self.truck and not self.firecrew:
+            self.type_category = ContractType.ENGINE
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Contract"

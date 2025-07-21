@@ -91,3 +91,12 @@ textarea.vLargeTextField {
 .param-container table.grp-table th {
     padding: 5px 10px;
 }
+
+.grp-td {
+    width: auto !important;
+}
+
+.grp-table th,
+.grp-table td {
+    white-space: nowrap !important;
+}

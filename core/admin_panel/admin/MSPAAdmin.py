@@ -21,6 +21,8 @@ class MSPAAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "MSPA_number",)
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "issue_date",
@@ -29,6 +31,7 @@ class MSPAAdmin(admin.ModelAdmin):
         # "file_link",
         "document",
         "document_preview",
+        "updated_at",
     )
     list_editable = (
         "document",

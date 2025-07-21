@@ -13,6 +13,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "dispatch_status",)
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
 
     list_display = (
         "employee",
@@ -24,7 +25,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "dispatch_category",
         "ETA",
         "location",
-        # "updated_at",
+        "updated_at",
         # "modified_by",
     )
     ordering = ("-updated_at",)

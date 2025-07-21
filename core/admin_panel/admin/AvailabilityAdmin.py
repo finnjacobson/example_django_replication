@@ -11,6 +11,8 @@ class AvailabilityAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "availability_status", "date_of_change")
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "availability_status",
@@ -19,7 +21,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "date_of_change",
         "date_of_expected_future_change",
         "notes",
-        # "updated_at",
+        "updated_at",
         # "modified_by",
     )
     list_editable = (

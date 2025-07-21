@@ -17,7 +17,7 @@ from core.utils import model_directory_path, model_directory_path_ava
 class DispatchStatus(Enum):
     ACCEPTED_DISPATCH = ("Accepted Dispatch", "#0000ff24")  # Blue
     ARRIVED = ("Arrived", "#ffa50024")  # Orange
-    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#a52a2a24")  # Brown
+    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#ffff0024")  # Brown
     CANCELED_DISPATCH = ("Canceled Dispatch", "#ff000024")  # Red
     CHECKED_IN = ("Checked in", "#00800024")  # Green
     DENIED_DISPATCH = ("Denied Dispatch", "#ff000024")  # Red

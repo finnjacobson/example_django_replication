@@ -11,12 +11,15 @@ class InteractionAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "type_of_interaction", "date", "notes")
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "type_of_interaction",
         "date",
         "negative_interaction",
         "notes",
+        "updated_at",
     )
     list_editable = (
         "type_of_interaction",

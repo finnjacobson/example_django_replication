@@ -22,6 +22,8 @@ class NomexAdmin(admin.ModelAdmin):
         "serial_number",
         "condition",
         "equipment_group",
+        "needs_maintenance",
+        "notes",
         # "updated_at",
     )
     list_editable = (
@@ -30,6 +32,8 @@ class NomexAdmin(admin.ModelAdmin):
         "size",
         "serial_number",
         "condition",
+        "needs_maintenance",
+        # "notes",
     )
     ordering = ("-updated_at",)
 
@@ -39,10 +43,12 @@ class NomexAdmin(admin.ModelAdmin):
         "size",
         "serial_number",
         "condition",
+        "needs_maintenance",
+        "notes",
         "updated_at",
     )
     readonly_fields = (
         "updated_at",
     )
 
-    list_filter = ("equipment_group",)
+    list_filter = ("equipment_group", "needs_maintenance",)

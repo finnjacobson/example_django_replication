@@ -11,6 +11,8 @@ class RateOfPayAdmin(admin.ModelAdmin):
     list_per_page = 100
     search_fields = ("employee__email", "base_rate", "bonus_rate", "office_rate")
     autocomplete_fields = ("employee",)
+    list_display_links = ("updated_at",)
+
     list_display = (
         "employee",
         "base_rate",
@@ -18,6 +20,7 @@ class RateOfPayAdmin(admin.ModelAdmin):
         "office_rate",
         "year",
         "date",
+        "updated_at",
     )
     list_editable = (
         "base_rate",
