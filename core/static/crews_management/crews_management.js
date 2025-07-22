@@ -40,8 +40,8 @@ function updateTables(employeesData, filterCounts) {
             // Отрисовываем строки
             employeesData[filterId].forEach(employee => {
                 let row = document.createElement("tr");
-                row.classList.add("employee-row");
-                row.setAttribute("data-employee-id", employee.id);
+                row.classList.add("employee-row", "target");
+                row.dataset.employeeId = employee.id;
                 row.setAttribute("draggable", "true");
                 row.style.backgroundColor = employee.status_color || "white";
 
@@ -215,6 +215,8 @@ function updateCrewZones(crewData) {
 
         employees.forEach(emp => {
             let tr = document.createElement("tr");
+            tr.dataset.employeeId = emp.id;
+            tr.classList.add("target");
             tr.style.backgroundColor = emp.status_color || "white";
 
             let crwbTd = document.createElement("td");
@@ -241,6 +243,16 @@ function updateCrewZones(crewData) {
             fiveTd.textContent = emp.five;
 
             let actionTd = document.createElement("td");
+
+            let infoBtn = document.createElement("div");
+            // infoBtn.textContent = "ⅈℹⓘ🛈Ⓘ";
+            infoBtn.textContent = "🛈";
+            infoBtn.classList.add("info-btn");
+            infoBtn.addEventListener("click", function (e) {
+                getFireRunForEmployee(emp.id, e.pageX, e.pageY);
+            });
+            actionTd.appendChild(infoBtn);
+
             let removeBtn = document.createElement("div");
             removeBtn.textContent = "✕";
             removeBtn.classList.add("remove-btn");
@@ -380,6 +392,80 @@ function removeEmployeeFromCrew(employeeId) {
         })
         .catch(error => console.error("Error removing employee:", error));
 }
+
+function getFireRunForEmployee(employeeId, x, y) {
+    document.querySelector("#fire-run-popup")?.remove();
+    const infoPopup = document.getElementById("fire-run-popup") || createInfoPopup();
+
+    fetch("/admin/crews-management/firerun-employee/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({employee_id: employeeId})
+    })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status !== "ok") return;
+
+            const data = res.data;
+
+            const headers = [
+                "Job title", "Incident date", "State", "Operational periods",
+                "Incident name", "Crew boss", "Eval hotline", "Hotline in remarks", "Ranking"
+            ];
+
+            const keys = [
+                "job_title", "start_date", "crew_fire_state", "operational_periods",
+                "crew_fire_incident_name", "crew_crew_name", "eval_hotline",
+                "hotline_in_remarks", "ranking"
+            ];
+
+            let html = `<table class="fire-run-table">`;
+            html += "<thead><tr>";
+            headers.forEach(text => {
+                html += `<th>${text}</th>`;
+            });
+            html += "</tr></thead><tbody>";
+
+            data.forEach(row => {
+                html += "<tr>";
+                keys.forEach(key => {
+                    html += `<td>${row[key] ?? ""}</td>`;
+                });
+                html += "</tr>";
+            });
+
+            html += "</tbody></table>";
+
+            infoPopup.innerHTML = html;
+            infoPopup.style.left = `${x - 690}px`;
+            infoPopup.style.top = `${y - 10}px`;
+            infoPopup.style.display = "block";
+        });
+}
+
+function createInfoPopup() {
+    const div = document.createElement("div");
+    div.id = "fire-run-popup";
+    document.body.appendChild(div);
+
+    let hideTimeout = null;
+
+    div.addEventListener("mouseleave", function () {
+        hideTimeout = setTimeout(() => {
+            // div.remove();
+        }, 1000);
+    });
+
+    div.addEventListener("mouseenter", function () {
+        clearTimeout(hideTimeout);
+    });
+
+    return div;
+}
+
 
 function editEmployeeById(employeeId) {
     const url = `/admin/company/employees/${employeeId}/change/`;
