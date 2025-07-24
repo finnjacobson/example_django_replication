@@ -13,17 +13,17 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         print("-=start=-")
 
-        system = "old_sync"
+        # system = "old_sync"
         system = "new_delivery"
 
-        if system == "old_sync":
-            ids = list(Sync_Parameters_Logs.objects.filter(
-                status_code__in=(Sync_Parameters_Logs.StatusCode.ERROR_API, Sync_Parameters_Logs.StatusCode.IN_PROGRESS)
-            ).values_list("id", flat=True))
-
-            for sync_parameters_logs_id in ids:
-                print("sync_parameters_logs_id: ", sync_parameters_logs_id)
-                SyncInstantService.repeat_update_remote_contacts(sync_parameters_logs_id=sync_parameters_logs_id)
+        # if system == "old_sync":
+        #     ids = list(Sync_Parameters_Logs.objects.filter(
+        #         status_code__in=(Sync_Parameters_Logs.StatusCode.ERROR_API, Sync_Parameters_Logs.StatusCode.IN_PROGRESS)
+        #     ).values_list("id", flat=True))
+        #
+        #     for sync_parameters_logs_id in ids:
+        #         print("sync_parameters_logs_id: ", sync_parameters_logs_id)
+        #         SyncInstantService.repeat_update_remote_contacts(sync_parameters_logs_id=sync_parameters_logs_id)
 
         if system == "new_delivery":
             ids = list(Sync_Delivery_Logs.objects.filter(
@@ -31,7 +31,7 @@ class Command(BaseCommand):
                     Sync_Delivery_Logs.StatusCode.NEW.value,
                     Sync_Delivery_Logs.StatusCode.NOT_PROCESSED.value,
                     Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value,
-                    Sync_Delivery_Logs.StatusCode.EXTERNAL_API_ERROR.value,
+                    # Sync_Delivery_Logs.StatusCode.EXTERNAL_API_ERROR.value,
                 )
             ).values_list("id", flat=True))
 

@@ -21,7 +21,7 @@ class Command(BaseCommand):
                 if image_field:
                     try:
                         obj.generate_thumbnail(image_field)
-                        self.stdout.write(image_field.url)
+                        # self.stdout.write(image_field.url)
                         count += 1
                     except Exception as e:
                         self.stderr.write(self.style.WARNING(f"Thumbnail error for {image_field.name}: {e}"))
@@ -36,7 +36,7 @@ class Command(BaseCommand):
                 if image_field:
                     try:
                         obj.generate_thumbnail(image_field)
-                        self.stdout.write(image_field.url)
+                        # self.stdout.write(image_field.url)
                         count += 1
                     except Exception as e:
                         self.stderr.write(self.style.WARNING(f"Thumbnail error for {image_field.name}: {e}"))
@@ -45,10 +45,10 @@ class Command(BaseCommand):
             if obj.document:
                 try:
                     get_thumbnail(obj.document, "200x200", crop=False, upscale=False, quality=60)
-                    self.stdout.write(obj.document.url)
+                    # self.stdout.write(obj.document.url)
                     count += 1
                     get_thumbnail(obj.document, "1540x1540", crop=False, upscale=False, quality=60)
-                    self.stdout.write(obj.document.url)
+                    # self.stdout.write(obj.document.url)
                     count += 1
                 except Exception as e:
                     self.stderr.write(self.style.WARNING(f"Thumbnail error for {obj.document.name}: {e}"))
