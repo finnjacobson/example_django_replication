@@ -53,7 +53,7 @@ class TruckAdmin(admin.ModelAdmin):
     inlines = [VehicleCheckoutInline]
 
     list_per_page = 100
-    search_fields = ("make", "model", "license_plate", "serial_number", "color", "fuel_type", "registration_state")
+    search_fields = ("key", "make", "model", "license_plate", "year", "vin_number", "serial_number", "color", "fuel_type", "registration_state")
     autocomplete_fields = ("equipment_group",)
 
     # list_display_links = ("updated_at",)
@@ -61,6 +61,7 @@ class TruckAdmin(admin.ModelAdmin):
 
     list_display = (
         "__str__",
+        "key",
         "model",
         "license_plate",
         # "serial_number",
@@ -91,6 +92,7 @@ class TruckAdmin(admin.ModelAdmin):
     )
     list_editable = (
         "model",
+        "key",
         "license_plate",
         # "serial_number",
         "owner",
@@ -114,6 +116,7 @@ class TruckAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
     fields = (
+        "key",
         "equipment_group",
         "model",
         "license_plate",

@@ -273,43 +273,45 @@ class Phone(models.Model):
 
 class Truck(models.Model):
     equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="truck_entries", blank=True, null=True)
-    make = models.CharField(max_length=100, blank=True, null=True)
-    model = models.CharField(max_length=100, blank=True, null=True)
-    license_plate = models.CharField(max_length=50, blank=True, null=True)
-    serial_number = models.CharField(max_length=100, blank=True, null=True)
+    key = models.SmallIntegerField("Tr#", default=None, blank=True, null=True)
+    make = models.CharField("Make", max_length=100, blank=True, null=True)
+    model = models.CharField("Model", max_length=100, blank=True, null=True)
+    license_plate = models.CharField("License plate", max_length=50, blank=True, null=True)
+    serial_number = models.CharField("Serial number", max_length=100, blank=True, null=True)
     owner = models.CharField(
+        "Owner",
         max_length=50,
         choices=OWNER_CHOICES,
         blank=True,
         null=True
     )
-    year = models.IntegerField(blank=True, null=True)
-    milage = models.IntegerField(blank=True, null=True)
-    passengers = models.IntegerField(blank=True, null=True)
+    year = models.IntegerField("Year", blank=True, null=True)
+    milage = models.IntegerField("Milage", blank=True, null=True)
+    passengers = models.IntegerField("Passengers", blank=True, null=True)
 
-    picture_front = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
-    picture_rear = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
-    picture_driver_side = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
-    picture_passenger_side = models.ImageField(upload_to=model_directory_path, blank=True, null=True)
+    picture_front = models.ImageField("Picture front", upload_to=model_directory_path, blank=True, null=True)
+    picture_rear = models.ImageField("Picture rear", upload_to=model_directory_path, blank=True, null=True)
+    picture_driver_side = models.ImageField("Picture driver side", upload_to=model_directory_path, blank=True, null=True)
+    picture_passenger_side = models.ImageField("Picture passenger side", upload_to=model_directory_path, blank=True, null=True)
 
-    vin_number = models.CharField(max_length=100, blank=True, null=True)
-    gvwr = models.CharField(max_length=100, blank=True, null=True)
-    color = models.CharField(max_length=100, blank=True, null=True)
-    fuel_type = models.CharField(max_length=100, blank=True, null=True)
+    vin_number = models.CharField("VIN number", max_length=100, blank=True, null=True)
+    gvwr = models.CharField("gvwr", max_length=100, blank=True, null=True)
+    color = models.CharField("Color", max_length=100, blank=True, null=True)
+    fuel_type = models.CharField("Fuel type", max_length=100, blank=True, null=True)
 
-    insurance_expiration_date = models.DateField(blank=True, null=True)
-    registration_expiration_date = models.DateField(blank=True, null=True)
-    next_service_date = models.DateField(blank=True, null=True)
+    insurance_expiration_date = models.DateField("Insurance exp date", blank=True, null=True)
+    registration_expiration_date = models.DateField("Registration exp date", blank=True, null=True)
+    next_service_date = models.DateField("Next service date", blank=True, null=True)
 
-    insurance_provider = models.CharField(max_length=100, blank=True, null=True)
-    registration_state = models.CharField(max_length=100, blank=True, null=True)
+    insurance_provider = models.CharField("Insurance provider", max_length=100, blank=True, null=True)
+    registration_state = models.CharField("Registration state", max_length=100, blank=True, null=True)
 
-    needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
-    notes = models.TextField(blank=True, null=True, verbose_name="Notes")
+    needs_maintenance = models.BooleanField("Needs maintenance", default=False)
+    notes = models.TextField("Notes", blank=True, null=True)
 
     qr_code = models.ImageField("QR Code", upload_to=model_directory_path, blank=True, null=True)
 
-    updated_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField("Updated at", auto_now=True)
 
     @admin.display(description="Front")
     def picture_front_preview(self):

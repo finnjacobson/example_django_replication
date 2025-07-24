@@ -678,10 +678,25 @@ class StudentInline(admin.TabularInline):
     show_change_link = True
     ordering = ("training_class__course__training_type__name", "-training_class__date")
 
-    @admin.display(description="Course")
-    def get_training_type_name(self, instance):
-        url = reverse("admin:%s_%s_change" % (Course._meta.app_label, Course._meta.model_name), args=[instance.training_class.course.pk])
-        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.training_class.course.training_type.name)
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related(
+            "training_class__course__training_type"
+        )
+
+    @admin.display(description="Course Type")
+    def training_class_type(self, obj):
+        if obj.training_class and obj.training_class.course:
+            return obj.training_class.course.training_type.name
+        return "-"
+
+    @admin.display(description="Course Name")
+    def course_name(self, obj):
+        if obj.training_class and obj.training_class.course:
+            return obj.training_class.course.name
+        return "-"
 
 
 class RateOfPayInline(admin.TabularInline):
@@ -721,60 +736,10 @@ class FireInline(admin.TabularInline):
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
-
-    def has_add_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    # autocomplete_fields = ("crew", )
-
-    # def crew_display(self, instance):
-    #     if instance.crew:
-    #         return format_html(
-    #             "<span style='white-space: nowrap !important;'>{}</span>",
-    #             str(instance.crew)
-    #         )
-    #     return "-"
-    #
-    # crew_display.short_description = "Crew"
-
-    @admin.display(description="Crew boss")
-    def crew_crew_name(self, instance):
-        if instance.crew:
-            return instance.crew.crew_name
-        return "-"
-
-    @admin.display(description="Agency")
-    def crew_fire_agency(self, instance):
-        if instance.crew and instance.crew.fire:
-            return instance.crew.fire.agency
-        return "-"
-
-    @admin.display(description="State")
-    def crew_fire_state(self, instance):
-        if instance.crew and instance.crew.fire:
-            return instance.crew.fire.state
-        return "-"
-
-    @admin.display(description="Fire Number")
-    def crew_fire_fire_number(self, instance):
-        if instance.crew and instance.crew.fire:
-            return instance.crew.fire.fire_number
-        return "-"
-
-    @admin.display(description="Management Type or Complexity Level")
-    def crew_fire_incident_type(self, instance):
-        if instance.crew and instance.crew.fire:
-            return instance.crew.fire.incident_type
-        return "-"
-
-    @admin.display(description="Incident Name")
-    def crew_fire_incident_name(self, instance):
-        if instance.crew and instance.crew.fire:
-            return instance.crew.fire.incident_name
-        return "-"
+    extra = 0
+    can_delete = False
+    show_change_link = False
+    ordering = ("-start_date",)
 
     fields = (
         "job_title",
@@ -793,56 +758,46 @@ class FireRunInline(admin.TabularInline):
         "hotline_in_remarks",
         "rating",
         "ranking",
-
-        # "crew_fire_fire_number",
-
-        # "crew_display",
-        # # "crew",
-        # "CRWB_potential",
-        # "rating",
-        # "ranking",
-        # "professionalism_rating",
-        # "attitude_rating",
-        # "sawyer_rating",
-        # "month_year",
-        # "hotline_shifts",
     )
-    readonly_fields = (
-        "job_title",
-        "activity_code",
-        "start_date",
-        "crew_fire_agency",
-        "crew_fire_state",
-        "operational_periods",
-        "crew_fire_incident_type",
-        "fuel_type",
-        "fire_size",
-        "crew_fire_incident_name",
-        "crew_crew_name",
-        "hotline_shifts",
-        "eval_hotline",
-        "hotline_in_remarks",
-        "rating",
-        "ranking",
+    readonly_fields = fields
 
-        # "crew_fire_fire_number",
+    def has_add_permission(self, request, obj=None):
+        return False
 
-        # "crew_display",
-        # # "crew",
-        # "CRWB_potential",
-        # "rating",
-        # "ranking",
-        # "professionalism_rating",
-        # "attitude_rating",
-        # "sawyer_rating",
-        # "month_year",
-        # "hotline_shifts",
-    )
-    extra = 0
-    can_delete = False
-    can_add = False
-    show_change_link = False
-    ordering = ("job_title",)
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("crew", "crew__fire")
+
+    @admin.display(description="Crew boss")
+    def crew_crew_name(self, instance):
+        return instance.crew.crew_name if instance.crew else "-"
+
+    @admin.display(description="Agency")
+    def crew_fire_agency(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.agency if fire else "-"
+
+    @admin.display(description="State")
+    def crew_fire_state(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.state if fire else "-"
+
+    @admin.display(description="Fire Number")
+    def crew_fire_fire_number(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.fire_number if fire else "-"
+
+    @admin.display(description="Management Type or Complexity Level")
+    def crew_fire_incident_type(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.incident_type if fire else "-"
+
+    @admin.display(description="Incident Name")
+    def crew_fire_incident_name(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.incident_name if fire else "-"
 
 
 class DrawsInline(admin.TabularInline):
