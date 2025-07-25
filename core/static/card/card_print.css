@@ -21,6 +21,10 @@
         page-break-inside: avoid;
         break-inside: avoid;
     }
+
+    .company-select {
+        display: none;
+    }
 }
 
 #grp-content-title {
@@ -269,6 +273,54 @@
     top: 480px;
     left: 20px;
     font-size: 12px;
+}
+
+
+.print-area .company-select {
+    opacity: 0;
+}
+
+.print-area .company-select:hover {
+    opacity: 1;
+}
+
+.print-area #company-print-text,
+.print-area .company-select {
+    text-indent: 0; /* сброс отступа */
+    direction: ltr;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    border: none;
+    background: transparent;
+    font: inherit;
+    padding: 0;
+    margin: 0;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    outline: none;
+    font-family: "Carlito", sans-serif;
+    top: 480px;
+    left: 30px;
+    font-size: 12px;
+}
+
+.print-area #company-print-text {
+    pointer-events: none;
+}
+
+.print-area .company-select:focus {
+    outline: none;
+}
+
+.print-area .company-select::-ms-expand {
+    display: none;
+}
+
+.print-area .company-select-wrapper {
+    display: flex;
+    justify-content: center;
 }
 
 .print-area .circle {

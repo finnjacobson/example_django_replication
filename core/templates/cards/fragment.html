@@ -80,6 +80,12 @@
     });
 </script>
 
+<script>
+    function syncCompanyText(select) {
+        document.getElementById("company-print-text").textContent = select.value;
+    }
+</script>
+
 
 <div class="card-layout">
 
@@ -141,7 +147,20 @@
             <img class="signature" src="/static/img/signature/signature 2.jpg">
             <span class="sig">Signature:</span>
             <img class="qrcode" src="/static/img/QR.png">
-            <span class="company">Dust Busters Plus LLC</span>
+
+            {#            <span class="company" contenteditable="true" spellcheck="false">Dust Busters Plus LLC</span>#}
+            <!-- Этот спан отображается везде (и в печати, и на экране) -->
+            <span id="company-print-text">Dust Busters Plus LLC</span>
+
+            <!-- Селект отображается только на экране -->
+            <select class="company-select" onchange="syncCompanyText(this)">
+                <option value="Dust Busters Plus LLC">Dust Busters Plus LLC</option>
+                <option value="Idaho Land Services LLC">Idaho Land Services LLC</option>
+                <option value="DBP South LLC">DBP South LLC</option>
+                <option value="Southern Solutions LLC">Southern Solutions LLC</option>
+            </select>
+
+
 
             <div class="circle {{ color }}" onclick="cycleCircleColor(this)"></div>
             {#        <div class="circle red" id="circle-red"></div>#}
