@@ -85,6 +85,7 @@ class TruckAdmin(admin.ModelAdmin):
         # "picture_driver_side_preview",
         # "picture_passenger_side_preview",
         "make",
+        "status",
         "needs_maintenance",
         "notes",
         # "qr_code_preview",
@@ -110,6 +111,7 @@ class TruckAdmin(admin.ModelAdmin):
         # "insurance_provider",
         "registration_state",
         "make",
+        "status",
         "needs_maintenance",
         # "notes",
     )
@@ -140,6 +142,7 @@ class TruckAdmin(admin.ModelAdmin):
         ("picture_driver_side", "picture_driver_side_preview"),
         ("picture_passenger_side", "picture_passenger_side_preview"),
         ("qr_code", "qr_code_preview"),
+        "status",
         "needs_maintenance",
         "notes",
         "updated_at",
@@ -162,5 +165,6 @@ class TruckAdmin(admin.ModelAdmin):
         "fuel_type",
         "registration_state",
         "make",
+        "status",
         "needs_maintenance",
     )

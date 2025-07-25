@@ -1,6 +1,7 @@
 from django.contrib import admin
 from company.models.Employees import DrugTest
 
+
 @admin.register(DrugTest)
 class DrugTestAdmin(admin.ModelAdmin):
     # def has_add_permission(self, request):
@@ -14,10 +15,10 @@ class DrugTestAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "date",
         "result",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (
@@ -30,8 +31,8 @@ class DrugTestAdmin(admin.ModelAdmin):
         "employee",
         "date",
         "result",
-        "modified_by",
-        "updated_at",
+        ("modified_by",
+         "updated_at",)
     )
     readonly_fields = (
         # "employee",

@@ -86,10 +86,10 @@ class ContractsAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ()
-    autocomplete_fields = ("firecrew", "truck", )
+    search_fields = ("number", "award_number", "resource_number", "type_category", "type_number", "dispatch_address", "region", "agency", "rate",)
+    autocomplete_fields = ("truck", )
 
-    list_display_links = ("created_at", "updated_at",)
+    list_display_links = ("updated_at",)
 
     @admin.display(description="Dispatches")
     def get_dispatches(self, obj):
@@ -103,8 +103,9 @@ class ContractsAdmin(admin.ModelAdmin):
 
     list_display = (
         # "__str__",
+        "updated_at",
         "get_dispatches",
-        "firecrew",
+        # "firecrew",
         "truck",
         "number",
         "award_number",
@@ -117,15 +118,15 @@ class ContractsAdmin(admin.ModelAdmin):
         "rate",
         "expiration_date",
         "award_sheet_file",
-        "updated_at",
-        "created_at",
+        # "created_at",
     )
     list_editable = (
-        "firecrew",
+        # "firecrew",
         "truck",
         "number",
         "award_number",
         "resource_number",
+        "type_category",
         "type_number",
         "dispatch_address",
         "region",
@@ -138,7 +139,7 @@ class ContractsAdmin(admin.ModelAdmin):
 
     fields = (
         # "dispatches",
-        "firecrew",
+        # "firecrew",
         "truck",
         "number",
         "award_number",
@@ -154,14 +155,13 @@ class ContractsAdmin(admin.ModelAdmin):
         ("created_at", "updated_at"),
     )
     readonly_fields = (
-        "type_category",
         "created_at",
         "updated_at",
     )
 
     list_filter = (
         # ("dispatch", RelatedOnlyFieldListFilter),
-        ("firecrew", RelatedOnlyFieldListFilter),
+        # ("firecrew", RelatedOnlyFieldListFilter),
         ("truck", RelatedOnlyFieldListFilter),
         "type_category",
         "region",

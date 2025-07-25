@@ -35,7 +35,7 @@ class CustomFieldsAdmin(admin.ModelAdmin):
         "no_sync",
         "main_field",
         # "date_time_format",
-        "created_at",
+        "updated_at",
     )
     ordering = ("privser_name",)
 

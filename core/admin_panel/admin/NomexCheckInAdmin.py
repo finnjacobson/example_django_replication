@@ -14,11 +14,11 @@ class NomexCheckInAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        "updated_at",
     )
     list_editable = (
         "pants_serial_number",
@@ -31,8 +31,8 @@ class NomexCheckInAdmin(admin.ModelAdmin):
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by",)
     )
     readonly_fields = (
         "updated_at",

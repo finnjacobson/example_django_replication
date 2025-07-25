@@ -14,9 +14,9 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "date",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (
@@ -27,8 +27,7 @@ class CurrentAssignedAdmin(admin.ModelAdmin):
     fields = (
         "employee",
         "date",
-        "updated_at",
-        "modified_by",
+        ("updated_at", "modified_by",)
     )
     readonly_fields = (
         # "employee",

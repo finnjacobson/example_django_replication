@@ -4,6 +4,7 @@ from django.db.models import Count
 
 admin.site.unregister(TaskResult)
 
+
 class TaskStateFilter(admin.SimpleListFilter):
     title = "My Task State"
     parameter_name = "status"
@@ -17,15 +18,40 @@ class TaskStateFilter(admin.SimpleListFilter):
             return queryset.filter(status=self.value())
         return queryset
 
+
 @admin.register(TaskResult)
 class TaskResultAdmin(admin.ModelAdmin):
-    list_display = ('task_id', 'periodic_task_name', 'task_name', 'date_done',
-                    'status', 'worker')
+    list_display = (
+        "task_id",
+        "periodic_task_name",
+        "task_name",
+        "date_done",
+        "status",
+        "worker"
+    )
     # list_filter = (TaskStateFilter,)
-    list_filter = (TaskStateFilter, "status", "date_done", "periodic_task_name", "task_name",
-                   "worker")
+    list_filter = (
+        TaskStateFilter,
+        "status",
+        "date_done",
+        "periodic_task_name",
+        "task_name",
+        "worker"
+    )
     ordering = ("-date_done",)
 
-    date_hierarchy = 'date_done'
-    readonly_fields = ('date_created', 'date_done', 'result', 'meta')
-    search_fields = ('task_name', 'task_id', 'status', 'task_args', 'task_kwargs', 'result')
+    date_hierarchy = "date_done"
+    readonly_fields = (
+        "date_created",
+        "date_done",
+        "result",
+        "meta"
+    )
+    search_fields = (
+        "task_name",
+        "task_id",
+        "status",
+        "task_args",
+        "task_kwargs",
+        "result"
+    )

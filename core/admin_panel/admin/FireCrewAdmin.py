@@ -15,10 +15,10 @@ class FireCrewHistoryInline(admin.TabularInline):
     show_change_link = False
 
     list_display = (
+        "updated_at",
         "employee",
         "modified_by",
         "action",
-        "updated_at",
     )
     readonly_fields = (
         "action",

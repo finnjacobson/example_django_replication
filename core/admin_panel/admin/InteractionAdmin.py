@@ -14,12 +14,12 @@ class InteractionAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "type_of_interaction",
         "date",
         "negative_interaction",
         "notes",
-        "updated_at",
     )
     list_editable = (
         "type_of_interaction",
@@ -33,8 +33,8 @@ class InteractionAdmin(admin.ModelAdmin):
         "date",
         "notes",
         "negative_interaction",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by",)
     )
     readonly_fields = (
         "updated_at",

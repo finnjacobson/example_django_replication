@@ -118,7 +118,6 @@ class CustomIndexDashboard(Dashboard):
             models=(
                 "privser.models.Contacts.Contacts",
                 "privser.models.CustomFields.Custom_Fields",
-                "privser.models.RequestFromPrivser.Request_From_Privser",
             ),
         ))
 

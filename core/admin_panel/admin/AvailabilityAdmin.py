@@ -14,6 +14,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "availability_status",
         "location_state",
@@ -21,7 +22,6 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "date_of_change",
         "date_of_expected_future_change",
         "notes",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (
@@ -39,8 +39,7 @@ class AvailabilityAdmin(admin.ModelAdmin):
         "date_of_change",
         "date_of_expected_future_change",
         "notes",
-        "updated_at",
-        "modified_by",
+        ("updated_at", "modified_by",)
     )
     readonly_fields = (
         # "employee",

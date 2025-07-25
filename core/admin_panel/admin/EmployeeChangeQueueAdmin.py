@@ -49,9 +49,7 @@ class EmployeeChangeQueueAdmin(admin.ModelAdmin):
         "new_value",
         "status",
         "error_message",
-        (
-            "created_at", "updated_at"
-        ),
+        ("created_at", "updated_at"),
     )
     readonly_fields = (
         "employee",

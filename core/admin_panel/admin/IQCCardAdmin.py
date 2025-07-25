@@ -14,12 +14,12 @@ class IQCCardAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "position",
         "pack_test",
         "document_preview",
         "date",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (

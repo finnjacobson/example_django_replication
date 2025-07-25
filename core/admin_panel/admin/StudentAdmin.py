@@ -12,13 +12,13 @@ class StudentAdmin(admin.ModelAdmin):
     search_fields = ("employee__email",)
     autocomplete_fields = ("employee", "training_class",)
     list_display = (
+        "updated_at",
         "employee",
         "get_course",
         "training_class",
         "test_score",
         "document",
         # "document_preview",
-        # "updated_at",
         # "modified_by",
     )
     list_editable = (

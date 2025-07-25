@@ -23,8 +23,8 @@ class TrainingTypeAdmin(admin.ModelAdmin):
     )
     fields = (
         "name",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by",)
     )
     readonly_fields = (
         "updated_at",

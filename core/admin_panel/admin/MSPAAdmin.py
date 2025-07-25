@@ -24,6 +24,7 @@ class MSPAAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "issue_date",
         "expiration_date",
@@ -31,7 +32,6 @@ class MSPAAdmin(admin.ModelAdmin):
         # "file_link",
         "document",
         "document_preview",
-        "updated_at",
     )
     list_editable = (
         "document",

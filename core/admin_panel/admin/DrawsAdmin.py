@@ -17,13 +17,13 @@ class DrawsAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "date",
         "type",
         "amount",
         "signature",
         "payer",
-        "updated_at",
     )
     list_editable = (
         # "employee",

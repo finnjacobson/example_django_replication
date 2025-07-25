@@ -12,7 +12,7 @@ from .CustomFieldsAdmin import CustomFieldsAdmin
 from .DocumentationPage import DocumentationPageAdmin
 # from .CronLogsAdmin import CronLogsAdmin
 # from .RequestToExchangeAdmin import RequestToExchangeAdmin
-from .RequestFromPrivserAdmin import RequestFromPrivserAdmin
+# from .RequestFromPrivserAdmin import RequestFromPrivserAdmin
 # from .SyncAdmin import SyncAdmin
 from .SyncParametersLogsAdmin import SyncParametersLogsAdmin
 from .SyncDeliveryLogsAdmin import SyncDeliveryLogsAdmin

@@ -31,9 +31,9 @@ class ManifestAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "date",
-        "updated_at",
     )
     list_editable = (
         "date",

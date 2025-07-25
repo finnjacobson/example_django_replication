@@ -15,6 +15,7 @@ class TaskBookAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "type_of_taskbook",
         "initiated_date",
@@ -23,7 +24,6 @@ class TaskBookAdmin(admin.ModelAdmin):
         "final_evaluator",
         "document",
         "document_preview",
-        "updated_at",
     )
     list_editable = (
         "type_of_taskbook",
@@ -44,8 +44,7 @@ class TaskBookAdmin(admin.ModelAdmin):
         "final_evaluator",
         "document",
         "document_preview",
-        "updated_at",
-        "modified_by",
+        ("updated_at", "modified_by",)
     )
     readonly_fields = (
         "updated_at",

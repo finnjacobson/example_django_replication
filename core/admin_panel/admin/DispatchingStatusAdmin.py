@@ -16,6 +16,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "date",
         "notes",
@@ -25,7 +26,6 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "dispatch_category",
         "ETA",
         "location",
-        "updated_at",
         # "modified_by",
     )
     ordering = ("-updated_at",)
@@ -46,8 +46,7 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
         "dispatch_category",
         "ETA",
         "location",
-        "updated_at",
-        "modified_by",
+        ("updated_at", "modified_by",)
     )
     readonly_fields = (
         # "employee",

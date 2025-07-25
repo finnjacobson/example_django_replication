@@ -15,13 +15,13 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "packet_name",
         "date_sent",
         "date_signed",
         "document",
         "document_preview",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (
@@ -39,8 +39,8 @@ class EmploymentPacketAdmin(admin.ModelAdmin):
         "date_signed",
         "document",
         "document_preview",
-        "updated_at",
-        "modified_by",
+        ("updated_at",
+        "modified_by",)
     )
     readonly_fields = (
         # "employee",

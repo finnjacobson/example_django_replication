@@ -40,8 +40,7 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "hours_per_day",
         "document",
         "document_preview",
-        "updated_at",
-        "modified_by",
+        ("updated_at", "modified_by",)
     )
     readonly_fields = (
         "document_preview",

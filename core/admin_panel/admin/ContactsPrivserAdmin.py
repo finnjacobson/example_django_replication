@@ -59,19 +59,19 @@ class ContactsPrivserAdmin(admin.ModelAdmin):
             obj.id
         )
 
-    @admin.display(description="Email")
-    def short_email(self, obj):
-        if len(obj.email) > 36:
-            return f"{obj.email[:36]}..."
-        return obj.email
+    # @admin.display(description="Email")
+    # def short_email(self, obj):
+    #     if len(obj.email) > 36:
+    #         return f"{obj.email[:36]}..."
+    #     return obj.email
 
     list_display = (
-        "short_email",
+        "updated_at",
+        "email",
         # "changed_properties",
         "last_activity",
         "date_updated",
         # "status_code",
-        "updated_at",
         "refresh_link_privser",
         # "execute_link"
     )

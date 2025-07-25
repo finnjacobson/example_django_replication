@@ -37,9 +37,24 @@ OS_CHOICES = [
 ]
 
 
+class Status(models.TextChoices):
+    ON_FIRE = "On Fire", "On Fire"
+    FINISHED = "Not On Fire", "Not On Fire"
+    SCHEDULED = "Scheduled", "Scheduled"
+
+
 class Equipment_group(models.Model):
     name = models.CharField(max_length=255)
     # dispatch = models.ForeignKey(Dispatch, on_delete=models.SET_NULL, related_name="equipment_group_entries", blank=True, null=True)
+    status = models.CharField(
+        "Status",
+        max_length=25,
+        choices=Status.choices,
+        blank=True,
+        null=True,
+    )
+    needs_maintenance = models.BooleanField("Needs maintenance", default=False)
+    notes = models.TextField("Notes", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -64,6 +79,16 @@ class Dispatch(models.Model):
     )
     manifest = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     resource_order = models.FileField(upload_to=model_directory_path, blank=True, null=True)
+    ec_number = models.CharField("E/C Number", max_length=100, blank=True, null=True)
+    status = models.CharField(
+        "Status",
+        max_length=25,
+        choices=Status.choices,
+        blank=True,
+        null=True,
+    )
+    needs_maintenance = models.BooleanField("Needs maintenance", default=False)
+    notes = models.TextField("Notes", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -85,10 +110,16 @@ class Dispatch(models.Model):
 
     def __str__(self):
         parts = []
-        if self.crew:
-            parts.append(f"Crew: {self.crew}")
+        "Last name of Crew Boss, E/C Number, fire name, state"
+        if self.crew and self.crew.crew_boss:
+            parts.append(self.crew.crew_boss.get_param_value("surname"))
+        elif self.crew:
+            parts.append(self.crew)
+        if self.ec_number:
+            parts.append(self.ec_number)
         if self.fire:
-            parts.append(f"Fire: {self.fire}")
+            parts.append(self.fire.incident_name)
+            parts.append(self.fire.state)
         return ", ".join(parts)
 
 
@@ -107,6 +138,13 @@ class Nomex(models.Model):
         choices=CONDITION_CHOICES,
         blank=True,
         null=True
+    )
+    status = models.CharField(
+        "Status",
+        max_length=25,
+        choices=Status.choices,
+        blank=True,
+        null=True,
     )
     needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
     notes = models.TextField(blank=True, null=True, verbose_name="Notes")
@@ -146,6 +184,13 @@ class Saw(models.Model):
         blank=True,
         null=True
     )
+    status = models.CharField(
+        "Status",
+        max_length=25,
+        choices=Status.choices,
+        blank=True,
+        null=True,
+    )
     needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
     notes = models.TextField(blank=True, null=True, verbose_name="Notes")
     updated_at = models.DateTimeField(auto_now=True)
@@ -183,6 +228,13 @@ class Radio(models.Model):
         choices=CONDITION_CHOICES,
         blank=True,
         null=True
+    )
+    status = models.CharField(
+        "Status",
+        max_length=25,
+        choices=Status.choices,
+        blank=True,
+        null=True,
     )
     needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
     notes = models.TextField(blank=True, null=True, verbose_name="Notes")
@@ -235,6 +287,13 @@ class Phone(models.Model):
         choices=CONDITION_CHOICES,
         blank=True,
         null=True
+    )
+    status = models.CharField(
+        "Status",
+        max_length=25,
+        choices=Status.choices,
+        blank=True,
+        null=True,
     )
     needs_maintenance = models.BooleanField(default=False, verbose_name="Needs maintenance")
     notes = models.TextField(blank=True, null=True, verbose_name="Notes")
@@ -306,6 +365,13 @@ class Truck(models.Model):
     insurance_provider = models.CharField("Insurance provider", max_length=100, blank=True, null=True)
     registration_state = models.CharField("Registration state", max_length=100, blank=True, null=True)
 
+    status = models.CharField(
+        "Status",
+        max_length=25,
+        choices=Status.choices,
+        blank=True,
+        null=True,
+    )
     needs_maintenance = models.BooleanField("Needs maintenance", default=False)
     notes = models.TextField("Notes", blank=True, null=True)
 

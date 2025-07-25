@@ -23,6 +23,7 @@ class RadioAdmin(admin.ModelAdmin):
         "condition",
         "make",
         "equipment_group",
+        "status",
         "needs_maintenance",
         "notes",
         # "updated_at",
@@ -33,6 +34,7 @@ class RadioAdmin(admin.ModelAdmin):
         "condition",
         "make",
         "equipment_group",
+        "status",
         "needs_maintenance",
         # "notes",
     )
@@ -44,6 +46,7 @@ class RadioAdmin(admin.ModelAdmin):
         "serial_number",
         "condition",
         "make",
+        "status",
         "needs_maintenance",
         "notes",
         "updated_at",
@@ -57,5 +60,6 @@ class RadioAdmin(admin.ModelAdmin):
         "model",
         "condition",
         "make",
+        "status",
         "needs_maintenance",
     )

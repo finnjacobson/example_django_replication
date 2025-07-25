@@ -13,6 +13,7 @@ class NotesAdmin(admin.ModelAdmin):
     search_fields = ("employee__email", "body")
     autocomplete_fields = ("employee",)
     list_display = (
+        "updated_at",
         "employee",
         "body",
     )

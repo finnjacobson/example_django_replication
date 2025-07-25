@@ -168,7 +168,7 @@ class DispatchAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number")
-    autocomplete_fields = ("crew", "fire", "equipment_group")
+    autocomplete_fields = ("crew", "contract", "fire", "equipment_group")
     list_display_links = ("updated_at",)
 
     # list_display_links = ("updated_at",)
@@ -188,23 +188,31 @@ class DispatchAdmin(admin.ModelAdmin):
         return "-"
 
     list_display = (
+        "updated_at",
         "__str__",
         "crew",
         "fire",
         "contract",
+        "ec_number",
         "all_equipment_display",
         "manifest_preview",
         "resource_order_preview",
         "equipment_group",
+        "status",
+        "needs_maintenance",
+        "notes",
         "docx_link",
         "pdf_link",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (
         # "crew",
         # "fire",
+        "ec_number",
         "equipment_group",
+        "status",
+        "needs_maintenance",
+        # "notes",
     )
     ordering = ("-updated_at",)
 
@@ -213,9 +221,13 @@ class DispatchAdmin(admin.ModelAdmin):
         "crew",
         "fire",
         "contract",
+        "ec_number",
         ("manifest", "manifest_preview"),
         ("resource_order", "resource_order_preview"),
         "all_equipment_display",
+        "status",
+        "needs_maintenance",
+        "notes",
         ("updated_at", "modified_by"),
         ("docx_link", "pdf_link"),
     )
@@ -234,6 +246,8 @@ class DispatchAdmin(admin.ModelAdmin):
         ("fire", RelatedOnlyFieldListFilter),
         ("contract", RelatedOnlyFieldListFilter),
         ("equipment_group", RelatedOnlyFieldListFilter),
+        "status",
+        "needs_maintenance",
     )
 
     @admin.display(description="Equipment")
@@ -366,13 +380,19 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "name",
         "all_equipment_display",
+        "status",
+        "needs_maintenance",
+        "notes",
         # "dispatch",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (
+        "status",
+        "needs_maintenance",
+        # "notes",
         # "crew",
     )
     ordering = ("-updated_at",)
@@ -385,6 +405,9 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
         "radio",
         "saw",
         "truck",
+        "status",
+        "needs_maintenance",
+        "notes",
         ("updated_at", "modified_by")
     )
     readonly_fields = (
@@ -392,9 +415,10 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    # list_filter = (
-    #     "name",
-    # )
+    list_filter = (
+        "status",
+        "needs_maintenance",
+    )
 
     @admin.display(description="Equipment")
     def all_equipment_display(self, obj):

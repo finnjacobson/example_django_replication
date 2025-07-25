@@ -15,6 +15,7 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "type",
         "issue_date",
@@ -24,7 +25,6 @@ class IdentificationDocumentsAdmin(admin.ModelAdmin):
         "restriction",
         "document",
         "document_preview",
-        "updated_at",
         # "modified_by",
     )
     list_editable = (

@@ -1032,7 +1032,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             return f"{obj.email[:36]}..."
         return obj.email
 
-    list_display = [
+    list_display = (
         "short_email",
         "phone",
         "type",
@@ -1047,7 +1047,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         # "pull_link_exc",
         # "force_push_link_exc",
         # "force_push_link_privser",
-    ]
+    )
 
     def get_list_display(self, request):
         fields = [

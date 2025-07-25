@@ -13,12 +13,12 @@ class EmergencyContactAdmin(admin.ModelAdmin):
     search_fields = ("employee__email",)
     autocomplete_fields = ("employee",)
     list_display = (
+        "updated_at",
         "employee",
         "type",
         "relation_to_you",
         "is_primary",
         "relationship",
-        # "updated_at",
         # "modified_by",
     )
     list_editable = (

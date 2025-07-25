@@ -15,10 +15,11 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
     search_fields = ("license_plate",)
     autocomplete_fields = ("truck", "employee",)
 
-    list_display_links = ("created_at", "updated_at",)
+    list_display_links = ("updated_at",)
 
     list_display = (
         # "__str__",
+        "updated_at",
         "truck",
         "employee",
         "status",
@@ -28,8 +29,7 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
         "picture_rear_preview",
         "picture_driver_side_preview",
         "picture_passenger_side_preview",
-        "updated_at",
-        "created_at",
+        # "created_at",
     )
     list_editable = (
         "status",

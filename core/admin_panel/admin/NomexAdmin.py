@@ -16,15 +16,16 @@ class NomexAdmin(admin.ModelAdmin):
     search_fields = ()
     autocomplete_fields = ("equipment_group",)
     list_display = (
+        "updated_at",
         "__str__",
         "type",
         "size",
         "serial_number",
         "condition",
         "equipment_group",
+        "status",
         "needs_maintenance",
         "notes",
-        # "updated_at",
     )
     list_editable = (
         "equipment_group",
@@ -32,6 +33,7 @@ class NomexAdmin(admin.ModelAdmin):
         "size",
         "serial_number",
         "condition",
+        "status",
         "needs_maintenance",
         # "notes",
     )
@@ -43,6 +45,7 @@ class NomexAdmin(admin.ModelAdmin):
         "size",
         "serial_number",
         "condition",
+        "status",
         "needs_maintenance",
         "notes",
         "updated_at",
@@ -51,4 +54,4 @@ class NomexAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = ("equipment_group", "needs_maintenance",)
+    list_filter = ("equipment_group", "needs_maintenance", "status",)

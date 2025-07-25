@@ -14,13 +14,13 @@ class RateOfPayAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        "updated_at",
         "employee",
         "base_rate",
         "bonus_rate",
         "office_rate",
         "year",
         "date",
-        "updated_at",
     )
     list_editable = (
         "base_rate",
