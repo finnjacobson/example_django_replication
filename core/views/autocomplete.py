@@ -1,0 +1,129 @@
+from celery.bin.control import status
+from dal import autocomplete
+from django.db.models import Q
+
+from dispatch.models.Dispatch import *
+
+
+class PhoneAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Phone.objects.none()
+
+        qs = Phone.objects.filter(equipment_group__isnull=True)
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            qs = qs | Phone.objects.filter(equipment_group_id=instance_id)
+
+        if self.q:
+            qs = qs.filter(
+                Q(make__icontains=self.q) |
+                Q(name__icontains=self.q) |
+                Q(model__icontains=self.q) |
+                Q(number__icontains=self.q) |
+                Q(os__icontains=self.q) |
+                Q(serial_number__icontains=self.q) |
+                Q(condition__icontains=self.q) |
+                Q(status__icontains=self.q)
+            )
+
+        return qs.distinct()
+
+
+class RadioAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Radio.objects.none()
+
+        qs = Radio.objects.filter(equipment_group__isnull=True)
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            qs = qs | Radio.objects.filter(equipment_group_id=instance_id)
+
+        if self.q:
+            qs = qs.filter(
+                Q(make__icontains=self.q) |
+                Q(model__icontains=self.q) |
+                Q(serial_number__icontains=self.q) |
+                Q(condition__icontains=self.q) |
+                Q(status__icontains=self.q)
+            )
+
+        return qs.distinct()
+
+
+class SawAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Saw.objects.none()
+
+        qs = Saw.objects.filter(equipment_group__isnull=True)
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            qs = qs | Saw.objects.filter(equipment_group_id=instance_id)
+
+        if self.q:
+            qs = qs.filter(
+                Q(make__icontains=self.q) |
+                Q(model__icontains=self.q) |
+                Q(serial_number__icontains=self.q) |
+                Q(condition__icontains=self.q) |
+                Q(status__icontains=self.q)
+            )
+
+        return qs.distinct()
+
+
+class TruckAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Truck.objects.none()
+
+        qs = Truck.objects.filter(equipment_group__isnull=True)
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            qs = qs | Truck.objects.filter(equipment_group_id=instance_id)
+
+        if self.q:
+            qs = qs.filter(
+                Q(key__icontains=self.q) |
+                Q(make__icontains=self.q) |
+                Q(model__icontains=self.q) |
+                Q(license_plate__icontains=self.q) |
+                Q(year__icontains=self.q) |
+                Q(vin_number__icontains=self.q) |
+                Q(serial_number__icontains=self.q) |
+                Q(color__icontains=self.q) |
+                Q(fuel_type__icontains=self.q) |
+                Q(registration_state__icontains=self.q) |
+                Q(status__icontains=self.q)
+            )
+
+        return qs.distinct()
+
+
+class NomexAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Nomex.objects.none()
+
+        qs = Nomex.objects.filter(equipment_group__isnull=True)
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            qs = qs | Nomex.objects.filter(equipment_group_id=instance_id)
+
+        if self.q:
+            qs = qs.filter(
+                Q(type__icontains=self.q) |
+                Q(size__icontains=self.q) |
+                Q(serial_number__icontains=self.q) |
+                Q(condition__icontains=self.q) |
+                Q(status__icontains=self.q)
+            )
+
+        return qs.distinct()
