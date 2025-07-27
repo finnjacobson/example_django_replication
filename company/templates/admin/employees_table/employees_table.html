@@ -332,8 +332,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 filterOptions.innerHTML = `
                     <select name="f__${groupIndex}_${rowIndex}__operator" class="operator">
                         <option value="range">range</option>
-                        <option value="more">more</option>
-                        <option value="less">less</option>
+                        <option value="more_then_days">more then days</option>
+                        <option value="less_then_days">less then days</option>
                         <option value="is empty">is empty</option>
                         <option value="is not empty">is not empty</option>
                     </select>
@@ -351,7 +351,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <input type="text" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value_to" placeholder="To">
                         `;
                         grp.jQuery(valueInputs).find("input").datepicker({ dateFormat: "yy-mm-dd" });
-                    } else if (["more", "less"].includes(op)) {
+                    } else if (["more_then_days", "less_then_days"].includes(op)) {
                         valueInputs.innerHTML = `<input type="number" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value" placeholder="Days from now">`;
                     }
                 };
@@ -372,6 +372,8 @@ document.addEventListener("DOMContentLoaded", function () {
                         <option value="equals">equals</option>
                         <option value="is empty">is empty</option>
                         <option value="is not empty">is not empty</option>
+                        <option value="more">more</option>
+                        <option value="less">less</option>
                     </select>
                     <input type="text" name="f__${groupIndex}_${rowIndex}__value"
                         autocomplete="off"

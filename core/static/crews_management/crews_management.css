@@ -129,6 +129,7 @@
     transition: top 0.4s ease-out;
     resize: none;
 }
+
 .crew-container * {
     user-select: none;
 }
@@ -161,7 +162,7 @@
     text-align: left;
     position: relative;
     border-radius: 5px 0 5px 5px;
-    box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #407588e3;
+    box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #407588;
     z-index: 500;
     flex-grow: 0;
     flex-shrink: 0;
@@ -169,13 +170,13 @@
     height: auto;
 }
 
-.crew-zone.collapsed{
+.crew-zone.collapsed {
     min-height: 0;
     height: 0;
     padding-bottom: 0;
 }
 
-.crew-zone.collapsed .crew-table{
+.crew-zone.collapsed .crew-table {
     display: none;
 }
 
@@ -256,8 +257,9 @@
     width: 100%;
 }
 
+.crew-zone .tab-link-wrap > div,
 .crew-zone .tab-link-wrap > a {
-    background: linear-gradient(#06455bde, #407588e3);
+    background: linear-gradient(#06455bde, #407588);
     color: #fff;
     float: right;
     padding-left: 10px;
@@ -267,10 +269,46 @@
     border-radius: 10px 10px 0 0;
     margin-left: 2px;
     height: 13px;
+    cursor: pointer;
 }
 
+.crew-zone .tab-link-wrap > div:hover,
 .crew-zone .tab-link-wrap > a:hover {
-    background: linear-gradient(#9f5555e3, #407588e3);
+    background: linear-gradient(#9f5555e3, #407588);
+}
+
+.crew-zone .tab-link-wrap > .zone-statuses:hover .additional,
+.crew-zone .tab-link-wrap > .zone-statuses .additional:hover {
+    display: block;
+}
+
+.crew-zone .tab-link-wrap > div.zone-statuses {
+    position: relative;
+}
+
+.crew-zone .tab-link-wrap > div.zone-statuses > div.additional {
+    display: none;
+    /*display: block;*/
+    position: absolute;
+    top: 13px;
+    right: -25%;
+    white-space: nowrap;
+
+    font-weight: bold;
+    padding: 15px 10px 10px;
+    background: linear-gradient(#35687a, #06455b);
+    border-radius: 5px;
+    box-shadow: -6px 0 6px rgb(0 0 0 / 36%);
+    z-index: 100;
+}
+
+div.zone-statuses > div.additional ul li {
+    font-size: 12px;
+    line-height: 18px;
+}
+
+div.zone-statuses > div.additional ul li:hover {
+    color: #acd0ee;
 }
 
 .crew-table {
@@ -349,6 +387,23 @@
     color: #257890;
 }
 
+.remove-btn,
+.info-btn {
+    float: left;
+}
+
+.info-btn {
+    cursor: pointer;
+    color: #c3d2ec;
+    font-size: large;
+    margin-right: 5px;
+}
+
+.info-btn:hover {
+    color: #6495ed;
+    font-weight: bolder;
+}
+
 .edit-crwb input[type="radio"] {
     vertical-align: text-bottom;
     margin-right: 0.3rem;
@@ -420,7 +475,7 @@
     position: absolute;
     background: white;
     top: 63px;
-    right: 115px;
+    right: 160px;
     box-shadow: -3px 5px 6px rgb(0 0 0 / 10%);
     border-radius: 0 0 0 5px;
     z-index: 1200;
@@ -453,8 +508,8 @@
 }
 
 .tables-container .open-advanced-settings:hover {
-    /*background: linear-gradient(#9f5555e3, #407588e3);*/
-    background: linear-gradient(#576d8c, #9f5555e3);
+    /*background: linear-gradient(#9f5555e3, #407588);*/
+    background: linear-gradient(#576d8c, #9f5555);
 }
 
 /*.counters > span.red {*/
@@ -515,4 +570,83 @@
 
 .modal .crew-table {
     white-space: nowrap;
+}
+
+/* --- Right click --- */
+#custom-context-wrapper {
+    display: none;
+    position: absolute;
+    z-index: 1500;
+    background: white;
+    border: 1px solid gray;
+    padding: 5px 8px;
+    box-shadow: -3px 5px 6px rgb(0 0 0 / 20%);
+    border-radius: 5px;
+    margin-top: -10px;
+    margin-left: -10px;
+}
+
+#custom-context-wrapper label {
+    font-weight: bold;
+}
+
+#custom-context-wrapper select {
+    width: 100%;
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: normal;
+    padding: 2px 5px;
+}
+
+#custom-context-menu li {
+    cursor: pointer;
+    padding: 0 7px;
+}
+
+#custom-context-menu li:hover {
+    box-shadow: inset 0 0 30px rgb(0 0 255 / 20%);
+}
+
+.target.highlighted {
+    box-shadow: inset 0 0 30px rgb(0 0 255 / 20%), 0 0 5px rgb(0 0 255 / 30%);
+}
+
+.target.highlighted-process {
+    box-shadow: inset 0 0 30px rgb(0 0 255 / 20%), 0 0 5px rgb(0 0 255 / 30%);
+}
+
+/* --- fire-run-popup click --- */
+#fire-run-popup {
+    cursor: auto;
+    position: absolute;
+    display: none;
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 10px;
+    z-index: 9999;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    /*min-width: 700px;*/
+    overflow: auto;
+    font-size: 12px;
+}
+
+.fire-run-table * {
+    white-space: nowrap;
+}
+
+.fire-run-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 11px;
+}
+
+.fire-run-table th {
+    border: 1px solid #ccc;
+    padding: 4px;
+    background: #f5f5f5;
+}
+
+.fire-run-table td {
+    border: 1px solid #ccc;
+    padding: 3px;
 }

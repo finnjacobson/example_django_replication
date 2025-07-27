@@ -50,11 +50,14 @@ def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_mod
                 subquery_filter &= Q(**{f"{target}__gte": from_val})
             if to_val:
                 subquery_filter &= Q(**{f"{target}__lte": to_val})
-        elif operator in ["more", "less"]:
+        elif operator in ["more_then_days", "less_then_days"]:
             delta = int(value or 0)
             cmp_date = date.today() + timedelta(days=delta)
-            op = "gte" if operator == "more" else "lte"
+            op = "gte" if operator == "more_then_days" else "lte"
             subquery_filter &= Q(**{f"{target}__" + op: cmp_date})
+        elif operator in ["more", "less"]:
+            op = "gte" if operator == "more" else "lte"
+            subquery_filter &= Q(**{f"{target}__" + op: value})
         elif operator == "is empty":
             subquery_filter &= Q(**{f"{target}__isnull": True}) | Q(**{f"{target}": ""})
         elif operator == "is not empty":
@@ -144,11 +147,16 @@ def filter_employees_by_exact_parameters(qs, filters):
                     expr &= Q(**{f"{field_name}__lte": to_val})
                 value_q &= expr
 
-            elif operator in ["more", "less"]:
+            elif operator in ["more_then_days", "less_then_days"]:
                 delta = int(val or 0)
                 cmp_date = date.today() + timedelta(days=delta)
-                op = "gte" if operator == "more" else "lte"
+                op = "gte" if operator == "more_then_days" else "lte"
                 expr = Q(**{f"{field_name}__{op}": cmp_date})
+                value_q &= expr
+
+            elif operator in ["more", "less"]:
+                op = "gte" if operator == "more" else "lte"
+                expr = Q(**{f"{field_name}__{op}": val})
                 value_q &= expr
 
             else:
@@ -191,11 +199,14 @@ def filter_employees_fields(qs, filters):
                 condition &= Q(**{f"{field}__gte": from_val})
             if to_val:
                 condition &= Q(**{f"{field}__lte": to_val})
-        elif operator in ["more", "less"]:
+        elif operator in ["more_then_days", "less_then_days"]:
             delta = int(value or 0)
             cmp_date = date.today() + timedelta(days=delta)
-            op = "gte" if operator == "more" else "lte"
+            op = "gte" if operator == "more_then_days" else "lte"
             condition &= Q(**{f"{field}__{op}": cmp_date})
+        elif operator in ["more", "less"]:
+            op = "gte" if operator == "more" else "lte"
+            condition &= Q(**{f"{field}__{op}": value})
         elif operator == "is empty":
             condition &= Q(**{f"{field}__isnull": True}) | Q(**{f"{field}": ""})
         elif operator == "is not empty":
@@ -239,11 +250,14 @@ def filter_employees_by_student_filters(qs, filters):
                 filters_for_subquery &= Q(**{f"{target}__gte": from_val})
             if to_val:
                 filters_for_subquery &= Q(**{f"{target}__lte": to_val})
-        elif operator in ["more", "less"]:
+        elif operator in ["more_then_days", "less_then_days"]:
             delta = int(value or 0)
             cmp_date = date.today() + timedelta(days=delta)
-            op = "gte" if operator == "more" else "lte"
+            op = "gte" if operator == "more_then_days" else "lte"
             filters_for_subquery &= Q(**{f"{target}__{op}": cmp_date})
+        elif operator in ["more", "less"]:
+            op = "gte" if operator == "more" else "lte"
+            filters_for_subquery &= Q(**{f"{target}__{op}": value})
         elif operator == "is empty":
             # было так:
             # filters_for_subquery &= ~Q(**{f"{target}__isnull": False}) & ~Q(**{f"{target}": ""})
@@ -332,11 +346,14 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map=No
                         qs = qs.filter(**{f"{field}__gte": from_val})
                     if to_val:
                         qs = qs.filter(**{f"{field}__lte": to_val})
-                elif operator in ["more", "less"]:
+                elif operator in ["more_then_days", "less_then_days"]:
                     delta = int(value or 0)
                     cmp_date = date.today() + timedelta(days=delta)
-                    op = "gte" if operator == "more" else "lte"
+                    op = "gte" if operator == "more_then_days" else "lte"
                     qs = qs.filter(**{f"{field}__{op}": cmp_date})
+                elif operator in ["more", "less"]:
+                    op = "gte" if operator == "more" else "lte"
+                    qs = qs.filter(**{f"{field}__{op}": value})
                 elif operator == "is empty":
                     qs = qs.exclude(**{f"{field}__isnull": False}).exclude(**{f"{field}": ""})
                 elif operator == "is not empty":

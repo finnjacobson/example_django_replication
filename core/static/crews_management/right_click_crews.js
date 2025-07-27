@@ -1,6 +1,8 @@
 grp.jQuery(document).ready(function () {
 
-    const menu = document.getElementById("custom-context-menu");
+    const wrapper = document.getElementById("custom-context-wrapper");
+    const menu = wrapper.querySelector("#custom-context-menu");
+    const paramSelect = wrapper.querySelector("#context-param-select");
     let currentTarget = null;
 
     document.addEventListener("contextmenu", function (e) {
@@ -15,24 +17,28 @@ grp.jQuery(document).ready(function () {
             // Подсветить текущий
             target.classList.add("highlighted");
 
+            // 🟡 РЕСЕТ селекта
+            paramSelect.selectedIndex = 0;
+
             // Просто показываем уже готовое меню
-            menu.style.top = `${e.pageY}px`;
-            menu.style.left = `${e.pageX}px`;
-            menu.style.display = "block";
+            wrapper.style.top = `${e.pageY}px`;
+            wrapper.style.left = `${e.pageX}px`;
+            wrapper.style.display = "block";
         } else {
-            menu.style.display = "none";
+            wrapper.style.display = "none";
         }
     });
 
-    document.addEventListener("click", function () {
-        // Убрать подсветку со всех предыдущих
+    document.addEventListener("click", function (e) {
+        if (wrapper.contains(e.target)) return;  // Клик внутри враппера — не закрывать
+
         document.querySelectorAll(".target.highlighted").forEach(el => el.classList.remove("highlighted"));
-        menu.style.display = "none";
+        wrapper.style.display = "none";
     });
 
     menu.addEventListener("click", function (e) {
         if (e.target.tagName === "LI") {
-            const elem = e.target
+            const elem = e.target;
             const crewId = elem.dataset.crewId;
             const employeeId = currentTarget.dataset.employeeId;
 
@@ -41,6 +47,7 @@ grp.jQuery(document).ready(function () {
 
             if (!crewId) {
                 // 🟥 Удалить из crew
+                wrapper.style.display = "none";
                 fetch("/admin/crews-management/remove-employee/", {
                     method: "POST",
                     headers: {
@@ -53,6 +60,7 @@ grp.jQuery(document).ready(function () {
                 });
             } else {
                 // 🟩 Добавить в выбранную crew
+                wrapper.style.display = "none";
                 fetch("/admin/crews-management/assign-employee/", {
                     method: "POST",
                     headers: {
@@ -70,18 +78,40 @@ grp.jQuery(document).ready(function () {
         }
     });
 
-    // скрывать меню при уходе курсора
-    let hideTimeout = null;
+    // 🔄 обработчик для select нового параметра
+    paramSelect.addEventListener("change", function () {
+        const value = this.value;
+        const employeeId = currentTarget.dataset.employeeId;
 
-    menu.addEventListener("mouseleave", function () {
+        console.log(employeeId);
+        if (!value || !employeeId) return;
+
+        wrapper.style.display = "none";
+        fetch("/admin/crews-management/employee-status-change/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                employee_id: employeeId,
+                status: value
+            })
+        }).then(res => {
+            if (res.ok) loadEmployeesData();
+        });
+    });
+
+    // скрытие по уходу курсора
+    let hideTimeout = null;
+    wrapper.addEventListener("mouseleave", function () {
         hideTimeout = setTimeout(() => {
-            menu.style.display = "none";
+            wrapper.style.display = "none";
             // Убрать подсветку со всех предыдущих
             document.querySelectorAll(".target.highlighted").forEach(el => el.classList.remove("highlighted"));
         }, 1000); // N мс задержки
     });
-
-    menu.addEventListener("mouseenter", function () {
+    wrapper.addEventListener("mouseenter", function () {
         clearTimeout(hideTimeout);
     });
 });

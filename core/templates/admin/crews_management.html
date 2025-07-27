@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{% static 'crews_management/crews_management.css' %}">
     <script src="{% static 'crews_management/crews_management.js' %}"></script>
     <script src="{% static 'crews_management/crews_modal.js' %}"></script>
+    <script src="{% static 'crews_management/right_click_crews.js' %}"></script>
 
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
@@ -239,8 +240,22 @@
         <span data-column="5">EMT</span>
     </div>
 
-
-
+    <div id="custom-context-wrapper" style="display: none; position: absolute;">
+        <label for="context-param-select">Status:</label>
+        <select id="context-param-select">
+            <option value="">— Select option —</option>
+            {% for key, val in statuses_for_change_single %}
+                <option value="{{ key }}">{{ val }}</option>
+            {% endfor %}
+        </select>
+        <label for="custom-context-menu">Crew:</label>
+        <ul id="custom-context-menu">
+            <li data-crew="">-----</li>
+            {% for crew in crews %}
+                <li data-crew-id="{{ crew.id }}">{{ crew.name }}</li>
+            {% endfor %}
+        </ul>
+    </div>
     <div id="crew-modal" class="modal crew-zone-style">
         <div class="modal-content">
             {% if request.user.is_superuser %}
@@ -395,6 +410,7 @@
                     });
                 });
             });
+
             // для collapse
             document.querySelectorAll(".zone-collapse").forEach(link => {
                 const zone = link.closest(".crew-zone");
@@ -413,6 +429,30 @@
                     localStorage.setItem("crew-collapsed-" + id, zone.classList.contains("collapsed"));
                 });
             });
+
+            // для zone-statuses
+            document.querySelectorAll(".zone-statuses ul li").forEach(item => {
+                item.addEventListener("click", function () {
+                    const url = this.dataset.url;
+                    const status = this.dataset.status;
+
+                    fetch(url, {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value,
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({status})
+                    }).then(res => {
+                        if (res.ok) {
+                            loadEmployeesData();
+                        } else {
+                            console.error("Failed to update status");
+                        }
+                    });
+                });
+            });
+
         });
 
     </script>
@@ -430,6 +470,15 @@
                         <a class="zone-collapse" href="#" rel="noopener noreferrer">⚊</a>
                         <a class="cards" href="/admin/cards/crew/?crew={{ crew.id }}" target="_blank" rel="noopener noreferrer">Cards</a>
                         <a class="dispatch" href="{% url "admin:dispatch_dispatch_add" %}" target="_blank" rel="noopener noreferrer">Dispatch</a>
+                        <div class="zone-statuses">Statuses
+                            <div class="additional">
+                                <ul>
+                                    {% for key, val in statuses_for_change %}
+                                        <li data-status="{{ key }}" data-url="{% url 'firecrew_status_change' crew.id %}">{{ val }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                     <a class="crew-name" target="_blank" rel="noreferrer noopener"
                        href="{% url "employees_table" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}"

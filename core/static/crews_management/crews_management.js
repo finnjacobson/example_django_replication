@@ -394,8 +394,9 @@ function removeEmployeeFromCrew(employeeId) {
 }
 
 function getFireRunForEmployee(employeeId, x, y) {
-    document.querySelector("#fire-run-popup")?.remove();
-    const infoPopup = document.getElementById("fire-run-popup") || createInfoPopup();
+    const infoPopup = createInfoPopup();
+    infoPopup.style.visibility = "hidden";
+    infoPopup.style.display = "block";
 
     fetch("/admin/crews-management/firerun-employee/", {
         method: "POST",
@@ -410,43 +411,56 @@ function getFireRunForEmployee(employeeId, x, y) {
             if (res.status !== "ok") return;
 
             const data = res.data;
+            let html = "";
 
-            const headers = [
-                "Job title", "Incident date", "State", "Operational periods",
-                "Incident name", "Crew boss", "Eval hotline", "Hotline in remarks", "Ranking"
-            ];
+            if (data.length === 0) {
+                html = `<div style="padding: 5px 10px; font-style: italic;">No data available</div>`;
+            } else {
+                const headers = [
+                    "Job title", "Incident date", "State", "Operational periods",
+                    "Incident name", "Crew boss", "Eval hotline", "Hotline in remarks", "Ranking"
+                ];
 
-            const keys = [
-                "job_title", "start_date", "crew_fire_state", "operational_periods",
-                "crew_fire_incident_name", "crew_crew_name", "eval_hotline",
-                "hotline_in_remarks", "ranking"
-            ];
+                const keys = [
+                    "job_title", "start_date", "crew_fire_state", "operational_periods",
+                    "crew_fire_incident_name", "crew_crew_name", "eval_hotline",
+                    "hotline_in_remarks", "ranking"
+                ];
 
-            let html = `<table class="fire-run-table">`;
-            html += "<thead><tr>";
-            headers.forEach(text => {
-                html += `<th>${text}</th>`;
-            });
-            html += "</tr></thead><tbody>";
+                html += `<table class="fire-run-table"><thead><tr>`;
+                headers.forEach(text => html += `<th>${text}</th>`);
+                html += `</tr></thead><tbody>`;
 
-            data.forEach(row => {
-                html += "<tr>";
-                keys.forEach(key => {
-                    html += `<td>${row[key] ?? ""}</td>`;
+                data.forEach(row => {
+                    html += "<tr>";
+                    keys.forEach(key => {
+                        html += `<td>${row[key] ?? ""}</td>`;
+                    });
+                    html += "</tr>";
                 });
-                html += "</tr>";
-            });
 
-            html += "</tbody></table>";
+                html += "</tbody></table>";
+            }
 
             infoPopup.innerHTML = html;
-            infoPopup.style.left = `${x - 690}px`;
+
+
+            const popupRect = infoPopup.getBoundingClientRect();
+
+            let left = x + 10 - popupRect.width; // чтобы правый край был на 10px правее курсора
+
+            // Подстраховка от выхода за края
+            if (left < 10) left = 10;
+
+            infoPopup.style.left = `${left}px`;
             infoPopup.style.top = `${y - 10}px`;
-            infoPopup.style.display = "block";
+            infoPopup.style.visibility = "visible";
         });
 }
 
 function createInfoPopup() {
+    document.querySelector("#fire-run-popup")?.remove();  // Удалить, если уже был
+
     const div = document.createElement("div");
     div.id = "fire-run-popup";
     document.body.appendChild(div);
@@ -455,8 +469,8 @@ function createInfoPopup() {
 
     div.addEventListener("mouseleave", function () {
         hideTimeout = setTimeout(() => {
-            // div.remove();
-        }, 1000);
+            div.remove();
+        }, 500);
     });
 
     div.addEventListener("mouseenter", function () {

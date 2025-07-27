@@ -1,17 +1,28 @@
 import json
 
-from django.db.models import Subquery, OuterRef, CharField, DateField, Prefetch
+from django.db import transaction
+from django.db.models import Subquery, OuterRef, CharField, DateField, Prefetch, Q
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
-from django.http import JsonResponse, HttpResponseRedirect
+from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, MSPA, Employees_Parameters
+from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, MSPA, Employees_Parameters, FireRun
+from company.services.EmployeesService import EmployeesService
 from company.utils.filters_emp import apply_all_filters_with_or
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows, \
     parse_or_filter_groups
+from core import settings
 from core.models import Saved_Filter, Saved_Filter_Order
+
+STATUSES_FOR_CHANGE = [
+    (DispatchStatus.AVAILABLE_FOR_DISPATCH.value[0], DispatchStatus.AVAILABLE_FOR_DISPATCH.value[0]),
+    (DispatchStatus.ON_FIRE.value[0], DispatchStatus.ON_FIRE.value[0]),
+    (DispatchStatus.RESTING.value[0], DispatchStatus.RESTING.value[0]),
+    (DispatchStatus.NOT_ON_FIRE.value[0], DispatchStatus.NOT_ON_FIRE.value[0]),
+    (DispatchStatus.RNR.value[0], DispatchStatus.RNR.value[0]),
+]
 
 
 def get_filters(user):
@@ -53,7 +64,7 @@ class CrewsManagementView(View):
         filters = get_filters(request.user)
         filters_all = list(Saved_Filter.objects.values("id", "name"))
 
-        groups_qs = (
+        groups_qs = list(
             FireCrew.objects
             .filter(visible=True)
             .exclude(group__isnull=True)
@@ -64,8 +75,32 @@ class CrewsManagementView(View):
 
         selected_groups = request.GET.getlist("group")
         crews = FireCrew.objects.filter(visible=True)
+
         if selected_groups:
-            crews = crews.filter(group__in=selected_groups)
+            selected_groups_set = set(selected_groups)
+
+            filters_q = Q()
+            if "On Fire Crews" in selected_groups_set:
+                filters_q |= Q(
+                    employees__employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
+                    employees__employees_parameters_entries__value="On Fire"
+                )
+                selected_groups_set.discard("On Fire Crews")
+
+            if selected_groups_set:
+                filters_q |= Q(group__in=selected_groups_set)
+
+            crews = crews.filter(filters_q).distinct()
+
+        crews = crews.order_by("name")
+
+        for crew in crews:
+            print("crew.name: ", crew.name)
+            for employee in crew.employees.all():
+                for dispatch_status_entry in employee.dispatching_status_entries.all():
+                    print("dispatch_status: ", dispatch_status_entry.dispatch_status)
+
+        groups_qs.insert(0, "On Fire Crews")
 
         context = {
             "groups": groups_qs,
@@ -74,6 +109,8 @@ class CrewsManagementView(View):
             "filters_all": filters_all,
             "crews": crews,
             "title": title,
+            "statuses_for_change": STATUSES_FOR_CHANGE,
+            "statuses_for_change_single": STATUSES_FOR_CHANGE,
         }
         return render(request, "admin/crews_management.html", context)
 
@@ -130,9 +167,7 @@ class CrewsManagementDataView(View):
 
                 row = {
                     "id": emp.id,
-                    "status_color": DispatchStatus.get_label_and_color(
-                        emp.prefetched_dispatch[0].dispatch_status if emp.prefetched_dispatch else None
-                    )[1] or "white",
+                    "status_color": DispatchStatus.get_color_by_label(emp.get_param_value("Dispatch Call Status")) or "White",
                 }
 
                 for field in display_fields:
@@ -197,7 +232,7 @@ class CrewsManagementDataView(View):
                 "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
                 "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
                 "five": emp.emt_value,
-                "status_color": DispatchStatus.get_label_and_color(emp.dispatch_status)[1] or "white",
+                "status_color": DispatchStatus.get_color_by_label(emp.get_param_value("Dispatch Call Status")) or "white",
                 "is_boss": emp.id == emp.fire_crew.crew_boss_id if emp.fire_crew and emp.fire_crew.crew_boss_id else False,
             })
 
@@ -265,6 +300,41 @@ class RemoveEmployeeFromCrewView(View):
             return JsonResponse({"status": "error", "message": "Employee not found"}, status=404)
 
 
+class FireRunForEmployeeView(View):
+    def post(self, request, *args, **kwargs):
+        # try:
+        data = json.loads(request.body)
+        employee_id = data.get("employee_id")
+        if not employee_id:
+            return JsonResponse({"status": "error", "message": "Missing employee_id"}, status=400)
+
+        fire_runs = (
+            FireRun.objects
+            .filter(employee_id=employee_id)
+            .select_related("crew", "crew__fire")
+            .order_by("-start_date")[:10]
+        )
+
+        result = []
+        for fr in fire_runs:
+            result.append({
+                "job_title": fr.job_title or "",
+                "start_date": fr.start_date.strftime("%m/%d/%Y") if fr.start_date else "",
+                "crew_fire_state": fr.crew.fire.state if fr.crew and fr.crew.fire else "",
+                "operational_periods": fr.operational_periods or "",
+                "crew_fire_incident_name": fr.crew.fire.incident_name if fr.crew and fr.crew.fire else "",
+                "crew_crew_name": fr.crew.crew_name if fr.crew else "",
+                "eval_hotline": fr.eval_hotline or "",
+                "hotline_in_remarks": fr.hotline_in_remarks or "",
+                "ranking": fr.ranking or "",
+            })
+
+        return JsonResponse({"status": "ok", "data": result})
+        #
+        # except Exception as e:
+        #     return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+
 @method_decorator(csrf_exempt, name="dispatch")
 @method_decorator(staff_member_required, name="dispatch")
 class AssignCrewBossView(View):
@@ -291,10 +361,157 @@ class AssignCrewBossView(View):
         except (Employees.DoesNotExist, FireCrew.DoesNotExist):
             return JsonResponse({"status": "error", "message": "Employee or Crew not found"}, status=404)
 
+
 @staff_member_required
 def firecrew_visible_disable(request, crew_id):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
     FireCrew.objects.filter(id=crew_id).update(visible=False)
+    return JsonResponse({"status": "ok"})
+
+
+@csrf_exempt
+@staff_member_required
+def firecrew_status_change(request, crew_id):
+    if request.method != "POST":
+        return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
+
+    from exchange.models import Contacts_Prop
+    from core.tasks import handle_sync_delivery_log_task
+    from synchronization.models import Sync_Delivery_Logs
+    from synchronization.services.SyncDeliveryService import SyncDeliveryService
+
+    param_name = "Dispatch Call Status"
+
+    data = json.loads(request.body)
+    param_value = data.get("status")
+
+    if not param_value:
+        return JsonResponse({"status": "error", "message": "Missing status"})
+
+    try:
+        contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
+    except Contacts_Prop.DoesNotExist:
+        return JsonResponse({"status": "error", "message": f"Contacts_Prop not found: {param_name}"})
+
+    employees = Employees.objects.filter(fire_crew_id=crew_id)
+    username = request.user.username if request.user.is_authenticated else "django"
+
+    for employee in employees:
+        try:
+            employee.last_modified_name = username
+            employee.save()
+
+            employees_service = EmployeesService()
+            employees_service.set_contact(employee_obj=employee)
+
+            employees_service.set_contact_parameters(contacts_prop_obj, param_value)
+
+            employees_service.do_update_or_create_contact_parameters(modified_by=username)
+            changed_parameters = employees_service.get_all_changed_parameters_obj()
+            old_parameters = employees_service.get_old_parameters_obj()
+
+            sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+                employee=employee,
+                changed_parameters=changed_parameters,
+                old_parameters=old_parameters,
+                target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+                modified_by=username
+            )
+            for sync_delivery_log_id in sync_delivery_log_ids:
+                if settings.DEBUG:
+                    handle_sync_delivery_log_task.run(sync_delivery_log_id)
+                else:
+                    transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                    # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+
+            sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+                employee=employee,
+                changed_parameters=changed_parameters,
+                old_parameters=old_parameters,
+                target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+                modified_by=username
+            )
+            for sync_delivery_log_id in sync_delivery_log_ids:
+                if settings.DEBUG:
+                    handle_sync_delivery_log_task.run(sync_delivery_log_id)
+                else:
+                    transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                    # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+
+        except Exception as e:
+            continue
+
+    return JsonResponse({"status": "ok"})
+
+
+@csrf_exempt
+@staff_member_required
+def employee_status_change(request):
+    if request.method != "POST":
+        return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
+
+    from exchange.models import Contacts_Prop
+    from core.tasks import handle_sync_delivery_log_task
+    from synchronization.models import Sync_Delivery_Logs
+    from synchronization.services.SyncDeliveryService import SyncDeliveryService
+
+    param_name = "Dispatch Call Status"
+
+    data = json.loads(request.body)
+    param_value = data.get("status")
+    employee_id = data.get("employee_id")
+
+    if not param_value:
+        return JsonResponse({"status": "error", "message": "Missing status"})
+
+    try:
+        contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
+    except Contacts_Prop.DoesNotExist:
+        return JsonResponse({"status": "error", "message": f"Contacts_Prop not found: {param_name}"})
+
+    employee = Employees.objects.get(id=employee_id)
+    username = request.user.username if request.user.is_authenticated else "django"
+
+    employee.last_modified_name = username
+    employee.save()
+
+    employees_service = EmployeesService()
+    employees_service.set_contact(employee_obj=employee)
+
+    employees_service.set_contact_parameters(contacts_prop_obj, param_value)
+
+    employees_service.do_update_or_create_contact_parameters(modified_by=username)
+    changed_parameters = employees_service.get_all_changed_parameters_obj()
+    old_parameters = employees_service.get_old_parameters_obj()
+
+    sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+        employee=employee,
+        changed_parameters=changed_parameters,
+        old_parameters=old_parameters,
+        target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+        modified_by=username
+    )
+    for sync_delivery_log_id in sync_delivery_log_ids:
+        if settings.DEBUG:
+            handle_sync_delivery_log_task.run(sync_delivery_log_id)
+        else:
+            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+
+    sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+        employee=employee,
+        changed_parameters=changed_parameters,
+        old_parameters=old_parameters,
+        target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+        modified_by=username
+    )
+    for sync_delivery_log_id in sync_delivery_log_ids:
+        if settings.DEBUG:
+            handle_sync_delivery_log_task.run(sync_delivery_log_id)
+        else:
+            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+
     return JsonResponse({"status": "ok"})
