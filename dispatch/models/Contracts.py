@@ -8,11 +8,36 @@ class ContractType(models.TextChoices):
     CREW = "Crew", "Crew"
 
 
+class Company(models.TextChoices):
+    DUST_BUSTERS_PLUS_LLC = "Dust Busters Plus LLC", "Dust Busters Plus LLC"
+    IDAHO_LAND_SERVICES_LLC = "Idaho Land Services LLC", "Idaho Land Services LLC"
+    DBP_SOUTH_LLC = "DBP South LLC", "DBP South LLC"
+    SOUTHERN_SOLUTIONS_LLC = "Southern Solutions LLC", "Southern Solutions LLC"
+
+
 class Contracts(models.Model):
     # dispatch = models.OneToOneField(Dispatch, null=True, on_delete=models.SET_NULL, verbose_name="Dispatch")
     # dispatch = models.ManyToManyField(Dispatch, blank=True, verbose_name="Dispatches")
     # firecrew = models.OneToOneField("company.FireCrew", blank=True, unique=False, null=True, on_delete=models.SET_NULL, verbose_name="Crew")
-    truck = models.ForeignKey("dispatch.Truck", blank=True, null=True, on_delete=models.SET_NULL, verbose_name="Truck")
+    truck = models.ForeignKey("dispatch.Truck", blank=True, null=True, on_delete=models.SET_NULL, related_name="contracts_entries", verbose_name="Truck")
+
+    crew_boss_primary = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contracts_as_primary_entries",
+        verbose_name="Crew Boss Primary"
+    )
+
+    crew_boss_alternate = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contracts_as_alternate_entries",
+        verbose_name="Crew Boss Alternate"
+    )
 
     number = models.CharField(max_length=100, blank=False, null=False, unique=False, verbose_name="Contract number")
     award_number = models.CharField(max_length=100, blank=True, null=True, verbose_name="Award Number")
@@ -34,6 +59,14 @@ class Contracts(models.Model):
 
     award_sheet_file = models.FileField(upload_to=model_directory_path, blank=True, null=True, verbose_name="Award sheet file")
 
+    company = models.CharField(
+        max_length=25,
+        choices=Company.choices,
+        blank=True,
+        null=True,
+        editable=True,
+        verbose_name="Company"
+    )
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

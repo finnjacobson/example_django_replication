@@ -70,7 +70,7 @@ class Dispatch(models.Model):
     crew = models.ForeignKey("company.FireCrew", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
     fire = models.ForeignKey("company.Fire", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
     contract = models.ForeignKey("dispatch.Contracts", on_delete=models.SET_NULL, related_name="dispatch_entries", null=True, blank=True)
-    equipment_group = models.OneToOneField(
+    equipment_group = models.ForeignKey(
         Equipment_group,
         on_delete=models.SET_NULL,
         related_name="dispatch_entries",
@@ -415,6 +415,8 @@ class Truck(models.Model):
 
     def __str__(self):
         parts = []
+        if self.vin_number:
+            parts.append(str(self.vin_number))
         if self.license_plate:
             parts.append(str(self.license_plate))
         if self.model:

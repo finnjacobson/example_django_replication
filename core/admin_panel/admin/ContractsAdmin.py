@@ -8,12 +8,13 @@ from dispatch.models import Contracts, Dispatch
 
 class DispatchInline(admin.TabularInline):
     model = Dispatch
+
     def has_add_permission(self, request, obj=None):
         return False
+
     show_change_link = True
     can_delete = False
     extra = 0
-
 
     list_display = (
         "crew",
@@ -37,6 +38,8 @@ class DispatchInline(admin.TabularInline):
     )
 
     ordering = ("-updated_at",)
+
+
 #     # autocomplete_fields = ["..."]  # что тебе надо, можно оставить пустым
 
 # class ContractsForm(forms.ModelForm):
@@ -86,8 +89,23 @@ class ContractsAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("number", "award_number", "resource_number", "type_category", "type_number", "dispatch_address", "region", "agency", "rate",)
-    autocomplete_fields = ("truck", )
+    search_fields = (
+        "number",
+        "award_number",
+        "resource_number",
+        "type_category",
+        "type_number",
+        "dispatch_address",
+        "region",
+        "agency",
+        "rate",
+        "truck__license_plate",
+        "truck__vin_number",
+        "truck__serial_number",
+        "truck__make",
+        "truck__model",
+    )
+    autocomplete_fields = ("truck", "crew_boss_primary", "crew_boss_alternate",)
 
     list_display_links = ("updated_at",)
 
@@ -107,6 +125,9 @@ class ContractsAdmin(admin.ModelAdmin):
         "get_dispatches",
         # "firecrew",
         "truck",
+        "crew_boss_primary",
+        "crew_boss_alternate",
+        "company",
         "number",
         "award_number",
         "resource_number",
@@ -123,6 +144,9 @@ class ContractsAdmin(admin.ModelAdmin):
     list_editable = (
         # "firecrew",
         "truck",
+        "crew_boss_primary",
+        "crew_boss_alternate",
+        "company",
         "number",
         "award_number",
         "resource_number",
@@ -141,6 +165,9 @@ class ContractsAdmin(admin.ModelAdmin):
         # "dispatches",
         # "firecrew",
         "truck",
+        "crew_boss_primary",
+        "crew_boss_alternate",
+        "company",
         "number",
         "award_number",
         "resource_number",
@@ -166,6 +193,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "type_category",
         "region",
         "agency",
+        "company",
     )
 
     inlines = [DispatchInline]

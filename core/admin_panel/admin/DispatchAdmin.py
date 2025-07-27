@@ -1,6 +1,8 @@
+from dal import autocomplete
 from django.contrib import admin
 from django import forms
 from django.contrib.admin import RelatedOnlyFieldListFilter
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils.html import format_html_join
 from django.utils.http import urlencode
@@ -156,6 +158,17 @@ from dispatch.models.Dispatch import *
 #                 group.save()
 #         return instance
 
+class DispatchForm(forms.ModelForm):
+    class Meta:
+        model = Dispatch
+        fields = "__all__"
+
+    def clean_equipment_group(self):
+        eg = self.cleaned_data.get("equipment_group")
+        if eg and eg.status == Status.ON_FIRE:
+            raise ValidationError("This Equipment group is already 'On fire' and cannot be assigned.")
+        return eg
+
 
 @admin.register(Dispatch)
 class DispatchAdmin(admin.ModelAdmin):
@@ -164,7 +177,7 @@ class DispatchAdmin(admin.ModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
-    # form = DispatchForm
+    form = DispatchForm
 
     list_per_page = 100
     search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number")
@@ -273,40 +286,55 @@ class DispatchAdmin(admin.ModelAdmin):
         eg = obj.equipment_group
 
         sections = [
-            render_section("Phone:", eg.phone_entries.all()),
             render_section("Truck:", eg.truck_entries.all()),
-            render_section("Radio:", eg.radio_entries.all()),
             render_section("Saw:", eg.saws_entries.all()),
+            render_section("Phone:", eg.phone_entries.all()),
+            render_section("Radio:", eg.radio_entries.all()),
             render_section("Nomex:", eg.nomex_entries.all()),
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"
 
 
 class EquipmentGroupForm(forms.ModelForm):
-    phone = forms.ModelMultipleChoiceField(
-        queryset=Phone.objects.filter(equipment_group__isnull=True),
+    truck = forms.ModelMultipleChoiceField(
+        queryset=Truck.objects.none(),
         required=False,
-        widget=admin.widgets.FilteredSelectMultiple("Phone", is_stacked=False)
-    )
-    nomex = forms.ModelMultipleChoiceField(
-        queryset=Nomex.objects.filter(equipment_group__isnull=True),
-        required=False,
-        widget=admin.widgets.FilteredSelectMultiple("Nomex", is_stacked=False)
-    )
-    radio = forms.ModelMultipleChoiceField(
-        queryset=Radio.objects.filter(equipment_group__isnull=True),
-        required=False,
-        widget=admin.widgets.FilteredSelectMultiple("Radio", is_stacked=False)
+        widget=autocomplete.ModelSelect2Multiple(
+            url="truck-autocomplete",
+            forward=["instance_id"]
+        )
     )
     saw = forms.ModelMultipleChoiceField(
-        queryset=Saw.objects.filter(equipment_group__isnull=True),
+        queryset=Saw.objects.none(),
         required=False,
-        widget=admin.widgets.FilteredSelectMultiple("Saw", is_stacked=False)
+        widget=autocomplete.ModelSelect2Multiple(
+            url="saw-autocomplete",
+            forward=["instance_id"],
+        )
     )
-    truck = forms.ModelMultipleChoiceField(
-        queryset=Truck.objects.filter(equipment_group__isnull=True),
+    phone = forms.ModelMultipleChoiceField(
+        queryset=Phone.objects.none(),
         required=False,
-        widget=admin.widgets.FilteredSelectMultiple("Truck", is_stacked=False)
+        widget=autocomplete.ModelSelect2Multiple(
+            url="phone-autocomplete",
+            forward=["instance_id"]
+        )
+    )
+    radio = forms.ModelMultipleChoiceField(
+        queryset=Radio.objects.none(),
+        required=False,
+        widget=autocomplete.ModelSelect2Multiple(
+            url="radio-autocomplete",
+            forward=["instance_id"]
+        )
+    )
+    nomex = forms.ModelMultipleChoiceField(
+        queryset=Nomex.objects.none(),
+        required=False,
+        widget=autocomplete.ModelSelect2Multiple(
+            url="nomex-autocomplete",
+            forward=["instance_id"]
+        )
     )
 
     class Meta:
@@ -315,53 +343,94 @@ class EquipmentGroupForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance.pk:
-            self.fields["phone"].queryset = Phone.objects.filter(equipment_group__isnull=True) | Phone.objects.filter(equipment_group=self.instance)
-            self.fields["phone"].initial = self.instance.phone_entries.all()
+        instance = self.instance
 
-            self.fields["nomex"].queryset = Nomex.objects.filter(equipment_group__isnull=True) | Nomex.objects.filter(equipment_group=self.instance)
-            self.fields["nomex"].initial = self.instance.nomex_entries.all()
+        if instance.pk and "instance_id" not in self.data:
+            self.data = self.data.copy()
+            self.data["instance_id"] = str(instance.pk)
 
-            self.fields["radio"].queryset = Radio.objects.filter(equipment_group__isnull=True) | Radio.objects.filter(equipment_group=self.instance)
-            self.fields["radio"].initial = self.instance.radio_entries.all()
+        if instance.pk:
+            for field_name, related_name, model in [
+                ("truck", "truck_entries", Truck),
+                ("saw", "saws_entries", Saw),
+                ("phone", "phone_entries", Phone),
+                ("radio", "radio_entries", Radio),
+                ("nomex", "nomex_entries", Nomex),
+            ]:
+                selected = getattr(instance, related_name).all()
+                self.fields[field_name].queryset = model.objects.filter(equipment_group__isnull=True) | selected
+                self.fields[field_name].initial = selected
+        else:
+            self.fields["truck"].queryset = Truck.objects.filter(equipment_group__isnull=True)
+            self.fields["saw"].queryset = Saw.objects.filter(equipment_group__isnull=True)
+            self.fields["phone"].queryset = Phone.objects.filter(equipment_group__isnull=True)
+            self.fields["radio"].queryset = Radio.objects.filter(equipment_group__isnull=True)
+            self.fields["nomex"].queryset = Nomex.objects.filter(equipment_group__isnull=True)
 
-            self.fields["saw"].queryset = Saw.objects.filter(equipment_group__isnull=True) | Saw.objects.filter(equipment_group=self.instance)
-            self.fields["saw"].initial = self.instance.saws_entries.all()
-
-            self.fields["truck"].queryset = Truck.objects.filter(equipment_group__isnull=True) | Truck.objects.filter(equipment_group=self.instance)
-            self.fields["truck"].initial = self.instance.truck_entries.all()
+        # Расширяем queryset выбранными из POST
+        # for field_name, model in [
+        #     ("phone", Phone),
+        #     ("nomex", Nomex),
+        #     ("radio", Radio),
+        #     ("saw", Saw),
+        #     ("truck", Truck),
+        # ]:
+        #     try:
+        #         ids = [int(x) for x in self.data.getlist(field_name)]
+        #         if ids:
+        #             self.fields[field_name].queryset |= model.objects.filter(pk__in=ids)
+        #     except Exception as e:
+        #         print(f"Patch queryset failed for {field_name}: {e}")
 
     def save(self, commit=True):
         instance = super().save(commit=False)
         if commit:
             instance.save()
+
         if instance.pk:
-            instance.phone_entries.update(equipment_group=None)
-            for obj in self.cleaned_data["phone"]:
-                obj.equipment_group = instance
-                obj.save()
+            for field_name, model, related_name in [
+                ("truck", Truck, "truck_entries"),
+                ("saw", Saw, "saws_entries"),
+                ("phone", Phone, "phone_entries"),
+                ("radio", Radio, "radio_entries"),
+                ("nomex", Nomex, "nomex_entries"),
+            ]:
+                getattr(instance, related_name).exclude(pk__in=[obj.pk for obj in self.cleaned_data.get(field_name, [])]).update(equipment_group=None)
+                for obj in self.cleaned_data.get(field_name, []):
+                    if obj.equipment_group_id != instance.pk:
+                        obj.equipment_group = instance
+                        obj.save()
 
-            instance.nomex_entries.update(equipment_group=None)
-            for obj in self.cleaned_data["nomex"]:
-                obj.equipment_group = instance
-                obj.save()
-
-            instance.radio_entries.update(equipment_group=None)
-            for obj in self.cleaned_data["radio"]:
-                obj.equipment_group = instance
-                obj.save()
-
-            instance.saws_entries.update(equipment_group=None)
-            for obj in self.cleaned_data["saw"]:
-                obj.equipment_group = instance
-                obj.save()
-
-            instance.truck_entries.update(equipment_group=None)
-            for obj in self.cleaned_data["truck"]:
-                obj.equipment_group = instance
-                obj.save()
+        # if instance.pk:
+        #     instance.phone_entries.update(equipment_group=None)
+        #     for obj in self.cleaned_data.get("phone", []):
+        #         obj.equipment_group = instance
+        #         obj.save()
+        #
+        #     instance.nomex_entries.update(equipment_group=None)
+        #     for obj in self.cleaned_data.get("nomex", []):
+        #         obj.equipment_group = instance
+        #         obj.save()
+        #
+        #     instance.radio_entries.update(equipment_group=None)
+        #     for obj in self.cleaned_data.get("radio", []):
+        #         obj.equipment_group = instance
+        #         obj.save()
+        #
+        #     instance.saws_entries.update(equipment_group=None)
+        #     for obj in self.cleaned_data.get("saw", []):
+        #         obj.equipment_group = instance
+        #         obj.save()
+        #
+        #     instance.truck_entries.update(equipment_group=None)
+        #     for obj in self.cleaned_data.get("truck", []):
+        #         obj.equipment_group = instance
+        #         obj.save()
 
         return instance
+
+    # def save_m2m(self):
+    #     pass
 
 
 @admin.register(Equipment_group)
@@ -400,11 +469,11 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
     fields = (
         "name",
         # "dispatch",
-        "phone",
-        "nomex",
-        "radio",
-        "saw",
         "truck",
+        "saw",
+        "phone",
+        "radio",
+        "nomex",
         "status",
         "needs_maintenance",
         "notes",
@@ -443,10 +512,10 @@ class EquipmentGroupAdmin(admin.ModelAdmin):
         eg = obj
 
         sections = [
-            render_section("Phone:", eg.phone_entries.all()),
             render_section("Truck:", eg.truck_entries.all()),
-            render_section("Radio:", eg.radio_entries.all()),
             render_section("Saw:", eg.saws_entries.all()),
+            render_section("Phone:", eg.phone_entries.all()),
+            render_section("Radio:", eg.radio_entries.all()),
             render_section("Nomex:", eg.nomex_entries.all()),
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"

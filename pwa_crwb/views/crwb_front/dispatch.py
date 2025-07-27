@@ -1,4 +1,4 @@
-from dispatch.models.Dispatch import Dispatch
+from dispatch.models.Dispatch import Dispatch, Status
 from pwa_crwb.decorators import employee_required
 
 from django.shortcuts import render
@@ -13,7 +13,7 @@ def dispatch_view(request):
 
     dispatches = (
         Dispatch.objects.select_related("equipment_group")
-        .filter(crew=employee.fire_crew)
+        .filter(crew=employee.fire_crew, status=Status.ON_FIRE)
         .all()
     )
 

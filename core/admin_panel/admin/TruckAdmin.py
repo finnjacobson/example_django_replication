@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
 
 from dispatch.models.Dispatch import Truck
 from dispatch.models.VehicleCheckout import VehicleCheckout
@@ -45,6 +47,7 @@ class TruckAdmin(admin.ModelAdmin):
                 "admin/css/light.css",
             )
         }
+
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -58,6 +61,25 @@ class TruckAdmin(admin.ModelAdmin):
 
     # list_display_links = ("updated_at",)
 
+    @admin.display(description="Contracts")
+    def contracts_display(self, obj):
+        # return ", ".join([c.number for c in obj.contracts_entries.all()])
+        return format_html(
+            "<ul style='font-style: italic;'>"
+            "{}"
+            "</ul>",
+            format_html_join(
+                "",
+                "<li><a href='{}'>{}</a></li>",
+                (
+                    (
+                        reverse("admin:dispatch_contracts_change", args=[c.pk]),
+                        str(c),
+                    )
+                    for c in obj.contracts_entries.all()
+                )
+            )
+        )
 
     list_display = (
         "__str__",
@@ -87,6 +109,7 @@ class TruckAdmin(admin.ModelAdmin):
         "make",
         "status",
         "needs_maintenance",
+        "contracts_display",
         "notes",
         # "qr_code_preview",
         # "updated_at",
@@ -144,6 +167,7 @@ class TruckAdmin(admin.ModelAdmin):
         ("qr_code", "qr_code_preview"),
         "status",
         "needs_maintenance",
+        "contracts_display",
         "notes",
         "updated_at",
     )
@@ -153,6 +177,7 @@ class TruckAdmin(admin.ModelAdmin):
         "picture_driver_side_preview",
         "picture_passenger_side_preview",
         "qr_code_preview",
+        "contracts_display",
         "updated_at",
     )
 
