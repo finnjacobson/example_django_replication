@@ -107,6 +107,9 @@ class Dispatch(models.Model):
     class Meta:
         verbose_name = "Dispatch"
         verbose_name_plural = "Dispatches"
+        indexes = [
+            models.Index(fields=["crew", "status", "updated_at"])
+        ]
 
     def __str__(self):
         parts = []

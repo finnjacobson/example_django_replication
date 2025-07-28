@@ -37,8 +37,7 @@ class Employees_Parameters(models.Model):
         verbose_name = "Parameters"
         verbose_name_plural = "Parameters"
         indexes = [
-            models.Index(fields=["employee"]),
-            models.Index(fields=["contacts_prop"]),
+            models.Index(fields=["employee", "contacts_prop", "updated_at"])
         ]
         constraints = [
             models.UniqueConstraint(fields=["employee", "contacts_prop"], name="unique_employee_param")

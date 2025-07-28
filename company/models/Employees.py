@@ -242,6 +242,7 @@ class Employees(models.Model):
         # ]
         indexes = [
             models.Index(fields=["is_manifested"]),
+            models.Index(fields=["fire_crew"]),
         ]
 
     @admin.display(description="Updated")
@@ -424,6 +425,9 @@ class FireCrew(models.Model):
     class Meta:
         verbose_name = "FireCrew"
         verbose_name_plural = "FireCrews"
+        indexes = [
+            models.Index(fields=["visible", "group"])
+        ]
 
     def __str__(self):
         return self.name
@@ -703,7 +707,7 @@ class DispatchingStatus(models.Model):
         verbose_name = "Dispatching status"
         verbose_name_plural = "Dispatching statuses"
         indexes = [
-            models.Index(fields=["employee", "updated_at"]),
+            models.Index(fields=["employee", "updated_at"])
         ]
 
     def __str__(self):
