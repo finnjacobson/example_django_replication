@@ -1,4 +1,4 @@
-const CACHE_NAME = "pwa_vehicle-db-cache";
+const CACHE_NAME = "pwa_vehicle-db-cache-v2";
 const urlsToCache = [
   "/pwa/login/",
   "/pwa/register/",
@@ -10,12 +10,29 @@ const urlsToCache = [
   "/static/pwa_vehicle/js/qr-scanner-worker.min.js",
 ];
 
-// Установка кеша при установке SW
+// Установка кеша и немедленная активация
 self.addEventListener("install", function (event) {
+  self.skipWaiting();  // немедленно активируем новый SW
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.addAll(urlsToCache);
     })
+  );
+});
+
+// Активация и удаление старого кеша
+self.addEventListener("activate", function (event) {
+  const cacheWhitelist = [CACHE_NAME];
+  event.waitUntil(
+    caches.keys().then(function (keyList) {
+      return Promise.all(
+        keyList.map(function (key) {
+          if (!cacheWhitelist.includes(key)) {
+            return caches.delete(key);
+          }
+        })
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
@@ -39,23 +56,7 @@ self.addEventListener("fetch", function (event) {
         return networkResponse;
       });
     }).catch(() => {
-      // Если всё отвалилось — покажем офлайн-страницу, если захочешь
-    })
-  );
-});
-
-// Удаляем старый кеш
-self.addEventListener("activate", function (event) {
-  const cacheWhitelist = [CACHE_NAME];
-  event.waitUntil(
-    caches.keys().then(function (keyList) {
-      return Promise.all(
-        keyList.map(function (key) {
-          if (!cacheWhitelist.includes(key)) {
-            return caches.delete(key);
-          }
-        })
-      );
+      // оффлайн-страница (если нужно)
     })
   );
 });
