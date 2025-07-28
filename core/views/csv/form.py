@@ -29,7 +29,10 @@ class CsvImportFormView(View):
         if settings.DEBUG:
             importer.handle_data()
         else:
-            import_handle_rows_task.apply_async()
+            import_handle_rows_task.apply_async(
+                kwargs={},
+                queue="one_by_one"
+            )
 
         return render(request, self.template_name, {
             "title": title,

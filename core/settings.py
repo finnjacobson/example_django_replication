@@ -57,6 +57,8 @@ GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
 # GRAPPELLI_CLEAN_INPUT_TYPES = True
 
 INSTALLED_APPS = [
+    "dal",
+    "dal_select2",  # для красивого выпадающего списка (можно и без него)
     "django.contrib.contenttypes",
     "grappelli.dashboard",
     "core",

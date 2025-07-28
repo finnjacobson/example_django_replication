@@ -1,6 +1,6 @@
 #/etc/systemd/system/celery-one_by_one.service
 [Unit]
-Description=Celery Worker for one_by_one tasks
+Description=Celery Worker for one_by_one queue
 After=network.target
 
 [Service]
@@ -10,7 +10,7 @@ Group=ubuntu
 WorkingDirectory=/home/ubuntu/Project/app
 Environment="DJANGO_SETTINGS_MODULE=core.settings"
 
-ExecStart=/home/ubuntu/Project/venv/bin/celery -A core worker -Q one_by_one --concurrency=1 --loglevel=WARNING --logfile=/home/ubuntu/Project/app/logs/celery/one_by_one.log
+ExecStart=/home/ubuntu/Project/venv/bin/celery -A core worker -Q one_by_one -n one_by_one@%h --concurrency=1 --loglevel=WARNING --logfile=/home/ubuntu/Project/app/logs/celery/one_by_one.log
 Restart=always
 RestartSec=10
 

@@ -77,18 +77,26 @@ class SyncDeliveryService:
         log_i_contacts_prop_name = log_instance.contacts_prop.property_name
 
         if log_i_target_system == Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE:
-            if settings.DEBUG:
-                update_exc_contact_by_email_with_data_task.run(
-                    email=log_i_email,
-                    data={log_i_contacts_prop_name: log_i_new_value},
-                    log_id=log_i_id,
-                )
-            else:
-                if is_task_enabled("update_exc_contact_by_email_with_data_task"):
-                    update_exc_contact_by_email_with_data_task.delay(
+            if is_task_enabled("update_exc_contact_by_email_with_data_task"):
+                if settings.DEBUG:
+                    update_exc_contact_by_email_with_data_task.run(
                         email=log_i_email,
                         data={log_i_contacts_prop_name: log_i_new_value},
                         log_id=log_i_id,
+                    )
+                else:
+                    # update_exc_contact_by_email_with_data_task.delay(
+                    #     email=log_i_email,
+                    #     data={log_i_contacts_prop_name: log_i_new_value},
+                    #     log_id=log_i_id,
+                    # )
+                    update_exc_contact_by_email_with_data_task.apply_async(
+                        kwargs={
+                            "email": log_i_email,
+                            "data": {log_i_contacts_prop_name: log_i_new_value},
+                            "log_id": log_i_id,
+                        },
+                        queue="exchange_throttled"
                     )
         elif log_i_target_system == Sync_Delivery_Logs.TargetSystemChoices.PRIVSER:
 
