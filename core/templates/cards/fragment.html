@@ -150,16 +150,13 @@
 
             {#            <span class="company" contenteditable="true" spellcheck="false">Dust Busters Plus LLC</span>#}
             <!-- Этот спан отображается везде (и в печати, и на экране) -->
-            <span id="company-print-text">Dust Busters Plus LLC</span>
+            <span id="company-print-text">{{ selected_company|default:"Dust Busters Plus LLC" }}</span>
 
-            <!-- Селект отображается только на экране -->
             <select class="company-select" onchange="syncCompanyText(this)">
-                <option value="Dust Busters Plus LLC">Dust Busters Plus LLC</option>
-                <option value="Idaho Land Services LLC">Idaho Land Services LLC</option>
-                <option value="DBP South LLC">DBP South LLC</option>
-                <option value="Southern Solutions LLC">Southern Solutions LLC</option>
+                {% for value, label in Company.choices %}
+                    <option value="{{ value }}" {% if value == selected_company %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
             </select>
-
 
 
             <div class="circle {{ color }}" onclick="cycleCircleColor(this)"></div>
