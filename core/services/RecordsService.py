@@ -107,8 +107,7 @@ class RecordsService:
                     Case(
                         When(
                             Q(hotline_in_remarks="Y") |
-                            Q(eval_hotline="HL") |
-                            Q(hotline_shifts__isnull=False) & ~Q(hotline_shifts="") & ~Q(hotline_shifts="0"),
+                            Q(eval_hotline="HL"),
                             then=Value(1)
                         ),
                         default=Value(0),
