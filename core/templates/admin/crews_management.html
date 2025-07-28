@@ -484,7 +484,14 @@
                        href="{% url "employees_table" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}"
                        data-crew-id="{{ crew.id }}"
                        data-content-employees="{% url "employees_table_data" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}&type=CREWS_ZONES_MODAL"
-                    >{{ crew.name }}</a>
+                    >
+                        {% if crew.on_fire_ec_number %}
+                            🔥{{ crew.name }} "On Fire" E/C: {{ crew.on_fire_ec_number }}
+                        {% else %}
+                            {{ crew.name }}
+                        {% endif %}
+
+                    </a>
                     <div class="counters">
                         <span class="crew-counter-fft1">?</span>
                         <span class="crew-counter-saw red">?</span>

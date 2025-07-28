@@ -15,6 +15,8 @@ from company.views.EmployeesParametersAjaxView import get_relation_param_to_anno
     parse_or_filter_groups
 from core import settings
 from core.models import Saved_Filter, Saved_Filter_Order
+from dispatch.models import Dispatch
+from dispatch.models.Dispatch import Status
 
 STATUSES_FOR_CHANGE = [
     (DispatchStatus.AVAILABLE_FOR_DISPATCH.value[0], DispatchStatus.AVAILABLE_FOR_DISPATCH.value[0]),
@@ -74,7 +76,18 @@ class CrewsManagementView(View):
         )
 
         selected_groups = request.GET.getlist("group")
-        crews = FireCrew.objects.filter(visible=True)
+
+
+        dispatch_on_fire_subquery = Dispatch.objects.filter(
+            crew=OuterRef("pk"),
+            status=Status.ON_FIRE
+        ).order_by("-updated_at")  # берём самый свежий, если таких несколько
+
+        crews = (FireCrew.objects.filter(visible=True)
+        .only("id", "name", "group")
+        .annotate(
+            on_fire_ec_number=Subquery(dispatch_on_fire_subquery.values("ec_number")[:1])
+        ))
 
         if selected_groups:
             selected_groups_set = set(selected_groups)
@@ -94,11 +107,11 @@ class CrewsManagementView(View):
 
         crews = crews.order_by("name")
 
-        for crew in crews:
-            print("crew.name: ", crew.name)
-            for employee in crew.employees.all():
-                for dispatch_status_entry in employee.dispatching_status_entries.all():
-                    print("dispatch_status: ", dispatch_status_entry.dispatch_status)
+        # for crew in crews:
+        #     print("crew.name: ", crew.name)
+        #     for employee in crew.employees.all():
+        #         for dispatch_status_entry in employee.dispatching_status_entries.all():
+        #             print("dispatch_status: ", dispatch_status_entry.dispatch_status)
 
         groups_qs.insert(0, "On Fire Crews")
 
