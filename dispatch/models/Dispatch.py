@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.html import format_html
 
@@ -124,6 +125,21 @@ class Dispatch(models.Model):
             parts.append(self.fire.incident_name)
             parts.append(self.fire.state)
         return ", ".join(parts)
+
+    def clean(self):
+        if not self.pk:
+            return  # новый объект — можно валидировать по умолчанию
+
+        # Получаем старое значение из БД
+        try:
+            old = Dispatch.objects.get(pk=self.pk)
+        except Dispatch.DoesNotExist:
+            return
+
+        # Проверяем, изменилось ли поле
+        if self.equipment_group != old.equipment_group:
+            if self.equipment_group and self.equipment_group.status == Status.ON_FIRE:
+                raise ValidationError({"equipment_group": "Already 'On fire' and cannot be assigned."})
 
 
 class Nomex(models.Model):
