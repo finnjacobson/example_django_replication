@@ -665,8 +665,8 @@ class StudentInline(admin.TabularInline):
         # "get_training_type_name",
         "training_class",
         "test_score",
-        "document_preview",
         "document",
+        "document_preview",
     )
     readonly_fields = (
         # "get_training_type_name",

@@ -6,6 +6,8 @@ from django.shortcuts import render
 
 from company.models import Employees, Employees_Pictures, Student, Employees_Parameters, FireCrew
 from core.services.DotDeterminantService import DotDeterminantService
+from dispatch.models import Dispatch
+from dispatch.models.Dispatch import Company
 
 
 class CrewCardsView(View):
@@ -151,6 +153,11 @@ class CardsView(View):
         if first_aid_cpr and first_aid_cpr.value_date:
             q_rows.append(["First Aid/CPR", f"Exp.{first_aid_cpr.value_date.strftime('%m/%d/%Y')}"])
 
+        selected_company = None
+        dispatch = Dispatch.objects.filter(crew=employee_instance.fire_crew).order_by("-updated_at").first()
+        if dispatch and dispatch.company:
+            selected_company = dispatch.company
+            print("selected_company:", selected_company)
 
         return render(
             request,
@@ -165,6 +172,8 @@ class CardsView(View):
                 "rows": rows,
                 "q_rows": q_rows,
                 "color": dot_season.color,
+                "Company": Company,
+                "selected_company": selected_company,
                 "pictures": photo,
             }
         )

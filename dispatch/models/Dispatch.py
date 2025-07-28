@@ -44,6 +44,13 @@ class Status(models.TextChoices):
     SCHEDULED = "Scheduled", "Scheduled"
 
 
+class Company(models.TextChoices):
+    DUST_BUSTERS_PLUS_LLC = "Dust Busters Plus LLC", "Dust Busters Plus LLC"
+    IDAHO_LAND_SERVICES_LLC = "Idaho Land Services LLC", "Idaho Land Services LLC"
+    DBP_SOUTH_LLC = "DBP South LLC", "DBP South LLC"
+    SOUTHERN_SOLUTIONS_LLC = "Southern Solutions LLC", "Southern Solutions LLC"
+
+
 class Equipment_group(models.Model):
     name = models.CharField(max_length=255)
     # dispatch = models.ForeignKey(Dispatch, on_delete=models.SET_NULL, related_name="equipment_group_entries", blank=True, null=True)
@@ -90,6 +97,14 @@ class Dispatch(models.Model):
     )
     needs_maintenance = models.BooleanField("Needs maintenance", default=False)
     notes = models.TextField("Notes", blank=True, null=True)
+    company = models.CharField(
+        max_length=25,
+        choices=Company.choices,
+        blank=True,
+        null=True,
+        editable=True,
+        verbose_name="Company"
+    )
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 

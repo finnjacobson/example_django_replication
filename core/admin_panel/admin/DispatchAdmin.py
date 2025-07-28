@@ -213,6 +213,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "equipment_group",
         "status",
         "needs_maintenance",
+        "company",
         "notes",
         "docx_link",
         "pdf_link",
@@ -225,6 +226,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "equipment_group",
         "status",
         "needs_maintenance",
+        "company",
         # "notes",
     )
     ordering = ("-updated_at",)
@@ -240,6 +242,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "all_equipment_display",
         "status",
         "needs_maintenance",
+        "company",
         "notes",
         ("updated_at", "modified_by"),
         ("docx_link", "pdf_link"),
@@ -260,6 +263,7 @@ class DispatchAdmin(admin.ModelAdmin):
         ("contract", RelatedOnlyFieldListFilter),
         ("equipment_group", RelatedOnlyFieldListFilter),
         "status",
+        "company",
         "needs_maintenance",
     )
 
