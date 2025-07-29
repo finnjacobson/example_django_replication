@@ -26,9 +26,9 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
         "milage",
         "license_plate",
         "picture_front_preview",
+        "picture_passenger_side_preview",
         "picture_rear_preview",
         "picture_driver_side_preview",
-        "picture_passenger_side_preview",
         # "created_at",
     )
     list_editable = (
@@ -45,16 +45,16 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
         "milage",
         "license_plate",
         ("picture_front", "picture_front_preview"),
+        ("picture_passenger_side", "picture_passenger_side_preview"),
         ("picture_rear", "picture_rear_preview"),
         ("picture_driver_side", "picture_driver_side_preview"),
-        ("picture_passenger_side", "picture_passenger_side_preview"),
         ("created_at", "updated_at"),
     )
     readonly_fields = (
         "picture_front_preview",
+        "picture_passenger_side_preview",
         "picture_rear_preview",
         "picture_driver_side_preview",
-        "picture_passenger_side_preview",
         "created_at",
         "updated_at",
     )
