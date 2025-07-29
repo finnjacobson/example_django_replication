@@ -1,4 +1,4 @@
-const CACHE_NAME = "pwa_vehicle-db-cache-v2";
+const CACHE_NAME = "pwa_vehicle-db-cache-v2.1";
 const urlsToCache = [
   "/pwa/login/",
   "/pwa/register/",

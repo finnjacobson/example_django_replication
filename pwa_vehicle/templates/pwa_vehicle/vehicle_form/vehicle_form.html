@@ -179,12 +179,12 @@
             licenseInput.value = plate || "";
             licenseVisibleInput.value = plate || "";
             licenseInput.readOnly = true;
-            licenseInput.disabled = true;
+            {#licenseInput.disabled = true;#}
         }
 
         function enableLicense() {
             licenseInput.readOnly = false;
-            licenseInput.disabled = false;
+            {#licenseInput.disabled = false;#}
         }
 
         function clearTruckSelection() {
