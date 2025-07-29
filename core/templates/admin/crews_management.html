@@ -486,7 +486,7 @@
                        data-content-employees="{% url "employees_table_data" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}&type=CREWS_ZONES_MODAL"
                     >
                         {% if crew.on_fire_ec_number %}
-                            🔥{{ crew.name }} "On Fire" E/C: {{ crew.on_fire_ec_number }}
+                            🔥{{ crew.name }} "On Fire" E/C: {{ crew.on_fire_ec_number }} {{ crew.on_fire_company }}
                         {% else %}
                             {{ crew.name }}
                         {% endif %}

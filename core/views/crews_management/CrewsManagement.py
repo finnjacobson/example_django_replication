@@ -86,7 +86,8 @@ class CrewsManagementView(View):
         crews = (FireCrew.objects.filter(visible=True)
         .only("id", "name", "group")
         .annotate(
-            on_fire_ec_number=Subquery(dispatch_on_fire_subquery.values("ec_number")[:1])
+            on_fire_ec_number=Subquery(dispatch_on_fire_subquery.values("ec_number")[:1]),
+            on_fire_company=Subquery(dispatch_on_fire_subquery.values("company")[:1]),
         ))
 
         if selected_groups:
