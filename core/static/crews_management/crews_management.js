@@ -25,6 +25,11 @@ function updateTables(employeesData, filterCounts) {
             let firstEmployee = employeesData[filterId][0];
             let displayFields = Object.keys(firstEmployee).filter(k => !["id", "status_color"].includes(k));
 
+
+            let infoTh = document.createElement("th");
+            infoTh.textContent = "";  // пусто или можно "Info"
+            headerRow.appendChild(infoTh);
+
             // Отрисовываем заголовки
             displayFields.forEach(field => {
                 let th = document.createElement("th");
@@ -44,6 +49,17 @@ function updateTables(employeesData, filterCounts) {
                 row.dataset.employeeId = employee.id;
                 row.setAttribute("draggable", "true");
                 row.style.backgroundColor = employee.status_color || "white";
+
+                // 🛈 Первая колонка
+                let infoCell = document.createElement("td");
+                let infoBtn = document.createElement("div");
+                infoBtn.textContent = "🛈";
+                infoBtn.classList.add("info-btn");
+                infoBtn.addEventListener("click", function (e) {
+                    getFireRunForEmployee(employee.id, e.pageX, e.pageY);
+                });
+                infoCell.appendChild(infoBtn);
+                row.appendChild(infoCell);
 
                 displayFields.forEach(key => {
                     let cell = document.createElement("td");
@@ -225,6 +241,16 @@ function updateCrewZones(crewData) {
             let oneTd = document.createElement("td");
 
             oneTd.innerHTML = `<span class="clickable-name">${emp.one}</span>`;
+
+            let infoBtn = document.createElement("div");
+            // infoBtn.textContent = "ⅈℹⓘ🛈Ⓘ";
+            infoBtn.textContent = "🛈";
+            infoBtn.classList.add("info-btn");
+            infoBtn.addEventListener("click", function (e) {
+                getFireRunForEmployee(emp.id, e.pageX, e.pageY);
+            });
+            oneTd.appendChild(infoBtn);
+
             oneTd.classList.add("edit-one");
             oneTd.querySelector("span").addEventListener("click", function () {
                 editEmployeeById(emp.id);
@@ -243,15 +269,6 @@ function updateCrewZones(crewData) {
             fiveTd.textContent = emp.five;
 
             let actionTd = document.createElement("td");
-
-            let infoBtn = document.createElement("div");
-            // infoBtn.textContent = "ⅈℹⓘ🛈Ⓘ";
-            infoBtn.textContent = "🛈";
-            infoBtn.classList.add("info-btn");
-            infoBtn.addEventListener("click", function (e) {
-                getFireRunForEmployee(emp.id, e.pageX, e.pageY);
-            });
-            actionTd.appendChild(infoBtn);
 
             let removeBtn = document.createElement("div");
             removeBtn.textContent = "✕";
@@ -445,12 +462,12 @@ function getFireRunForEmployee(employeeId, x, y) {
             infoPopup.innerHTML = html;
 
 
-            const popupRect = infoPopup.getBoundingClientRect();
+            // const popupRect = infoPopup.getBoundingClientRect();
+            // let left = x + 10 - popupRect.width; // чтобы правый край был на 10px правее курсора
+            // // Подстраховка от выхода за края
+            // if (left < 10) left = 10;
 
-            let left = x + 10 - popupRect.width; // чтобы правый край был на 10px правее курсора
-
-            // Подстраховка от выхода за края
-            if (left < 10) left = 10;
+            let left = x - 25
 
             infoPopup.style.left = `${left}px`;
             infoPopup.style.top = `${y - 10}px`;
@@ -468,12 +485,14 @@ function createInfoPopup() {
     let hideTimeout = null;
 
     div.addEventListener("mouseleave", function () {
+        div.style.opacity = "0.9";
         hideTimeout = setTimeout(() => {
             div.remove();
         }, 500);
     });
 
     div.addEventListener("mouseenter", function () {
+        div.style.opacity = "1";
         clearTimeout(hideTimeout);
     });
 

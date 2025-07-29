@@ -101,6 +101,17 @@
     cursor: pointer;
 }
 
+.employee-table td:first-child {
+    padding-right: 0;
+    padding-left: 5px;
+    border-right: none;
+}
+
+.employee-table td:nth-child(2) {
+    padding-left: 0;
+    border-left: none;
+}
+
 .employee-table td:nth-last-child(2) {
     border-right: none;
 }
