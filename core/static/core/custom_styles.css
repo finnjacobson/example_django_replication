@@ -109,3 +109,7 @@ textarea.vLargeTextField {
     float: none;
     width: min-content;
 }
+
+.grp-container  textarea {
+    height: 100px;
+}

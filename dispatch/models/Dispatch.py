@@ -38,6 +38,13 @@ OS_CHOICES = [
 ]
 
 
+class Drive(models.TextChoices):
+    TYPE_4x4 = "4x4", "4x4"
+    TYPE_2x4 = "2x4", "2x4"
+    TYPE_6x6 = "6x6", "6x6"
+    TYPE_4x6 = "4x6", "4x6"
+
+
 class Status(models.TextChoices):
     ON_FIRE = "On Fire", "On Fire"
     FINISHED = "Not On Fire", "Not On Fire"
@@ -406,6 +413,11 @@ class Truck(models.Model):
         blank=True,
         null=True,
     )
+    number_of_doors = models.SmallIntegerField("Number of doors", default=None, blank=True, null=True)
+    drive = models.CharField(max_length=100, choices=Drive.choices, blank=True, null=True, verbose_name="Drive")
+    motor = models.CharField("Motor", max_length=255, blank=True, null=True)
+    dot_inspection_date = models.DateField("Dot Inspection Date", blank=True, null=True)
+    dot_inspection_file = models.ImageField("Dot Inspection File", upload_to=model_directory_path, blank=True, null=True)
     needs_maintenance = models.BooleanField("Needs maintenance", default=False)
     notes = models.TextField("Notes", blank=True, null=True)
 
