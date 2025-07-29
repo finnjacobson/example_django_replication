@@ -1554,8 +1554,8 @@ class Crew(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        verbose_name = "Crew"
-        verbose_name_plural = "Crews"
+        verbose_name = "Crew Fire Run"
+        verbose_name_plural = "Crews Fire Run"
         constraints = [
             models.UniqueConstraint(fields=["fire", "c_number"], name="unique_fire_c_number")
         ]

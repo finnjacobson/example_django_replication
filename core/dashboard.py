@@ -178,6 +178,7 @@ class CustomIndexDashboard(Dashboard):
                 "dispatch.models.Dispatch.Dispatch",
                 "dispatch.models.Dispatch.Equipment_group",
                 "dispatch.models.Contracts.Contracts",
+                "dispatch.models.Invoice.Invoice",
                 "dispatch.models.Dispatch.Truck",
                 "dispatch.models.Dispatch.Phone",
                 "dispatch.models.Dispatch.Radio",
@@ -194,8 +195,8 @@ class CustomIndexDashboard(Dashboard):
             collapsible=False,
             # css_classes=("collapse closed",),
             models=(
-                "company.models.Employees.Fire",
                 "company.models.Employees.Crew",
+                "company.models.Employees.Fire",
                 "company.models.Employees.FireRun",
                 "company.models.Employees.DayOnFire",
                 "company.models.Employees.CrewTimeReport",

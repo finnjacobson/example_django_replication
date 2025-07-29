@@ -20,15 +20,17 @@ from core.views.api.indeed import handle_requested_data_indeed
 from core.views.api.n8n import handle_requested_data_n8n
 from core.views.api.push_to_exchange import forcepush_to_exchange, remove_from_system
 from core.views.api.push_to_privser import forcepush_to_privser
+from core.views.autocomplete import *
 from core.views.cards.cards import CardsView, CrewCardsView
 from core.views.crews_management.CrewsManagement import (
     CrewsManagementView,
     CrewsManagementDataView,
     AssignEmployeeToCrewView,
-    RemoveEmployeeFromCrewView, AssignCrewBossView, firecrew_visible_disable, firecrew_status_change,
+    RemoveEmployeeFromCrewView, AssignCrewBossView, firecrew_visible_disable, firecrew_status_change, FireRunForEmployeeView, employee_status_change,
 )
 from core.views.cropped.edit import CroppedEditView
 from core.views.csv.status import CsvImportStatusView
+from core.views.documents.exhibit_docs import ExhibitDocsView
 from core.views.documents.students_docs import StudentsDocsView
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
@@ -78,11 +80,19 @@ urlpatterns = [
     path("admin/employees-table/data/", EmployeesTableData.as_view(), name="employees_table_data"),
     path("admin/employees-table/update/", update_employee_parameter, name="update_employee_parameter"),
 
+    path("admin/autocomplete/phone/", PhoneAutocomplete.as_view(), name="phone-autocomplete"),
+    path("admin/autocomplete/radio/", RadioAutocomplete.as_view(), name="radio-autocomplete"),
+    path("admin/autocomplete/saw/", SawAutocomplete.as_view(), name="saw-autocomplete"),
+    path("admin/autocomplete/truck/", TruckAutocomplete.as_view(), name="truck-autocomplete"),
+    path("admin/autocomplete/nomex/", NomexAutocomplete.as_view(), name="nomex-autocomplete"),
+
     path("admin/crews-management/", CrewsManagementView.as_view(), name="crews_management"),
     path("admin/crews-management/data/", CrewsManagementDataView.as_view(), name="crews_management_data"),
     path("admin/crews-management/assign-employee/", AssignEmployeeToCrewView.as_view(), name="assign_employee"),
     path("admin/crews-management/remove-employee/", RemoveEmployeeFromCrewView.as_view(), name="remove_employee"),
+    path("admin/crews-management/firerun-employee/", FireRunForEmployeeView.as_view(), name="firerun_for_employee"),
     path("admin/crews-management/assign-crwb/", AssignCrewBossView.as_view(), name="assign_crwb"),
+    path("admin/crews-management/employee-status-change/", employee_status_change, name="employee_status_change"),
 
     path("admin/crews-management/settings/", FilterManagementView.as_view(), name="crews_management_settings"),
 
