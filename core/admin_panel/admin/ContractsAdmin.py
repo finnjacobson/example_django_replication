@@ -105,7 +105,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "truck__make",
         "truck__model",
     )
-    autocomplete_fields = ("truck", "crew_boss_primary", "crew_boss_alternate",)
+    autocomplete_fields = ("truck", "crew_boss_primary", "crew_boss_alternate", "crew_boss_alternate_2")
 
     list_display_links = ("updated_at",)
 
@@ -127,6 +127,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "truck",
         "crew_boss_primary",
         "crew_boss_alternate",
+        "crew_boss_alternate_2",
         "company",
         "number",
         "award_number",
@@ -146,6 +147,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "truck",
         "crew_boss_primary",
         "crew_boss_alternate",
+        "crew_boss_alternate_2",
         "company",
         "number",
         "award_number",
@@ -167,6 +169,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "truck",
         "crew_boss_primary",
         "crew_boss_alternate",
+        "crew_boss_alternate_2",
         "company",
         "number",
         "award_number",

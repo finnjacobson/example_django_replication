@@ -112,6 +112,8 @@ class Dispatch(models.Model):
         editable=True,
         verbose_name="Company"
     )
+    camp_location = models.CharField("Camp location", max_length=255, blank=True, null=True)
+    working_location = models.CharField("Working location", max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 

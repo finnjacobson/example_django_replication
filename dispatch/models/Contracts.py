@@ -36,7 +36,16 @@ class Contracts(models.Model):
         null=True,
         blank=True,
         related_name="contracts_as_alternate_entries",
-        verbose_name="Crew Boss Alternate"
+        verbose_name="Crew Boss Alternate #1"
+    )
+
+    crew_boss_alternate_2 = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contracts_as_alternate_2_entries",
+        verbose_name="Crew Boss Alternate #2"
     )
 
     number = models.CharField(max_length=100, blank=False, null=False, unique=False, verbose_name="Contract number")
