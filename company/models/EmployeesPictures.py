@@ -1,8 +1,11 @@
+import os
+
 from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
 from sorl.thumbnail import get_thumbnail
 
+from core import settings
 from core.utils import model_directory_path_photo
 from company.models import Employees
 
@@ -83,10 +86,42 @@ class Employees_Pictures(models.Model):
             )
         return format_html('<div class="img-click">No Image</div>')
 
-
     def generate_thumbnail(self, image_field):
         if not image_field:
             return None
         options = self.THUMBNAIL_OPTIONS.copy()
         geometry = options.pop("geometry")
         return get_thumbnail(image_field, geometry, **options)
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.clean_old_versions()
+
+    def clean_old_versions(self):
+        folder_path = os.path.join(
+            self._meta.model_name,
+            str(self.employee.id)
+        )
+        abs_folder_path = os.path.join(settings.MEDIA_ROOT, folder_path)
+
+        if not os.path.isdir(abs_folder_path):
+            return
+
+        current_files = {
+            os.path.basename(getattr(f, "name", ""))
+            for f in [
+                self.photo_exchange,
+                self.photo_privser_cropped_picture_for_red_card,
+                self.photo_privser_passport_picture,
+                self.photo_privser_picture_at_field_training
+            ]
+            if f and getattr(f, "name", None)
+        }
+
+        for fname in os.listdir(abs_folder_path):
+            fpath = os.path.join(abs_folder_path, fname)
+            if fname not in current_files and os.path.isfile(fpath):
+                try:
+                    os.remove(fpath)
+                except Exception:
+                    pass

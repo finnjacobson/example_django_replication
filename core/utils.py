@@ -19,5 +19,4 @@ def model_directory_path_ava(instance, filename):
 def model_directory_path_photo(instance, filename):
     model_name = instance.__class__.__name__.lower()
     sub_folder = str(instance.employee.id)
-    filename = filename
     return os.path.join(model_name, sub_folder, filename)

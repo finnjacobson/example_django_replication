@@ -157,7 +157,6 @@ class CardsView(View):
         dispatch = Dispatch.objects.filter(crew=employee_instance.fire_crew).order_by("-updated_at").first()
         if dispatch and dispatch.company:
             selected_company = dispatch.company
-            print("selected_company:", selected_company)
 
         return render(
             request,
