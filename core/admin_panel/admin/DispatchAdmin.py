@@ -304,6 +304,11 @@ class DispatchAdmin(admin.ModelAdmin):
         ]
         return mark_safe("".join(sections)) if any(sections) else "-"
 
+    class Media:
+        js = ("admin/dispatch/dispatch_row_highlight.js",)
+        css = {
+            "all": ("admin/dispatch/dispatch_row_highlight.css",)
+        }
 
 class EquipmentGroupForm(forms.ModelForm):
     truck = forms.ModelMultipleChoiceField(
