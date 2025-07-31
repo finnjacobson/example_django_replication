@@ -11,6 +11,7 @@
             color: #309bbf;
             margin: 0;
             text-decoration: none;
+            cursor: pointer;
         }
 
         .crew-table {
@@ -151,35 +152,38 @@
         <h2><a class="active" href="{% url 'pwa_crwb_crew' %}">Crew</a> <a href="{% url 'pwa_crwb_dispatch' %}">Dispatch</a></h2>
         <div class="main-container">
 
-            {% if crew_map %}
-                <table class="crew-table">
-                    <thead class="crew-header">
-                    <tr>
-                        <th class="sortable"></th>
-                        <th class="sortable">Name</th>
-                        <th class="sortable">Job title</th>
-                        <th class="sortable">Sawyer (S-212)</th>
-                        <th class="sortable">MSPA (Driver)</th>
-                        <th class="sortable">EMT</th>
-                    </tr>
-                    </thead>
-                    <tbody class="crew-list">
-                    {% for i in crew_map %}
-                        <tr style="background-color: {{ i.status_color }};">
-                            <td></td>
-                            <td onclick="openCardModal({{ i.id }})"><span class="name_lnk">{{ i.one }}</span></td>
-                            <td>{{ i.two }}</td>
-                            <td>{{ i.three }}</td>
-                            <td>{{ i.four }}</td>
-                            <td>{{ i.five }}</td>
+            {% if crews_list %}
+                {% for crew in crews_list %}
+                    <h2 style="margin-top: 1em;">{{ crew.crew_name }}</h2>
+
+                    <table class="crew-table">
+                        <thead class="crew-header">
+                        <tr>
+                            <th class="sortable"></th>
+                            <th class="sortable">Name</th>
+                            <th class="sortable">Job title</th>
+                            <th class="sortable">Sawyer (S-212)</th>
+                            <th class="sortable">MSPA (Driver)</th>
+                            <th class="sortable">EMT</th>
                         </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="crew-list">
+                        {% for i in crew.employees %}
+                            <tr style="background-color: {{ i.status_color }};">
+                                <td></td>
+                                <td onclick="openCardModal({{ i.id }})"><span class="name_lnk">{{ i.one }}</span></td>
+                                <td>{{ i.two }}</td>
+                                <td>{{ i.three }}</td>
+                                <td>{{ i.four }}</td>
+                                <td>{{ i.five }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endfor %}
             {% else %}
                 <p>No crews available.</p>
             {% endif %}
-
 
         </div>
     </section>

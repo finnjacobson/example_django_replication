@@ -4,7 +4,6 @@ from pwa_crwb.decorators import employee_required
 
 from django.db.models import Subquery, OuterRef, CharField, DateField
 from django.shortcuts import render
-from django.db.models import Q
 from company.models import (
     Employees,
     DispatchStatus,
@@ -29,23 +28,8 @@ def crew_view(request):
 
     crew = employee.fire_crew
 
-    # Шаг 1: получить ID сотрудников с "On Fire"
-    on_fire_employee_ids = (
-        Employees.objects
-        .filter(
-            fire_crew__visible=True,
-            fire_crew__isnull=False,
-            employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
-            employees_parameters_entries__value="On Fire",
-        )
-        .values_list("id", flat=True)
-    )
-
-    # Шаг 2: получить аннотированные объекты
-    employees_qs = (
-        Employees.objects
-        .select_related("fire_crew")
-        .annotate(
+    def annotated_employees_qs(base_qs):
+        return base_qs.annotate(
             dispatch_status=Subquery(
                 DispatchingStatus.objects.filter(employee=OuterRef("pk"))
                 .order_by("-updated_at")
@@ -71,17 +55,36 @@ def crew_view(request):
                 ).order_by("-updated_at").values("value")[:1],
                 output_field=CharField()
             )
+        ).select_related("fire_crew").order_by("last_name", "first_name", "middle_name", "email")
+
+    # Всегда включаем свою crew, если есть
+    base_qs = Employees.objects.filter(fire_crew=crew) if crew else Employees.objects.none()
+    employees_main_qs = annotated_employees_qs(base_qs)
+
+    # Добавляем "On Fire", если это админ
+    if employee.id == 49622:
+        on_fire_ids = (
+            Employees.objects
+            .filter(
+                fire_crew__visible=True,
+                fire_crew__isnull=False,
+                employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
+                employees_parameters_entries__value="On Fire",
+            )
+            .exclude(fire_crew=crew)
+            .values_list("id", flat=True)
         )
-        .filter(id__in=on_fire_employee_ids)
-    )
 
-    # Ограничение для обычных пользователей
-    if employee.id != 49622 and crew:
-        employees_qs = employees_qs.filter(fire_crew=crew)
+        employees_on_fire_qs = annotated_employees_qs(
+            Employees.objects.filter(id__in=on_fire_ids)
+        )
 
-    # Группировка по fire_crew
+        combined_qs = list(employees_main_qs) + list(employees_on_fire_qs)
+    else:
+        combined_qs = list(employees_main_qs)
+
     crew_dict = defaultdict(list)
-    for emp in employees_qs:
+    for emp in combined_qs:
         crew_name = emp.fire_crew.name if emp.fire_crew else "No Crew"
         crew_dict[crew_name].append({
             "id": emp.id,
@@ -93,10 +96,22 @@ def crew_view(request):
             "status_color": DispatchStatus.get_color_by_label(emp.get_param_value("Dispatch Call Status")) or "RED",
         })
 
-    crews_list = [
-        {"crew_name": name, "employees": crew_emps}
-        for name, crew_emps in sorted(crew_dict.items(), key=lambda x: x[0])
-    ]
+    main_crew_name = getattr(crew, "name", None)
+
+    crews_list = []
+
+    if main_crew_name and main_crew_name in crew_dict:
+        crews_list.append({
+            "crew_name": main_crew_name,
+            "employees": crew_dict.pop(main_crew_name),
+        })
+
+    # Остальные команды в алфавитном порядке
+    for name, crew_emps in sorted(crew_dict.items(), key=lambda x: x[0]):
+        crews_list.append({
+            "crew_name": name,
+            "employees": crew_emps,
+        })
 
     context = {
         "employee": employee,
