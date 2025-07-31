@@ -37,6 +37,7 @@ from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.external_pdf.external_pdf import ExternalPdfView
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
 from core.views.scans.scans import ScansView
+from dispatch.views.Dispatch.dispatch_set_global_status import dispatch_set_global_status
 from dispatch.views.documents.get import DispatchDocsView
 from dispatch.views.documents.get_pdf import DispatchDocsPdfView
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
@@ -130,6 +131,8 @@ urlpatterns = [
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),
     path("admin/dispatch/manifest/get/docx", DispatchDocsView.as_view(), name="dispatch_docs_docx_get"),
     path("admin/dispatch/manifest/get/pdf", DispatchDocsPdfView.as_view(), name="dispatch_docs_pdf_get"),
+    path("admin/dispatch/set-global-status/on-fire/<str:status>/<str:obj_id>", dispatch_set_global_status, name="dispatch_set_global_status"),
+    path("admin/exhibit/get/docx", ExhibitDocsView.as_view(), name="exhibit_docx_get"),
     path("admin/students/get/pdf", StudentsDocsView.as_view(), name="students_pdf_get"),
     path("admin/scans/phone", ScansView.as_view(), name="scans_phone"),
     # path("admin/logs/", logs_view, name="logs"),

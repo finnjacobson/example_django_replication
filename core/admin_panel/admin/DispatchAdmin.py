@@ -200,6 +200,14 @@ class DispatchAdmin(admin.ModelAdmin):
             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "pdf")
         return "-"
 
+    @admin.display(description="Global status")
+    def set_global_status(self, obj):
+        return format_html(
+            '<a class="button set_global_status on_fire" href="{}">Set "On Fire"</a><a class="button set_global_status not_on_fire" href="{}">Set "Not On Fire"</a>',
+            reverse("dispatch_set_global_status", kwargs={"obj_id": obj.id, "status": Status.ON_FIRE}),
+            reverse("dispatch_set_global_status", kwargs={"obj_id": obj.id, "status": Status.NOT_ON_FIRE}),
+        )
+
     list_display = (
         "updated_at",
         "__str__",
@@ -219,6 +227,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "notes",
         "docx_link",
         "pdf_link",
+        "set_global_status",
         # "modified_by",
     )
     list_editable = (
@@ -250,6 +259,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "needs_maintenance",
         "company",
         "notes",
+        "set_global_status",
         ("updated_at", "modified_by"),
         ("docx_link", "pdf_link"),
     )
@@ -261,6 +271,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "modified_by",
         "docx_link",
         "pdf_link",
+        "set_global_status",
     )
 
     list_filter = (
@@ -307,7 +318,10 @@ class DispatchAdmin(admin.ModelAdmin):
     class Media:
         js = ("admin/dispatch/dispatch_row_highlight.js",)
         css = {
-            "all": ("admin/dispatch/dispatch_row_highlight.css",)
+            "all": (
+                "admin/dispatch/dispatch_row_highlight.css",
+                "admin/dispatch/global_status.css",
+            )
         }
 
 class EquipmentGroupForm(forms.ModelForm):

@@ -47,7 +47,7 @@ class Drive(models.TextChoices):
 
 class Status(models.TextChoices):
     ON_FIRE = "On Fire", "On Fire"
-    FINISHED = "Not On Fire", "Not On Fire"
+    NOT_ON_FIRE = "Not On Fire", "Not On Fire"
     SCHEDULED = "Scheduled", "Scheduled"
 
 
