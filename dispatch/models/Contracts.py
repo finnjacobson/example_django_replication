@@ -100,6 +100,8 @@ class Contracts(models.Model):
             parts.append(self.resource_number)
         if self.type_category:
             parts.append(self.type_category)
+        if self.type_number:
+            parts.append(f"Type {self.type_number}")
         if self.agency:
             parts.append(self.agency)
         if self.region:
