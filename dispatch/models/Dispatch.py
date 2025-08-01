@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -114,6 +116,9 @@ class Dispatch(models.Model):
     )
     camp_location = models.CharField("Camp location", max_length=255, blank=True, null=True)
     working_location = models.CharField("Working location", max_length=255, blank=True, null=True)
+    first_operational_period = models.DateField("First operational period", blank=True, null=True)
+    fourteenth_operational_period = models.DateField("14th operational period", blank=True, null=True)
+
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -164,6 +169,11 @@ class Dispatch(models.Model):
         if self.equipment_group != old.equipment_group:
             if self.equipment_group and self.equipment_group.status == Status.ON_FIRE:
                 raise ValidationError({"equipment_group": "Already 'On fire' and cannot be assigned."})
+
+    def save(self, *args, **kwargs):
+        if self.first_operational_period:
+            self.fourteenth_operational_period = self.first_operational_period + timedelta(days=13)
+        super().save(*args, **kwargs)
 
 
 class Nomex(models.Model):

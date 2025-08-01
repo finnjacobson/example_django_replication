@@ -30,6 +30,7 @@ class ChartModule(DashboardModule):
             response = metrics_charts_dashboard(fake_request)
             context["chart_content"] = response.content.decode("utf-8") if hasattr(response, "content") else ""
 
+
 class CustomIndexDashboard(Dashboard):
     class Media:
         # js = ("npm/chart.js")
@@ -78,7 +79,8 @@ class CustomIndexDashboard(Dashboard):
         self.children.append(modules.ModelList(
             _("History"),
             column=1,
-            collapsible=False,
+            collapsible=True,
+            css_classes=("collapse closed grp-closed g-d-12",),
             models=(
                 "company.models.Employees.DispatchingStatus",
                 "company.models.Employees.EmergencyContact",
@@ -102,8 +104,8 @@ class CustomIndexDashboard(Dashboard):
         self.children.append(modules.ModelList(
             _("Exchange"),
             column=1,
-            collapsible=False,
-            # css_classes=("collapse closed",),
+            collapsible=True,
+            css_classes=("collapse closed grp-closed g-d-12",),
             models=(
                 # "company.models.Employees.EmployeesNew",
                 "exchange.models.ContactsProp.Contacts_Prop",
@@ -113,8 +115,8 @@ class CustomIndexDashboard(Dashboard):
         self.children.append(modules.ModelList(
             _("Privser"),
             column=1,
-            collapsible=False,
-            # css_classes=("collapse closed",),
+            collapsible=True,
+            css_classes=("collapse closed grp-closed g-d-12",),
             models=(
                 "privser.models.Contacts.Contacts",
                 "privser.models.CustomFields.Custom_Fields",
@@ -129,7 +131,7 @@ class CustomIndexDashboard(Dashboard):
             models=(
                 # "synchronization.models.Sync.*",
                 "synchronization.models.SyncDeliveryLogs.Sync_Delivery_Logs",
-                "synchronization.models.SyncParametersLogs.Sync_Parameters_Logs",
+                # "synchronization.models.SyncParametersLogs.Sync_Parameters_Logs",
                 "company.models.EmployeeChangeQueue.Employee_Change_Queue",
                 "core.models.MqttLog.Mqtt_Log",
             ),
@@ -142,31 +144,18 @@ class CustomIndexDashboard(Dashboard):
                 collapsible=False,
                 children=[
                     {
-                        "title": _("Fire crews (list)"),
-                        "url": reverse("admin:company_firecrew_changelist"),
-                        "external": False,
-                    },
-                    {
                         "title": _("Crews management"),
                         "url": reverse("crews_management"),
+                        "external": True,
+                    },
+                    {
+                        "title": _("Fire crews (list)"),
+                        "url": reverse("admin:company_firecrew_changelist"),
                         "external": False,
                     },
                 ],
             )
         )
-
-        self.children.append(modules.ModelList(
-            _("Training"),
-            column=2,
-            collapsible=False,
-            # css_classes=("collapse closed",),
-            models=(
-                "company.models.Employees.TrainingType",
-                "company.models.Employees.Course",
-                "company.models.Employees.TrainingClass",
-                "company.models.Employees.Student",
-            ),
-        ))
 
         self.children.append(modules.ModelList(
             _("Dispatch"),
@@ -190,19 +179,53 @@ class CustomIndexDashboard(Dashboard):
         ))
 
         self.children.append(modules.ModelList(
-            _("Fire History"),
+            _("Training"),
             column=2,
             collapsible=False,
             # css_classes=("collapse closed",),
             models=(
-                "company.models.Employees.Crew",
-                "company.models.Employees.Fire",
-                "company.models.Employees.FireRun",
-                "company.models.Employees.DayOnFire",
-                "company.models.Employees.CrewTimeReport",
-                "company.models.Employees.Evaluation",
+                "company.models.Employees.TrainingType",
+                "company.models.Employees.Course",
+                "company.models.Employees.TrainingClass",
+                "company.models.Employees.Student",
             ),
         ))
+
+        self.children.append(
+            modules.Group(
+                title=_("Fire History"),
+                column=2,
+                collapsible=False,
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=[
+                            "company.models.Employees.Fire",
+                            "company.models.Employees.Crew",
+                            "company.models.Employees.FireRun",
+                            "company.models.Employees.DayOnFire",
+                            "company.models.Employees.CrewTimeReport",
+                            "company.models.Employees.Evaluation",
+                        ],
+                    ),
+                    modules.LinkList(
+                        "",
+                        children=[
+                            {
+                                "title": _("Day On fire Service Page"),
+                                "url": reverse("day_on_fire_service"),
+                                "external": True,
+                            },
+                            {
+                                'title': _('csv_import'),
+                                'url': reverse('csv_import'),
+                                'external': True,
+                            },
+                        ],
+                    ),
+                ]
+            )
+        )
 
         # self.children.append(modules.Group(
         #     _("Remote servers"),
@@ -300,11 +323,6 @@ class CustomIndexDashboard(Dashboard):
                         'url': reverse('metrics_charts'),
                         'external': False,
                     },
-                    {
-                        'title': _('csv_import'),
-                        'url': reverse('csv_import'),
-                        'external': False,
-                    },
                 ]
             ))
 
@@ -317,8 +335,6 @@ class CustomIndexDashboard(Dashboard):
         ))
 
         self.children.append(ChartModule())
-
-
 
 # python manage.py shell
 # >>> from django.contrib import admin
@@ -351,4 +367,3 @@ class CustomIndexDashboard(Dashboard):
 # 🔹 company.models.Employees.Availability
 # 🔹 company.models.Employees.CurrentAssigned
 # 🔹 company.models.Employees.RateOfPay
-

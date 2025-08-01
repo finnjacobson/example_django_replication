@@ -1,8 +1,10 @@
 from dal import autocomplete
 from django.contrib import admin
 from django import forms
-from django.contrib.admin import RelatedOnlyFieldListFilter
-from django.core.exceptions import ValidationError
+from django.contrib.admin import RelatedOnlyFieldListFilter, SimpleListFilter
+from django.contrib.admin.views.main import ChangeList
+from django.db.models import Case, When, Value, IntegerField
+from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.html import format_html_join
 from django.utils.http import urlencode
@@ -170,8 +172,57 @@ class DispatchForm(forms.ModelForm):
         return eg
 
 
+class StatusCustomFilter(SimpleListFilter):
+    title = "Status"
+    parameter_name = "status"
+
+    def lookups(self, request, model_admin):
+        return [
+            ("all", "All"),
+            *[(choice.value, choice.label) for choice in Status],
+            ("multiple", 'On Fire + Scheduled'),
+        ]
+
+    def queryset(self, request, queryset):
+        value = self.value()
+        if value == "multiple":
+            return queryset.filter(status__in=[Status.ON_FIRE, Status.SCHEDULED])
+        elif value in Status.values:
+            return queryset.filter(status=value)
+        return queryset  # "all" или None
+
+    def choices(self, changelist):
+        # Убираем дефолтный `All` (value="?")
+        for lookup, title in self.lookup_choices:
+            yield {
+                "selected": self.value() == lookup,
+                "query_string": changelist.get_query_string({self.parameter_name: lookup}),
+                "display": title,
+            }
+
+
+class CustomDispatchChangeList(ChangeList):
+    def get_ordering(self, request, queryset):
+        ordering = super().get_ordering(request, queryset)
+        return ("status_priority", *ordering)
+
+
 @admin.register(Dispatch)
 class DispatchAdmin(admin.ModelAdmin):
+    def get_changelist(self, request, **kwargs):
+        return CustomDispatchChangeList
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(
+            status_priority=Case(
+                When(status=Status.ON_FIRE, then=Value(0)),
+                When(status=Status.SCHEDULED, then=Value(1)),
+                default=Value(2),
+                output_field=IntegerField(),
+            )
+        )
+
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -216,6 +267,8 @@ class DispatchAdmin(admin.ModelAdmin):
         "contract",
         "ec_number",
         "all_equipment_display",
+        "first_operational_period",
+        "fourteenth_operational_period",
         "manifest_preview",
         "resource_order_preview",
         "equipment_group",
@@ -235,6 +288,8 @@ class DispatchAdmin(admin.ModelAdmin):
         # "fire",
         "ec_number",
         "equipment_group",
+        "first_operational_period",
+        "fourteenth_operational_period",
         "status",
         "camp_location",
         "working_location",
@@ -253,6 +308,8 @@ class DispatchAdmin(admin.ModelAdmin):
         ("manifest", "manifest_preview"),
         ("resource_order", "resource_order_preview"),
         "all_equipment_display",
+        "first_operational_period",
+        "fourteenth_operational_period",
         "status",
         "camp_location",
         "working_location",
@@ -279,10 +336,17 @@ class DispatchAdmin(admin.ModelAdmin):
         ("fire", RelatedOnlyFieldListFilter),
         ("contract", RelatedOnlyFieldListFilter),
         ("equipment_group", RelatedOnlyFieldListFilter),
-        "status",
+        StatusCustomFilter,
         "company",
         "needs_maintenance",
     )
+
+    def changelist_view(self, request, extra_context=None):
+        if "status" not in request.GET:
+            q = request.GET.copy()
+            q["status"] = "multiple"
+            return HttpResponseRedirect(f"{request.path}?{q.urlencode()}")
+        return super().changelist_view(request, extra_context)
 
     @admin.display(description="Equipment")
     def all_equipment_display(self, obj):
@@ -323,6 +387,7 @@ class DispatchAdmin(admin.ModelAdmin):
                 "admin/dispatch/global_status.css",
             )
         }
+
 
 class EquipmentGroupForm(forms.ModelForm):
     truck = forms.ModelMultipleChoiceField(
