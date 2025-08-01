@@ -901,7 +901,6 @@ def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict
     return result
 
 
-
 @admin.register(Employees)
 class EmployeesAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
@@ -942,8 +941,8 @@ class EmployeesAdmin(admin.ModelAdmin):
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
         if obj:
-            full_info = ", ".join(filter(None, [obj.file_as, obj.get_email, obj.get_job_title]))
-            self.model._meta.verbose_name = full_info
+            # full_info = ", ".join(filter(None, [obj.file_as, obj.get_email, obj.get_job_title]))
+            self.model._meta.verbose_name = obj.file_as or obj.email or "-"
         return obj
 
     inlines = (
@@ -985,6 +984,13 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     list_per_page = 100
     search_fields = ("email", "id")
+
+    @admin.display(description="")
+    def show_emp_info(self, obj):
+        return format_html(
+            '<span>{}</span><span>{}</span><span>{}</span>',
+            obj.get_param_value("job_title"), obj.get_param_value("email"), obj.get_param_value("MobilePhone")
+        )
 
     @admin.display(description="")
     def pull_link_exc(self, obj):
@@ -1275,7 +1281,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         availability_table = render_table(
             obj,
             Availability,
-            columns = [
+            columns=[
                 "availability_status",
                 "date_of_change",
                 "date_of_expected_future_change",
@@ -1288,7 +1294,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         dispatchingstatus_table = render_table(
             obj,
             DispatchingStatus,
-            columns = [
+            columns=[
                 "date",
                 "time",
                 "dispatch_status",
@@ -1301,7 +1307,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         interaction_table = render_table(
             obj,
             Interaction,
-            columns = [
+            columns=[
                 "type_of_interaction",
                 "date",
                 "negative_interaction",
@@ -1322,10 +1328,14 @@ class EmployeesAdmin(admin.ModelAdmin):
                 interaction_table +
                 format_html('<br><a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/interaction/?q={}">History</a>', obj.get_email)
             ),
-            "Driver's License": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=DL">History</a>', obj.get_email),
-            "Passport": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=PASSPORT">History</a>', obj.get_email),
-            "Social Security Number": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=SSN">History</a>', obj.get_email),
-            "Medical Card": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=MEDICAL_CARD">History</a>', obj.get_email),
+            "Driver's License": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=DL">History</a>', obj.get_email),
+            "Passport": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=PASSPORT">History</a>',
+                                    obj.get_email),
+            "Social Security Number": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=SSN">History</a>', obj.get_email),
+            "Medical Card": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=MEDICAL_CARD">History</a>', obj.get_email),
             "Drug test": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/drugtest/?q={}">History</a>', obj.get_email),
             "Employment Packet": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/employmentpacket/?q={}">History</a>', obj.get_email),
             "IQC Card": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/iqccard/?q={}">History</a>', obj.get_email),
@@ -1360,9 +1370,8 @@ class EmployeesAdmin(admin.ModelAdmin):
         fieldsets = [
             (None, {
                 "fields": (
-                    ("fire_crew", "type") + (
-                        ("pull_link_exc", "refresh_link_privser", "force_push_link_exc", "force_push_link_privser", "remove_link") if request.user.username in ["admin", "dima", "csnortland",
-                                                                                                                                                                "operations"] else ()),
+                    "show_emp_info",
+                    ("fire_crew", "type"),
                     ("document_preview", "employees_info_block_for_admin"),
                     "document",
                     (
@@ -1372,6 +1381,14 @@ class EmployeesAdmin(admin.ModelAdmin):
                         "last_modified_time",
                         "datetime_created",
                     ),
+                    (
+                        (
+                            "pull_link_exc",
+                            "refresh_link_privser",
+                            "force_push_link_exc",
+                            "force_push_link_privser",
+                            "remove_link"
+                        ) if request.user.username in ["admin", "dima", "csnortland", "operations"] else ()),
                     "is_manifested",
                 ),
             }),
@@ -1393,6 +1410,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         return fieldsets
 
     readonly_fields = [
+        "show_emp_info",
         # "email",
         "document_preview",
         # "pull_link_exc",
@@ -1410,6 +1428,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         fields = [
+            "show_emp_info",
             # "email",
             "document_preview",
             # "pull_link_exc",
@@ -1479,6 +1498,7 @@ class EmployeesAdmin(admin.ModelAdmin):
                 # "core/custom_inline.css",
                 "admin/css/employee_params_form.css",
                 "admin/css/hide_default_add.css",
+                "admin/css/emp_info.css",
             )
         }
         js = (
@@ -1488,6 +1508,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             # "admin/js/custom_fire_run_button.js",
             "admin/js/custom_inlines_button.js",
         )
+
 
 def render_table(employee, instance_obj, columns):
     # columns = [
@@ -1536,6 +1557,4 @@ def render_table(employee, instance_obj, columns):
     # if not rows:
     #     return format_html("<p>No availability records found.</p>")
 
-
     return format_html('<table style="width: auto" class="grp-table">{}</table>', format_html("{}{}", header, body))
-

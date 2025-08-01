@@ -113,3 +113,7 @@ textarea.vLargeTextField {
 .grp-container  textarea {
     height: 100px;
 }
+
+div.grp-readonly {
+    border: none;
+}

@@ -140,14 +140,14 @@ class Dispatch(models.Model):
         parts = []
         "Last name of Crew Boss, E/C Number, fire name, state"
         if self.crew and self.crew.crew_boss:
-            parts.append(self.crew.crew_boss.get_param_value("surname"))
+            parts.append(str(self.crew.crew_boss.get_param_value("surname")))
         elif self.crew:
-            parts.append(self.crew)
+            parts.append(str(self.crew))
         if self.ec_number:
-            parts.append(self.ec_number)
+            parts.append(str(self.ec_number))
         if self.fire:
-            parts.append(self.fire.incident_name)
-            parts.append(self.fire.state)
+            parts.append(str(self.fire.incident_name))
+            parts.append(str(self.fire.state))
         return ", ".join(parts)
 
     def clean(self):

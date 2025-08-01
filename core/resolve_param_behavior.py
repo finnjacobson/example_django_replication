@@ -1,5 +1,3 @@
-# parameter_utils.py
-
 from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget
 from django import forms
 
