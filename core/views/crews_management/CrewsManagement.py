@@ -208,29 +208,31 @@ class CrewsManagementDataView(View):
             Employees.objects
             .select_related("fire_crew")
             .annotate(
-                dispatch_status=Subquery(
-                    DispatchingStatus.objects.filter(employee=OuterRef("pk"))
-                    .order_by("-updated_at")
-                    .values("dispatch_status")[:1],
-                    output_field=CharField()
-                ),
                 student_class_date=Subquery(
                     Student.objects.filter(employee=OuterRef("pk"))
                     .order_by("-updated_at")
                     .values("training_class__date")[:1],
                     output_field=DateField()
                 ),
+                # dispatch_status=Subquery(
+                #     Employees_Parameters.objects.filter(
+                #         employee=OuterRef("pk"),
+                #         contacts_prop__property_name="Dispatch Call Status"
+                #     ).values("value"),
+                #     output_field=CharField()
+                # ),
                 mspa_expiration_date=Subquery(
-                    MSPA.objects.filter(employee=OuterRef("pk"))
-                    .order_by("-updated_at")
-                    .values("expiration_date")[:1],
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="MSPA Expiration Date"
+                    ).values("value_date"),
                     output_field=DateField()
                 ),
                 emt_value=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
                         contacts_prop__property_name="EMT"
-                    ).order_by("-updated_at").values("value")[:1],
+                    ).values("value"),
                     output_field=CharField()
                 )
             )
@@ -241,8 +243,8 @@ class CrewsManagementDataView(View):
         for emp in employees_qs:
             crew_map[str(emp.fire_crew_id)].append({
                 "id": emp.id,
-                "one": emp.file_as or emp.email,
-                "two": emp.job_title,
+                "one": emp.file_as or emp.get_email,
+                "two": emp.get_job_title,
                 "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
                 "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
                 "five": emp.emt_value,
