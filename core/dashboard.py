@@ -139,7 +139,7 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(
             modules.LinkList(
-                _("Fire crews management"),
+                _("Dispatch"),
                 column=2,
                 collapsible=False,
                 children=[
@@ -147,6 +147,11 @@ class CustomIndexDashboard(Dashboard):
                         "title": _("Crews management"),
                         "url": reverse("crews_management"),
                         "external": True,
+                    },
+                    {
+                        "title": _("Dispatch"),
+                        "url": reverse("admin:dispatch_dispatch_changelist"),
+                        "external": False,
                     },
                     {
                         "title": _("Fire crews (list)"),
@@ -158,16 +163,16 @@ class CustomIndexDashboard(Dashboard):
         )
 
         self.children.append(modules.ModelList(
-            _("Dispatch"),
+            _("Equipment"),
             column=2,
             collapsible=False,
             # css_classes=("collapse closed",),
             models=(
                 # "dispatch.models.Dispatch.*",
-                "dispatch.models.Dispatch.Dispatch",
+                # "dispatch.models.Dispatch.Dispatch",
                 "dispatch.models.Dispatch.Equipment_group",
-                "dispatch.models.Contracts.Contracts",
-                "dispatch.models.Invoice.Invoice",
+                # "dispatch.models.Contracts.Contracts",
+                # "dispatch.models.Invoice.Invoice",
                 "dispatch.models.Dispatch.Truck",
                 "dispatch.models.Dispatch.Phone",
                 "dispatch.models.Dispatch.Radio",
@@ -188,6 +193,17 @@ class CustomIndexDashboard(Dashboard):
                 "company.models.Employees.Course",
                 "company.models.Employees.TrainingClass",
                 "company.models.Employees.Student",
+            ),
+        ))
+
+        self.children.append(modules.ModelList(
+            _("Finance"),
+            column=2,
+            collapsible=False,
+            # css_classes=("collapse closed",),
+            models=(
+                "dispatch.models.Contracts.Contracts",
+                "dispatch.models.Invoice.Invoice",
             ),
         ))
 

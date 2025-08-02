@@ -27,7 +27,7 @@
     background: white;
     border-radius: 0 0 0 5px;
     box-shadow: -3px 5px 6px rgb(0 0 0 / 10%);
-    z-index: 1200;
+    z-index: 10000;
 }
 
 .form-crews-group select {
@@ -168,7 +168,7 @@
     border: 1px solid #ccc;
     padding: 30px 15px 10px;
     margin-bottom: 10px;
-    min-width: 380px;
+    min-width: 500px;
     min-height: 70px;
     text-align: left;
     position: relative;
@@ -179,6 +179,14 @@
     flex-shrink: 0;
     align-self: flex-start;
     height: auto;
+}
+
+.crew-zone.OnFire {
+    box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #833939;
+}
+
+.crew-zone.Scheduled {
+    box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #94862c;
 }
 
 .crew-zone.collapsed {
@@ -283,9 +291,29 @@
     cursor: pointer;
 }
 
+.crew-zone.OnFire .tab-link-wrap > div,
+.crew-zone.OnFire .tab-link-wrap > a {
+    background: linear-gradient(#06455bde, #833939);
+}
+
+.crew-zone.Scheduled .tab-link-wrap > div,
+.crew-zone.Scheduled .tab-link-wrap > a {
+    background: linear-gradient(#06455bde, #94862c);
+}
+
 .crew-zone .tab-link-wrap > div:hover,
 .crew-zone .tab-link-wrap > a:hover {
-    background: linear-gradient(#9f5555e3, #407588);
+    background: linear-gradient(#000, #407588);
+}
+
+.crew-zone.OnFire .tab-link-wrap > div:hover,
+.crew-zone.OnFire .tab-link-wrap > a:hover {
+    background: linear-gradient(#000, #833939);
+}
+
+.crew-zone.Scheduled .tab-link-wrap > div:hover,
+.crew-zone.Scheduled .tab-link-wrap > a:hover {
+    background: linear-gradient(#000, #94862c);
 }
 
 .crew-zone .tab-link-wrap > .zone-statuses:hover .additional,
@@ -307,10 +335,18 @@
 
     font-weight: bold;
     padding: 15px 10px 10px;
-    background: linear-gradient(#35687a, #06455b);
+    background: linear-gradient(#35687a, #000);
     border-radius: 5px;
     box-shadow: -6px 0 6px rgb(0 0 0 / 36%);
     z-index: 100;
+}
+
+.crew-zone.OnFire .tab-link-wrap > div.zone-statuses > div.additional {
+    background: linear-gradient(#833939, #000);
+}
+
+.crew-zone.Scheduled .tab-link-wrap > div.zone-statuses > div.additional {
+    background: linear-gradient(#94862c, #000);
 }
 
 div.zone-statuses > div.additional ul li {
