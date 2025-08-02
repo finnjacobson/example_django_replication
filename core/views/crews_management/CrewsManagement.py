@@ -368,6 +368,7 @@ class FireRunForEmployeeView(View):
         if not employee_id:
             return JsonResponse({"status": "error", "message": "Missing employee_id"}, status=400)
 
+        # Fire runs
         fire_runs = (
             FireRun.objects
             .filter(employee_id=employee_id)
@@ -375,9 +376,9 @@ class FireRunForEmployeeView(View):
             .order_by("-start_date")[:10]
         )
 
-        result = []
+        fire_runs_list = []
         for fr in fire_runs:
-            result.append({
+            fire_runs_list.append({
                 "job_title": fr.job_title or "",
                 "start_date": fr.start_date.strftime("%m/%d/%Y") if fr.start_date else "",
                 "crew_fire_state": fr.crew.fire.state if fr.crew and fr.crew.fire else "",
@@ -389,7 +390,45 @@ class FireRunForEmployeeView(View):
                 "ranking": fr.ranking or "",
             })
 
-        return JsonResponse({"status": "ok", "data": result})
+        # Students
+        employees_qs = Employees.objects.annotate(
+            last_s230_date=Subquery(
+                Student.objects.filter(
+                    employee=OuterRef("pk"),
+                    training_class__course__training_type__name="S-230"
+                ).order_by("-training_class__date").values("training_class__date")[:1]
+            ),
+            last_s290_date=Subquery(
+                Student.objects.filter(
+                    employee=OuterRef("pk"),
+                    training_class__course__training_type__name="S-290"
+                ).order_by("-training_class__date").values("training_class__date")[:1]
+            ),
+            last_s131_date=Subquery(
+                Student.objects.filter(
+                    employee=OuterRef("pk"),
+                    training_class__course__training_type__name="S-131"
+                ).order_by("-training_class__date").values("training_class__date")[:1]
+            ),
+            last_is200_date=Subquery(
+                Student.objects.filter(
+                    employee=OuterRef("pk"),
+                    training_class__course__training_type__name="IS-200"
+                ).order_by("-training_class__date").values("training_class__date")[:1]
+            )
+        ).get(pk=employee_id)
+
+        students_list = []
+        if employees_qs.last_s230_date:
+            students_list.append(["S-230:", employees_qs.last_s230_date.strftime("%m/%d/%Y")])
+        if employees_qs.last_s290_date:
+            students_list.append(["S-290:", employees_qs.last_s290_date.strftime("%m/%d/%Y")])
+        if employees_qs.last_s131_date:
+            students_list.append(["S-131:", employees_qs.last_s131_date.strftime("%m/%d/%Y")])
+        if employees_qs.last_is200_date:
+            students_list.append(["IS-200:", employees_qs.last_is200_date.strftime("%m/%d/%Y")])
+
+        return JsonResponse({"status": "ok", "data": {"fire_runs": fire_runs_list, "students": students_list}})
         #
         # except Exception as e:
         #     return JsonResponse({"status": "error", "message": str(e)}, status=500)

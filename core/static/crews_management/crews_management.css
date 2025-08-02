@@ -677,22 +677,26 @@ div.zone-statuses > div.additional ul li:hover {
     font-size: 12px;
 }
 
+.student-table *,
 .fire-run-table * {
     white-space: nowrap;
 }
 
+.student-table,
 .fire-run-table {
     border-collapse: collapse;
     width: 100%;
     font-size: 11px;
 }
 
+.student-table th,
 .fire-run-table th {
     border: 1px solid #ccc;
     padding: 4px;
     background: #f5f5f5;
 }
 
+.student-table td,
 .fire-run-table td {
     border: 1px solid #ccc;
     padding: 3px;

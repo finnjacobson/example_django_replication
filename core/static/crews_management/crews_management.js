@@ -427,36 +427,60 @@ function getFireRunForEmployee(employeeId, x, y) {
         .then(res => {
             if (res.status !== "ok") return;
 
-            const data = res.data;
+            const fire_runs = res.data.fire_runs;
+            const students = res.data.students;
             let html = "";
 
-            if (data.length === 0) {
+            if (fire_runs.length === 0 && students.length === 0) {
                 html = `<div style="padding: 5px 10px; font-style: italic;">No data available</div>`;
             } else {
-                const headers = [
-                    "Job title", "Incident date", "State", "Operational periods",
-                    "Incident name", "Crew boss", "Eval hotline", "Hotline in remarks", "Ranking"
-                ];
-
-                const keys = [
-                    "job_title", "start_date", "crew_fire_state", "operational_periods",
-                    "crew_fire_incident_name", "crew_crew_name", "eval_hotline",
-                    "hotline_in_remarks", "ranking"
-                ];
-
-                html += `<table class="fire-run-table"><thead><tr>`;
-                headers.forEach(text => html += `<th>${text}</th>`);
-                html += `</tr></thead><tbody>`;
-
-                data.forEach(row => {
-                    html += "<tr>";
-                    keys.forEach(key => {
-                        html += `<td>${row[key] ?? ""}</td>`;
+                if (students.length > 0) {
+                    html += `<table class="student-table" style="margin-bottom: 15px;"><thead><tr>`;
+                    students.forEach(([course]) => {
+                        html += `<th>${course.replace(":", "")}</th>`;
                     });
-                    html += "</tr>";
-                });
+                    html += `</tr></thead><tbody><tr>`;
+                    students.forEach(([_, date]) => {
+                        html += `<td>${date}</td>`;
+                    });
+                    html += `</tr></tbody></table>`;
+                }
+                // if (students.length > 0) {
+                //     html += `<table class="student-table" style="margin-bottom: 15px;"><thead><tr>`;
+                //     html += `<!--<th>Course</th><th>Date</th>-->`;
+                //     html += `</tr></thead><tbody>`;
+                //     students.forEach(([course, date]) => {
+                //         html += `<tr><td>${course}</td><td>${date}</td></tr>`;
+                //     });
+                //     html += `</tbody></table>`;
+                // }
 
-                html += "</tbody></table>";
+                if (fire_runs.length > 0) {
+                    const headers = [
+                        "Job title", "Incident date", "State", "Operational periods",
+                        "Incident name", "Crew boss", "Eval hotline", "Hotline in remarks", "Ranking"
+                    ];
+
+                    const keys = [
+                        "job_title", "start_date", "crew_fire_state", "operational_periods",
+                        "crew_fire_incident_name", "crew_crew_name", "eval_hotline",
+                        "hotline_in_remarks", "ranking"
+                    ];
+
+                    html += `<table class="fire-run-table"><thead><tr>`;
+                    headers.forEach(text => html += `<th>${text}</th>`);
+                    html += `</tr></thead><tbody>`;
+
+                    fire_runs.forEach(row => {
+                        html += "<tr>";
+                        keys.forEach(key => {
+                            html += `<td>${row[key] ?? ""}</td>`;
+                        });
+                        html += "</tr>";
+                    });
+
+                    html += "</tbody></table>";
+                }
             }
 
             infoPopup.innerHTML = html;
