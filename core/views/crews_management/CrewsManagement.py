@@ -77,17 +77,17 @@ class CrewsManagementView(View):
 
         selected_groups = request.GET.getlist("group")
 
-
-        dispatch_on_fire_subquery = Dispatch.objects.filter(
+        dispatch_subquery = Dispatch.objects.filter(
             crew=OuterRef("pk"),
-            status=Status.ON_FIRE
         ).order_by("-updated_at")  # берём самый свежий, если таких несколько
 
         crews = (FireCrew.objects.filter(visible=True)
         .only("id", "name", "group")
         .annotate(
-            on_fire_ec_number=Subquery(dispatch_on_fire_subquery.values("ec_number")[:1]),
-            on_fire_company=Subquery(dispatch_on_fire_subquery.values("company")[:1]),
+            dispatch_id=Subquery(dispatch_subquery.values("id")[:1]),
+            dispatch_ec_number=Subquery(dispatch_subquery.values("ec_number")[:1]),
+            dispatch_company=Subquery(dispatch_subquery.values("company")[:1]),
+            dispatch_status=Subquery(dispatch_subquery.values("status")[:1]),
         ))
 
         if selected_groups:
@@ -214,13 +214,13 @@ class CrewsManagementDataView(View):
                     .values("training_class__date")[:1],
                     output_field=DateField()
                 ),
-                # dispatch_status=Subquery(
-                #     Employees_Parameters.objects.filter(
-                #         employee=OuterRef("pk"),
-                #         contacts_prop__property_name="Dispatch Call Status"
-                #     ).values("value"),
-                #     output_field=CharField()
-                # ),
+                dispatch_status=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="Dispatch Call Status"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
                 mspa_expiration_date=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
@@ -234,21 +234,65 @@ class CrewsManagementDataView(View):
                         contacts_prop__property_name="EMT"
                     ).values("value"),
                     output_field=CharField()
-                )
+                ),
+                job_title_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="job_title"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                surname_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="surname"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                given_name_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="given_name"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                middle_name_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="middle_name"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                email_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        contacts_prop__property_name="email"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
             )
             .filter(fire_crew__isnull=False, fire_crew__visible=True)
         )
 
         crew_map = defaultdict(list)
         for emp in employees_qs:
+            surname = emp.surname_annotate
+            given_name = emp.given_name_annotate
+            middle_name = emp.middle_name_annotate
+            if surname:
+                rest = " ".join(part for part in [given_name, middle_name] if part)
+                file_as = f"{surname}, {rest}" if rest else surname
+            else:
+                file_as = " ".join(part for part in [given_name, middle_name] if part)
+
             crew_map[str(emp.fire_crew_id)].append({
                 "id": emp.id,
-                "one": emp.file_as or emp.get_email,
-                "two": emp.get_job_title,
+                "one": file_as or emp.email_annotate,
+                "two": emp.job_title_annotate,
                 "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
                 "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
                 "five": emp.emt_value,
-                "status_color": DispatchStatus.get_color_by_label(emp.get_param_value("Dispatch Call Status")) or "white",
+                "status_color": DispatchStatus.get_color_by_label(emp.dispatch_status) or "white",
                 "is_boss": emp.id == emp.fire_crew.crew_boss_id if emp.fire_crew and emp.fire_crew.crew_boss_id else False,
             })
 

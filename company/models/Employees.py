@@ -256,7 +256,7 @@ class Employees(models.Model):
     #     return " ".join(filter(None, [self.last_name, self.first_name, self.middle_name]))
 
     @property
-    def file_as(self):
+    def get_file_as(self):
         surname = self.get_param_value("surname")
         given_name = self.get_param_value("given_name")
         middle_name = self.get_param_value("middle_name")
@@ -274,6 +274,10 @@ class Employees(models.Model):
     def get_job_title(self):
         return self.get_param_value("job_title")
 
+    @property
+    def get_phone(self):
+        return self.get_param_value("MobilePhone")
+
     @admin.display(description="Photo")
     def document_preview(self):
         if self.document:
@@ -282,7 +286,7 @@ class Employees(models.Model):
         return format_html('<div class="img-click">No Image</div>')
 
     def __str__(self):
-        return self.file_as or self.email or "-"
+        return self.get_file_as or self.get_email or "-"
         # if len(self.email) > 36:
         #     return f"{self.email[:36]}..."
         # return self.email

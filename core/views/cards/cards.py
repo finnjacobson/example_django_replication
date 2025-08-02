@@ -89,7 +89,7 @@ class CardsView(View):
         elif employee_instance.document:
             photo = employee_instance.document
         # title = f"{employee_instance.name} [{employee_instance.email}]"
-        title = employee_instance.file_as
+        title = employee_instance.get_file_as
 
 
         ica_number = Employees_Parameters.objects.filter(employee=employee_instance, contacts_prop__property_name="ICA Number").first()
@@ -165,9 +165,9 @@ class CardsView(View):
                 "title": title,
                 # "crew_list": crew_list,
                 "employee_url": employee_url,
-                "employee_name": employee_instance.file_as,
-                "employee_email": employee_instance.email,
-                "employee_phone": employee_instance.phone,
+                "employee_name": employee_instance.get_file_as,
+                "employee_email": employee_instance.get_email,
+                "employee_phone": employee_instance.get_phone,
                 "rows": rows,
                 "q_rows": q_rows,
                 "color": dot_season.color,

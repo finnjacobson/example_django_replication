@@ -47,7 +47,8 @@ def get_value_suggestions():
         cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h
     return value_suggestions
 
-#3
+
+# 3
 def get_relations_params():
     # добавление в колонки
     add = [
@@ -67,7 +68,8 @@ def get_relations_params():
     relations_params_trans += add_trans
     return relations_params, relations_params_trans
 
-#2
+
+# 2
 def get_cached_grouped_fields_for_relations():
     cache_key = "grouped_fields_for_relations"
     grouped = cache.get(cache_key)
@@ -230,7 +232,8 @@ def group_rel_fields_by_prefix(rel_fields):
 
     return dict(grouped)
 
-#1
+
+# 1
 def get_all_filterable_fields_info(root_model, max_depth=5):
     cache_key = "all_filterable_fields_info"
     fields = cache.get(cache_key)
@@ -364,7 +367,7 @@ def parse_or_filter_groups(request_items):
     return result, group_logic_map
 
 
-#3
+# 3
 def get_relations_rows(employee, field=None):
     # вывод для внешнего вида в таблицу
     from zoneinfo import ZoneInfo
@@ -432,7 +435,8 @@ def get_relations_rows(employee, field=None):
 
     return result
 
-#3
+
+# 3
 def get_employees_all_prefetch_related():
     employees_qs = Employees.objects.prefetch_related(
         Prefetch(
@@ -762,15 +766,25 @@ class EmployeesTableData(View):
                 from django.http import HttpResponse
                 return HttpResponse(sql, content_type="text/plain")
 
-
-            total_records = Employees.objects.order_by().values("id").count()
-            filtered_records = employees_qs.order_by().values("id").count()
+            total_records = Employees.objects.count()
+            filtered_records = employees_qs.count()
             employees_qs = employees_qs[start:start + length]
 
             data = []
             for employee in employees_qs:
+                param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
+
+                surname = param_dict.get("surname")
+                given_name = param_dict.get("given_name")
+                middle_name = param_dict.get("middle_name")
+
+                if surname:
+                    rest = " ".join(part for part in [given_name, middle_name] if part)
+                    file_as = f"{surname}, {rest}" if rest else surname
+                else:
+                    file_as = " ".join(part for part in [given_name, middle_name] if part)
                 url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
-                link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, employee.file_as or "-")
+                link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, file_as or "-")
                 row = {
                     "id": employee.id,
                     "File As": link_edit,
