@@ -7,7 +7,6 @@ from django.db import connection
 from django.utils.timezone import make_aware
 
 from company.models import Fire, Crew, FireRun, Employees, Employees_Parameters, DayOnFire
-from company.services.EmployeesService import get_employee_by_full_name, get_employee_by_full_name_1, find_employee_by_name
 from core.models import Import_Row
 from core.models.ImportRow import Status
 import logging
@@ -23,32 +22,32 @@ class CsvService:
     def set_file(self, uploaded_file: Union[UploadedFile, TextIOWrapper]):
         self.file = uploaded_file
 
-    def import_data2(self):
-        decoded = self._get_decoded_file()
-        reader = csv.DictReader(decoded)
-        with connection.cursor() as cursor:
-            cursor.execute(f"TRUNCATE TABLE {Import_Row._meta.db_table};")
-
-        for row_num, row in enumerate(reader, start=1):
-            Import_Row.objects.create(
-                raw_data=row,
-                status=Status.PENDING.name
-            )
-
-        return {
-            "status": "ok",
-        }
+    # def import_data2(self):
+    #     decoded = self._get_decoded_file()
+    #     reader = csv.DictReader(decoded)
+    #     with connection.cursor() as cursor:
+    #         cursor.execute(f"TRUNCATE TABLE {Import_Row._meta.db_table};")
+    #
+    #     for row_num, row in enumerate(reader, start=1):
+    #         Import_Row.objects.create(
+    #             raw_data=row,
+    #             status=Status.PENDING.name
+    #         )
+    #
+    #     return {
+    #         "status": "ok",
+    #     }
 
     def import_data(self):
         decoded = self._get_decoded_file()
         reader = csv.DictReader(decoded)
 
+        # рабочая штука. Просто закометрирую чистку таблиц про импорте.!
         with connection.cursor() as cursor:
             cursor.execute(f"TRUNCATE TABLE {Import_Row._meta.db_table};")
-            cursor.execute(f"DELETE FROM {FireRun._meta.db_table};")
-            cursor.execute(f"DELETE FROM {Crew._meta.db_table};")
-            cursor.execute(f"DELETE FROM {Fire._meta.db_table};")
-        #     Fire number: OR-WIF-240208, Incident name: 208 MF, Incident type: 3, Agency: USFS, State: OR
+        #     cursor.execute(f"DELETE FROM {FireRun._meta.db_table};")
+        #     cursor.execute(f"DELETE FROM {Crew._meta.db_table};")
+        #     cursor.execute(f"DELETE FROM {Fire._meta.db_table};")
 
         rows = []
         for row in reader:
@@ -151,12 +150,14 @@ class CsvService:
                         f"{firefighter_name} => {emp_last}, {emp_first} {emp_middle}\n"
                     )
 
-        if count == 0:
-            raise Exception(f"No crew_boss found for: {firefighter_name}")
-        elif count > 1:
-            raise Exception(f"Multiple crew_boss found for: {firefighter_name}")
+        employee = None
+        if count == 1:
+            employee = employee_qs.first()
+        # elif count == 0:
+            # raise Exception(f"No crew_boss found for: {firefighter_name}") # Решили, что это не обязательно поле теперь!
+        # elif count > 1:
+            # raise Exception(f"Multiple crew_boss found for: {firefighter_name}") # Решили, что это не обязательно поле теперь!
 
-        employee = employee_qs.first()
         # В функцию не выношу, просто это раскопирую везде =-
 
         crew = Crew.objects.get_or_create(
@@ -270,8 +271,107 @@ class CsvService:
             # operational_periods =
         )
 
+def get_employee_by_file_as(file_as: str):
+    logger = logging.getLogger("my_import_csv")
+    file_as = file_as.strip()
 
-def get_employee_by_file_as(file_as):
+    # 1. Жестко по contacts_prop_id=157
+    employee_ids = Employees_Parameters.objects.filter(
+        contacts_prop_id=157,
+        value__iexact=file_as
+    ).values_list("employee_id", flat=True)
+
+    employees = Employees.objects.filter(id__in=employee_ids)
+    count = employees.count()
+
+    if count == 1:
+        # logger.debug(f"[file_as:prop_id=157] '{file_as}' → {employees.first().id}")
+        return employees
+
+    logger.debug(f"[file_as fallback] '{file_as}' → {count} matches, fallback to fuzzy search")
+    return find_employee_by_file_as_fuzzy(file_as)
+
+
+def find_employee_by_file_as_fuzzy(file_as: str):
+    logger = logging.getLogger("my_import_csv")
+    file_as = file_as.strip()
+    if "," not in file_as:
+        logger.debug(f"[fuzzy fail] '{file_as}' — no comma, cannot parse")
+        return Employees.objects.none()
+
+    last_name, rest = [part.strip() for part in file_as.split(",", 1)]
+    rest_parts = rest.split()
+
+    from django.db.models import Q, OuterRef, Subquery
+
+    if len(rest_parts) == 2:
+        first_name, middle_name = rest_parts
+        variants = [
+            {"first": first_name, "middle": middle_name},
+            {"first": middle_name, "middle": first_name},
+        ]
+    elif len(rest_parts) == 1:
+        variants = [{"first": rest_parts[0], "middle": None}]
+    else:
+        logger.debug(f"[fuzzy fail] '{file_as}' — too many parts after comma")
+        return Employees.objects.none()
+
+    matched_ids = set()
+
+    for v in variants:
+        first_qs = Employees_Parameters.objects.filter(
+            employee=OuterRef("pk"),
+            contacts_prop__property_name="given_name",
+            value__iexact=v["first"]
+        )
+
+        last_qs = Employees_Parameters.objects.filter(
+            employee=OuterRef("pk"),
+            contacts_prop__property_name="surname",
+            value__iexact=last_name
+        )
+
+        if v["middle"]:
+            middle_qs = Employees_Parameters.objects.filter(
+                employee=OuterRef("pk"),
+                contacts_prop__property_name="middle_name",
+                value__iexact=v["middle"]
+            )
+            middle_q = Q(
+                id__in=Employees.objects.annotate(
+                    has_middle=Subquery(middle_qs.values("value")[:1])
+                ).values_list("id", flat=True)
+            )
+        else:
+            middle_q = Q(
+                id__in=Employees.objects.exclude(
+                    employees_parameters_entries__contacts_prop__property_name="middle_name"
+                )
+            )
+
+        query = Employees.objects.annotate(
+            has_first=Subquery(first_qs.values("value")[:1]),
+            has_last=Subquery(last_qs.values("value")[:1]),
+        ).filter(has_first__isnull=False, has_last__isnull=False).filter(middle_q)
+
+        count = query.count()
+        if count == 1:
+            # logger.debug(f"[fuzzy exact] '{file_as}' → {v['first']} {v.get('middle', '')} {last_name}")
+            return query
+        elif count > 1:
+            logger.debug(f"[fuzzy multi] '{file_as}' → {count} matches for variant: {v}")
+
+        matched_ids.update(query.values_list("id", flat=True))
+
+    if matched_ids:
+        logger.debug(f"[fuzzy loose] '{file_as}' → {len(matched_ids)} possible matches (loose)")
+        return Employees.objects.filter(id__in=matched_ids)
+
+    logger.debug(f"[fuzzy none] '{file_as}' → no matches")
+    return Employees.objects.none()
+
+
+def get_employee_by_file_as_OLD(file_as):
     employee_qs = Employees.objects.filter(
         id__in=Employees_Parameters.objects.filter(
             contacts_prop_id=157,
@@ -292,12 +392,110 @@ def get_employee_by_file_as(file_as):
         employee_qs = find_employee_by_name(file_as)
         count = employee_qs.count()
         if count == 1:
+            get_file_as = employee_qs.first().get_file_as
             logger = logging.getLogger("my_import_csv")
-            emp_first = employee_qs.first().first_name
-            emp_last = employee_qs.first().last_name
-            emp_middle = employee_qs.first().middle_name
             logger.debug(
-                f"{file_as} => {emp_last}, {emp_first} {emp_middle}\n"
+                f"{file_as} => {get_file_as}\n"
             )
 
     return employee_qs
+
+
+def get_employee_by_full_name(full_name: str):
+    last_first = full_name.split(",", 1)
+    if len(last_first) != 2:
+        return Employees.objects.none()
+
+    from django.db.models import Q
+
+    last_name = last_first[0].strip()
+    first_middle = last_first[1].strip().split(" ", 1)
+    first_name = first_middle[0]
+    middle_name = first_middle[1] if len(first_middle) > 1 else None
+
+    query = Employees.objects.filter(
+        last_name__iexact=last_name,
+        first_name__iexact=first_name,
+    )
+
+    if middle_name:
+        query = query.filter(middle_name__iexact=middle_name)
+    else:
+        # query = query.filter(middle_name__isnull=True)
+        query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
+
+    return query
+
+
+def get_employee_by_full_name_1(full_name: str):
+    last_first = full_name.split(",", 1)
+    if len(last_first) != 2:
+        return Employees.objects.none()
+
+    last_name = last_first[0].strip()
+    first_middle = last_first[1].strip().split(" ", 1)
+    first_name = first_middle[0]
+
+    query = Employees.objects.filter(
+        last_name__iexact=last_name,
+        first_name__icontains=first_name,
+    )
+
+    return query
+
+
+def find_employee_by_name(firefighter_name: str):
+    firefighter_name = firefighter_name.strip()
+
+    name_parts = []
+    last_name = ""
+    rest = []
+
+    if "," in firefighter_name:
+        last_first = firefighter_name.split(",", 1)
+        last_name = last_first[0].strip()
+        rest = last_first[1].strip().split(" ")
+    else:
+        parts = firefighter_name.strip().split(" ")
+        if len(parts) < 2:
+            return Employees.objects.none()
+        last_name = parts[-1]
+        rest = parts[:-1]
+
+    if len(rest) == 2:
+        variants = [
+            {"first_name": rest[0], "middle_name": rest[1]},  # Имя Отчество
+            {"first_name": rest[1], "middle_name": rest[0]},  # Отчество Имя
+        ]
+    elif len(rest) == 1:
+        variants = [{"first_name": rest[0], "middle_name": None}]
+    else:
+        return Employees.objects.none()
+
+    # 2. Пробуем все комбинации
+    for var in variants:
+        from django.db.models import Q
+        query = Employees.objects.filter(
+            last_name__iexact=last_name,
+            first_name__iexact=var["first_name"]
+        )
+        if var["middle_name"]:
+            query = query.filter(Q(middle_name__iexact=var["middle_name"]))
+        else:
+            query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
+
+        if query.count() == 1:
+            print(f"[match-combo] '{firefighter_name}' → {var['first_name']} {var.get('middle_name', '')} {last_name}")
+            return query
+
+    # 3. Последняя попытка: first_name по contains
+    for var in variants:
+        query = Employees.objects.filter(
+            last_name__iexact=last_name,
+            first_name__icontains=var["first_name"]
+        )
+        if query.count() == 1:
+            print(f"[match-loose] '{firefighter_name}' → {var['first_name']}~ {last_name}")
+            return query
+
+    return Employees.objects.none()
