@@ -988,7 +988,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     def show_emp_info(self, obj):
         return format_html(
             '<span>{}</span><span>{}</span><span>{}</span>',
-            obj.get_param_value("job_title"), obj.get_param_value("email"), obj.get_param_value("MobilePhone")
+            obj.get_job_title, obj.get_email, obj.get_phone
         )
 
     @admin.display(description="")
@@ -1039,12 +1039,7 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     list_display = (
         "short_email",
-        "phone",
         "type",
-        "first_name",
-        "middle_name",
-        "last_name",
-        "job_title",
         "crew_list",
         "last_modified_name",
         "last_modified_time",
@@ -1057,12 +1052,7 @@ class EmployeesAdmin(admin.ModelAdmin):
     def get_list_display(self, request):
         fields = [
             "short_email",
-            "phone",
             "type",
-            "first_name",
-            "middle_name",
-            "last_name",
-            "job_title",
             "crew_list",
             "last_modified_name",
             "last_modified_time",
@@ -1081,10 +1071,6 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     list_editable = (
         "type",
-        "first_name",
-        "middle_name",
-        "last_name",
-        "job_title",
     )
     ordering = ("-last_modified_time",)
 

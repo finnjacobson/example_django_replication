@@ -44,15 +44,10 @@ class DotDeterminantService:
     @staticmethod
     def get_last_job_title(employee_id: int = None, employee: Employees = None):
         if employee is not None:
-            return employee.job_title
+            return employee.get_job_title
 
         if employee_id is not None:
-            return (
-                Employees.objects
-                .filter(id=employee_id)
-                .values_list("job_title", flat=True)
-                .first()
-            )
+            return Employees.objects.get(id=employee_id).get_job_title
 
         return None
         # Это чтобы брать job_title из FireRun

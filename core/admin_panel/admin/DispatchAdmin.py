@@ -276,7 +276,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "needs_maintenance",
         "notes",
         "fire",
-        "equipment_group",
+        # "equipment_group",
         "all_equipment_display",
         "docx_link",
         "pdf_link",

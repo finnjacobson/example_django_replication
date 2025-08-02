@@ -108,11 +108,11 @@ class CsvService:
 
     # 🔥Fire
     def _process_Fire(self, row: dict):
-        fire_number = row.get("Fire Number").strip()
-        incident_type = row.get("Incident Type").strip()
-        incident_name = row.get("Incident Name").strip()
-        agency = row.get("Agency").strip()
-        state = row.get("State").strip()
+        fire_number = (row.get("Fire Number") or "").strip()
+        incident_type = (row.get("Incident Type") or "").strip()
+        incident_name = (row.get("Incident Name") or "").strip()
+        agency = (row.get("Agency") or "").strip()
+        state = (row.get("State") or "").strip()
 
         return Fire.objects.get_or_create(
             fire_number=fire_number,
@@ -125,9 +125,9 @@ class CsvService:
 
     # 👥Crew
     def _process_Crew(self, row: dict, fire_instance: Fire):
-        crew_name = row.get("Crew Boss").strip()
-        c_number = row.get("Crew Number").strip()
-        contract = row.get("Contract Number").strip()
+        crew_name = (row.get("Crew Boss") or "").strip()
+        c_number = (row.get("Crew Number") or "").strip()
+        contract = (row.get("Contract Number") or "").strip()
 
         firefighter_name = crew_name
         # В функцию не выношу, просто это раскопирую везде -=
@@ -174,7 +174,7 @@ class CsvService:
 
     # 🚒FireRun
     def _process_FireRun(self, row: dict, crew_instance: Crew):
-        firefighter_name = row.get("Firefighter Name").strip()
+        firefighter_name = (row.get("Firefighter Name") or "").strip()
 
         # В функцию не выношу, просто это раскопирую везде -=
         employee_qs = get_employee_by_file_as(firefighter_name)
@@ -205,23 +205,23 @@ class CsvService:
         employee = employee_qs.first()
         # В функцию не выношу, просто это раскопирую везде =-
 
-        crwb_potential = row.get("").strip()  # not used
-        rating = row.get("Rating").strip()
-        ranking = row.get("Ranking").strip()
-        professionalism_rating = row.get("").strip()  # not used
-        attitude_rating = row.get("").strip()  # not used
-        sawyer_rating = row.get("").strip()  # not used
-        month_year = row.get("Month/Year").strip()
-        hotline_shifts = row.get("Hotline Shifts").strip()
-        start_date = row.get("Start Date").strip() #TODO из строки в дату "8/29/2023"
-        job_code = row.get("Job Code").strip()
-        operational_periods = row.get("Operational Periods")
-        total_shift_tickets = row.get("Total Shift Tickets")
-        activity_code = row.get("Activity Code (WF)").strip()
-        fuel_type = row.get("Fuel Type 1-4").strip()
-        fire_size = row.get("Fire Size A, B, C, D, E, F, G").strip()
-        eval_hotline = row.get("Eval Hotline? (B/LC/HL/NA)").strip()
-        hotline_in_remarks = row.get("Hotline in Remarks? (Y/N)").strip()
+        crwb_potential = ""  # not used
+        rating = (row.get("Rating") or "").strip()
+        ranking = (row.get("Ranking") or "").strip()
+        professionalism_rating = ""  # not used
+        attitude_rating = ""  # not used
+        sawyer_rating = ""  # not used
+        month_year = (row.get("Month/Year") or "").strip()
+        hotline_shifts = (row.get("Hotline Shifts") or "").strip()
+        start_date = (row.get("Start Date") or "").strip() #TODO из строки в дату "8/29/2023"
+        job_code = (row.get("Job Code") or "").strip()
+        operational_periods = (row.get("Operational Periods") or "").strip()
+        total_shift_tickets = (row.get("Total Shift Tickets") or "").strip()
+        activity_code = (row.get("Activity Code (WF)") or "").strip()
+        fuel_type = (row.get("Fuel Type 1-4") or "").strip()
+        fire_size = (row.get("Fire Size A, B, C, D, E, F, G") or "").strip()
+        eval_hotline = (row.get("Eval Hotline? (B/LC/HL/NA)") or "").strip()
+        hotline_in_remarks = (row.get("Hotline in Remarks? (Y/N)") or "").strip()
 
 
         operational_periods = int(operational_periods.strip()) if operational_periods and operational_periods.strip().isdigit() else 0
@@ -230,7 +230,7 @@ class CsvService:
         parsed_datetime = datetime.strptime(start_date, "%m/%d/%Y")
         start_date = make_aware(parsed_datetime)
 
-        return FireRun.objects.create(
+        return FireRun.objects.get_or_create(
             employee=employee,
             firefighter_name=firefighter_name,
             crew=crew_instance,
@@ -255,7 +255,7 @@ class CsvService:
 
     # 📅DayOnFire
     def _process_DayOnFire(self, row: dict, fire_run: FireRun):
-        return DayOnFire.objects.create(
+        return DayOnFire.objects.get_or_create(
             # fire_run = fire_run
             # crew_time_report =
             # job_title =

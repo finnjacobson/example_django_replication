@@ -90,7 +90,7 @@ def crew_view(request):
                 ).values("value"),
                 output_field=CharField()
             ),
-        ).select_related("fire_crew").order_by("last_name", "first_name", "middle_name", "email")
+        ).select_related("fire_crew").order_by("surname_annotate", "given_name_annotate", "middle_name_annotate", "email_annotate")
 
     # Всегда включаем свою crew, если есть
     base_qs = Employees.objects.filter(fire_crew=crew) if crew else Employees.objects.none()
