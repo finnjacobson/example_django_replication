@@ -328,6 +328,15 @@
             syncCrewHours(val);
         }
 
+        function syncTimeFields(id) {
+            const val = document.getElementById(id).value;
+            const fieldName = id + "[]"; // например "clock_in_1[]"
+            document.querySelectorAll(`input[name='${fieldName}']`).forEach(input => {
+                input.value = val;
+            });
+        }
+
+
         const dpClockIn1 = new AirDatepicker("#clock_in_1", {
             timepicker: true,
             onlyTimepicker: true,
@@ -335,7 +344,10 @@
             minutesStep: 5,
             autoClose: true,
             locale: localeEn,
-            onSelect: calculateHours
+            onSelect: () => {
+                calculateHours();
+                syncTimeFields("clock_in_1");
+            }
         });
 
         const dpClockOut1 = new AirDatepicker("#clock_out_1", {
@@ -345,7 +357,10 @@
             minutesStep: 5,
             autoClose: true,
             locale: localeEn,
-            onSelect: calculateHours
+            onSelect: () => {
+                calculateHours();
+                syncTimeFields("clock_out_1");
+            }
         });
 
         const dpClockIn2 = new AirDatepicker("#clock_in_2", {
@@ -355,7 +370,10 @@
             minutesStep: 5,
             autoClose: true,
             locale: localeEn,
-            onSelect: calculateHours
+            onSelect: () => {
+                calculateHours();
+                syncTimeFields("clock_in_2");
+            }
         });
 
         const dpClockOut2 = new AirDatepicker("#clock_out_2", {
@@ -365,7 +383,10 @@
             minutesStep: 5,
             autoClose: true,
             locale: localeEn,
-            onSelect: calculateHours
+            onSelect: () => {
+                calculateHours();
+                syncTimeFields("clock_out_2");
+            }
         });
 
         // Установка начальных значений
