@@ -74,6 +74,7 @@
         .ts-control div {
             font-weight: 600;
         }
+
         .ts-control input {
             border: none !important;
             height: inherit;
@@ -221,7 +222,7 @@
             <br>
             <br>
 
-{#            <label for="dispatch-select">Dispatch & Fire</label>#}
+            {#            <label for="dispatch-select">Dispatch & Fire</label>#}
             <select id="dispatch-select" name="dispatch" autocomplete="off">
                 <option value="0"></option>
                 {% for dispatch in prepared_dispatches %}
@@ -316,6 +317,8 @@
 
             const totalHours = (totalMinutes / 60).toFixed(2);
             document.getElementById("hours_per_day").value = totalHours;
+
+            syncCrewHours(totalHours);
         }
 
         const dpClockIn1 = new AirDatepicker("#clock_in_1", {
@@ -365,12 +368,27 @@
         dpClockOut2.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 19, 0));
 
         calculateHours();
+
+        function syncCrewHours(val) {
+            document.querySelectorAll(".crew-row input[name='hours_per_day[]']").forEach(input => {
+                input.value = val;
+            });
+        }
+
+        document.getElementById("hours_per_day").addEventListener("input", function () {
+            syncCrewHours(this.value);
+        });
     </script>
 
     <script>
         // Flat-style добавление строки
         function addCrew() {
             const template = document.getElementById("crew-template").content.cloneNode(true);
+            const hoursVal = document.getElementById("hours_per_day").value;
+
+            // Вставляем значение сразу в шаблон
+            template.querySelector("input[name='hours_per_day[]']").value = hoursVal;
+
             document.getElementById("crew-container").appendChild(template);
         }
 
@@ -393,7 +411,7 @@
                     <input name="clock_out_1[]" placeholder="Clock out 1" value="">
                     <input name="clock_in_2[]" placeholder="Clock in 2" value="">
                     <input name="clock_out_2[]" placeholder="Clock out 2" value="">
-                    <input name="hours_per_day[]" placeholder="Hours per day" value="">
+                    <input name="hours_per_day[]" placeholder="Hours per day" value="${document.getElementById("hours_per_day").value}">
                     <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
                 `;
                         container.appendChild(row);
