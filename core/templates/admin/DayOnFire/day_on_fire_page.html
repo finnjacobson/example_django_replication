@@ -1,0 +1,409 @@
+{% extends "admin/base_site.html" %}
+
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/air-datepicker@3.6.0/air-datepicker.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/air-datepicker@3.6.0/air-datepicker.js"></script>
+
+    <!-- Tom Select -->
+    {#    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet">#}
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.default.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+
+    <script>
+        const localeEn = {
+            days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+            daysMin: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+            months: [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ],
+            monthsShort: [
+                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+            ],
+            today: 'Today',
+            clear: 'Clear',
+            dateFormat: 'MM/dd/yyyy',
+            timeFormat: 'HH:mm',
+            firstDay: 0
+        };
+    </script>
+
+    <style>
+        body, html {
+            background-color: #f7f7f7;
+        }
+
+        input[readonly], input[disabled], textarea[readonly], select[disabled] {
+            background-color: #fff !important;
+            border: 1px solid #dfdfdf !important;
+            border-radius: 4px !important;
+        }
+
+        input:not([type="file"]), textarea, select {
+            background-color: #fff !important;
+            border: 1px solid #dfdfdf !important;
+            padding: 4px;
+            border-radius: 4px !important;
+        }
+
+        label {
+            min-width: 80px;
+            display: inline-block;
+            font-weight: 600;
+            color: #407588;
+        }
+
+        form .grid {
+            margin-top: 10px;
+        }
+
+        form .grid input {
+            margin-right: 25px;
+            margin-bottom: 5px;
+        }
+
+        .ts-control div {
+            font-weight: 600;
+        }
+        .ts-control input {
+            border: none !important;
+            height: inherit;
+            font-weight: inherit;
+        }
+
+        .crew-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .crew-row input,
+        .crew-row select {
+            padding: 4px;
+        }
+
+        .crew-row button {
+            padding: 0 10px;
+            background: red;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button[type="submit"], button[type="button"] {
+            padding: 6px 12px;
+            background-color: #407588;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        button[type="button"]:hover {
+            background-color: #305968;
+        }
+
+        button[type="submit"] {
+            background-color: #28a745;
+        }
+
+        button {
+            width: auto;
+            margin: 0;
+        }
+
+        .remove-btn {
+            cursor: pointer;
+            color: red;
+            margin-left: 10px;
+            opacity: 0.6;
+        }
+
+        .remove-btn:hover {
+            opacity: 1;
+        }
+
+        input#fire {
+            width: 100%;
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        input#incident_name,
+        input#fire_number {
+            width: 234px;
+        }
+
+    </style>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            new TomSelect("#dispatch-select", {
+                create: false,
+                sortField: {
+                    field: "text",
+                    direction: "asc"
+                },
+                placeholder: "Search..."
+            });
+//            new TomSelect("#dispatch-select", {
+//                valueField: "id",
+//                labelField: "text",
+//                searchField: "text",
+//                preload: true,
+//                openOnFocus: true,
+//                create: false,
+//                loadThrottle: 0,
+//                cache: false,
+//                placeholder: "Search dispatch...",
+//                load: function (query, callback) {
+//                    const url = query
+//                        ? `/admin/day-on-fire/service/search-dispatch?q=${encodeURIComponent(query)}`
+//                        : `/admin/day-on-fire/service/search-dispatch?q=`;
+//
+//                    fetch(url)
+//                        .then(response => response.json())
+//                        .then(callback)
+//                        .catch(() => callback());
+//                }
+//            });
+        });
+
+    </script>
+{% endblock %}
+
+{% block content %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="grid">
+            <label for="date">Date</label>
+            <input id="date" name="date" type="text" autocomplete="off" readonly/>
+
+            <br>
+
+            <group>
+                <label for="clock_in_1">Clock In 1</label>
+                <input id="clock_in_1" name="clock_in_1" type="text" autocomplete="off" readonly/>
+
+
+                <label for="clock_out_1">Clock Out 1</label>
+                <input id="clock_out_1" name="clock_out_1" type="text" autocomplete="off" readonly/>
+            </group>
+            <br>
+
+            <group>
+                <label for="clock_in_2">Clock In 2</label>
+                <input id="clock_in_2" name="clock_in_2" type="text" autocomplete="off" readonly/>
+
+
+                <label for="clock_out_2">Clock Out 2</label>
+                <input id="clock_out_2" name="clock_out_2" type="text" autocomplete="off" readonly/>
+            </group>
+
+            {#            <label for="fake"></label>#}
+            {#            <input type="text" name="fake" value="">#}
+            <label for="hours_per_day">Hours per day</label>
+            <input id="hours_per_day" type="text" name="hours_per_day" placeholder="" value="">
+            <br>
+            <br>
+
+{#            <label for="dispatch-select">Dispatch & Fire</label>#}
+            <select id="dispatch-select" name="dispatch" autocomplete="off">
+                <option value="0"></option>
+                {% for dispatch in prepared_dispatches %}
+                    <option value="{{ dispatch.id }}">{{ dispatch.label }}</option>
+                {% endfor %}
+            </select>
+
+            <br>
+
+            {#            <label for="fire">Fire</label>#}
+            <input id="fire" name="fire" type="text" autocomplete="off" readonly/>
+            <input id="fire_id" name="fire_id" type="hidden" autocomplete="off" readonly/>
+            <br>
+
+            <label for="incident_name">Fire name</label>
+            <input id="incident_name" name="incident_name" type="text" autocomplete="off"/>
+
+            <label for="fire_number">Fire number</label>
+            <input id="fire_number" name="fire_number" type="text" autocomplete="off"/>
+
+            {#            <label for="Hotline">Hotline in Remarks</label>#}
+            {#            <input id="Hotline" name="Hotline" type="text" autocomplete="off"/>#}
+            {##}
+            {##}
+            {#            <label for="rating">Rating</label>#}
+            {#            <input id="rating" name="rating" type="text" autocomplete="off"/>#}
+            {##}
+            {#            <label for="ranking">Ranking</label>#}
+            {#            <input id="ranking" name="ranking" type="text" autocomplete="off"/>#}
+            <br>
+            <br>
+
+            <input name="document[]" type="file"/>
+        </div>
+
+        <br>
+        <br>
+        <br>
+        <div id="crew-container"></div>
+
+        <button type="button" onclick="addCrew()">Add Crew Member</button>
+        <button type="submit">Submit</button>
+    </form>
+
+    <template id="crew-template">
+        <div class="crew-row">
+            <input name="employee_name[]" placeholder="Name">
+            <input name="job_title[]" placeholder="Job Title">
+            <input name="date[]" placeholder="Date" value="">
+            <input name="clock_in_1[]" placeholder="Clock in 1" value="">
+            <input name="clock_out_1[]" placeholder="Clock out 1" value="">
+            <input name="clock_in_2[]" placeholder="Clock in 2" value="">
+            <input name="clock_out_2[]" placeholder="Clock out 2" value="">
+            <input name="hours_per_day[]" placeholder="Hours per day" value="">
+            <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
+        </div>
+    </template>
+
+
+    <script>
+        const today = new Date();
+
+        // Air Datepicker
+        const dpDate = new AirDatepicker("#date", {
+            timepicker: false,
+            dateFormat: "MM/dd/yyyy",
+            autoClose: true,
+            locale: localeEn,
+        });
+        dpDate.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
+
+        function calculateHours() {
+            const parse = (id) => {
+                const val = document.getElementById(id).value;
+                if (!val) return null;
+                const [h, m] = val.split(":").map(Number);
+                return h * 60 + m;
+            };
+
+            const in1 = parse("clock_in_1");
+            const out1 = parse("clock_out_1");
+            const in2 = parse("clock_in_2");
+            const out2 = parse("clock_out_2");
+
+            let totalMinutes = 0;
+
+            if (in1 !== null && out1 !== null && out1 >= in1)
+                totalMinutes += out1 - in1;
+
+            if (in2 !== null && out2 !== null && out2 >= in2)
+                totalMinutes += out2 - in2;
+
+            const totalHours = (totalMinutes / 60).toFixed(2);
+            document.getElementById("hours_per_day").value = totalHours;
+        }
+
+        const dpClockIn1 = new AirDatepicker("#clock_in_1", {
+            timepicker: true,
+            onlyTimepicker: true,
+            timeFormat: "HH:mm",
+            minutesStep: 5,
+            autoClose: true,
+            locale: localeEn,
+            onSelect: calculateHours
+        });
+
+        const dpClockOut1 = new AirDatepicker("#clock_out_1", {
+            timepicker: true,
+            onlyTimepicker: true,
+            timeFormat: "HH:mm",
+            minutesStep: 5,
+            autoClose: true,
+            locale: localeEn,
+            onSelect: calculateHours
+        });
+
+        const dpClockIn2 = new AirDatepicker("#clock_in_2", {
+            timepicker: true,
+            onlyTimepicker: true,
+            timeFormat: "HH:mm",
+            minutesStep: 5,
+            autoClose: true,
+            locale: localeEn,
+            onSelect: calculateHours
+        });
+
+        const dpClockOut2 = new AirDatepicker("#clock_out_2", {
+            timepicker: true,
+            onlyTimepicker: true,
+            timeFormat: "HH:mm",
+            minutesStep: 5,
+            autoClose: true,
+            locale: localeEn,
+            onSelect: calculateHours
+        });
+
+        // Установка начальных значений
+        dpClockIn1.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 8, 0));
+        dpClockOut1.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0));
+        dpClockIn2.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0));
+        dpClockOut2.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 19, 0));
+
+        calculateHours();
+    </script>
+
+    <script>
+        // Flat-style добавление строки
+        function addCrew() {
+            const template = document.getElementById("crew-template").content.cloneNode(true);
+            document.getElementById("crew-container").appendChild(template);
+        }
+
+        document.querySelector("select[name='dispatch']").addEventListener("change", function () {
+            const dispatchId = this.value;
+            fetch(`/admin/day-on-fire/service/employees-by-dispatch/${dispatchId}/`)
+                .then(resp => resp.json())
+                .then(data => {
+                    const container = document.getElementById("crew-container");
+                    container.innerHTML = "";
+                    data.emp_data.forEach(member => {
+                        const row = document.createElement("div");
+                        row.classList.add("crew-row");
+
+                        row.innerHTML = `
+                    <input name="employee_name[]" placeholder="Name" value="${member.name || ""}">
+                    <input name="job_title[]" placeholder="Job Title" value="${member.job_title || ""}">
+                    <input name="date[]" placeholder="Date" value="">
+                    <input name="clock_in_1[]" placeholder="Clock in 1" value="">
+                    <input name="clock_out_1[]" placeholder="Clock out 1" value="">
+                    <input name="clock_in_2[]" placeholder="Clock in 2" value="">
+                    <input name="clock_out_2[]" placeholder="Clock out 2" value="">
+                    <input name="hours_per_day[]" placeholder="Hours per day" value="">
+                    <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
+                `;
+                        container.appendChild(row);
+                    });
+
+                    document.getElementById("fire").value = data.fire_data.fire;
+                    document.getElementById("fire_id").value = data.fire_data.fire_id;
+                    document.getElementById("incident_name").value = data.fire_data.incident_name;
+                    document.getElementById("fire_number").value = data.fire_data.fire_number;
+                });
+        });
+    </script>
+{% endblock %}
