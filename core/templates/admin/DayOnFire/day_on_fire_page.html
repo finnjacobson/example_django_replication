@@ -378,18 +378,64 @@
         document.getElementById("hours_per_day").addEventListener("input", function () {
             syncCrewHours(this.value);
         });
+
+        function recalculateCrewHours(row) {
+            const parse = v => {
+                if (!v) return null;
+                const parts = v.split(":");
+                return parts.length === 2 ? new Date(0, 0, 0, parseInt(parts[0]), parseInt(parts[1])) : null;
+            };
+
+            const t1_start = parse(row.querySelector("input[name='clock_in_1[]']").value);
+            const t1_end = parse(row.querySelector("input[name='clock_out_1[]']").value);
+            const t2_start = parse(row.querySelector("input[name='clock_in_2[]']").value);
+            const t2_end = parse(row.querySelector("input[name='clock_out_2[]']").value);
+
+            let totalMinutes = 0;
+
+            if (t1_start && t1_end) totalMinutes += (t1_end - t1_start) / 60000;
+            if (t2_start && t2_end) totalMinutes += (t2_end - t2_start) / 60000;
+
+            const totalHours = (totalMinutes / 60).toFixed(2);
+            row.querySelector("input[name='hours_per_day[]']").value = totalHours;
+        }
+
+        function applyCrewDatePickers(container) {
+            container.querySelectorAll("input[name='clock_in_1[]'], input[name='clock_out_1[]'], input[name='clock_in_2[]'], input[name='clock_out_2[]']")
+                .forEach(input => {
+                    new AirDatepicker(input, {
+                        timepicker: true,
+                        onlyTimepicker: true,
+                        timeFormat: "HH:mm",
+                        minutesStep: 5,
+                        autoClose: true,
+                        localeEn,
+                        onSelect({date}) {
+                            recalculateCrewHours(input.closest(".crew-row"));
+                        }
+                    });
+                });
+        }
     </script>
 
     <script>
         // Flat-style добавление строки
         function addCrew() {
             const template = document.getElementById("crew-template").content.cloneNode(true);
-            const hoursVal = document.getElementById("hours_per_day").value;
 
             // Вставляем значение сразу в шаблон
-            template.querySelector("input[name='hours_per_day[]']").value = hoursVal;
+            template.querySelector("input[name='hours_per_day[]']").value = document.getElementById("hours_per_day").value;
+            template.querySelector("input[name='clock_in_1[]']").value = document.getElementById("clock_in_1").value;
+            template.querySelector("input[name='clock_out_1[]']").value = document.getElementById("clock_out_1").value;
+            template.querySelector("input[name='clock_in_2[]']").value = document.getElementById("clock_in_2").value;
+            template.querySelector("input[name='clock_out_2[]']").value = document.getElementById("clock_out_2").value;
 
             document.getElementById("crew-container").appendChild(template);
+
+            const container = document.getElementById("crew-container");
+            const newRow = template.firstElementChild;
+            container.appendChild(newRow);
+            applyCrewDatePickers(newRow);
         }
 
         document.querySelector("select[name='dispatch']").addEventListener("change", function () {
@@ -407,14 +453,15 @@
                     <input name="employee_name[]" placeholder="Name" value="${member.name || ""}">
                     <input name="job_title[]" placeholder="Job Title" value="${member.job_title || ""}">
                     <input name="date[]" placeholder="Date" value="">
-                    <input name="clock_in_1[]" placeholder="Clock in 1" value="">
-                    <input name="clock_out_1[]" placeholder="Clock out 1" value="">
-                    <input name="clock_in_2[]" placeholder="Clock in 2" value="">
-                    <input name="clock_out_2[]" placeholder="Clock out 2" value="">
+                    <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}">
+                    <input name="clock_out_1[]" placeholder="Clock out 1" value="${document.getElementById("clock_out_1").value}">
+                    <input name="clock_in_2[]" placeholder="Clock in 2" value="${document.getElementById("clock_in_2").value}">
+                    <input name="clock_out_2[]" placeholder="Clock out 2" value="${document.getElementById("clock_out_2").value}">
                     <input name="hours_per_day[]" placeholder="Hours per day" value="${document.getElementById("hours_per_day").value}">
                     <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
                 `;
                         container.appendChild(row);
+                        applyCrewDatePickers(row);
                     });
 
                     document.getElementById("fire").value = data.fire_data.fire;
