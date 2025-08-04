@@ -723,10 +723,15 @@ class EmployeesTableData(View):
                                 employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
                                 search_filters &= Q(fire_crew_str__icontains=filter_value)
                             elif column_name == "File As":
-                                search_filters &= (
-                                        Q(first_name__icontains=filter_value) |
-                                        Q(last_name__icontains=filter_value) |
-                                        Q(middle_name__icontains=filter_value)
+                                search_filters &= Q(
+                                    # Q(employees_parameters_entries__contacts_prop__property_name="file_as",
+                                    #   employees_parameters_entries__value__icontains=filter_value) |
+                                    Q(employees_parameters_entries__contacts_prop__property_name="surname",
+                                      employees_parameters_entries__value__icontains=filter_value) |
+                                    Q(employees_parameters_entries__contacts_prop__property_name="given_name",
+                                      employees_parameters_entries__value__icontains=filter_value) |
+                                    Q(employees_parameters_entries__contacts_prop__property_name="middle_name",
+                                      employees_parameters_entries__value__icontains=filter_value)
                                 )
                                 # search_filters &= Q(
                                 #     employees_parameters_entries__contacts_prop__property_name="file_as",
@@ -748,7 +753,7 @@ class EmployeesTableData(View):
                                 employees_parameters_entries__value__icontains=filter_value
                             )
 
-                employees_qs = employees_qs.filter(search_filters).distinct()
+                employees_qs = employees_qs.filter(search_filters)
 
             # Custom filters
             # Фильтрация по указанному полю
