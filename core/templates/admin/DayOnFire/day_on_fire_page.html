@@ -415,20 +415,16 @@
         // Flat-style добавление строки
         function addCrew() {
             const template = document.getElementById("crew-template").content.cloneNode(true);
+            const newRow = template.querySelector(".crew-row");
 
-            // Вставляем значение сразу в шаблон
-            template.querySelector("input[name='hours_per_day[]']").value = document.getElementById("hours_per_day").value;
-            template.querySelector("input[name='clock_in_1[]']").value = document.getElementById("clock_in_1").value;
-            template.querySelector("input[name='clock_out_1[]']").value = document.getElementById("clock_out_1").value;
-            template.querySelector("input[name='clock_in_2[]']").value = document.getElementById("clock_in_2").value;
-            template.querySelector("input[name='clock_out_2[]']").value = document.getElementById("clock_out_2").value;
+            newRow.querySelector("input[name='hours_per_day[]']").value = document.getElementById("hours_per_day").value;
+            newRow.querySelector("input[name='clock_in_1[]']").value = document.getElementById("clock_in_1").value;
+            newRow.querySelector("input[name='clock_out_1[]']").value = document.getElementById("clock_out_1").value;
+            newRow.querySelector("input[name='clock_in_2[]']").value = document.getElementById("clock_in_2").value;
+            newRow.querySelector("input[name='clock_out_2[]']").value = document.getElementById("clock_out_2").value;
 
-            document.getElementById("crew-container").appendChild(template);
-
-            const container = document.getElementById("crew-container");
-            const newRow = template.firstElementChild;
-            container.appendChild(newRow);
             applyCrewDatePickers(newRow);
+            document.getElementById("crew-container").appendChild(newRow);
         }
 
         document.querySelector("select[name='dispatch']").addEventListener("change", function () {
