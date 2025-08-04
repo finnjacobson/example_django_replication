@@ -291,8 +291,21 @@
             dateFormat: "MM/dd/yyyy",
             autoClose: true,
             locale: localeEn,
+            onSelect({date}) {
+                if (date) {
+                    const val = dpDate.formatDate(date, "MM/dd/yyyy");
+                    document.getElementById("date").value = val;
+                    document.querySelectorAll("input[name='date[]']").forEach(input => {
+                        input.value = val;
+                    });
+                }
+            }
         });
-        dpDate.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
+
+        // Проставим сегодняшнюю дату
+        const defaultDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        dpDate.selectDate(defaultDate);
+        document.getElementById("date").value = dpDate.formatDate(defaultDate, "MM/dd/yyyy");
 
         function calculateHoursFromValues(clockIn1, clockOut1, clockIn2, clockOut2) {
             const parse = (v) => {
@@ -403,6 +416,13 @@
             });
         }
 
+        document.getElementById("date").addEventListener("input", function () {
+            const val = this.value;
+            document.querySelectorAll("input[name='date[]']").forEach(input => {
+                input.value = val;
+            });
+        });
+
         document.getElementById("hours_per_day").addEventListener("input", function () {
             syncCrewHours(this.value);
         });
@@ -442,7 +462,27 @@
                         picker.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), h, m));
                     }
                 });
+
+            // ⬇ Добавляем date[] picker
+            container.querySelectorAll("input[name='date[]']").forEach(input => {
+                const picker = new AirDatepicker(input, {
+                    timepicker: false,
+                    dateFormat: "MM/dd/yyyy",
+                    autoClose: true,
+                    locale: localeEn,
+                    onSelect({date}) {
+                        if (date) {
+                            const val = dpDate.formatDate(date, "MM/dd/yyyy");
+                            input.value = val;
+                        }
+                    }
+                });
+
+                // Устанавливаем текущую дату
+                picker.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
+            });
         }
+
 
     </script>
 
@@ -451,6 +491,8 @@
         function addCrew() {
             const template = document.getElementById("crew-template").content.cloneNode(true);
             const newRow = template.querySelector(".crew-row");
+
+            newRow.querySelector("input[name='date[]']").value = document.getElementById("date").value;
 
             newRow.querySelector("input[name='hours_per_day[]']").value = document.getElementById("hours_per_day").value;
             newRow.querySelector("input[name='clock_in_1[]']").value = document.getElementById("clock_in_1").value;
@@ -476,7 +518,7 @@
                         row.innerHTML = `
                     <input name="employee_name[]" placeholder="Name" value="${member.name || ""}">
                     <input name="job_title[]" placeholder="Job Title" value="${member.job_title || ""}">
-                    <input name="date[]" placeholder="Date" value="">
+                    <input name="date[]" placeholder="Date" value="${document.getElementById("date").value}">
                     <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}">
                     <input name="clock_out_1[]" placeholder="Clock out 1" value="${document.getElementById("clock_out_1").value}">
                     <input name="clock_in_2[]" placeholder="Clock in 2" value="${document.getElementById("clock_in_2").value}">
