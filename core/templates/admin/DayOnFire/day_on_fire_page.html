@@ -294,18 +294,17 @@
         });
         dpDate.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
 
-        function calculateHours() {
-            const parse = (id) => {
-                const val = document.getElementById(id).value;
-                if (!val) return null;
-                const [h, m] = val.split(":").map(Number);
-                return h * 60 + m;
+        function calculateHoursFromValues(clockIn1, clockOut1, clockIn2, clockOut2) {
+            const parse = (v) => {
+                if (!v) return null;
+                const parts = v.split(":");
+                return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : null;
             };
 
-            const in1 = parse("clock_in_1");
-            const out1 = parse("clock_out_1");
-            const in2 = parse("clock_in_2");
-            const out2 = parse("clock_out_2");
+            const in1 = parse(clockIn1);
+            const out1 = parse(clockOut1);
+            const in2 = parse(clockIn2);
+            const out2 = parse(clockOut2);
 
             let totalMinutes = 0;
 
@@ -315,10 +314,18 @@
             if (in2 !== null && out2 !== null && out2 >= in2)
                 totalMinutes += out2 - in2;
 
-            const totalHours = (totalMinutes / 60).toFixed(2);
-            document.getElementById("hours_per_day").value = totalHours;
+            return (totalMinutes / 60).toFixed(2);
+        }
 
-            syncCrewHours(totalHours);
+        function calculateHours() {
+            const val = calculateHoursFromValues(
+                document.getElementById("clock_in_1").value,
+                document.getElementById("clock_out_1").value,
+                document.getElementById("clock_in_2").value,
+                document.getElementById("clock_out_2").value
+            );
+            document.getElementById("hours_per_day").value = val;
+            syncCrewHours(val);
         }
 
         const dpClockIn1 = new AirDatepicker("#clock_in_1", {
@@ -379,27 +386,6 @@
             syncCrewHours(this.value);
         });
 
-        function recalculateCrewHours(row) {
-            const parse = v => {
-                if (!v) return null;
-                const parts = v.split(":");
-                return parts.length === 2 ? new Date(0, 0, 0, parseInt(parts[0]), parseInt(parts[1])) : null;
-            };
-
-            const t1_start = parse(row.querySelector("input[name='clock_in_1[]']").value);
-            const t1_end = parse(row.querySelector("input[name='clock_out_1[]']").value);
-            const t2_start = parse(row.querySelector("input[name='clock_in_2[]']").value);
-            const t2_end = parse(row.querySelector("input[name='clock_out_2[]']").value);
-
-            let totalMinutes = 0;
-
-            if (t1_start && t1_end) totalMinutes += (t1_end - t1_start) / 60000;
-            if (t2_start && t2_end) totalMinutes += (t2_end - t2_start) / 60000;
-
-            const totalHours = (totalMinutes / 60).toFixed(2);
-            row.querySelector("input[name='hours_per_day[]']").value = totalHours;
-        }
-
         function applyCrewDatePickers(container) {
             container.querySelectorAll("input[name='clock_in_1[]'], input[name='clock_out_1[]'], input[name='clock_in_2[]'], input[name='clock_out_2[]']")
                 .forEach(input => {
@@ -411,7 +397,14 @@
                         autoClose: true,
                         localeEn,
                         onSelect({date}) {
-                            recalculateCrewHours(input.closest(".crew-row"));
+                            const row = input.closest(".crew-row");
+                            const val = calculateHoursFromValues(
+                                row.querySelector("input[name='clock_in_1[]']").value,
+                                row.querySelector("input[name='clock_out_1[]']").value,
+                                row.querySelector("input[name='clock_in_2[]']").value,
+                                row.querySelector("input[name='clock_out_2[]']").value
+                            );
+                            row.querySelector("input[name='hours_per_day[]']").value = val;
                         }
                     });
                 });
