@@ -62,6 +62,7 @@ class InvoiceAdmin(admin.ModelAdmin):
         "date_paid",
         "check_amount",
         "change_in_payment",
+        "file",
         "notes",
         ("created_at", "updated_at")
     )
