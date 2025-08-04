@@ -8,7 +8,6 @@ from paychex.services.PaychexAPIService import PaychexAPI
 class PaychexService:
     @staticmethod
     def split_phone(phone: str):
-        print("phone: ", phone)
         digits = re.sub(r"\D", "", phone)
         number = digits[-7:] if len(digits) >= 7 else None
         area = digits[-10:-7] if len(digits) >= 10 else None
@@ -17,7 +16,7 @@ class PaychexService:
 
     @staticmethod
     def create_progress_worker_in_paychex(employee: Employees):
-        country, area, number = PaychexService.split_phone(employee.phone or "")
+        country, area, number = PaychexService.split_phone(employee.get_phone or "")
 
         worker_data = [
             {
@@ -29,9 +28,9 @@ class PaychexService:
                 # "hireDate": "2024-04-22T00:00:00Z",
                 # "workState": "OR",
                 "name": {
-                    "familyName": employee.last_name or "",
-                    "middleName": employee.middle_name or "",
-                    "givenName": employee.first_name or ""
+                    "familyName": employee.get_param_value("last_name") or "",
+                    "middleName": employee.get_param_value("middle_name") or "",
+                    "givenName": employee.get_param_value("first_name") or ""
                 },
                 # "legalId": {
                 #     "legalIdType": "SSN",
@@ -52,7 +51,7 @@ class PaychexService:
                         "type": "EMAIL",
                         "usageType": "PERSONAL",
                         # "usageType": "BUSINESS",
-                        "uri": employee.email or ""
+                        "uri": employee.get_email or ""
                     },
                     {
                         "type": "MOBILE_PHONE",
