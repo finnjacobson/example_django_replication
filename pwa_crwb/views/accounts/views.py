@@ -14,15 +14,34 @@ def login_view(request):
 
     if request.method == "POST":
         raw_input = request.POST.get("raw_input", "").strip()
+        if not raw_input:
+            return redirect("pwa_vehicle_vehicle_form")
 
         try:
-            emp = Employees.objects.get(Q(email__iexact=raw_input) | Q(phone=raw_input))
+            emp = Employees.objects.get(
+                Q(
+                    Q(employees_parameters_entries__contacts_prop__property_name="email",
+                      employees_parameters_entries__value__icontains=raw_input) |
+                    Q(employees_parameters_entries__contacts_prop__property_name="MobilePhone",
+                      employees_parameters_entries__value__icontains=raw_input)
+                )
+            )
             request.session["employee_id"] = emp.id
             return redirect("pwa_crwb_crew")
         except Employees.DoesNotExist:
             return render(request, "pwa_crwb/accounts/login.html", {"error": "Invalid credentials"})
         except Exception as e:
-            return render(request, "pwa_crwb/accounts/login.html", {"error": str(e)})
+            # TODO remove this
+            import logging
+            print("================ MY logging PWE login_view ================")
+            print(str(e))
+            logger = logging.getLogger("my_log")
+            logger.error(
+                "\n================ MY logging PWE login_view ================\n"
+                f"Error        : {str(e)}\n"
+            )
+            return redirect("pwa_vehicle_vehicle_form")
+            # return render(request, "pwa_vehicle/accounts/login.html", {"error": str(e)})
 
     return render(request, "pwa_crwb/accounts/login.html")
 
