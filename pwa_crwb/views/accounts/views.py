@@ -31,7 +31,6 @@ def login_view(request):
         except Employees.DoesNotExist:
             return render(request, "pwa_crwb/accounts/login.html", {"error": "Invalid credentials"})
         except Exception as e:
-            # TODO remove this
             import logging
             print("================ MY logging PWE login_view ================")
             print(str(e))
