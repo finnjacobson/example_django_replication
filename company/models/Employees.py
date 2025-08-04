@@ -1777,11 +1777,12 @@ class DayOnFire(models.Model):
         blank=True,
         null=True
     )
+    date = models.DateField(blank=True, null=True)
     clockin1 = models.DateTimeField(blank=True, null=True)
     clockout1 = models.DateTimeField(blank=True, null=True)
     clockin2 = models.DateTimeField(blank=True, null=True)
     clockout2 = models.DateTimeField(blank=True, null=True)
-    hours_per_day = models.IntegerField(blank=True, null=True)
+    hours_per_day = models.DecimalField(max_digits=4, decimal_places=2, blank=True, null=True)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     # job_title = models.CharField(max_length=255, blank=True, null=True)
     # total_shift_tickets = models.IntegerField(blank=True, null=True)
