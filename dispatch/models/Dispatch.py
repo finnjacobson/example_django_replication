@@ -151,8 +151,13 @@ class Dispatch(models.Model):
         if self.ec_number:
             parts.append(str(self.ec_number))
         if self.fire:
+            parts.append(str(self.fire.fire_number))
             parts.append(str(self.fire.incident_name))
             parts.append(str(self.fire.state))
+        if self.first_operational_period:
+            parts.append(
+                "-".join((str(self.first_operational_period.strftime("%m/%d/%Y")), str(self.fourteenth_operational_period.strftime("%m/%d/%Y"))))
+            )
         return ", ".join(parts)
 
     def clean(self):
