@@ -37,7 +37,7 @@ def resolve_param_behavior(prop, instance=None):
 
     elif prop_type == Contacts_Prop.TypeChoices.DOCUMENT:
         value_file = getattr(instance, "value_file", None)
-        value = value_file.url if value_file else ""
+        value = value_file if value_file else None
         widget = AdminFileWidget()
 
     elif name in CHOICE_FIELDS:
@@ -52,7 +52,7 @@ def resolve_param_behavior(prop, instance=None):
         "id": prop.id,
         "type": prop_type,
         "value": value,
-        "widget": widget,
+        "widget_html": widget.render(str(prop.id), None, {"id": str(prop.id)}) if widget else "",
         "is_checkbox": isinstance(widget, forms.CheckboxInput),
         "is_file": isinstance(widget, AdminFileWidget),
         "is_date": isinstance(widget, AdminDateWidget),
