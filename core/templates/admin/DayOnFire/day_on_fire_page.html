@@ -42,6 +42,10 @@
             background-color: #f7f7f7;
         }
 
+        #grp-content-title {
+            display: none;
+        }
+
         input[readonly], input[disabled], textarea[readonly], select[disabled] {
             background-color: #fff !important;
             border: 1px solid #dfdfdf !important;
@@ -66,8 +70,12 @@
             margin-top: 10px;
         }
 
-        form .grid input {
+        form .grid input:not([type="checkbox"]) {
             margin-right: 25px;
+            margin-bottom: 5px;
+        }
+
+        form .grid input[type="checkbox"] {
             margin-bottom: 5px;
         }
 
@@ -147,6 +155,11 @@
             width: 234px;
         }
 
+        input[name="employee_name[]"],
+        input[name="job_title[]"] {
+            width: 250px;
+        }
+
     </style>
 
     <script>
@@ -158,7 +171,8 @@
                     field: "text",
                     direction: "asc"
                 },
-                placeholder: "Search..."
+                placeholder: "Search...",
+                closeAfterSelect: true,
             });
 //            new TomSelect("#dispatch-select", {
 //                valueField: "id",
@@ -191,6 +205,39 @@
         {% csrf_token %}
 
         <div class="grid">
+            {#            <label for="fire">Fire</label>#}
+            <input id="fire" name="fire" type="text" autocomplete="off" readonly/>
+            <input id="fire_id" name="fire_id" type="hidden" autocomplete="off" readonly/>
+            <br>
+            {#            <label for="dispatch-select">Dispatch & Fire</label>#}
+            <select id="dispatch-select" name="dispatch" autocomplete="off">
+                <option value="0"></option>
+                {% for dispatch in prepared_dispatches %}
+                    <option value="{{ dispatch.id }}">{{ dispatch.label }}</option>
+                {% endfor %}
+            </select>
+            <br>
+
+            <label for="incident_name">Fire name</label>
+            <input id="incident_name" name="incident_name" type="text" autocomplete="off"/>
+
+            <label for="fire_number">Fire number</label>
+            <input id="fire_number" name="fire_number" type="text" autocomplete="off"/>
+
+            <label for="incident_type">Fire type</label>
+            <input id="incident_type" name="incident_type" type="text" autocomplete="off"/>
+
+            <label for="agency">Fire agency</label>
+            <input id="agency" name="agency" type="text" autocomplete="off"/>
+
+            <label for="state">Fire state</label>
+            <input id="state" name="state" type="text" autocomplete="off"/>
+
+
+            <br>
+            <hr>
+
+
             <label for="date">Date</label>
             <input id="date" name="date" type="text" autocomplete="off" readonly/>
 
@@ -222,26 +269,15 @@
             <br>
             <br>
 
-            {#            <label for="dispatch-select">Dispatch & Fire</label>#}
-            <select id="dispatch-select" name="dispatch" autocomplete="off">
-                <option value="0"></option>
-                {% for dispatch in prepared_dispatches %}
-                    <option value="{{ dispatch.id }}">{{ dispatch.label }}</option>
-                {% endfor %}
-            </select>
 
+            <input id="hotline_in_remarks" name="hotline_in_remarks" type="checkbox"/>
+            <label for="hotline_in_remarks">Hotline in remarks</label>
             <br>
+            <input id="operational_periods" name="operational_periods" type="checkbox"/>
+            <label for="operational_periods">Operational periods</label>
 
-            {#            <label for="fire">Fire</label>#}
-            <input id="fire" name="fire" type="text" autocomplete="off" readonly/>
-            <input id="fire_id" name="fire_id" type="hidden" autocomplete="off" readonly/>
-            <br>
-
-            <label for="incident_name">Fire name</label>
-            <input id="incident_name" name="incident_name" type="text" autocomplete="off"/>
-
-            <label for="fire_number">Fire number</label>
-            <input id="fire_number" name="fire_number" type="text" autocomplete="off"/>
+            {#            <label for="reliability_leaving">Fire reliability_leaving</label>#}
+            {#            <input id="reliability_leaving" name="reliability_leaving" type="text" autocomplete="off"/>#}
 
             {#            <label for="Hotline">Hotline in Remarks</label>#}
             {#            <input id="Hotline" name="Hotline" type="text" autocomplete="off"/>#}
@@ -269,8 +305,14 @@
 
     <template id="crew-template">
         <div class="crew-row">
-            <input name="employee_name[]" placeholder="Name">
-            <input name="job_title[]" placeholder="Job Title">
+            <input name="employee_id[]" type="hidden" value="">
+            <input name="employee_name[]" placeholder="Name" value="">
+            <select name="job_title[]">
+                <option value=""></option>
+                {% for job_title in job_title_list %}
+                    <option value="{{ job_title.0 }}">{{ job_title.1 }}</option>
+                {% endfor %}
+            </select>
             <input name="date[]" placeholder="Date" value="">
             <input name="clock_in_1[]" placeholder="Clock in 1" value="">
             <input name="clock_out_1[]" placeholder="Clock out 1" value="">
@@ -516,8 +558,14 @@
                         row.classList.add("crew-row");
 
                         row.innerHTML = `
+                    <input name="employee_id[]" type="hidden" value="${member.id || ""}">
                     <input name="employee_name[]" placeholder="Name" value="${member.name || ""}">
-                    <input name="job_title[]" placeholder="Job Title" value="${member.job_title || ""}">
+                    <select name="job_title[]">
+                        <option value=""></option>
+                        {% for job_title in job_title_list %}
+                            <option value="{{ job_title.0 }}" ${member.job_title && member.job_title.includes("{{ job_title.0 }}") ? "selected" : ""} data-jt="${member.job_title}">{{ job_title.1 }}</option>
+                        {% endfor %}
+                    </select>
                     <input name="date[]" placeholder="Date" value="${document.getElementById("date").value}">
                     <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}">
                     <input name="clock_out_1[]" placeholder="Clock out 1" value="${document.getElementById("clock_out_1").value}">
@@ -534,6 +582,10 @@
                     document.getElementById("fire_id").value = data.fire_data.fire_id;
                     document.getElementById("incident_name").value = data.fire_data.incident_name;
                     document.getElementById("fire_number").value = data.fire_data.fire_number;
+                    document.getElementById("incident_type").value = data.fire_data.incident_type;
+                    document.getElementById("agency").value = data.fire_data.agency;
+                    document.getElementById("state").value = data.fire_data.state;
+                    //document.getElementById("reliability_leaving").value = data.fire_data.reliability_leaving;
                 });
         });
     </script>
