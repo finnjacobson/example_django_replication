@@ -70,6 +70,13 @@ class CsvService:
                 fire_instance, _ = self._process_Fire(row.raw_data)  # 🔥Fire
                 crew_instance, _ = self._process_Crew(row.raw_data, fire_instance=fire_instance)  # 👥Crew
                 fire_run_instance = self._process_FireRun(row.raw_data, crew_instance=crew_instance)  # 🚒FireRun
+                hotline_in_remarks_row = (row.raw_data.get("Hotline in Remarks? (Y/N)") or "").strip().upper()
+                if hotline_in_remarks_row == "Y":
+                    hotline_in_remarks_bool = True
+                elif hotline_in_remarks_row == "N":
+                    hotline_in_remarks_bool = False
+                else:
+                    hotline_in_remarks_bool = None
                 # 📅DayOnFire
                 # 📝Evaluation
                 row.status = Status.OK.name

@@ -1612,7 +1612,7 @@ class FireRun(models.Model):
     fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)
     fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True)
     eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
-    hotline_in_remarks = models.CharField("Hotline in remarks", max_length=10, blank=True, null=True)
+    hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1783,6 +1783,8 @@ class DayOnFire(models.Model):
     clockin2 = models.DateTimeField(blank=True, null=True)
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.DecimalField(max_digits=4, decimal_places=2, blank=True, null=True)
+    hotline_in_remarks = models.BooleanField("Hotline in remarks", default=False)
+    operational_periods = models.BooleanField("Operational periods", default=False)#TODO we need to count operational periods and hotline shifts from the sum of the day on fire but we need those fields on day on fire for that.
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     # job_title = models.CharField(max_length=255, blank=True, null=True)
     # total_shift_tickets = models.IntegerField(blank=True, null=True)
