@@ -155,9 +155,8 @@
             width: 234px;
         }
 
-        input[name="employee_name[]"],
-        input[name="job_title[]"] {
-            width: 250px;
+        input[name="employee_name[]"] {
+            width: 300px;
         }
 
     </style>
@@ -557,14 +556,19 @@
                         const row = document.createElement("div");
                         row.classList.add("crew-row");
 
+                        const memberJobTitle = member.job_title || "";
+
+                        // Собираем список job_title options как HTML-строку
+                        let optionsHtml = '<option value=""></option>';
+                        {% for job_title in job_title_list %}
+                            optionsHtml += `<option value="{{ job_title.0 }}">{{ job_title.1 }}</option>`;
+                        {% endfor %}
+
                         row.innerHTML = `
                     <input name="employee_id[]" type="hidden" value="${member.id || ""}">
                     <input name="employee_name[]" placeholder="Name" value="${member.name || ""}">
-                    <select name="job_title[]">
-                        <option value=""></option>
-                        {% for job_title in job_title_list %}
-                            <option value="{{ job_title.0 }}" ${member.job_title && member.job_title.includes("{{ job_title.0 }}") ? "selected" : ""} data-jt="${member.job_title}">{{ job_title.1 }}</option>
-                        {% endfor %}
+                    <select name="job_title[]" title="${memberJobTitle}" data-jt="${memberJobTitle}">
+                        ${optionsHtml}
                     </select>
                     <input name="date[]" placeholder="Date" value="${document.getElementById("date").value}">
                     <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}">
@@ -574,6 +578,15 @@
                     <input name="hours_per_day[]" placeholder="Hours per day" value="${document.getElementById("hours_per_day").value}">
                     <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
                 `;
+
+                        const select = row.querySelector("select[name='job_title[]']");
+                        const jt = select.dataset.jt;
+
+                        if (jt) {
+                            const match = Array.from(select.options).find(opt => opt.value && jt.includes(opt.value));
+                            if (match) match.selected = true;
+                        }
+
                         container.appendChild(row);
                         applyCrewDatePickers(row);
                     });
@@ -588,5 +601,6 @@
                     //document.getElementById("reliability_leaving").value = data.fire_data.reliability_leaving;
                 });
         });
+
     </script>
 {% endblock %}
