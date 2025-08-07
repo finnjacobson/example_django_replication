@@ -147,37 +147,42 @@
     <script>
 
         document.addEventListener("DOMContentLoaded", function () {
-            new TomSelect("#dispatch-select", {
-                create: false,
-                sortField: {
-                    field: "text",
-                    direction: "asc"
-                },
-                placeholder: "Search...",
-                closeAfterSelect: true,
+            const input = document.getElementById("dispatch-autocomplete");
+            const hiddenInput = document.getElementById("dispatch-id");
+
+            // Подгружаем данные из HTML (Django передаёт)
+            const dispatchList = [
+                {% for dispatch in prepared_dispatches %}
+                    {
+                        id: "{{ dispatch.id }}",
+                        label: "{{ dispatch.label|escapejs }}",
+                        value: "{{ dispatch.label|escapejs }}"
+                    },
+                {% endfor %}
+            ];
+
+            const awesomplete = new Awesomplete(input, {
+                list: dispatchList,
+                autoFirst: true,
+                minChars: 0,
+                maxItems: 50,
+                replace: function (selected) {
+                    input.value = selected.label;
+                    const match = dispatchList.find(d => d.label === selected.label);
+                    if (match) {
+                        hiddenInput.value = match.id;
+                        fetch(`/admin/day-on-fire/service/employees-by-dispatch/${match.id}/`)
+                            .then(resp => resp.json())
+                            .then(fillCrewFromDispatchData);
+                    }
+                }
             });
-//            new TomSelect("#dispatch-select", {
-//                valueField: "id",
-//                labelField: "text",
-//                searchField: "text",
-//                preload: true,
-//                openOnFocus: true,
-//                create: false,
-//                loadThrottle: 0,
-//                cache: false,
-//                placeholder: "Search dispatch...",
-//                load: function (query, callback) {
-//                    const url = query
-//                        ? `/admin/day-on-fire/service/search-dispatch?q=${encodeURIComponent(query)}`
-//                        : `/admin/day-on-fire/service/search-dispatch?q=`;
-//
-//                    fetch(url)
-//                        .then(response => response.json())
-//                        .then(callback)
-//                        .catch(() => callback());
-//                }
-//            });
+            // 👇 Показывает список при клике (или фокусе) на инпут
+            input.addEventListener("focus", () => {
+                awesomplete.evaluate();
+            });
         });
+
 
     </script>
 {% endblock %}
@@ -192,12 +197,8 @@
             <input id="fire_id" name="fire_id" type="hidden" autocomplete="off" readonly/>
             <br>
             {#            <label for="dispatch-select">Dispatch & Fire</label>#}
-            <select id="dispatch-select" name="dispatch" autocomplete="off">
-                <option value="0"></option>
-                {% for dispatch in prepared_dispatches %}
-                    <option value="{{ dispatch.id }}">{{ dispatch.label }}</option>
-                {% endfor %}
-            </select>
+            <input id="dispatch-autocomplete" class="awesomplete" type="text" placeholder="Search dispatch..." autocomplete="off">
+            <input type="hidden" name="dispatch" id="dispatch-id">
             <br>
 
             <label for="incident_name">Fire name</label>
@@ -502,62 +503,58 @@
         }
 
 
-        document.querySelector("select[name='dispatch']").addEventListener("change", function () {
-            const dispatchId = this.value;
-            fetch(`/admin/day-on-fire/service/employees-by-dispatch/${dispatchId}/`)
-                .then(resp => resp.json())
-                .then(data => {
-                    const container = document.getElementById("crew-container");
-                    container.innerHTML = "";
-                    data.emp_data.forEach(member => {
-                        const row = document.createElement("div");
-                        row.classList.add("crew-row");
+        function fillCrewFromDispatchData(data) {
+            const container = document.getElementById("crew-container");
+            container.innerHTML = "";
 
-                        const memberJobTitle = member.job_title || "";
+            data.emp_data.forEach(member => {
+                const row = document.createElement("div");
+                row.classList.add("crew-row");
 
-                        // Собираем список job_title options как HTML-строку
-                        let optionsHtml = '<option value=""></option>';
-                        {% for job_title in job_title_list %}
-                            optionsHtml += `<option value="{{ job_title.0 }}">{{ job_title.1 }}</option>`;
-                        {% endfor %}
+                const memberJobTitle = member.job_title || "";
 
-                        row.innerHTML = `
-                    <input name="employee_id[]" type="hidden" value="${member.id || ""}" />
-                    <input name="employee_name[]" type="text"  placeholder="Name" value="${member.name || ""}" />
-                    <select name="job_title[]" title="${memberJobTitle}" data-jt="${memberJobTitle}">
-                        ${optionsHtml}
-                    </select>
-                    <input name="date[]" placeholder="Date" value="${document.getElementById("date").value}" autocomplete="off" />
-                    <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}" autocomplete="off" />
-                    <input name="clock_out_1[]" placeholder="Clock out 1" value="${document.getElementById("clock_out_1").value}" autocomplete="off" />
-                    <input name="clock_in_2[]" placeholder="Clock in 2" value="${document.getElementById("clock_in_2").value}" autocomplete="off" />
-                    <input name="clock_out_2[]" placeholder="Clock out 2" value="${document.getElementById("clock_out_2").value}" autocomplete="off" />
-                    <input name="hours_per_day[]" placeholder="Hours per day" value="${document.getElementById("hours_per_day").value}" autocomplete="off" />
-                    <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
-                `;
+                let optionsHtml = '<option value=""></option>';
+                {% for job_title in job_title_list %}
+                    optionsHtml += `<option value="{{ job_title.0 }}">{{ job_title.1 }}</option>`;
+                {% endfor %}
 
-                        const select = row.querySelector("select[name='job_title[]']");
-                        const jt = select.dataset.jt;
+                row.innerHTML = `
+            <input name="employee_id[]" type="hidden" value="${member.id || ""}" />
+            <input name="employee_name[]" type="text" placeholder="Name" value="${member.name || ""}" />
+            <select name="job_title[]" title="${memberJobTitle}" data-jt="${memberJobTitle}">
+                ${optionsHtml}
+            </select>
+            <input name="date[]" placeholder="Date" value="${document.getElementById("date").value}" autocomplete="off" />
+            <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}" autocomplete="off" />
+            <input name="clock_out_1[]" placeholder="Clock out 1" value="${document.getElementById("clock_out_1").value}" autocomplete="off" />
+            <input name="clock_in_2[]" placeholder="Clock in 2" value="${document.getElementById("clock_in_2").value}" autocomplete="off" />
+            <input name="clock_out_2[]" placeholder="Clock out 2" value="${document.getElementById("clock_out_2").value}" autocomplete="off" />
+            <input name="hours_per_day[]" placeholder="Hours per day" value="${document.getElementById("hours_per_day").value}" autocomplete="off" />
+            <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
+        `;
 
-                        if (jt) {
-                            const match = Array.from(select.options).find(opt => opt.value && jt.includes(opt.value));
-                            if (match) match.selected = true;
-                        }
+                const select = row.querySelector("select[name='job_title[]']");
+                const jt = select.dataset.jt;
+                if (jt) {
+                    const match = Array.from(select.options).find(opt => opt.value && jt.includes(opt.value));
+                    if (match) match.selected = true;
+                }
 
-                        container.appendChild(row);
-                        applyCrewDatePickers(row);
-                    });
+                container.appendChild(row);
+                applyCrewDatePickers(row);
+            });
 
-                    document.getElementById("fire").value = data.fire_data.fire;
-                    document.getElementById("fire_id").value = data.fire_data.fire_id;
-                    document.getElementById("incident_name").value = data.fire_data.incident_name;
-                    document.getElementById("fire_number").value = data.fire_data.fire_number;
-                    document.getElementById("incident_type").value = data.fire_data.incident_type;
-                    document.getElementById("agency").value = data.fire_data.agency;
-                    document.getElementById("state").value = data.fire_data.state;
-                    //document.getElementById("reliability_leaving").value = data.fire_data.reliability_leaving;
-                });
-        });
+            const fire = data.fire_data;
+            document.getElementById("fire").value = fire.fire;
+            document.getElementById("fire_id").value = fire.fire_id;
+            document.getElementById("incident_name").value = fire.incident_name || "";
+            document.getElementById("fire_number").value = fire.fire_number || "";
+            document.getElementById("incident_type").value = fire.incident_type || "";
+            document.getElementById("agency").value = fire.agency || "";
+            document.getElementById("state").value = fire.state || "";
+            // document.getElementById("reliability_leaving").value = fire.reliability_leaving || "";
+        }
+
 
     </script>
 {% endblock %}
