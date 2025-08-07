@@ -8,34 +8,17 @@
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
 
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/air-datepicker@3.6.0/air-datepicker.css"/>
-    <script src="https://cdn.jsdelivr.net/npm/air-datepicker@3.6.0/air-datepicker.js"></script>
+    <!-- flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <!-- Tom Select -->
     {#    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet">#}
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.default.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
 
-    <script>
-        const localeEn = {
-            days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-            daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-            daysMin: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
-            months: [
-                'January', 'February', 'March', 'April', 'May', 'June',
-                'July', 'August', 'September', 'October', 'November', 'December'
-            ],
-            monthsShort: [
-                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-            ],
-            today: 'Today',
-            clear: 'Clear',
-            dateFormat: 'MM/dd/yyyy',
-            timeFormat: 'HH:mm',
-            firstDay: 0
-        };
-    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.js"></script>
 
     <style>
         body, html {
@@ -238,27 +221,27 @@
 
 
             <label for="date">Date</label>
-            <input id="date" name="date" type="text" autocomplete="off" readonly/>
+            <input id="date" name="date" type="text" autocomplete="off"/>
 
             <br>
 
             <group>
                 <label for="clock_in_1">Clock In 1</label>
-                <input id="clock_in_1" name="clock_in_1" type="text" autocomplete="off" readonly/>
+                <input id="clock_in_1" name="clock_in_1" type="text" autocomplete="off"/>
 
 
                 <label for="clock_out_1">Clock Out 1</label>
-                <input id="clock_out_1" name="clock_out_1" type="text" autocomplete="off" readonly/>
+                <input id="clock_out_1" name="clock_out_1" type="text" autocomplete="off"/>
             </group>
             <br>
 
             <group>
                 <label for="clock_in_2">Clock In 2</label>
-                <input id="clock_in_2" name="clock_in_2" type="text" autocomplete="off" readonly/>
+                <input id="clock_in_2" name="clock_in_2" type="text" autocomplete="off"/>
 
 
                 <label for="clock_out_2">Clock Out 2</label>
-                <input id="clock_out_2" name="clock_out_2" type="text" autocomplete="off" readonly/>
+                <input id="clock_out_2" name="clock_out_2" type="text" autocomplete="off"/>
             </group>
 
             {#            <label for="fake"></label>#}
@@ -304,8 +287,8 @@
 
     <template id="crew-template">
         <div class="crew-row">
-            <input name="employee_id[]" type="hidden" value="">
-            <input name="employee_name[]" placeholder="Name" value="">
+            <input type="hidden" name="employee_id[]" value="">
+            <input class="employee-autocomplete" type="text" name="employee_name[]" placeholder="Search employee..." value="">
             <select name="job_title[]">
                 <option value=""></option>
                 {% for job_title in job_title_list %}
@@ -313,43 +296,40 @@
                 {% endfor %}
             </select>
             <input name="date[]" placeholder="Date" value="">
-            <input name="clock_in_1[]" placeholder="Clock in 1" value="">
-            <input name="clock_out_1[]" placeholder="Clock out 1" value="">
-            <input name="clock_in_2[]" placeholder="Clock in 2" value="">
-            <input name="clock_out_2[]" placeholder="Clock out 2" value="">
-            <input name="hours_per_day[]" placeholder="Hours per day" value="">
+            <input name="clock_in_1[]" placeholder="Clock in 1" value="" autocomplete="off">
+            <input name="clock_out_1[]" placeholder="Clock out 1" value="" autocomplete="off">
+            <input name="clock_in_2[]" placeholder="Clock in 2" value="" autocomplete="off">
+            <input name="clock_out_2[]" placeholder="Clock out 2" value="" autocomplete="off">
+            <input name="hours_per_day[]" placeholder="Hours per day" value="" autocomplete="off">
             <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
         </div>
     </template>
 
 
     <script>
-        const today = new Date();
-
-        // Air Datepicker
-        const dpDate = new AirDatepicker("#date", {
-            timepicker: false,
-            dateFormat: "MM/dd/yyyy",
-            autoClose: true,
-            locale: localeEn,
-            onSelect({date}) {
-                if (date) {
-                    const val = dpDate.formatDate(date, "MM/dd/yyyy");
-                    document.getElementById("date").value = val;
-                    document.querySelectorAll("input[name='date[]']").forEach(input => {
-                        input.value = val;
-                    });
-                }
+        flatpickr("#date", {
+            dateFormat: "m/d/Y",
+            defaultDate: new Date(),
+            allowInput: true,
+            onChange: function (selectedDates, dateStr) {
+                document.querySelectorAll("input[name='date[]']").forEach(input => input.value = dateStr);
             }
         });
 
-        // Проставим сегодняшнюю дату
-        const defaultDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        dpDate.selectDate(defaultDate);
-        document.getElementById("date").value = dpDate.formatDate(defaultDate, "MM/dd/yyyy");
+        function initTimePicker(selector, syncCallback) {
+            flatpickr(selector, {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                defaultDate: "00:00",
+                time_24hr: true,
+                allowInput: false,
+                onChange: syncCallback
+            });
+        }
 
         function calculateHoursFromValues(clockIn1, clockOut1, clockIn2, clockOut2) {
-            const parse = (v) => {
+            const parse = v => {
                 if (!v) return null;
                 const parts = v.split(":");
                 return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : null;
@@ -361,12 +341,8 @@
             const out2 = parse(clockOut2);
 
             let totalMinutes = 0;
-
-            if (in1 !== null && out1 !== null && out1 >= in1)
-                totalMinutes += out1 - in1;
-
-            if (in2 !== null && out2 !== null && out2 >= in2)
-                totalMinutes += out2 - in2;
+            if (in1 !== null && out1 !== null && out1 >= in1) totalMinutes += out1 - in1;
+            if (in2 !== null && out2 !== null && out2 >= in2) totalMinutes += out2 - in2;
 
             return (totalMinutes / 60).toFixed(2);
         }
@@ -391,63 +367,31 @@
         }
 
 
-        const dpClockIn1 = new AirDatepicker("#clock_in_1", {
-            timepicker: true,
-            onlyTimepicker: true,
-            timeFormat: "HH:mm",
-            minutesStep: 5,
-            autoClose: true,
-            locale: localeEn,
-            onSelect: () => {
-                calculateHours();
-                syncTimeFields("clock_in_1");
-            }
+        initTimePicker("#clock_in_1", () => {
+            calculateHours();
+            syncTimeFields("clock_in_1");
         });
 
-        const dpClockOut1 = new AirDatepicker("#clock_out_1", {
-            timepicker: true,
-            onlyTimepicker: true,
-            timeFormat: "HH:mm",
-            minutesStep: 5,
-            autoClose: true,
-            locale: localeEn,
-            onSelect: () => {
-                calculateHours();
-                syncTimeFields("clock_out_1");
-            }
+        initTimePicker("#clock_out_1", () => {
+            calculateHours();
+            syncTimeFields("clock_out_1");
         });
 
-        const dpClockIn2 = new AirDatepicker("#clock_in_2", {
-            timepicker: true,
-            onlyTimepicker: true,
-            timeFormat: "HH:mm",
-            minutesStep: 5,
-            autoClose: true,
-            locale: localeEn,
-            onSelect: () => {
-                calculateHours();
-                syncTimeFields("clock_in_2");
-            }
+        initTimePicker("#clock_in_2", () => {
+            calculateHours();
+            syncTimeFields("clock_in_2");
         });
 
-        const dpClockOut2 = new AirDatepicker("#clock_out_2", {
-            timepicker: true,
-            onlyTimepicker: true,
-            timeFormat: "HH:mm",
-            minutesStep: 5,
-            autoClose: true,
-            locale: localeEn,
-            onSelect: () => {
-                calculateHours();
-                syncTimeFields("clock_out_2");
-            }
+        initTimePicker("#clock_out_2", () => {
+            calculateHours();
+            syncTimeFields("clock_out_2");
         });
 
-        // Установка начальных значений
-        dpClockIn1.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 8, 0));
-        dpClockOut1.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0));
-        dpClockIn2.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0));
-        dpClockOut2.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 19, 0));
+        ["clock_in_1", "clock_out_1", "clock_in_2", "clock_out_2"].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener("input", calculateHours);
+            el.addEventListener("blur", calculateHours);
+        });
 
         calculateHours();
 
@@ -469,24 +413,28 @@
         });
 
         function applyCrewDatePickers(container) {
-            const timeDefaults = {
-                "clock_in_1[]": [8, 0],
-                "clock_out_1[]": [12, 0],
-                "clock_in_2[]": [13, 0],
-                "clock_out_2[]": [19, 0]
-            };
+            const todayStr = flatpickr.formatDate(new Date(), "m/d/Y");
 
+            // Init date field
+            container.querySelectorAll("input[name='date[]']").forEach(input => {
+                flatpickr(input, {
+                    dateFormat: "m/d/Y",
+                    defaultDate: todayStr,
+                    allowInput: true
+                });
+                input.value = todayStr;
+            });
+
+            // Init time fields
             container.querySelectorAll("input[name='clock_in_1[]'], input[name='clock_out_1[]'], input[name='clock_in_2[]'], input[name='clock_out_2[]']")
                 .forEach(input => {
-                    const name = input.getAttribute("name");
-                    const picker = new AirDatepicker(input, {
-                        timepicker: true,
-                        onlyTimepicker: true,
-                        timeFormat: "HH:mm",
-                        minutesStep: 5,
-                        autoClose: true,
-                        locale: localeEn,
-                        onSelect({date}) {
+                    flatpickr(input, {
+                        enableTime: true,
+                        noCalendar: true,
+                        dateFormat: "H:i",
+                        time_24hr: true,
+                        allowInput: false,
+                        onChange() {
                             const row = input.closest(".crew-row");
                             const val = calculateHoursFromValues(
                                 row.querySelector("input[name='clock_in_1[]']").value,
@@ -497,31 +445,7 @@
                             row.querySelector("input[name='hours_per_day[]']").value = val;
                         }
                     });
-
-                    if (timeDefaults[name]) {
-                        const [h, m] = timeDefaults[name];
-                        picker.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate(), h, m));
-                    }
                 });
-
-            // ⬇ Добавляем date[] picker
-            container.querySelectorAll("input[name='date[]']").forEach(input => {
-                const picker = new AirDatepicker(input, {
-                    timepicker: false,
-                    dateFormat: "MM/dd/yyyy",
-                    autoClose: true,
-                    locale: localeEn,
-                    onSelect({date}) {
-                        if (date) {
-                            const val = dpDate.formatDate(date, "MM/dd/yyyy");
-                            input.value = val;
-                        }
-                    }
-                });
-
-                // Устанавливаем текущую дату
-                picker.selectDate(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
-            });
         }
 
 
@@ -534,7 +458,6 @@
             const newRow = template.querySelector(".crew-row");
 
             newRow.querySelector("input[name='date[]']").value = document.getElementById("date").value;
-
             newRow.querySelector("input[name='hours_per_day[]']").value = document.getElementById("hours_per_day").value;
             newRow.querySelector("input[name='clock_in_1[]']").value = document.getElementById("clock_in_1").value;
             newRow.querySelector("input[name='clock_out_1[]']").value = document.getElementById("clock_out_1").value;
@@ -543,7 +466,41 @@
 
             applyCrewDatePickers(newRow);
             document.getElementById("crew-container").appendChild(newRow);
+
+            newRow.querySelectorAll(".employee-autocomplete").forEach(function (inputEl) {
+                const hiddenInput = newRow.querySelector("input[name='employee_id[]']");
+                let currentList = [];
+
+                const awesomplete = new Awesomplete(inputEl, {
+                    minChars: 2,
+                    autoFirst: true,
+                    maxItems: 25,
+                    replace: function (text) {
+                        inputEl.value = text.value;
+
+                        const matched = currentList.find(item => item.value === text.value && item.label === text.label);
+                        if (matched && hiddenInput) {
+                            hiddenInput.value = matched.id;
+                        } else if (hiddenInput) {
+                            hiddenInput.value = "";
+                        }
+                    }
+                });
+
+                inputEl.addEventListener("input", function () {
+                    const query = inputEl.value.trim();
+                    if (!query) return;
+
+                    fetch(`/admin/day-on-fire/service/search-employees?q=${encodeURIComponent(query)}`)
+                        .then(resp => resp.json())
+                        .then(data => {
+                            currentList = data;           // <-- сохраняем весь список с ID
+                            awesomplete.list = data;
+                        });
+                });
+            });
         }
+
 
         document.querySelector("select[name='dispatch']").addEventListener("change", function () {
             const dispatchId = this.value;
@@ -565,17 +522,17 @@
                         {% endfor %}
 
                         row.innerHTML = `
-                    <input name="employee_id[]" type="hidden" value="${member.id || ""}">
-                    <input name="employee_name[]" placeholder="Name" value="${member.name || ""}">
+                    <input name="employee_id[]" type="hidden" value="${member.id || ""}" />
+                    <input name="employee_name[]" type="text"  placeholder="Name" value="${member.name || ""}" />
                     <select name="job_title[]" title="${memberJobTitle}" data-jt="${memberJobTitle}">
                         ${optionsHtml}
                     </select>
-                    <input name="date[]" placeholder="Date" value="${document.getElementById("date").value}">
-                    <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}">
-                    <input name="clock_out_1[]" placeholder="Clock out 1" value="${document.getElementById("clock_out_1").value}">
-                    <input name="clock_in_2[]" placeholder="Clock in 2" value="${document.getElementById("clock_in_2").value}">
-                    <input name="clock_out_2[]" placeholder="Clock out 2" value="${document.getElementById("clock_out_2").value}">
-                    <input name="hours_per_day[]" placeholder="Hours per day" value="${document.getElementById("hours_per_day").value}">
+                    <input name="date[]" placeholder="Date" value="${document.getElementById("date").value}" autocomplete="off" />
+                    <input name="clock_in_1[]" placeholder="Clock in 1" value="${document.getElementById("clock_in_1").value}" autocomplete="off" />
+                    <input name="clock_out_1[]" placeholder="Clock out 1" value="${document.getElementById("clock_out_1").value}" autocomplete="off" />
+                    <input name="clock_in_2[]" placeholder="Clock in 2" value="${document.getElementById("clock_in_2").value}" autocomplete="off" />
+                    <input name="clock_out_2[]" placeholder="Clock out 2" value="${document.getElementById("clock_out_2").value}" autocomplete="off" />
+                    <input name="hours_per_day[]" placeholder="Hours per day" value="${document.getElementById("hours_per_day").value}" autocomplete="off" />
                     <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
                 `;
 
