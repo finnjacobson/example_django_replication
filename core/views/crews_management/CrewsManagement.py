@@ -8,7 +8,7 @@ from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, MSPA, Employees_Parameters, FireRun
+from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, Employees_Parameters, FireRun
 from company.services.EmployeesService import EmployeesService
 from company.utils.filters_emp import apply_all_filters_with_or
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows, \
@@ -16,6 +16,7 @@ from company.views.EmployeesParametersAjaxView import get_relation_param_to_anno
 from core import settings
 from core.models import Saved_Filter, Saved_Filter_Order
 from dispatch.models import Dispatch
+from dispatch.models.Contracts import ContractType, Company
 from dispatch.models.Dispatch import Status
 
 STATUSES_FOR_CHANGE = [
@@ -93,38 +94,108 @@ class CrewsManagementView(View):
 
         dispatch_subquery = Dispatch.objects.filter(
             crew=OuterRef("pk"),
-        ).order_by("-updated_at")  # берём самый свежий, если таких несколько
+        ).order_by("-updated_at")  # берём самый свежий
 
-        crews = (FireCrew.objects.filter(visible=True)
-        .only("id", "name", "group")
-        .annotate(
-            dispatch_id=Subquery(dispatch_subquery.values("id")[:1]),
-            dispatch_ec_number=Subquery(dispatch_subquery.values("ec_number")[:1]),
-            dispatch_company=Subquery(dispatch_subquery.values("company")[:1]),
-            dispatch_status=Subquery(dispatch_subquery.values("status")[:1]),
-        ))
+        crews = (
+            FireCrew.objects.filter(visible=True)
+            .only("id", "name", "group")
+            .annotate(
+                dispatch_id=Subquery(dispatch_subquery.values("id")[:1]),
+                dispatch_ec_number=Subquery(dispatch_subquery.values("ec_number")[:1]),
+                dispatch_company=Subquery(dispatch_subquery.values("company")[:1]),
+                dispatch_status=Subquery(dispatch_subquery.values("status")[:1]),
+                # changed: keep contract_type_category in the same latest-dispatch annotation
+                dispatch_contract_type_category=Subquery(
+                    dispatch_subquery.values("contract__type_category")[:1]
+                ),
+                dispatch_contract_company=Subquery(
+                    dispatch_subquery.values("contract__company")[:1]
+                ),
+            )
+        )
 
         if selected_groups:
             selected_groups_set = set(selected_groups)
+            # Task:
+            # Change
+            #  “On Fire Crews” to “On Fire”
+            #
+            # Add
+            # “On Fire Crews”
+            # = if on fire and contract category=Crew
+            #
+            # “On Fire Engines”
+            # = if on fire and contract category=Engines
+            #
+            # “Not on Fire”
+            # =if not on fire
+            #
+            # Dust Busters Plus LLC
+            # = on fire status & company is Dust busters
+            #
+            # Idaho Land Services
+            # = on fire status & company is
+            #
+            # DBP South LLC
+            # = on fire status & company is
+            #
+            # Souther Solutions LLC
+            # = on fire status & company is
 
             filters_q = Q()
             if "On Fire" in selected_groups_set:
-                filters_q |= Q(
-                    employees__employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
-                    employees__employees_parameters_entries__value="On Fire"
-                )
+                # это для фильрации если хотябы у одноко пользователя есть статус "On Fire"
+                # filters_q |= Q(
+                #     employees__employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
+                #     employees__employees_parameters_entries__value="On Fire"
+                # )
+                filters_q |= Q(dispatch_status=Status.ON_FIRE)
                 selected_groups_set.discard("On Fire")
             if "On Fire Crews" in selected_groups_set:
                 filters_q |= Q(
-                    employees__employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
-                    employees__employees_parameters_entries__value="On Fire"
+                    dispatch_status=Status.ON_FIRE,
+                    dispatch_contract_type_category=ContractType.CREW
                 )
                 selected_groups_set.discard("On Fire Crews")
+            if "On Fire Engines" in selected_groups_set:
+                filters_q |= Q(
+                    dispatch_status=Status.ON_FIRE,
+                    dispatch_contract_type_category=ContractType.ENGINE
+                )
+                selected_groups_set.discard("On Fire Engines")
+            if "Not on Fire" in selected_groups_set:
+                filters_q |= Q(dispatch_status=Status.NOT_ON_FIRE)
+                selected_groups_set.discard("Not on Fire")
+            if "Dust Busters Plus LLC" in selected_groups_set:
+                filters_q |= Q(
+                    dispatch_status=Status.ON_FIRE,
+                    dispatch_contract_company=Company.DUST_BUSTERS_PLUS_LLC
+                )
+                selected_groups_set.discard("Dust Busters Plus LLC")
+            if "Idaho Land Services LLC" in selected_groups_set:
+                filters_q |= Q(
+                    dispatch_status=Status.ON_FIRE,
+                    dispatch_contract_company=Company.IDAHO_LAND_SERVICES_LLC
+                )
+                selected_groups_set.discard("Idaho Land Services LLC")
+            if "DBP South LLC" in selected_groups_set:
+                filters_q |= Q(
+                    dispatch_status=Status.ON_FIRE,
+                    dispatch_contract_company=Company.DBP_SOUTH_LLC
+                )
+                selected_groups_set.discard("DBP South LLC")
+            if "Southern Solutions LLC" in selected_groups_set:
+                filters_q |= Q(
+                    dispatch_status=Status.ON_FIRE,
+                    dispatch_contract_company=Company.SOUTHERN_SOLUTIONS_LLC
+                )
+                selected_groups_set.discard("Southern Solutions LLC")
 
             if selected_groups_set:
                 filters_q |= Q(group__in=selected_groups_set)
 
-            crews = crews.filter(filters_q).distinct()
+            # crews = crews.filter(filters_q).distinct()
+            crews = crews.filter(filters_q)
 
         crews = crews.order_by("name")
 
