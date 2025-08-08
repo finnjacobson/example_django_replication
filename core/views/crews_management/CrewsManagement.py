@@ -77,6 +77,18 @@ class CrewsManagementView(View):
             .distinct()
         )
 
+        groups_additional = (
+            "On Fire",
+            "On Fire Crews",
+            "On Fire Engines",
+            "Not on Fire",
+            "Dust Busters Plus LLC",
+            "Idaho Land Services LLC",
+            "DBP South LLC",
+            "Southern Solutions LLC",
+        )
+        groups_all = list(groups_additional) + groups_qs
+
         selected_groups = request.GET.getlist("group")
 
         dispatch_subquery = Dispatch.objects.filter(
@@ -96,6 +108,12 @@ class CrewsManagementView(View):
             selected_groups_set = set(selected_groups)
 
             filters_q = Q()
+            if "On Fire" in selected_groups_set:
+                filters_q |= Q(
+                    employees__employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
+                    employees__employees_parameters_entries__value="On Fire"
+                )
+                selected_groups_set.discard("On Fire")
             if "On Fire Crews" in selected_groups_set:
                 filters_q |= Q(
                     employees__employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
@@ -116,10 +134,8 @@ class CrewsManagementView(View):
         #         for dispatch_status_entry in employee.dispatching_status_entries.all():
         #             print("dispatch_status: ", dispatch_status_entry.dispatch_status)
 
-        groups_qs.insert(0, "On Fire Crews")
-
         context = {
-            "groups": groups_qs,
+            "groups": groups_all,
             "selected_groups": selected_groups,
             "filters": filters,
             "filters_all": filters_all,
