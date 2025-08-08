@@ -67,6 +67,7 @@ class Contracts(models.Model):
     expiration_date = models.DateField(blank=True, null=True, verbose_name="Expiration date")
 
     award_sheet_file = models.FileField(upload_to=model_directory_path, blank=True, null=True, verbose_name="Award sheet file")
+    full_contract = models.FileField(upload_to=model_directory_path, blank=True, null=True, verbose_name="Full Contract")
 
     company = models.CharField(
         max_length=25,

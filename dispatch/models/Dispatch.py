@@ -138,7 +138,9 @@ class Dispatch(models.Model):
         verbose_name = "Dispatch"
         verbose_name_plural = "Dispatches"
         indexes = [
-            models.Index(fields=["crew", "status", "updated_at"])
+            models.Index(fields=["crew", "status", "updated_at"]),
+            models.Index(fields=["crew", "updated_at"]),
+            models.Index(fields=["status"]),
         ]
 
     def __str__(self):

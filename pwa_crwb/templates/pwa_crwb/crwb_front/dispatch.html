@@ -114,6 +114,9 @@
                                 {% if item.dispatch.contract and item.dispatch.contract.award_sheet_file %}
                                     <li><a href="{{ item.dispatch.contract.award_sheet_file.url }}" target="_blank">Award sheet</a></li>
                                 {% endif %}
+                                {% if item.dispatch.contract and item.dispatch.contract.full_contract %}
+                                    <li><a href="{{ item.dispatch.contract.full_contract.url }}" target="_blank">Full contract</a></li>
+                                {% endif %}
                             </ul>
                             {#                            <div class="image-previews">#}
                             {#                                {% if item.dispatch.manifest %}#}

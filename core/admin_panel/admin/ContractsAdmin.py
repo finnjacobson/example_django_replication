@@ -140,6 +140,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "rate",
         "expiration_date",
         "award_sheet_file",
+        "full_contract",
         # "created_at",
     )
     list_editable = (
@@ -160,6 +161,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "rate",
         "expiration_date",
         # "award_sheet_file",
+        # "full_contract",
     )
     ordering = ("-updated_at",)
 
@@ -182,6 +184,7 @@ class ContractsAdmin(admin.ModelAdmin):
         "rate",
         "expiration_date",
         "award_sheet_file",
+        "full_contract",
         ("created_at", "updated_at"),
     )
     readonly_fields = (

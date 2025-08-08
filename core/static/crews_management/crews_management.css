@@ -522,7 +522,7 @@ div.zone-statuses > div.additional ul li:hover {
     position: absolute;
     background: white;
     top: 63px;
-    right: 160px;
+    right: 200px;
     box-shadow: -3px 5px 6px rgb(0 0 0 / 10%);
     border-radius: 0 0 0 5px;
     z-index: 1200;

@@ -165,11 +165,11 @@ class DispatchForm(forms.ModelForm):
         model = Dispatch
         fields = "__all__"
 
-    def clean_equipment_group(self):
-        eg = self.cleaned_data.get("equipment_group")
-        if eg and eg.status == Status.ON_FIRE:
-            raise ValidationError("This Equipment group is already 'On fire' and cannot be assigned.")
-        return eg
+    # def clean_equipment_group(self):
+    #     eg = self.cleaned_data.get("equipment_group")
+    #     if eg and eg.status == Status.ON_FIRE:
+    #         raise ValidationError("This Equipment group is already 'On fire' and cannot be assigned.")
+    #     return eg
 
 
 class StatusCustomFilter(SimpleListFilter):
@@ -259,6 +259,48 @@ class DispatchAdmin(admin.ModelAdmin):
             reverse("dispatch_set_global_status", kwargs={"obj_id": obj.id, "status": Status.NOT_ON_FIRE}),
         )
 
+    @admin.display(description="DOF")
+    def day_on_fire_link(self, instance):
+        if instance.pk:
+            url = reverse("day_on_fire_service") + "?" + urlencode({"dispatch_id": str(instance.pk)})
+            return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">DOF</a>', url)
+        return "-"
+
+    @admin.display(description="Contract info")
+    def contract_info(self, instance):
+        if not instance or not instance.pk:
+            return "-"
+
+        contract = getattr(instance, "contract", None)
+        if not contract:
+            return "-"
+
+        number = getattr(contract, "number", None) or "-"
+
+        # Safe file URLs: only if file is set and has .url
+        award_file = getattr(contract, "award_sheet_file", None)
+        award_url = getattr(award_file, "url", None) if award_file else None
+
+        full_file = getattr(contract, "full_contract", None)
+        full_url = getattr(full_file, "url", None) if full_file else None
+
+        parts = [format_html("<li>Number: {}</li>", number)]
+        parts.append(
+            format_html(
+                '<li>{}</li>',
+                format_html('<a href="{}" target="_blank" rel="noreferrer noopener">Award sheet file</a>', award_url)
+                if award_url else ""
+            )
+        )
+        parts.append(
+            format_html(
+                '<li>{}</li>',
+                format_html('<a href="{}" target="_blank" rel="noreferrer noopener">Full Contract</a>', full_url)
+                if full_url else ""
+            )
+        )
+        return format_html("<ul>{}</ul>", format_html("".join(parts)))
+
     list_display = (
         "updated_at",
         "__str__",
@@ -281,6 +323,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "docx_link",
         "pdf_link",
         "set_global_status",
+        "day_on_fire_link",
         # "modified_by",
     )
     list_editable = (
@@ -304,6 +347,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "crew",
         "fire",
         "contract",
+        "contract_info",
         "ec_number",
         ("manifest", "manifest_preview"),
         ("resource_order", "resource_order_preview"),
@@ -317,6 +361,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "company",
         "notes",
         "set_global_status",
+        "day_on_fire_link",
         ("updated_at", "modified_by"),
         ("docx_link", "pdf_link"),
     )
@@ -324,11 +369,13 @@ class DispatchAdmin(admin.ModelAdmin):
         "manifest_preview",
         "resource_order_preview",
         "all_equipment_display",
+        "contract_info",
         "updated_at",
         "modified_by",
         "docx_link",
         "pdf_link",
         "set_global_status",
+        "day_on_fire_link",
     )
 
     list_filter = (
