@@ -9,13 +9,16 @@ class DayOnFireInline(admin.TabularInline):
     model = DayOnFire
     fields = (
         "updated_at_link",
+        "date",
         "fire_run",
         "crew_time_report",
         "job_title",
-        "clockin1",
-        "clockout1",
-        "clockin2",
-        "clockout2",
+        # "clockin1",
+        # "clockout1",
+        # "clockin2",
+        # "clockout2",
+        "hotline_in_remarks",
+        "operational_periods",
         "hours_per_day",
         "document_preview",
     )

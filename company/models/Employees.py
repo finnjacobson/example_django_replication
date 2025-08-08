@@ -16,12 +16,12 @@ from core.utils import model_directory_path, model_directory_path_ava
 
 class DispatchStatus(Enum):
     ACCEPTED_DISPATCH = ("Accepted Dispatch", "#0000ff24")  # Blue
-    ARRIVED = ("Arrived", "#ffa50024")  # Orange
-    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#ffff0024")  # Brown
+    ARRIVED = ("Arrived", "#ff6f0057")  # Orange
+    AVAILABLE_FOR_DISPATCH = ("Available for Dispatch", "#ffff0024")  # Lemon
     CANCELED_DISPATCH = ("Canceled Dispatch", "#ff000024")  # Red
     CHECKED_IN = ("Checked in", "#00800024")  # Green
     DENIED_DISPATCH = ("Denied Dispatch", "#ff000024")  # Red
-    IN_ROUTE = ("In Route", "#ffff0024")  # Yellow
+    IN_ROUTE = ("In Route", "#fd00fd63")  # Pink
     LEAVING_EARLY_IN_ROUTE = ("Leaving Early In Route", "#8b000024")  # Dark Red
     LEFT_EARLY = ("Left Early", "#8b000024")  # Dark Red
     MISSED_DISPATCH_CALL = ("Missed Dispatch Call", "#ffffff24")  # White
@@ -151,13 +151,13 @@ AVAILABILITY_STATUS = [
 
 
 class JobTitle(Enum):
-    CRWB = "CRWB"
-    CRWBT = "CRWBT"
-    ENGB = "ENGB"
-    ENGBT = "ENGBT"
-    FFT1 = "FFT1"
     FFT1T = "FFT1T"
+    FFT1 = "FFT1"
     FFT2 = "FFT2"
+    CRWBT = "CRWBT"
+    CRWB = "CRWB"
+    ENGBT = "ENGBT"
+    ENGB = "ENGB"
     REP = "REP"
 
 
@@ -1488,6 +1488,9 @@ class Fire(models.Model):
     agency = models.CharField(max_length=100, blank=True, null=True)
     state = models.CharField(max_length=25, blank=True, null=True)
     reliability_leaving = models.IntegerField(blank=True, null=True)
+    activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True)
+    fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)
+    fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1605,12 +1608,18 @@ class FireRun(models.Model):
     month_year = models.CharField(max_length=255, blank=True, null=True)
     hotline_shifts = models.CharField("Hotline shifts", max_length=255, blank=True, null=True)
     start_date = models.DateField("Incident date", blank=True, null=True)
-    job_title = models.CharField("Job title", max_length=255, blank=True, null=True)
-    total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True)
+    job_title = models.CharField(
+        max_length=50,
+        choices=[(status.name, status.value) for status in JobTitle],
+        default=None,
+        blank=True,
+        null=True
+    )
+    total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True) # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
     operational_periods = models.IntegerField("Operational periods", blank=True, null=True)
-    activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True)
-    fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)
-    fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True)
+    activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
+    fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
+    fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True) # move to Fire. Need to remove from here
     eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
     hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1768,7 +1777,10 @@ class DayOnFire(models.Model):
     crew_time_report = models.ForeignKey(
         CrewTimeReport,
         on_delete=models.CASCADE,
-        related_name="day_on_fire_entries"
+        related_name="day_on_fire_entries",
+        default=None,
+        blank=True,
+        null=True
     )
     job_title = models.CharField(
         max_length=50,

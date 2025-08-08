@@ -9,140 +9,17 @@
 
 
     <!-- flatpickr -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    {#    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">#}
+    {#    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>#}
+    <link href="{% static 'admin/dayonfire/css/flatpickr.min.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'admin/dayonfire/js/flatpickr.js' %}"></script>
 
-    <!-- Tom Select -->
-    {#    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet">#}
-    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.default.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+    {#    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.css"/>#}
+    {#    <script src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.js"></script>#}
+    <link href="{% static 'admin/dayonfire/css/awesomplete.min.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'admin/dayonfire/js/awesomplete.min.js' %}"></script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.css"/>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.js"></script>
-
-    <style>
-        body, html {
-            background-color: #f7f7f7;
-        }
-
-        #grp-content-title {
-            display: none;
-        }
-
-        input[readonly], input[disabled], textarea[readonly], select[disabled] {
-            background-color: #fff !important;
-            border: 1px solid #dfdfdf !important;
-            border-radius: 4px !important;
-        }
-
-        input:not([type="file"]), textarea, select {
-            background-color: #fff !important;
-            border: 1px solid #dfdfdf !important;
-            padding: 4px;
-            border-radius: 4px !important;
-        }
-
-        label {
-            min-width: 80px;
-            display: inline-block;
-            font-weight: 600;
-            color: #407588;
-        }
-
-        form .grid {
-            margin-top: 10px;
-        }
-
-        form .grid input:not([type="checkbox"]) {
-            margin-right: 25px;
-            margin-bottom: 5px;
-        }
-
-        form .grid input[type="checkbox"] {
-            margin-bottom: 5px;
-        }
-
-        .ts-control div {
-            font-weight: 600;
-        }
-
-        .ts-control input {
-            border: none !important;
-            height: inherit;
-            font-weight: inherit;
-        }
-
-        .crew-row {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
-            align-items: center;
-        }
-
-        .crew-row input,
-        .crew-row select {
-            padding: 4px;
-        }
-
-        .crew-row button {
-            padding: 0 10px;
-            background: red;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        button[type="submit"], button[type="button"] {
-            padding: 6px 12px;
-            background-color: #407588;
-            border: none;
-            color: white;
-            cursor: pointer;
-        }
-
-        button[type="button"]:hover {
-            background-color: #305968;
-        }
-
-        button[type="submit"] {
-            background-color: #28a745;
-        }
-
-        button {
-            width: auto;
-            margin: 0;
-        }
-
-        .remove-btn {
-            cursor: pointer;
-            color: red;
-            margin-left: 10px;
-            opacity: 0.6;
-        }
-
-        .remove-btn:hover {
-            opacity: 1;
-        }
-
-        input#fire {
-            width: 100%;
-            background: transparent !important;
-            box-shadow: none !important;
-            border: none !important;
-            padding: 0;
-            font-size: 14px;
-        }
-
-        input#incident_name,
-        input#fire_number {
-            width: 234px;
-        }
-
-        input[name="employee_name[]"] {
-            width: 300px;
-        }
-
-    </style>
+    <link href="{% static 'admin/dayonfire/css/day_on_fire.css' %}" rel="stylesheet"/>
 
     <script>
 
@@ -160,6 +37,22 @@
                     },
                 {% endfor %}
             ];
+
+            // подключаем get параметр
+            const params = new URLSearchParams(window.location.search);
+            const dispatchIdFromUrl = params.get("dispatch_id");
+            if (dispatchIdFromUrl) {
+                const match = dispatchList.find(d => d.id === dispatchIdFromUrl);
+                if (match) {
+                    document.getElementById("dispatch-autocomplete").value = match.label;
+                    document.getElementById("dispatch-id").value = match.id;
+
+                    // Автозагрузка
+                    fetch(`/admin/day-on-fire/service/employees-by-dispatch/${match.id}/`)
+                        .then(resp => resp.json())
+                        .then(fillCrewFromDispatchData);
+                }
+            }
 
             const awesomplete = new Awesomplete(input, {
                 list: dispatchList,
@@ -181,6 +74,98 @@
             input.addEventListener("focus", () => {
                 awesomplete.evaluate();
             });
+
+            // 🟢 MODAL
+            function showCustomAlert(message, type = "info") {
+                const alertBox = document.getElementById("custom-alert");
+                const overlay = document.getElementById("custom-alert-overlay");
+                const msg = document.getElementById("custom-alert-message");
+                const title = document.getElementById("custom-alert-title");
+
+                const titles = {
+                    success: "✅ Success",
+                    error: "⚠ Submission Error",
+                    info: "ℹ Information"
+                };
+
+                title.textContent = titles[type] || "Notice";
+                msg.textContent = message;
+
+                overlay.style.display = "block";
+                alertBox.style.display = "block";
+
+                function closeAlert() {
+                    alertBox.style.display = "none";
+                    overlay.style.display = "none";
+                    document.removeEventListener("keydown", escHandler);
+                    overlay.removeEventListener("click", closeAlert);
+                }
+
+                function escHandler(e) {
+                    if (e.key === "Escape") closeAlert();
+                }
+
+                document.getElementById("custom-alert-close-btn").onclick = closeAlert;
+                document.addEventListener("keydown", escHandler);
+                overlay.addEventListener("click", closeAlert);
+            }
+
+            document.getElementById("custom-alert-close-btn").addEventListener("click", function () {
+                document.getElementById("custom-alert").style.display = "none";
+            });
+
+            // 🟢 FORM
+            const form = document.getElementById("day-on-fire-form");
+            if (!form) {
+                console.warn("Form not found when trying to attach submit handler");
+                return;
+            }
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                console.log("🟢 JS submit intercepted", form);
+                const url = form.action || window.location.href;
+
+                const formData = new FormData(form);
+
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        body: formData,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        let errorMessage = "Unknown error";
+                        try {
+                            const json = await response.json();
+                            errorMessage = json.message || errorMessage;
+                        } catch (parseErr) {
+                            const text = await response.text();
+                            errorMessage = text || errorMessage;
+                        }
+                        throw new Error(errorMessage);
+                    }
+
+                    const result = await response.json();
+
+                    if (result.status === "success") {
+                        showCustomAlert("Form submitted successfully!", "success")
+                        //alert("Form submitted successfully!");
+                        await loadFireRunTable();  // 🔄 обновляем таблицу
+                    } else {
+                        showCustomAlert("Server returned an error: " + (result.message || "Unknown error"), "error")
+                        //alert("Server returned an error: " + (result.message || "Unknown error"));
+                    }
+                } catch (err) {
+                    console.error("Error submitting form:", err);
+                    showCustomAlert("Submission failed. Reason: " + err.message, "error")
+                    {#alert("Submission failed. Reason: " + err.message);#}
+                }
+            });
         });
 
 
@@ -188,7 +173,7 @@
 {% endblock %}
 
 {% block content %}
-    <form method="post" enctype="multipart/form-data">
+    <form id="day-on-fire-form" method="post" action="" enctype="multipart/form-data">
         {% csrf_token %}
 
         <div class="grid">
@@ -207,6 +192,8 @@
             <label for="fire_number">Fire number</label>
             <input id="fire_number" name="fire_number" type="text" autocomplete="off"/>
 
+            <br>
+
             <label for="incident_type">Fire type</label>
             <input id="incident_type" name="incident_type" type="text" autocomplete="off"/>
 
@@ -215,6 +202,15 @@
 
             <label for="state">Fire state</label>
             <input id="state" name="state" type="text" autocomplete="off"/>
+
+            <label for="activity_code">Activity code</label>
+            <input id="activity_code" name="activity_code" type="text" autocomplete="off"/>
+
+            <label for="fuel_type">Fuel type</label>
+            <input id="fuel_type" name="fuel_type" type="text" autocomplete="off"/>
+
+            <label for="fire_size">Fire size</label>
+            <input id="fire_size" name="fire_size" type="text" autocomplete="off"/>
 
 
             <br>
@@ -274,7 +270,7 @@
             <br>
             <br>
 
-            <input name="document[]" type="file"/>
+            <input name="document" type="file"/>
         </div>
 
         <br>
@@ -282,7 +278,7 @@
         <br>
         <div id="crew-container"></div>
 
-        <button type="button" onclick="addCrew()">Add Crew Member</button>
+        <div class="add_crew_member" onclick="addCrew()">+Add Crew Member</div>
         <button type="submit">Submit</button>
     </form>
 
@@ -305,6 +301,27 @@
             <span class="remove-btn" onclick="this.parentElement.remove()">✕</span>
         </div>
     </template>
+
+
+    {#    TABLE#}
+    <table id="day_on_fire-table">
+        <thead></thead>
+        <tbody></tbody>
+    </table>
+
+    {#    MODAL#}
+    <div id="custom-alert-overlay"
+         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); pointer-events: all; z-index:9998;"></div>
+    <div id="custom-alert"
+         style="display:none; position:fixed; top:30%; left:50%; transform:translateX(-50%); z-index:9999; background:#fff; color:#333; border:1px solid #ccc; border-radius:6px; width:360px; box-shadow:0 2px 10px rgba(0,0,0,0.3); font-family:sans-serif;">
+        <div id="custom-alert-title"
+             style="padding:10px 15px; font-weight:bold; background:#407588; color:#fff; border-radius:6px 6px 0 0;">Notice
+        </div>
+        <div id="custom-alert-message" style="padding:15px; font-size:14px;"></div>
+        <div style="text-align:right; padding:10px 15px;">
+            <button id="custom-alert-close-btn" style="padding:5px 12px; background:#407588; color:#fff; border:none; border-radius:4px; cursor:pointer;">OK</button>
+        </div>
+    </div>
 
 
     <script>
@@ -473,7 +490,7 @@
                 let currentList = [];
 
                 const awesomplete = new Awesomplete(inputEl, {
-                    minChars: 2,
+                    minChars: 1,
                     autoFirst: true,
                     maxItems: 25,
                     replace: function (text) {
@@ -495,7 +512,7 @@
                     fetch(`/admin/day-on-fire/service/search-employees?q=${encodeURIComponent(query)}`)
                         .then(resp => resp.json())
                         .then(data => {
-                            currentList = data;           // <-- сохраняем весь список с ID
+                            currentList = data;
                             awesomplete.list = data;
                         });
                 });
@@ -520,7 +537,7 @@
 
                 row.innerHTML = `
             <input name="employee_id[]" type="hidden" value="${member.id || ""}" />
-            <input name="employee_name[]" type="text" placeholder="Name" value="${member.name || ""}" />
+            <input name="employee_name[]" type="text" placeholder="Name" value="${member.name || ""}" readonly />
             <select name="job_title[]" title="${memberJobTitle}" data-jt="${memberJobTitle}">
                 ${optionsHtml}
             </select>
@@ -555,6 +572,47 @@
             // document.getElementById("reliability_leaving").value = fire.reliability_leaving || "";
         }
 
+        // TABLE
+        async function loadFireRunTable() {
+            try {
+                const response = await fetch("/admin/day-on-fire/service/table");
+                if (!response.ok) throw new Error("Failed to fetch");
 
+                const data = await response.json();
+
+                const table = document.getElementById("day_on_fire-table");
+                const thead = table.querySelector("thead");
+                const tbody = table.querySelector("tbody");
+
+                // Очистка
+                thead.innerHTML = "";
+                tbody.innerHTML = "";
+
+                // Рендер заголовков
+                const headerRow = document.createElement("tr");
+                for (const col of data.columns) {
+                    const th = document.createElement("th");
+                    th.textContent = col.label;
+                    headerRow.appendChild(th);
+                }
+                thead.appendChild(headerRow);
+
+                // Рендер строк
+                for (const row of data.rows) {
+                    const tr = document.createElement("tr");
+                    for (const col of data.columns) {
+                        const td = document.createElement("td");
+                        td.textContent = row[col.key] || "";
+                        tr.appendChild(td);
+                    }
+                    tbody.appendChild(tr);
+                }
+            } catch (error) {
+                console.error("Table loading error:", error);
+            }
+        }
+
+        // Запуск при загрузке страницы
+        document.addEventListener("DOMContentLoaded", loadFireRunTable);
     </script>
 {% endblock %}

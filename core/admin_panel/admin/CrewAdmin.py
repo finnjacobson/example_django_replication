@@ -10,6 +10,16 @@ class FireRunInline(admin.TabularInline):
     autocomplete_fields = ("crew",)
     fields = (
         "updated_at_link",
+        "employee",
+        "job_title",
+        "start_date",
+        "total_shift_tickets",
+        "operational_periods",
+        "activity_code",
+        "fuel_type",
+        "fire_size",
+        "eval_hotline",
+        "hotline_in_remarks",
         "crew",
         "CRWB_potential",
         "rating",
@@ -96,6 +106,7 @@ class CrewAdmin(admin.ModelAdmin):
     list_display = (
         # "updated_at",
         "crew_name",
+        # "crew_boss",
         "fire",
         "c_number",
         "contract",
@@ -111,6 +122,7 @@ class CrewAdmin(admin.ModelAdmin):
 
     fields = (
         "crew_name",
+        # "crew_boss",
         "fire",
         "c_number",
         "contract",

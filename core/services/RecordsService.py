@@ -106,7 +106,7 @@ class RecordsService:
                 total_hotline_fires=Sum(
                     Case(
                         When(
-                            Q(hotline_in_remarks="Y") |
+                            Q(hotline_in_remarks=True) |
                             Q(eval_hotline="HL"),
                             then=Value(1)
                         ),

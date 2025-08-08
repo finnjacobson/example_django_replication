@@ -13,7 +13,7 @@ def dispatch_view(request):
 
     dispatches = (
         Dispatch.objects.select_related("equipment_group")
-        .filter(crew=employee.fire_crew, status=Status.ON_FIRE)
+        .filter(crew=employee.fire_crew, status__in=[Status.ON_FIRE, Status.SCHEDULED])
         .all()
     )
 

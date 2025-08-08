@@ -104,31 +104,34 @@
 
                         {% if item.dispatch.manifest or item.dispatch.resource_order %}
                             <hr>
-                            {#                            <ul class="dispatch-documents-ul">#}
-                            {#                                {% if item.dispatch.manifest %}#}
-                            {#                                    <li><a href="{{ item.dispatch.manifest.url }}" target="_blank">Manifest</a></li>#}
-                            {#                                {% endif %}#}
-                            {#                                {% if item.dispatch.resource_order %}#}
-                            {#                                    <li><a href="{{ item.dispatch.resource_order.url }}" target="_blank">Resource order</a></li>#}
-                            {#                                {% endif %}#}
-                            {#                            </ul>#}
-                            <div class="image-previews">
+                            <ul class="dispatch-documents-ul">
                                 {% if item.dispatch.manifest %}
-                                    <a href="{{ item.dispatch.manifest.url }}" target="_blank">
-                                        <img src="{{ item.dispatch.manifest.url }}" alt="Manifest" class="preview-image">
-                                    </a>
+                                    <li><a href="{{ item.dispatch.manifest.url }}" target="_blank">Manifest</a></li>
                                 {% endif %}
                                 {% if item.dispatch.resource_order %}
-                                    <a href="{{ item.dispatch.resource_order.url }}" target="_blank">
-                                        <img src="{{ item.dispatch.resource_order.url }}" alt="Resource order" class="preview-image">
-                                    </a>
+                                    <li><a href="{{ item.dispatch.resource_order.url }}" target="_blank">Resource order</a></li>
                                 {% endif %}
                                 {% if item.dispatch.contract and item.dispatch.contract.award_sheet_file %}
-                                    <a href="{{ item.dispatch.contract.award_sheet_file.url }}" target="_blank">
-                                        <img src="{{ item.dispatch.contract.award_sheet_file.url }}" alt="Award sheet" class="preview-image">
-                                    </a>
+                                    <li><a href="{{ item.dispatch.contract.award_sheet_file.url }}" target="_blank">Award sheet</a></li>
                                 {% endif %}
-                            </div>
+                            </ul>
+                            {#                            <div class="image-previews">#}
+                            {#                                {% if item.dispatch.manifest %}#}
+                            {#                                    <a href="{{ item.dispatch.manifest.url }}" target="_blank">#}
+                            {#                                        <img src="{{ item.dispatch.manifest.url }}" alt="Manifest" class="preview-image">#}
+                            {#                                    </a>#}
+                            {#                                {% endif %}#}
+                            {#                                {% if item.dispatch.resource_order %}#}
+                            {#                                    <a href="{{ item.dispatch.resource_order.url }}" target="_blank">#}
+                            {#                                        <img src="{{ item.dispatch.resource_order.url }}" alt="Resource order" class="preview-image">#}
+                            {#                                    </a>#}
+                            {#                                {% endif %}#}
+                            {#                                {% if item.dispatch.contract and item.dispatch.contract.award_sheet_file %}#}
+                            {#                                    <a href="{{ item.dispatch.contract.award_sheet_file.url }}" target="_blank">#}
+                            {#                                        <img src="{{ item.dispatch.contract.award_sheet_file.url }}" alt="Award sheet" class="preview-image">#}
+                            {#                                    </a>#}
+                            {#                                {% endif %}#}
+                            {#                            </div>#}
                         {% endif %}
 
                         <hr>

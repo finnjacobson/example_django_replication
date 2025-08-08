@@ -226,3 +226,11 @@ body {
         padding-bottom: 5vh;
     }
 }
+
+.dispatch-documents-ul {
+    list-style: none;
+}
+.dispatch-documents-ul a {
+    color: #405e88e3;
+    text-decoration: none;
+}

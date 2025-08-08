@@ -11,11 +11,12 @@ class DispatchDocsPdfView(View):
     def get(self, request: HttpRequest) -> HttpResponse:
         dispatch_id = request.GET.get("id")
 
+
         dispatch_instance = Dispatch.objects.get(id=dispatch_id)
 
         incident_name = dispatch_instance.fire.incident_name if dispatch_instance.fire else ""
         incident_number = dispatch_instance.fire.fire_number if dispatch_instance.fire else ""
-        resource_number = dispatch_instance.fire.incident_type if dispatch_instance.fire else ""
+        resource_number = dispatch_instance.ec_number
 
         context = {
             "Incident Name": incident_name,
@@ -80,6 +81,9 @@ class DispatchDocsPdfView(View):
                     "4": make_model, "Serial 5_2": serial,
                 })
 
+        for key, value in context.items():
+            if value is None:
+                context[key] = ""
 
         # context.update({
         #     "Check Box6": True,

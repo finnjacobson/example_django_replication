@@ -18,6 +18,7 @@
         <nav class="navbar">
             <a href="{% url 'main' %}" class="logo">Dust Busters</a>
             <ul class="nav-links">
+                <li><a href="{% url 'pwa' %}">PWA</a></li>
                 <li><a href="{% url 'front_documentation' slug='api' %}">Api</a></li>
                 <li><a href="{% url 'front_documentation' slug='manual' %}">Manual</a></li>
                 {% if request.user.is_authenticated and request.user.is_staff %}

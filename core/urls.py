@@ -10,6 +10,7 @@ from django.views.generic import RedirectView
 # from core.admin_panel.views.docs_old import docs_view
 from core.admin_panel.views.documentation import documentation_view
 from company.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableData, update_employee_parameter
+from core.views.DayOnFire.DayOfFire import DayOnFireView, get_crew_employees, search_employees, get_dayonfire_table
 from core.views.FilterManagementView import FilterManagementView, FilterManagementOrderView
 from core.views.Test.test_pwa import PWAView
 # from core.views.Exchange.edit_field import ApiView
@@ -126,6 +127,10 @@ urlpatterns = [
     path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),
     path("admin/csv/import/", CsvImportFormView.as_view(), name="csv_import"),
     path("admin/csv/import/status/", CsvImportStatusView.as_view(), name="csv_import_status"),
+    path("admin/day-on-fire/service/", DayOnFireView.as_view(), name="day_on_fire_service"),
+    path("admin/day-on-fire/service/employees-by-dispatch/<int:dispatch_id>/", get_crew_employees, name="employees_by_dispatch"),
+    path("admin/day-on-fire/service/search-employees", search_employees, name="search_employees"),
+    path("admin/day-on-fire/service/table", get_dayonfire_table, name="get_dayonfire_table"),
     path("admin/cards/", CardsView.as_view(), name="cards_create"),
     path("admin/cards/crew/", CrewCardsView.as_view(), name="cards_crew_create"),
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),

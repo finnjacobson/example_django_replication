@@ -168,6 +168,7 @@ class CardsView(View):
                 "employee_name": employee_instance.get_file_as,
                 "employee_email": employee_instance.get_email,
                 "employee_phone": employee_instance.get_phone,
+                "employee_status": employee_instance.get_param_value("Availability status"),
                 "rows": rows,
                 "q_rows": q_rows,
                 "color": dot_season.color,

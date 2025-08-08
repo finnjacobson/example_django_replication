@@ -419,7 +419,8 @@
 /*fragment*/
 .card-wrapper .link_employee_email,
 .card-wrapper .employee_email,
-.card-wrapper .employee_phone {
+.card-wrapper .employee_phone,
+.card-wrapper .employee_status {
     display: none;
 }
 

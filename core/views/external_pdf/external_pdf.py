@@ -36,7 +36,7 @@ class ExternalPdfView(View):
         employees = []
         for e in employees_with_docs:
             employees.append({
-                "name": f"{e.last_name}, {e.first_name}",
+                "name": f"{e.get_param_value("surname")}, {e.get_param_value("given_name")}",
                 "admin_url": reverse("admin:company_employees_change", args=[e.id])
             })
 

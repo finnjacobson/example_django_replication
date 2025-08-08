@@ -11,6 +11,7 @@ class CrewInline(admin.TabularInline):
     fields = (
         "updated_at_link",
         "crew_name",
+        # "crew_boss",
         "fire",
         "c_number",
         "contract",
@@ -45,6 +46,9 @@ class FireAdmin(admin.ModelAdmin):
         # "reliability_leaving",
         "agency",
         "state",
+        "activity_code",
+        "fuel_type",
+        "fire_size",
         # "modified_by",
     )
     list_editable = (
@@ -54,6 +58,9 @@ class FireAdmin(admin.ModelAdmin):
         # "reliability_leaving",
         "agency",
         "state",
+        "activity_code",
+        "fuel_type",
+        "fire_size",
     )
     ordering = ()
 
@@ -64,6 +71,9 @@ class FireAdmin(admin.ModelAdmin):
         # "reliability_leaving",
         "agency",
         "state",
+        "activity_code",
+        "fuel_type",
+        "fire_size",
         ("updated_at",
          "modified_by"),
     )

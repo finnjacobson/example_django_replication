@@ -49,6 +49,7 @@ function updateTables(employeesData, filterCounts) {
                 row.dataset.employeeId = employee.id;
                 row.setAttribute("draggable", "true");
                 row.style.backgroundColor = employee.status_color || "white";
+                row.title = employee.status;
 
                 // 🛈 Первая колонка
                 let infoCell = document.createElement("td");
@@ -232,6 +233,7 @@ function updateCrewZones(crewData) {
         employees.forEach(emp => {
             let tr = document.createElement("tr");
             tr.dataset.employeeId = emp.id;
+            tr.title = emp.status;
             tr.classList.add("target");
             tr.style.backgroundColor = emp.status_color || "white";
 

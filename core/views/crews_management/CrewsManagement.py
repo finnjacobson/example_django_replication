@@ -21,6 +21,8 @@ from dispatch.models.Dispatch import Status
 STATUSES_FOR_CHANGE = [
     (DispatchStatus.AVAILABLE_FOR_DISPATCH.value[0], DispatchStatus.AVAILABLE_FOR_DISPATCH.value[0]),
     (DispatchStatus.ON_FIRE.value[0], DispatchStatus.ON_FIRE.value[0]),
+    (DispatchStatus.CHECKED_IN.value[0], DispatchStatus.CHECKED_IN.value[0]),
+    (DispatchStatus.ACCEPTED_DISPATCH.value[0], DispatchStatus.ACCEPTED_DISPATCH.value[0]),
     (DispatchStatus.RESTING.value[0], DispatchStatus.RESTING.value[0]),
     (DispatchStatus.NOT_ON_FIRE.value[0], DispatchStatus.NOT_ON_FIRE.value[0]),
     (DispatchStatus.RNR.value[0], DispatchStatus.RNR.value[0]),
@@ -181,6 +183,7 @@ class CrewsManagementDataView(View):
 
                 row = {
                     "id": emp.id,
+                    "status": emp.get_param_value("Dispatch Call Status"),
                     "status_color": DispatchStatus.get_color_by_label(emp.get_param_value("Dispatch Call Status")) or "White",
                 }
 
@@ -292,6 +295,7 @@ class CrewsManagementDataView(View):
                 "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
                 "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
                 "five": emp.emt_value,
+                "status": emp.dispatch_status,
                 "status_color": DispatchStatus.get_color_by_label(emp.dispatch_status) or "white",
                 "is_boss": emp.id == emp.fire_crew.crew_boss_id if emp.fire_crew and emp.fire_crew.crew_boss_id else False,
             })
