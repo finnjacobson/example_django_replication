@@ -12,164 +12,35 @@ from django.utils.safestring import mark_safe
 
 from dispatch.models.Dispatch import *
 
-
-# class NomexInline(admin.TabularInline):
-#     model = Nomex
-#     extra = 0
-#     can_delete = True
-#     ordering = ("-updated_at",)
-#     readonly_fields = (
-#         "edit_link",
-#     )
-#
-#     fields = (
-#         "type",
-#         "size",
-#         "serial_number",
-#         "condition",
-#         "edit_link",
-#     )
-#
-#     def edit_link(self, instance):
-#         if instance.pk:
-#             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-#             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-#         return "-"
-#
-#     edit_link.short_description = ""
-#
-#
-# class RadioInline(admin.TabularInline):
-#     model = Radio
-#     extra = 0
-#     can_delete = True
-#     ordering = ("-updated_at",)
-#     readonly_fields = (
-#         "edit_link",
-#     )
-#
-#     fields = (
-#         "make",
-#         "model",
-#         "serial_number",
-#         "condition",
-#         "edit_link",
-#     )
-#
-#     def edit_link(self, instance):
-#         if instance.pk:
-#             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-#             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-#         return "-"
-#
-#     edit_link.short_description = ""
-#
-#
-# class SawInline(admin.TabularInline):
-#     model = Saw
-#     extra = 0
-#     can_delete = True
-#     ordering = ("-updated_at",)
-#     readonly_fields = (
-#         "edit_link",
-#     )
-#
-#     fields = (
-#         "make",
-#         "model",
-#         "serial_number",
-#         "condition",
-#         "edit_link",
-#     )
-#
-#     def edit_link(self, instance):
-#         if instance.pk:
-#             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-#             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-#         return "-"
-#
-#     edit_link.short_description = ""
-#
-#
-# class TruckInline(admin.TabularInline):
-#     model = Truck
-#     extra = 0
-#     can_delete = True
-#     ordering = ("-updated_at",)
-#     readonly_fields = (
-#         "edit_link",
-#     )
-#
-#     fields = (
-#         "make",
-#         "model",
-#         "serial_number",
-#         "owner",
-#         "year",
-#         "milage",
-#         "passengers",
-#         "vin_number",
-#         "gvwr",
-#         "color",
-#         "fuel_type",
-#         "insurance_expiration_date",
-#         "registration_expiration_date",
-#         "next_service_date",
-#         "insurance_provider",
-#         "registration_state",
-#         "edit_link",
-#     )
-#
-#     def edit_link(self, instance):
-#         if instance.pk:
-#             url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.pk])
-#             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "edit")
-#         return "-"
-#
-#     edit_link.short_description = ""
-
-
-# class DispatchForm(forms.ModelForm):
-#     equipment_groups = forms.ModelMultipleChoiceField(
-#         queryset=Equipment_group.objects.filter(dispatch__isnull=True),
-#         required=False,
-#         widget=admin.widgets.FilteredSelectMultiple("Equipment groups", is_stacked=False)
-#     )
-#
-#     class Meta:
-#         model = Dispatch
-#         fields = "__all__"
-#
-#     def __init__(self, *args, **kwargs):
-#         super().__init__(*args, **kwargs)
-#         if self.instance.pk:
-#             self.fields["equipment_groups"].queryset = (
-#                 Equipment_group.objects.filter(dispatch__isnull=True) |
-#                 Equipment_group.objects.filter(dispatch=self.instance)
-#             )
-#             self.fields["equipment_groups"].initial = self.instance.equipment_group_entries.all()
-#
-#     def save(self, commit=True):
-#         instance = super().save(commit=False)
-#         if commit:
-#             instance.save()
-#         if instance.pk:
-#             instance.equipment_group_entries.update(dispatch=None)
-#             for group in self.cleaned_data["equipment_groups"]:
-#                 group.dispatch = instance
-#                 group.save()
-#         return instance
-
 class DispatchForm(forms.ModelForm):
     class Meta:
         model = Dispatch
         fields = "__all__"
 
-    # def clean_equipment_group(self):
-    #     eg = self.cleaned_data.get("equipment_group")
-    #     if eg and eg.status == Status.ON_FIRE:
-    #         raise ValidationError("This Equipment group is already 'On fire' and cannot be assigned.")
-    #     return eg
+    def clean_equipment_group(self):
+        groups = self.cleaned_data.get("equipment_group")
+
+        # Only validate when the field actually changed
+        if "equipment_group" not in self.changed_data:
+            return groups
+
+        # New object: treat all as added
+        if not self.instance.pk:
+            added_qs = groups
+        else:
+            # Compute only newly added items
+            old_ids = set(self.instance.equipment_group.values_list("id", flat=True))
+            new_ids = set(groups.values_list("id", flat=True))
+            added_ids = new_ids - old_ids
+            if not added_ids:
+                return groups
+            added_qs = groups.model.objects.filter(id__in=added_ids)
+
+        bad = added_qs.filter(status=Status.ON_FIRE)
+        if bad.exists():
+            names = ", ".join(bad.values_list("name", flat=True))
+            raise forms.ValidationError(f"Already 'On fire' and cannot be assigned: {names}")
+        return groups
 
 
 class StatusCustomFilter(SimpleListFilter):
@@ -214,13 +85,21 @@ class DispatchAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.annotate(
+        qs = qs.annotate(
             status_priority=Case(
                 When(status=Status.ON_FIRE, then=Value(0)),
                 When(status=Status.SCHEDULED, then=Value(1)),
                 default=Value(2),
                 output_field=IntegerField(),
             )
+        )
+        return qs.prefetch_related(
+            "equipment_group",
+            "equipment_group__truck_entries",
+            "equipment_group__saws_entries",
+            "equipment_group__phone_entries",
+            "equipment_group__radio_entries",
+            "equipment_group__nomex_entries",
         )
 
     # def has_add_permission(self, request):
@@ -231,7 +110,7 @@ class DispatchAdmin(admin.ModelAdmin):
     form = DispatchForm
 
     list_per_page = 100
-    search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number")
+    search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number", )
     autocomplete_fields = ("crew", "contract", "fire", "equipment_group")
     list_display_links = ("updated_at",)
 
@@ -301,6 +180,11 @@ class DispatchAdmin(admin.ModelAdmin):
         )
         return format_html("<ul>{}</ul>", format_html("".join(parts)))
 
+    @admin.display(description="Equipment groups")
+    def equipment_groups_str(self, obj):
+        names = obj.equipment_group.values_list("name", flat=True)
+        return ", ".join(names) if names else "-"
+
     list_display = (
         "updated_at",
         "__str__",
@@ -318,7 +202,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "needs_maintenance",
         "notes",
         "fire",
-        # "equipment_group",
+        # "equipment_groups_str",
         "all_equipment_display",
         "docx_link",
         "pdf_link",
@@ -351,6 +235,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "ec_number",
         ("manifest", "manifest_preview"),
         ("resource_order", "resource_order_preview"),
+        # "equipment_groups_str",
         "all_equipment_display",
         "first_operational_period",
         "fourteenth_operational_period",
@@ -368,6 +253,7 @@ class DispatchAdmin(admin.ModelAdmin):
     readonly_fields = (
         "manifest_preview",
         "resource_order_preview",
+        # "equipment_groups_str",
         "all_equipment_display",
         "contract_info",
         "updated_at",
@@ -397,34 +283,38 @@ class DispatchAdmin(admin.ModelAdmin):
 
     @admin.display(description="Equipment")
     def all_equipment_display(self, obj):
-        def render_section(title, items):
+        groups = list(obj.equipment_group.all())
+        if not groups:
+            return "-"
+
+        def render_items(title, items):
             if not items:
                 return ""
             return format_html(
-                "<strong>{}</strong><ul style='font-style: italic; margin: 0 0 5px 10px;'>"
-                "{}"
-                "</ul>",
+                "<strong>{}</strong><ul style='font-style: italic; margin: 0 0 5px 10px;'>{}</ul>",
                 title,
-                format_html_join(
-                    "",
-                    "<li>{}</li>",
-                    ((str(i),) for i in items)
-                )
+                format_html_join("", "<li style='font-weight: normal;'>{}</li>", ((str(i),) for i in items)),
             )
 
-        if not obj.equipment_group:
-            return "-"
+        chunks = []
+        for eg in groups:
+            section_parts = [
+                render_items("Truck:", eg.truck_entries.all()),
+                render_items("Saw:", eg.saws_entries.all()),
+                render_items("Phone:", eg.phone_entries.all()),
+                render_items("Radio:", eg.radio_entries.all()),
+                render_items("Nomex:", eg.nomex_entries.all()),
+            ]
+            if any(section_parts):
+                chunks.append(
+                    format_html(
+                        "<div style='margin-bottom:8px;'><div><strong>Group: {}</strong></div>{}</div>",
+                        eg.name,
+                        mark_safe("".join(section_parts)),
+                    )
+                )
 
-        eg = obj.equipment_group
-
-        sections = [
-            render_section("Truck:", eg.truck_entries.all()),
-            render_section("Saw:", eg.saws_entries.all()),
-            render_section("Phone:", eg.phone_entries.all()),
-            render_section("Radio:", eg.radio_entries.all()),
-            render_section("Nomex:", eg.nomex_entries.all()),
-        ]
-        return mark_safe("".join(sections)) if any(sections) else "-"
+        return mark_safe("".join(chunks)) if chunks else "-"
 
     class Media:
         js = ("admin/dispatch/dispatch_row_highlight.js",)

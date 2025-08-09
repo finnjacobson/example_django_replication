@@ -6,6 +6,9 @@ from dispatch.models.Dispatch import Radio
 
 @admin.register(Radio)
 class RadioAdmin(admin.ModelAdmin):
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related("equipment_group")
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

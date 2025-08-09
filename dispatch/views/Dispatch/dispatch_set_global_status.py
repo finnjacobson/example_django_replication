@@ -1,14 +1,12 @@
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse, HttpResponseRedirect
-from django.shortcuts import get_object_or_404
+from django.db import transaction
 
 from company.models import DispatchStatus
 from company.services.EmployeesService import EmployeesService
 from core.tasks import handle_sync_delivery_log_task
 from dispatch.models import Dispatch
-from django.db import transaction
-
 from dispatch.models.Dispatch import Status
 from exchange.models import Contacts_Prop
 from synchronization.models import Sync_Delivery_Logs
@@ -20,71 +18,64 @@ def dispatch_set_global_status(request, status, obj_id):
     if not request.user.is_authenticated:
         return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
 
-    dispatch = get_object_or_404(Dispatch, id=obj_id)
-    dispatch_status = None
-    employee_status = None
-    if status == "Not On Fire":
-        dispatch_status = Status.NOT_ON_FIRE
-        employee_status = DispatchStatus.NOT_ON_FIRE.value[0]
-    if status == "On Fire":
-        dispatch_status = Status.ON_FIRE
-        employee_status = DispatchStatus.ON_FIRE.value[0]
-    # print("status:", status)
-    # print("obj_id:", dispatch.id)
+    status_map = {
+        "Not On Fire": (Status.NOT_ON_FIRE, DispatchStatus.NOT_ON_FIRE.value[0]),
+        "On Fire": (Status.ON_FIRE, DispatchStatus.ON_FIRE.value[0]),
+    }
+    if status not in status_map:
+        return JsonResponse({"errors": f"Unknown status: {status}"}, status=400)
 
-    # exit()
+    dispatch_status, employee_status = status_map[status]
+
+    dispatch = (
+        Dispatch.objects
+        .prefetch_related(
+            "equipment_group",
+            "equipment_group__nomex_entries",
+            "equipment_group__saws_entries",
+            "equipment_group__truck_entries",
+            "equipment_group__radio_entries",
+            "equipment_group__phone_entries",
+            "crew__employees",
+        )
+        .get(pk=obj_id)
+    )
 
     username = request.user.username if request.user.is_authenticated else "django"
 
     with transaction.atomic():
-        if dispatch_status:
-            dispatch.status = dispatch_status
-            dispatch.save()
+        # Update dispatch status
+        dispatch.status = dispatch_status
+        dispatch.save(update_fields=["status", "updated_at"])
 
-        # if dispatch.crew:
-        #     dispatch.crew.visible = False  # или false — зависит от твоей логики
-        #     dispatch.crew.save(update_fields=["visible"])  # нет статуса у FireCrew, если нужно — добавляй
-
-        if dispatch.equipment_group:
-            eg = dispatch.equipment_group
+        groups = list(dispatch.equipment_group.all())
+        for eg in groups:
             eg.status = dispatch_status
-            # print("eg", eg)
-            eg.save(update_fields=["status"])
+            eg.save(update_fields=["status", "updated_at"])
 
-            for itemset in [
-                eg.nomex_entries.all(),
-                eg.saws_entries.all(),
-                eg.truck_entries.all(),
-                eg.radio_entries.all(),
-                eg.phone_entries.all()
-            ]:
-                for item in itemset:
-                    item.status = status
-                    # print("item", item)
-                    item.save(update_fields=["status"])
+            # CHANGED: bulk update children by type (faster and simpler than per-item loops)
+            eg.nomex_entries.update(status=dispatch_status)
+            eg.saws_entries.update(status=dispatch_status)
+            eg.truck_entries.update(status=dispatch_status)
+            eg.radio_entries.update(status=dispatch_status)
+            eg.phone_entries.update(status=dispatch_status)
 
-        if dispatch.crew:
+        # Update crew employees + sync
+        if dispatch.crew and employee_status:
             employees = dispatch.crew.employees.all()
-            for employee in employees:
-                if employee_status:
-                    # print("emp", employee.email)
+            if employees:
+                param_name = "Dispatch Call Status"
+                contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
 
-                    param_name = "Dispatch Call Status"
-
-                    contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
-                    param_value = employee_status
-                    # print("param_value", param_value)
-
+                for employee in employees:
                     employee.last_modified_name = username
-                    employee.save()
-
+                    employee.save(update_fields=["last_modified_name", "updated_at"])
 
                     employees_service = EmployeesService()
                     employees_service.set_contact(employee_obj=employee)
-
-                    employees_service.set_contact_parameters(contacts_prop_obj, param_value)
-
+                    employees_service.set_contact_parameters(contacts_prop_obj, employee_status)
                     employees_service.do_update_or_create_contact_parameters(modified_by=username)
+
                     changed_parameters = employees_service.get_all_changed_parameters_obj()
                     old_parameters = employees_service.get_old_parameters_obj()
 

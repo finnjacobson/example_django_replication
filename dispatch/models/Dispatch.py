@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 from django.contrib import admin
-from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.html import format_html
 
@@ -87,12 +86,18 @@ class Dispatch(models.Model):
     crew = models.ForeignKey("company.FireCrew", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
     fire = models.ForeignKey("company.Fire", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
     contract = models.ForeignKey("dispatch.Contracts", on_delete=models.SET_NULL, related_name="dispatch_entries", null=True, blank=True)
-    equipment_group = models.ForeignKey(
-        Equipment_group,
-        on_delete=models.SET_NULL,
+    # equipment_group = models.ForeignKey(
+    #     Equipment_group,
+    #     on_delete=models.SET_NULL,
+    #     related_name="dispatch_entries",
+    #     blank=True,
+    #     null=True
+    # )
+    # CHANGED: FK -> M2M (same name)
+    equipment_group = models.ManyToManyField(
+        "dispatch.Equipment_group",
         related_name="dispatch_entries",
         blank=True,
-        null=True
     )
     manifest = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     resource_order = models.FileField(upload_to=model_directory_path, blank=True, null=True)
@@ -161,21 +166,6 @@ class Dispatch(models.Model):
                 "-".join((str(self.first_operational_period.strftime("%m/%d/%Y")), str(self.fourteenth_operational_period.strftime("%m/%d/%Y"))))
             )
         return ", ".join(parts)
-
-    def clean(self):
-        if not self.pk:
-            return  # новый объект — можно валидировать по умолчанию
-
-        # Получаем старое значение из БД
-        try:
-            old = Dispatch.objects.get(pk=self.pk)
-        except Dispatch.DoesNotExist:
-            return
-
-        # Проверяем, изменилось ли поле
-        if self.equipment_group != old.equipment_group:
-            if self.equipment_group and self.equipment_group.status == Status.ON_FIRE:
-                raise ValidationError({"equipment_group": "Already 'On fire' and cannot be assigned."})
 
     def save(self, *args, **kwargs):
         if self.first_operational_period:

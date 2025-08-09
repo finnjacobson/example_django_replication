@@ -12,15 +12,26 @@ class DispatchInline(admin.TabularInline):
     def has_add_permission(self, request, obj=None):
         return False
 
+    @admin.display(description="Equipment groups")
+    def equipment_groups_str(self, obj):
+        names = obj.equipment_group.values_list("name", flat=True)
+        return ", ".join(names) if names else "-"
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.prefetch_related(
+            "equipment_group",
+        )
+
     show_change_link = True
     can_delete = False
     extra = 0
 
-    list_display = (
+    fields = (
         "crew",
         "fire",
         "contract",
-        "equipment_group",
+        "equipment_groups_str",
         "manifest",
         "resource_order",
         "modified_by",
@@ -30,7 +41,7 @@ class DispatchInline(admin.TabularInline):
         "crew",
         "fire",
         "contract",
-        "equipment_group",
+        "equipment_groups_str",
         "manifest",
         "resource_order",
         "modified_by",

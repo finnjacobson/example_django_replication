@@ -10,7 +10,15 @@ class DispatchDocsView(View):
     def get(self, request: HttpRequest) -> HttpResponse:
         dispatch_id = request.GET.get("id")
 
-        dispatch_instance = Dispatch.objects.get(id=dispatch_id)
+        dispatch_instance = (
+            Dispatch.objects
+            .prefetch_related(
+                "equipment_group",
+                "equipment_group__truck_entries",
+            )
+            .select_related("fire", "crew")
+            .get(id=dispatch_id)
+        )
 
         incident_ordering = ""
         incident_name = dispatch_instance.fire.incident_name if dispatch_instance.fire else ""
@@ -24,9 +32,10 @@ class DispatchDocsView(View):
             "resource_number": resource_number,
         }
 
-        truck_entries = dispatch_instance.equipment_group.truck_entries.all() if dispatch_instance.equipment_group else []
-        employees_entries = dispatch_instance.crew.employees.all() if dispatch_instance.crew.employees else []
+        groups = list(dispatch_instance.equipment_group.all())
+        truck_entries = [t for g in groups for t in g.truck_entries.all()]
 
+        employees_entries = dispatch_instance.crew.employees.all() if dispatch_instance.crew else []
 
         vehicles = []
         for truck_entry in truck_entries:
@@ -38,25 +47,25 @@ class DispatchDocsView(View):
                 make_model = make or model
 
             vehicles.append({
-                "veh_drv_1": "Driver, name#1",
-                "veh_drv_2": "Dri22, name#2",
+                "veh_drv_1": "",
+                "veh_drv_2": "",
                 "veh_m": make_model,
                 "veh_year": truck_entry.year,
                 "veh_lic": truck_entry.serial_number
             })
-
 
         employees = []
         i = 0
         for employee in employees_entries:
             female = employee.get_param_value("Female (Company Manifest)")
             dot_season = DotDeterminantService.get_dot_season(employee=employee)
-            i = i+1
+            i = i + 1
             color_str = dot_season.color
             employees.append({
                 "emp_nun": str(i),
-                "emp_name": f"{employee.get_param_value("surname")}, {employee.get_param_value("given_name")}",
-                "emp_m": "" if female  else "X",
+                # CHANGED: fix quote nesting in f-string
+                "emp_name": f"{employee.get_param_value('surname')}, {employee.get_param_value('given_name')}",
+                "emp_m": "" if female else "X",
                 "emp_f": female if female else "",
                 "emp_id": employee.get_param_value("ICA Number"),
                 "emp_ipos": dot_season.job_title,

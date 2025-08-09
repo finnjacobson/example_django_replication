@@ -12,20 +12,33 @@ def dispatch_view(request):
     # crew_employees = Employees.objects.filter(fire_crew=employee.fire_crew)
 
     dispatches = (
-        Dispatch.objects.select_related("equipment_group")
+        Dispatch.objects
         .filter(crew=employee.fire_crew, status__in=[Status.ON_FIRE, Status.SCHEDULED])
+        .prefetch_related(
+            "equipment_group",
+            "equipment_group__truck_entries",
+            "equipment_group__saws_entries",
+            "equipment_group__radio_entries",
+            "equipment_group__phone_entries",
+        )
         .all()
     )
 
     dispatch_data = []
     for dispatch in dispatches:
-        eq_group = dispatch.equipment_group
+        groups = list(dispatch.equipment_group.all())
+
+        trucks = [item for g in groups for item in g.truck_entries.all()]
+        saws = [item for g in groups for item in g.saws_entries.all()]
+        radios = [item for g in groups for item in g.radio_entries.all()]
+        phones = [item for g in groups for item in g.phone_entries.all()]
+
         dispatch_data.append({
             "dispatch": dispatch,
-            "trucks": eq_group.truck_entries.all() if eq_group else [],
-            "saws": eq_group.saws_entries.all() if eq_group else [],
-            "radios": eq_group.radio_entries.all() if eq_group else [],
-            "phones": eq_group.phone_entries.all() if eq_group else [],
+            "trucks": trucks,
+            "saws": saws,
+            "radios": radios,
+            "phones": phones,
         })
 
     context = {

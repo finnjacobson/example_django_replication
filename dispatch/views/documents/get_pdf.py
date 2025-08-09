@@ -11,8 +11,16 @@ class DispatchDocsPdfView(View):
     def get(self, request: HttpRequest) -> HttpResponse:
         dispatch_id = request.GET.get("id")
 
-
-        dispatch_instance = Dispatch.objects.get(id=dispatch_id)
+        dispatch_instance = (
+            Dispatch.objects
+            .prefetch_related(
+                "equipment_group",
+                "equipment_group__saws_entries",
+                "equipment_group__radio_entries",
+            )
+            .select_related("fire", "crew")
+            .get(id=dispatch_id)
+        )
 
         incident_name = dispatch_instance.fire.incident_name if dispatch_instance.fire else ""
         incident_number = dispatch_instance.fire.fire_number if dispatch_instance.fire else ""
@@ -30,14 +38,11 @@ class DispatchDocsPdfView(View):
             "Crew Name": crew.name if crew else "",
             "Hand Crew Manifest Y": True,
             "Hand Crew Manifest N": False,
-            "Number of Employees": str(crew.employees.count()),
+            "Number of Employees": str(crew.employees.count() if crew else 0),
         })
 
-        # saws
-        saws_entries = (
-            dispatch_instance.equipment_group.saws_entries.all()
-            if dispatch_instance.equipment_group else []
-        )
+        groups = list(dispatch_instance.equipment_group.all())
+        saws_entries = [s for g in groups for s in g.saws_entries.all()]
         for i, saw in enumerate(saws_entries[:5], start=1):
             make = saw.make or ""
             model = saw.model or ""
@@ -48,12 +53,7 @@ class DispatchDocsPdfView(View):
                 f"A  MakeModel {i}": make_model, f"Serial {i}": serial,
             })
 
-
-        # radio
-        radio_entries = (
-            dispatch_instance.equipment_group.radio_entries.all()
-            if dispatch_instance.equipment_group else []
-        )
+        radio_entries = [r for g in groups for r in g.radio_entries.all()]
         for i, radio in enumerate(radio_entries[:5], start=1):
             make = radio.make or ""
             model = radio.model or ""

@@ -1,4 +1,3 @@
-from celery.bin.control import status
 from dal import autocomplete
 from django.db.models import Q
 

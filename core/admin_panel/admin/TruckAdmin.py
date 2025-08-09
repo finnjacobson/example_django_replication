@@ -41,6 +41,10 @@ class VehicleCheckoutInline(admin.TabularInline):
 
 @admin.register(Truck)
 class TruckAdmin(admin.ModelAdmin):
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related("equipment_group")
+
     class Media:
         css = {
             "all": (

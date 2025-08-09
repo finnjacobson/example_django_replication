@@ -1,14 +1,15 @@
 document.addEventListener("DOMContentLoaded", function () {
     const empId = document.getElementById("employee-id")?.value;
     const empEmail = document.getElementById("employee-email")?.value;
-    const fireRunGroup = document.querySelector("#fire_run_entries-group");
-    if (fireRunGroup) {
-        const customDiv = document.createElement("div");
-        customDiv.innerHTML = '<a href="/admin/exhibit/get/docx?id='+empId+'" class="fire_run_button_run">Exhibit-N.docx</a>';
-        customDiv.style.margin = "0 10px";
-        // fireRunGroup.parentNode.insertBefore(customDiv, fireRunGroup.nextSibling);
-        fireRunGroup.appendChild(customDiv);  // 👈 вставляем внутрь, в самый конец
-    }
+    // Временно отключу, пока не до этой задачи
+    // const fireRunGroup = document.querySelector("#fire_run_entries-group");
+    // if (fireRunGroup) {
+    //     const customDiv = document.createElement("div");
+    //     customDiv.innerHTML = '<a href="/admin/exhibit/get/docx?id='+empId+'" class="fire_run_button_run">Exhibit-N.docx</a>';
+    //     customDiv.style.margin = "0 10px";
+    //     // fireRunGroup.parentNode.insertBefore(customDiv, fireRunGroup.nextSibling);
+    //     fireRunGroup.appendChild(customDiv);  // 👈 вставляем внутрь, в самый конец
+    // }
 
     const studentGroup = document.querySelector("#student_entries-group");
     if (studentGroup) {
