@@ -647,20 +647,28 @@ def employee_param_change(request):
     from synchronization.models import Sync_Delivery_Logs
     from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
-    data = json.loads(request.body)
-    param_value = data.get("status")
+    try:
+        data = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"status": "error", "message": "Invalid JSON"}, status=400)
+
     param_name = data.get("param_name")
     employee_id = data.get("employee_id")
+    param_value = data.get("status")
 
-    if not param_value:
-        return JsonResponse({"status": "error", "message": "Missing value"})
+    # print("param_name:", param_name)
+    # print("param_value:", param_value)
 
     try:
         contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
     except Contacts_Prop.DoesNotExist:
-        return JsonResponse({"status": "error", "message": f"Contacts_Prop not found: {param_name}"})
+        return JsonResponse({"status": "error", "message": f"Contacts_Prop not found: {param_name}"}, status=404)
 
-    employee = Employees.objects.get(id=employee_id)
+    try:
+        employee = Employees.objects.get(id=employee_id)
+    except Employees.DoesNotExist:
+        return JsonResponse({"status": "error", "message": f"Employee not found: {employee_id}"}, status=404)
+
     username = request.user.username if request.user.is_authenticated else "django"
 
     employee.last_modified_name = username
@@ -687,7 +695,6 @@ def employee_param_change(request):
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
             transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
-            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
         employee=employee,
@@ -701,6 +708,5 @@ def employee_param_change(request):
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
             transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
-            # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     return JsonResponse({"status": "ok"})
