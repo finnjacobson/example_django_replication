@@ -638,7 +638,7 @@ def firecrew_status_change(request, crew_id):
 
 @csrf_exempt
 @staff_member_required
-def employee_status_change(request):
+def employee_param_change(request):
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
 
@@ -647,14 +647,13 @@ def employee_status_change(request):
     from synchronization.models import Sync_Delivery_Logs
     from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
-    param_name = "Dispatch Call Status"
-
     data = json.loads(request.body)
     param_value = data.get("status")
+    param_name = data.get("param_name")
     employee_id = data.get("employee_id")
 
     if not param_value:
-        return JsonResponse({"status": "error", "message": "Missing status"})
+        return JsonResponse({"status": "error", "message": "Missing value"})
 
     try:
         contacts_prop_obj = Contacts_Prop.objects.get(property_name=param_name)
