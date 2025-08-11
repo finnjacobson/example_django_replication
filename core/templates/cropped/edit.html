@@ -8,8 +8,11 @@
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
     <link rel="stylesheet" type="text/css" href="/static/admin/css/buttons.css">
 
-    <link href="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
-    <script src="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.js"></script>
+{#    <link href="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet"> TODO #}
+{#    <script src="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.js"></script> TODO #}
+
+    <link href="{% static 'cropper/cropper.min.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'cropper/cropper.min.js' %}"></script>
 
 
     <script>

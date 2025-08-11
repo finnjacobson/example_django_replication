@@ -18,6 +18,7 @@ class MqttLogAdmin(admin.ModelAdmin):
 
     list_display = (
         # "__str__",
+        "updated_at",
         "topic",
         "phone",
         "beacon",
@@ -61,4 +62,4 @@ class MqttLogAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = ("topic", "phone", "beacon", "timestamp")
+    list_filter = ("topic", "phone", "beacon", "timestamp", "updated_at",)
