@@ -18,9 +18,22 @@ class Command(BaseCommand):
 
             for param in params:
                 if param.contacts_prop.property_type == "SystemTime" and param.value and not param.value_date:
+                    # if param.contacts_prop.id in(15, 40):
                     try:
-                        datetime_format = param.contacts_prop.datetime_format
-                        param.value_date = datetime.strptime(param.value, datetime_format)
+                        # datetime_format = param.contacts_prop.datetime_format
+                        # param.value_date = datetime.strptime(param.value, datetime_format)
+
+                        from core.services.SanitazerService import SanitazerService
+                        parsed = SanitazerService.normalize_from_str_by_property_type(
+                            value=param.value,
+                            property_type=param.contacts_prop.property_type,
+                            output_format=param.contacts_prop.datetime_format
+                        )
+                        if isinstance(parsed, datetime):
+                            param.value_date = parsed
+                        else:
+                            param.value_date = None
+
                     except (ValueError, TypeError):
                         param.value_date = None  # Если формат неправильный или значение пустое
 

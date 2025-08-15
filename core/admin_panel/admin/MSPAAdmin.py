@@ -29,6 +29,7 @@ class MSPAAdmin(admin.ModelAdmin):
         "issue_date",
         "expiration_date",
         "MSPA_number",
+        "pending",
         # "file_link",
         "document",
         "document_preview",
@@ -44,6 +45,7 @@ class MSPAAdmin(admin.ModelAdmin):
         "issue_date",
         "expiration_date",
         "MSPA_number",
+        "pending",
         "document",
         "document_preview",
     )

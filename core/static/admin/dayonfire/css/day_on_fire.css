@@ -26,6 +26,17 @@ label {
     color: #407588;
 }
 
+input.document {
+    width: 90%;
+}
+
+#clearFile {
+    display: inline-block;
+    background: none;
+    border: none;
+    height: 22px;
+}
+
 form .grid {
     margin-top: 10px;
 }
@@ -158,4 +169,12 @@ input[name="employee_name[]"] {
 
 #day_on_fire-table tr:hover {
     background-color: #f1f1f1;
+}
+
+#day_on_fire-table td:last-child {
+    width: 0;
+}
+
+#day_on_fire-table .remove-btn {
+    margin: 0;
 }

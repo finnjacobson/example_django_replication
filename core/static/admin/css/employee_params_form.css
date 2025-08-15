@@ -43,6 +43,11 @@
     width: 100%;
 }
 
+#employee-parameters-form input[type=checkbox] {
+    margin: 0 0 0 8px;
+}
+
+
 #employee-parameters-form input {
     width: auto;
     font-size: 12px;
@@ -53,7 +58,7 @@
     background: none;
 }
 
-#employee-parameters-form  table td * {
+#employee-parameters-form table td * {
     outline: none !important;
 }
 

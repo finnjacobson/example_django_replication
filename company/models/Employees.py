@@ -4,7 +4,8 @@ from enum import Enum
 from django.conf import settings
 
 from django.contrib import admin
-from django.db.models import UniqueConstraint
+from django.db.models import UniqueConstraint, Value
+from django.db.models.functions import Coalesce
 from django.utils.html import format_html
 
 from django.db import models, transaction
@@ -124,6 +125,12 @@ AVAILABILITY_STATUS = [
     ("Not Working This Year", "Not Working This Year"),
     ("Priority", "Priority"),
     ("Transfer", "Transfer"),
+]
+
+
+MEDICAL_CARD_TYPE = [
+    ("DOL", "DOL"),
+    ("DOT", "DOT"),
 ]
 
 
@@ -558,6 +565,7 @@ class MSPA(models.Model):
     expiration_date = models.DateField(blank=True, null=True)
     MSPA_number = models.CharField(max_length=255, blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
+    pending = models.DateField(blank=True, null=True)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -1503,6 +1511,13 @@ class Fire(models.Model):
     class Meta:
         verbose_name = "Fire"
         verbose_name_plural = "Fires"
+        constraints = [
+            models.UniqueConstraint(
+                Coalesce("fire_number", Value("-")),
+                Coalesce("incident_name", Value("-")),
+                name="uniq_fire_num_name_null_token",
+            ),
+        ]
 
     def __str__(self):
         parts = []
@@ -1549,7 +1564,7 @@ class Crew(models.Model):
         related_name="crew_entries",
         blank=True, null=True
     )
-    c_number = models.CharField(max_length=100, blank=True, null=True)
+    c_number = models.CharField(max_length=100, null=False, blank=False)
     contract = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -1573,7 +1588,7 @@ class Crew(models.Model):
         if self.fire:
             parts.append(self.fire.fire_number)
 
-        # if self.c_number is not None:
+        # if self.c_number:
         #     parts.append(f"C number: {self.c_number}")
 
         if self.crew_name:
@@ -1637,12 +1652,18 @@ class FireRun(models.Model):
         indexes = [
             models.Index(fields=["employee", "updated_at"]),
         ]
+        constraints = [
+            models.UniqueConstraint(fields=["crew", "employee", "job_title"], name="unique_crew_employee_jt")
+        ]
 
     def __str__(self):
         parts = [
             f"Employee: {self.employee}" if self.employee else "Employee: None",
             f"Crew: {self.crew}"
         ]
+
+        if self.crew.c_number:
+            parts.append(f"C number: {self.crew.c_number}")
 
         if self.CRWB_potential:
             parts.append(f"CRWB potential: {self.CRWB_potential}")

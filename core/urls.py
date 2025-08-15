@@ -10,7 +10,7 @@ from django.views.generic import RedirectView
 # from core.admin_panel.views.docs_old import docs_view
 from core.admin_panel.views.documentation import documentation_view
 from company.views.EmployeesParametersAjaxView import EmployeesTableView, EmployeesTableData, update_employee_parameter
-from core.views.DayOnFire.DayOfFire import DayOnFireView, get_crew_employees, search_employees, get_dayonfire_table
+from core.views.DayOnFire.DayOfFire import DayOnFireView, get_crew_employees, search_employees, get_dayonfire_table, delete_dayonfire
 from core.views.FilterManagementView import FilterManagementView, FilterManagementOrderView
 from core.views.Test.test_pwa import PWAView
 # from core.views.Exchange.edit_field import ApiView
@@ -27,7 +27,7 @@ from core.views.crews_management.CrewsManagement import (
     CrewsManagementView,
     CrewsManagementDataView,
     AssignEmployeeToCrewView,
-    RemoveEmployeeFromCrewView, AssignCrewBossView, firecrew_visible_disable, firecrew_status_change, FireRunForEmployeeView, employee_status_change,
+    RemoveEmployeeFromCrewView, AssignCrewBossView, firecrew_visible_disable, firecrew_status_change, FireRunForEmployeeView, employee_param_change,
 )
 from core.views.cropped.edit import CroppedEditView
 from core.views.csv.status import CsvImportStatusView
@@ -94,7 +94,7 @@ urlpatterns = [
     path("admin/crews-management/remove-employee/", RemoveEmployeeFromCrewView.as_view(), name="remove_employee"),
     path("admin/crews-management/firerun-employee/", FireRunForEmployeeView.as_view(), name="firerun_for_employee"),
     path("admin/crews-management/assign-crwb/", AssignCrewBossView.as_view(), name="assign_crwb"),
-    path("admin/crews-management/employee-status-change/", employee_status_change, name="employee_status_change"),
+    path("admin/employee/employee-param-change/", employee_param_change, name="employee_param_change"),
 
     path("admin/crews-management/settings/", FilterManagementView.as_view(), name="crews_management_settings"),
 
@@ -131,6 +131,7 @@ urlpatterns = [
     path("admin/day-on-fire/service/employees-by-dispatch/<int:dispatch_id>/", get_crew_employees, name="employees_by_dispatch"),
     path("admin/day-on-fire/service/search-employees", search_employees, name="search_employees"),
     path("admin/day-on-fire/service/table", get_dayonfire_table, name="get_dayonfire_table"),
+    path("admin/day-on-fire/service/delete/<int:obj_id>/", delete_dayonfire, name="delete_dayonfire"),
     path("admin/cards/", CardsView.as_view(), name="cards_create"),
     path("admin/cards/crew/", CrewCardsView.as_view(), name="cards_crew_create"),
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),

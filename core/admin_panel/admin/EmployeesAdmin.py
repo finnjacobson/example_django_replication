@@ -716,22 +716,23 @@ class RateOfPayInline(admin.TabularInline):
     ordering = ("-updated_at",)
 
 
-class FireInline(admin.TabularInline):
-    model = Fire
-    fields = (
-        "fire_number",
-        "incident_name",
-        "incident_type",
-        # "reliability_leaving",
-        "agency",
-        "state",
-    )
-    readonly_fields = (
-    )
-    extra = 0
-    can_delete = True
-    show_change_link = True
-    ordering = ("-updated_at",)
+# class FireInline(admin.TabularInline):
+#     model = Fire
+#     fields = (
+#         "fire_number",
+#         "incident_name",
+#         "incident_type",
+#         "fuel_type",
+#         # "reliability_leaving",
+#         "agency",
+#         "state",
+#     )
+#     readonly_fields = (
+#     )
+#     extra = 0
+#     can_delete = True
+#     show_change_link = True
+#     ordering = ("-updated_at",)
 
 
 class FireRunInline(admin.TabularInline):
@@ -743,14 +744,14 @@ class FireRunInline(admin.TabularInline):
 
     fields = (
         "job_title",
-        "activity_code",
+        "crew_fire_activity_code",
         "start_date",
         "crew_fire_agency",
         "crew_fire_state",
         "operational_periods",
         "crew_fire_incident_type",
-        "fuel_type",
-        "fire_size",
+        "crew_fire_fuel_type",
+        "crew_fire_fire_size",
         "crew_fire_incident_name",
         "crew_crew_name",
         "hotline_shifts",
@@ -798,6 +799,21 @@ class FireRunInline(admin.TabularInline):
     def crew_fire_incident_name(self, instance):
         fire = instance.crew.fire if instance.crew and instance.crew.fire else None
         return fire.incident_name if fire else "-"
+
+    @admin.display(description="Fuel type")
+    def crew_fire_fuel_type(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.fuel_type if fire else "-"
+
+    @admin.display(description="Fire size")
+    def crew_fire_fire_size(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.fire_size if fire else "-"
+
+    @admin.display(description="Activity code")
+    def crew_fire_activity_code(self, instance):
+        fire = instance.crew.fire if instance.crew and instance.crew.fire else None
+        return fire.activity_code if fire else "-"
 
 
 class DrawsInline(admin.TabularInline):
@@ -1098,6 +1114,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             "Crew",
             "Currency Exp. Date",
             "Current Refresher Date",
+            "Current trainee",
             "Date of Last Fire",
             "Dispatch Center",
             "DOB",
@@ -1200,8 +1217,8 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "Availability notes",
             ],
             "Dispatching statuses": [
-                "Dispatch Status Update Date",
-                "Dispatch Status Update Time",
+                # "Dispatch Status Update Date",
+                # "Dispatch Status Update Time",
                 "Dispatch Call Status",
                 "Dispatch Category",
                 "ETA, Late, Dispatch",
@@ -1220,6 +1237,7 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "Driver's License State, Number",
                 "Driver's License Endorsements",
                 "Driver's License Restrictions",
+                "Driver's License Document",
             ],
             "Passport": [
                 "Passport Number",
@@ -1230,6 +1248,9 @@ class EmployeesAdmin(admin.ModelAdmin):
             ],
             "Medical Card": [
                 "Medical Card Expiration Date",
+                "Medical Card Issue Date",
+                "Medical Card Type",
+                "Medical Card Document",
             ],
             "Drug test": [
                 "Drug Test date",
@@ -1245,7 +1266,7 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "IQC Position",
                 "Packtest Results",
                 "IQC Issue date",
-                "Pack Test document",
+                "IQC document",
             ],
             "Manifest": [
                 "Manifest Date, 2025",
@@ -1259,6 +1280,7 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "MSPA Issue date",
                 "MSPA Expiration Date",
                 "MSPA Number",
+                "MSPA Pending",
                 "MSPA document",
             ],
         }
@@ -1280,13 +1302,14 @@ class EmployeesAdmin(admin.ModelAdmin):
             obj,
             DispatchingStatus,
             columns=[
-                "date",
-                "time",
+                # "date",
+                # "time",
                 "dispatch_status",
                 "dispatch_category",
                 "ETA",
                 "location",
                 "notes",
+                "updated_at",
             ],
         )
         interaction_table = render_table(
@@ -1341,15 +1364,15 @@ class EmployeesAdmin(admin.ModelAdmin):
 
         return mark_safe(html_content)
 
-    @admin.display(description="")
-    def employees_info_block_for_admin(self, obj):
-        html_content = render_to_string(
-            "admin/employees/employees_info_block.html",
-            {
-                "employee": obj,
-            }
-        )
-        return mark_safe(html_content)
+    # @admin.display(description="")
+    # def employees_info_block_for_admin(self, obj):
+    #     html_content = render_to_string(
+    #         "admin/employees/employees_info_block.html",
+    #         {
+    #             "employee": obj,
+    #         }
+    #     )
+    #     return mark_safe(html_content)
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
@@ -1401,7 +1424,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         # "pull_link_exc",
         # "force_push_link_exc",
         # "force_push_link_privser",
-        "employees_info_block_for_admin",
+        # "employees_info_block_for_admin",
         "contact_id",
         "last_modified_name",
         "last_modified_time",
@@ -1419,7 +1442,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             # "pull_link_exc",
             # "force_push_link_exc",
             # "force_push_link_privser",
-            "employees_info_block_for_admin",
+            # "employees_info_block_for_admin",
             "contact_id",
             "last_modified_name",
             "last_modified_time",
@@ -1506,8 +1529,10 @@ def render_table(employee, instance_obj, columns):
     #     "notes",
     # ]
 
-    def format_value(val):
+    def format_value(val, col_name):
         if isinstance(val, date):
+            if col_name == "updated_at":
+                return val.astimezone().strftime("%m/%d/%Y %H:%M")
             return val.strftime("%m/%d/%Y")
         if val is None:
             return ""
@@ -1532,7 +1557,7 @@ def render_table(employee, instance_obj, columns):
                 format_html_join(
                     "",
                     "<td style='min-width: 260px'>{}</td>",
-                    ((format_value(val),) for val in row)
+                    ((format_value(val, col_name),) for val, col_name in zip(row, columns))  # changed: pass col_name
                 ),
             )
             for row in rows

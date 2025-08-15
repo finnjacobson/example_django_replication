@@ -2,13 +2,14 @@ from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget
 from django import forms
 
 from exchange.models import Contacts_Prop
-from company.models.Employees import AVAILABILITY_STATUS, INTERACTION_STATUS, DispatchStatus
+from company.models.Employees import AVAILABILITY_STATUS, INTERACTION_STATUS, DispatchStatus, MEDICAL_CARD_TYPE
 
 
 CHOICE_FIELDS = {
     "Availability status": AVAILABILITY_STATUS,
     "Dispatch Call Status": [(status.label, status.label) for status in DispatchStatus],
     "Type of interaction": INTERACTION_STATUS,
+    "Medical Card Type": MEDICAL_CARD_TYPE,
 }
 
 # FORCE_DATE_FIELDS = [
