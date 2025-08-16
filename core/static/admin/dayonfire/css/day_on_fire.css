@@ -30,6 +30,10 @@ input.document {
     width: 90%;
 }
 
+#preview {
+    display: inline-block;
+}
+
 #clearFile {
     display: inline-block;
     background: none;

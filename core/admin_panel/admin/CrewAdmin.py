@@ -1,3 +1,4 @@
+from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
@@ -7,7 +8,7 @@ from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
-    autocomplete_fields = ("crew",)
+    autocomplete_fields = ("crew","employee",)
     fields = (
         "updated_at_link",
         "employee",
@@ -94,22 +95,30 @@ class EvaluationInline(admin.TabularInline):
 
 
 @admin.register(Crew)
-class CrewAdmin(admin.ModelAdmin):
+class CrewAdmin(DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
     list_per_page = 100
-    search_fields = ("crew_name", "fire__incident_name", "c_number")
+    search_fields = ("crew_name", "fire__incident_name", "c_number", "fire__fire_number")
+    # list_filter = ("fire", "fire__incident_name", "c_number", "fire__fire_number")
+    list_filter = (
+        "crew_name",
+        "c_number",
+        ("fire", DALFRelatedFieldAjax),
+    )
+    list_select_related = ("fire",)
     autocomplete_fields = ("fire",)
     list_display = (
-        # "updated_at",
+        "updated_at",
         "crew_name",
         # "crew_boss",
         "fire",
         "c_number",
         "contract",
+        "created_at",
         # "modified_by",
     )
     list_editable = (
@@ -134,10 +143,19 @@ class CrewAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("fire",)
-
     inlines = (
         FireRunInline,
         CrewTimeReportInline,
         EvaluationInline,
     )
+
+    class Media:
+        css = {
+            "all": (
+                "core/DALFRelatedFieldAjax.css",
+                # "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+        js = (
+            # "grappelli/js/admin_breadcrumbs.js",
+        )

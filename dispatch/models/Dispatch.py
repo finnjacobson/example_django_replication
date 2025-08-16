@@ -130,14 +130,14 @@ class Dispatch(models.Model):
     @admin.display(description="Manifest")
     def manifest_preview(self):
         if self.manifest:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.manifest.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.manifest.url)
+        return ""
 
     @admin.display(description="Resource order")
     def resource_order_preview(self):
         if self.resource_order:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.resource_order.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.resource_order.url)
+        return ""
 
     class Meta:
         verbose_name = "Dispatch"
@@ -438,31 +438,31 @@ class Truck(models.Model):
     def picture_front_preview(self):
         if self.picture_front:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_front.url)
-        return "No Image"
+        return ""
 
     @admin.display(description="Rear")
     def picture_rear_preview(self):
         if self.picture_rear:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_rear.url)
-        return "No Image"
+        return ""
 
     @admin.display(description="Driver Side")
     def picture_driver_side_preview(self):
         if self.picture_driver_side:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_driver_side.url)
-        return "No Image"
+        return ""
 
     @admin.display(description="Passenger Side")
     def picture_passenger_side_preview(self):
         if self.picture_passenger_side:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_passenger_side.url)
-        return "No Image"
+        return ""
 
     @admin.display(description="QR Code")
     def qr_code_preview(self):
         if self.qr_code:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.qr_code.url)
-        return "No Image"
+        return ""
 
     class Meta:
         verbose_name = "Truck"

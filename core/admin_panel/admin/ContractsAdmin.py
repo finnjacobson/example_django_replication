@@ -1,6 +1,8 @@
 # from django import forms
+from dalf.admin import DALFModelAdmin, DALFRelatedFieldAjax
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
+from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.utils.html import format_html, format_html_join
 
 from dispatch.models import Contracts, Dispatch
@@ -91,7 +93,7 @@ class DispatchInline(admin.TabularInline):
 
 
 @admin.register(Contracts)
-class ContractsAdmin(admin.ModelAdmin):
+class ContractsAdmin(DALFModelAdmin):
     # form = ContractsForm
 
     # def has_add_permission(self, request):
@@ -115,6 +117,13 @@ class ContractsAdmin(admin.ModelAdmin):
         "truck__serial_number",
         "truck__make",
         "truck__model",
+    )
+    list_filter = (
+        ("truck", DALFRelatedFieldAjax),
+        "type_category",
+        "region",
+        "agency",
+        "company",
     )
     autocomplete_fields = ("truck", "crew_boss_primary", "crew_boss_alternate", "crew_boss_alternate_2")
 
@@ -203,14 +212,28 @@ class ContractsAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    list_filter = (
-        # ("dispatch", RelatedOnlyFieldListFilter),
-        # ("firecrew", RelatedOnlyFieldListFilter),
-        ("truck", RelatedOnlyFieldListFilter),
-        "type_category",
-        "region",
-        "agency",
-        "company",
-    )
-
     inlines = [DispatchInline]
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+
+        for name in ("truck",):
+            f = form.base_fields.get(name)
+            if not f:
+                continue
+            w = f.widget
+            if isinstance(w, RelatedFieldWidgetWrapper):
+                w.can_delete_related = False  # убираем опасный крестик удаления
+
+        return form
+
+    class Media:
+        css = {
+            "all": (
+                "core/DALFRelatedFieldAjax.css",
+                # "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+        js = (
+            # "grappelli/js/admin_breadcrumbs.js",
+        )

@@ -1283,6 +1283,11 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "MSPA Pending",
                 "MSPA document",
             ],
+            "Fingerprint": [
+                "FP Issue date",
+                "FP Expiration Date",
+                "FP document",
+            ],
         }
 
         availability_table = render_table(
@@ -1379,8 +1384,11 @@ class EmployeesAdmin(admin.ModelAdmin):
             (None, {
                 "fields": (
                     "show_emp_info",
-                    ("fire_crew", "type"),
-                    ("document_preview", "employees_info_block_for_admin"),
+                    ("document_preview", "fire_crew", "type", "is_manifested",),
+                    # (
+                        # "document_preview",
+                        # "employees_info_block_for_admin"
+                    # ),
                     "document",
                     (
                         # "created_at",
@@ -1397,7 +1405,6 @@ class EmployeesAdmin(admin.ModelAdmin):
                             "force_push_link_privser",
                             "remove_link"
                         ) if request.user.username in ["admin", "dima", "csnortland", "operations"] else ()),
-                    "is_manifested",
                 ),
             }),
         ]
@@ -1467,31 +1474,56 @@ class EmployeesAdmin(admin.ModelAdmin):
 
         obj = form.instance
 
+        # --- files ---
         for key, file in request.FILES.items():
             try:
                 param_id = int(key)
             except ValueError:
-                continue  # пропускаем нецифровые ключи
+                continue  # skip non-numeric keys
+
+            # safety: accept files только для Document-свойств
+            try:
+                prop_type = Contacts_Prop.objects.only("property_type").get(id=param_id).property_type
+            except Contacts_Prop.DoesNotExist:
+                continue
+            if prop_type != Contacts_Prop.TypeChoices.DOCUMENT:
+                continue
+
+            param, created = Employees_Parameters.objects.get_or_create(
+                employee=obj,
+                contacts_prop_id=param_id,
+                defaults={"value_file": file, "value": ""},
+            )
+            if not created:
+                # delete old blob if present before overwrite
+                if param.value_file:
+                    try:
+                        param.value_file.delete(save=False)
+                    except Exception:
+                        pass
+                param.value_file = file
+                param.value = ""
+                param.save(update_fields=["value_file", "value"])
+
+        # --- deletions ---
+        for key in request.POST.keys():
+            if not key.startswith("delete_"):
+                continue
+            try:
+                param_id = int(key.replace("delete_", ""))
+            except ValueError:
+                continue
 
             param = Employees_Parameters.objects.filter(employee=obj, contacts_prop_id=param_id).first()
-            if param:
-                param.value_file = file
-                param.save()
-
-        for key in request.POST.keys():
-            if key.startswith("delete_"):
+            if param and param.value_file:
                 try:
-                    param_id = int(key.replace("delete_", ""))
-                except ValueError:
-                    continue
-
-                param = Employees_Parameters.objects.filter(employee=obj, contacts_prop_id=param_id).first()
-                if param and param.value_file:
                     param.value_file.delete(save=False)
-                    param.value_file = None
-                    param.save()
+                except Exception:
+                    pass
+                param.value_file = None
+                param.save(update_fields=["value_file"])
 
-        # Запускаем генерацию сущностей
+        # trigger entities generation
         from core.tasks import generate_entities_from_contact_params_task
         if settings.DEBUG:
             generate_entities_from_contact_params_task.run(employee_id=obj.id)

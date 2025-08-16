@@ -3,6 +3,7 @@ from django.contrib import admin
 from django import forms
 from django.contrib.admin import RelatedOnlyFieldListFilter, SimpleListFilter
 from django.contrib.admin.views.main import ChangeList
+from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.db.models import Case, When, Value, IntegerField
 from django.http import HttpResponseRedirect
 from django.urls import reverse
@@ -11,6 +12,7 @@ from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 
 from dispatch.models.Dispatch import *
+
 
 class DispatchForm(forms.ModelForm):
     class Meta:
@@ -80,6 +82,68 @@ class CustomDispatchChangeList(ChangeList):
 
 @admin.register(Dispatch)
 class DispatchAdmin(admin.ModelAdmin):
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.status == Status.NOT_ON_FIRE:
+            # сюда ставишь свой список readonly для NOT_ON_FIRE
+            return (
+                "equipment_group",
+                "crew",
+                "fire",
+                "contract",
+                "contract_info",
+                "ec_number",
+                "manifest",
+                "manifest_preview",
+                "resource_order",
+                "resource_order_preview",
+                # "equipment_groups_str",
+                "all_equipment_display",
+                "first_operational_period",
+                "fourteenth_operational_period",
+                # "status",
+                "camp_location",
+                "working_location",
+                "needs_maintenance",
+                "company",
+                "notes",
+                "set_global_status",
+                "day_on_fire_link",
+                "updated_at",
+                "modified_by",
+                "docx_link",
+                "pdf_link",
+            )
+        # обычный список readonly
+        return (
+            "manifest_preview",
+            "resource_order_preview",
+            # "equipment_groups_str",
+            "all_equipment_display",
+            "contract_info",
+            "updated_at",
+            "modified_by",
+            "docx_link",
+            "pdf_link",
+            "set_global_status",
+            "day_on_fire_link",
+        )
+
+    # def get_changelist_formset(self, request, **kwargs):
+    #     FormSet = super().get_changelist_formset(request, **kwargs)
+    #
+    #     class PatchedFormSet(FormSet):
+    #         def _construct_form(self, i, **kw):
+    #             form = super()._construct_form(i, **kw)
+    #             obj = form.instance
+    #             if obj and obj.pk and obj.status == Status.NOT_ON_FIRE:
+    #                 # тут оставляем только status редактируемым
+    #                 for name, field in form.fields.items():
+    #                     if name != "status":
+    #                         field.disabled = True
+    #             return form
+    #
+    #     return PatchedFormSet
+
     def get_changelist(self, request, **kwargs):
         return CustomDispatchChangeList
 
@@ -110,7 +174,7 @@ class DispatchAdmin(admin.ModelAdmin):
     form = DispatchForm
 
     list_per_page = 100
-    search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number", )
+    search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number",)
     autocomplete_fields = ("crew", "contract", "fire", "equipment_group")
     list_display_links = ("updated_at",)
 
@@ -210,19 +274,15 @@ class DispatchAdmin(admin.ModelAdmin):
         "day_on_fire_link",
         # "modified_by",
     )
+
     list_editable = (
-        # "crew",
-        # "fire",
-        # "ec_number",
-        # "equipment_group",
-        "first_operational_period",
-        "fourteenth_operational_period",
+        # "first_operational_period",
+        # "fourteenth_operational_period",
         "status",
-        "camp_location",
-        "working_location",
-        "needs_maintenance",
-        "company",
-        # "notes",
+        # "camp_location",
+        # "working_location",
+        # "needs_maintenance",
+        # "company",
     )
     ordering = ("-updated_at",)
 
@@ -250,19 +310,7 @@ class DispatchAdmin(admin.ModelAdmin):
         ("updated_at", "modified_by"),
         ("docx_link", "pdf_link"),
     )
-    readonly_fields = (
-        "manifest_preview",
-        "resource_order_preview",
-        # "equipment_groups_str",
-        "all_equipment_display",
-        "contract_info",
-        "updated_at",
-        "modified_by",
-        "docx_link",
-        "pdf_link",
-        "set_global_status",
-        "day_on_fire_link",
-    )
+    readonly_fields = ()
 
     list_filter = (
         ("crew", RelatedOnlyFieldListFilter),
@@ -324,6 +372,19 @@ class DispatchAdmin(admin.ModelAdmin):
                 "admin/dispatch/global_status.css",
             )
         }
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+
+        for name in ("crew", "fire", "contract"):
+            f = form.base_fields.get(name)
+            if not f:
+                continue
+            w = f.widget
+            if isinstance(w, RelatedFieldWidgetWrapper):
+                w.can_delete_related = False  # убираем опасный крестик удаления
+
+        return form
 
 
 class EquipmentGroupForm(forms.ModelForm):

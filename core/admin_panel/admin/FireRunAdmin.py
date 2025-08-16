@@ -1,3 +1,4 @@
+from dalf.admin import DALFModelAdmin, DALFRelatedFieldAjax
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
@@ -37,16 +38,22 @@ class DayOnFireInline(admin.TabularInline):
 
 
 @admin.register(FireRun)
-class FireRunAdmin(admin.ModelAdmin):
+class FireRunAdmin(DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
     list_per_page = 100
-    search_fields = ("employee__email", "crew__fire__incident_name",)
+
+    search_fields = ("employee__email", "crew__fire__fire_number", "crew__c_number", "crew__fire__incident_name",)
+    list_filter = (
+        ("crew", DALFRelatedFieldAjax),
+    )
+
     autocomplete_fields = ("employee", "crew")
     list_display = (
+        "updated_at",
         "employee",
         "job_title",
         # "firefighter_name",
@@ -67,6 +74,7 @@ class FireRunAdmin(admin.ModelAdmin):
         "sawyer_rating",
         "month_year",
         "hotline_shifts",
+        "created_at",
         # "modified_by",
     )
     list_editable = (
@@ -121,8 +129,17 @@ class FireRunAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("crew",)
-
     inlines = (
         DayOnFireInline,
     )
+
+    class Media:
+        css = {
+            "all": (
+                "core/DALFRelatedFieldAjax.css",
+                # "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+        js = (
+            # "grappelli/js/admin_breadcrumbs.js",
+        )

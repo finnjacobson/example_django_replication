@@ -16,16 +16,21 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
     list_display_links = ("updated_at",)
 
     list_display = (
+        #                "Dispatch Call Status",
+        #         "Dispatch Category",
+        #         "ETA, Late, Dispatch",
+        #         "Dispatch location",
+        #         "Dispatch notes",
         "updated_at",
         "employee",
-        "date",
-        "notes",
-        "positive_interaction",
         "dispatch_status",
         "status_preview",
         "dispatch_category",
         "ETA",
         "location",
+        "positive_interaction",
+        "notes",
+        # "date",
         # "modified_by",
     )
     ordering = ("-updated_at",)
@@ -39,13 +44,13 @@ class DispatchingStatusAdmin(admin.ModelAdmin):
 
     fields = (
         "employee",
-        "date",
-        "notes",
-        "positive_interaction",
         "dispatch_status",
         "dispatch_category",
         "ETA",
         "location",
+        "positive_interaction",
+        "notes",
+        # "date",
         ("updated_at", "modified_by",)
     )
     readonly_fields = (

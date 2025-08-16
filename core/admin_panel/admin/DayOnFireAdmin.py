@@ -1,19 +1,28 @@
+from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
 
 from company.models.Employees import DayOnFire
 
 
 @admin.register(DayOnFire)
-class DayOnFireAdmin(admin.ModelAdmin):
+class DayOnFireAdmin(DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
-    autocomplete_fields = ("fire_run", )
+    autocomplete_fields = ("fire_run",)
 
     list_per_page = 100
-    search_fields = ()
+    search_fields = (
+        "fire_run__crew__c_number",
+        "fire_run__crew__fire__fire_number",
+        "fire_run__crew__fire__incident_name"
+    )
+    list_filter = (
+        "job_title",
+        ("fire_run", DALFRelatedFieldAjax),
+    )
     list_display = (
         "updated_at",
         "date",
@@ -56,4 +65,13 @@ class DayOnFireAdmin(admin.ModelAdmin):
         "modified_by",
     )
 
-    list_filter = ("job_title",)
+    class Media:
+        css = {
+            "all": (
+                "core/DALFRelatedFieldAjax.css",
+                # "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+        js = (
+            # "grappelli/js/admin_breadcrumbs.js",
+        )

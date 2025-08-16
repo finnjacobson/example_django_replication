@@ -602,8 +602,8 @@ class MSPA(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class IdentificationDocuments(models.Model):
@@ -669,8 +669,8 @@ class IdentificationDocuments(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class DispatchingStatus(models.Model):
@@ -960,8 +960,8 @@ class EmploymentPacket(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class IQCCard(models.Model):
@@ -1010,8 +1010,8 @@ class IQCCard(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class Interaction(models.Model):
@@ -1126,8 +1126,8 @@ class TaskBook(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class Availability(models.Model):
@@ -1379,7 +1379,7 @@ class TrainingClass(models.Model):
             if ext == ".pdf":
                 return format_html('<a href="{}" target="_blank">View PDF</a>', self.document.url)
             else:
-                return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+                return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
         return "No file"
 
 
@@ -1436,7 +1436,7 @@ class Student(models.Model):
             if ext == ".pdf":
                 return format_html('<a href="{}" target="_blank">View PDF</a>', self.document.url)
             else:
-                return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
+                return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
         return "No file"
 
 
@@ -1523,19 +1523,19 @@ class Fire(models.Model):
         parts = []
 
         if self.fire_number:
-            parts.append(f"Fire number: {self.fire_number}")
+            parts.append(self.fire_number)
 
         if self.incident_name:
-            parts.append(f"Incident name: {self.incident_name}")
+            parts.append(self.incident_name)
 
         if self.incident_type is not None:
-            parts.append(f"Incident type: {self.incident_type}")
+            parts.append(f"Type {self.incident_type}")
 
         if self.agency:
-            parts.append(f"Agency: {self.agency}")
+            parts.append(f"Agency. {self.agency}")
 
         if self.state:
-            parts.append(f"State: {self.state}")
+            parts.append(self.state)
 
         # if self.reliability_leaving is not None:
         #     parts.append(f"Reliability leaving: {self.reliability_leaving}")
@@ -1567,6 +1567,7 @@ class Crew(models.Model):
     c_number = models.CharField(max_length=100, null=False, blank=False)
     contract = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     def save(self, *args, **kwargs):
@@ -1588,8 +1589,8 @@ class Crew(models.Model):
         if self.fire:
             parts.append(self.fire.fire_number)
 
-        # if self.c_number:
-        #     parts.append(f"C number: {self.c_number}")
+        if self.c_number:
+            parts.append(self.c_number)
 
         if self.crew_name:
             parts.append(self.crew_name)
@@ -1638,6 +1639,7 @@ class FireRun(models.Model):
     eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
     hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
     def save(self, *args, **kwargs):
@@ -1729,8 +1731,8 @@ class CrewTimeReport(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class Evaluation(models.Model):
@@ -1784,8 +1786,8 @@ class Evaluation(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class DayOnFire(models.Model):
@@ -1864,8 +1866,8 @@ class DayOnFire(models.Model):
     @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.document.url)
-        return "No Image"
+            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+        return ""
 
 
 class Draws(models.Model):

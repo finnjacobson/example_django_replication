@@ -1,3 +1,4 @@
+from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
 # from django.urls import reverse
 # from django.utils.html import format_html
@@ -29,14 +30,17 @@ class DayOnFireInline(admin.TabularInline):
     ordering = ("-id",)
 
 @admin.register(CrewTimeReport)
-class CrewTimeReportAdmin(admin.ModelAdmin):
+class CrewTimeReportAdmin(DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
     list_per_page = 100
-    search_fields = ()
+    search_fields = ("crew__fire__fire_number", "crew__c_number", "crew__fire__incident_name",)
+    list_filter = (
+        ("crew", DALFRelatedFieldAjax),
+    )
     autocomplete_fields = ("crew",)
     list_display = (
         "updated_at",
@@ -67,8 +71,17 @@ class CrewTimeReportAdmin(admin.ModelAdmin):
         "document_preview",
     )
 
-    list_filter = ("crew",)
     inlines = (
         DayOnFireInline,
     )
 
+    class Media:
+        css = {
+            "all": (
+                "core/DALFRelatedFieldAjax.css",
+                # "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+        js = (
+            # "grappelli/js/admin_breadcrumbs.js",
+        )

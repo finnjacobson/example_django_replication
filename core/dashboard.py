@@ -32,6 +32,8 @@ class ChartModule(DashboardModule):
 
 
 class CustomIndexDashboard(Dashboard):
+    columns = 3
+
     class Media:
         # js = ("npm/chart.js")
         css = {

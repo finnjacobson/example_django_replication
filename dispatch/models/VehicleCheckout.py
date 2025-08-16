@@ -50,7 +50,7 @@ class VehicleCheckout(models.Model):
                 self.picture_front.url,
                 thumb.url
             )
-        return "No Image"
+        return ""
 
     @admin.display(description="Rear")
     def picture_rear_preview(self):
@@ -61,7 +61,7 @@ class VehicleCheckout(models.Model):
                 self.picture_rear.url,
                 thumb.url,
             )
-        return "No Image"
+        return ""
 
     @admin.display(description="Driver Side")
     def picture_driver_side_preview(self):
@@ -72,7 +72,7 @@ class VehicleCheckout(models.Model):
                 self.picture_driver_side.url,
                 thumb.url,
             )
-        return "No Image"
+        return ""
 
     @admin.display(description="Passenger Side")
     def picture_passenger_side_preview(self):
@@ -83,7 +83,7 @@ class VehicleCheckout(models.Model):
                 self.picture_passenger_side.url,
                 thumb.url,
             )
-        return "No Image"
+        return ""
 
     class Meta:
         verbose_name = "Vehicle Checkout"

@@ -37,7 +37,7 @@ class FireAdmin(admin.ModelAdmin):
     #     return False
 
     list_per_page = 250
-    search_fields = ("incident_name", "agency", "state")
+    search_fields = ("fire_number", "incident_name", "agency", "state")
     list_display = (
         # "updated_at",
         "fire_number",

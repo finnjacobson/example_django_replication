@@ -11,7 +11,6 @@ from django.contrib.auth.models import User
 from django.db import transaction
 
 from company.models.EmployeesParameters import Employees_Parameters
-from company.signals import sync_employee_core_fields_from_param
 from core.models import Employee_Last_Updates
 from core.models.EmployeeLastUpdates import ApiType
 from core.models.FieldsSettings import Fields_Settings, Type
@@ -42,11 +41,11 @@ class EmployeesService:
     dictionary_list = [
         {
             MSPA: {
-                # "??": "issue_date",
-                # "MSPA Expiration Date": "expiration_date",
+                "MSPA Issue date": "issue_date",
                 "MSPA Expiration Date": "expiration_date",
                 "MSPA Number": "MSPA_number",
-                # "??": "link_to_document",
+                "MSPA Pending": "pending",
+                # "MSPA document": "document",
             }
         },
         {
@@ -66,6 +65,9 @@ class EmployeesService:
                 # "??": "type",
                 # "??": "issue_date",
                 "Medical Card Expiration Date": "expiration_date",
+                "Medical Card Issue Date": "issue_date",
+                "Medical Card Type": "number",
+                "Medical Card Document": "document",
                 # "??": "number",
                 # "??": "link_to_document",
                 # "??": "endorsement",
@@ -101,14 +103,12 @@ class EmployeesService:
             DispatchingStatus: {
                 "Dispatch Status Update Date": "date",
                 "Dispatch Status Update Time": "time",
-                # "??": "notes",
                 # "??": "negative_interaction",
-                # "??": "dispatch_status",
                 "Dispatch Call Status": "dispatch_status",
                 "Dispatch Category": "dispatch_category",
-                # "??": "ETA",
                 "ETA, Late, Dispatch": "ETA",
-                # "location": "location",
+                "Dispatch location": "location",
+                "Dispatch notes": "notes",
             }
         },
         {
@@ -145,6 +145,12 @@ class EmployeesService:
                 "Manifest Date, 2021": "date"
             },
             # "extra": {"year": "2025"}
+        },
+        {
+            CompanyManifest: {
+                # "??": "year"
+                "Manifest Date": "date"
+            },
         },
         # {
         #     DrugTest: {
@@ -202,6 +208,12 @@ class EmployeesService:
             },
             "extra": {"date": "2023-01-01"}
         },
+        {
+            DrugTest: {
+                "Drug Test date": "date",
+                "Drug Test preseason": "result"
+            },
+        },
         # {
         #     NomexCheckOut: {
         #         "??": "date",
@@ -235,6 +247,14 @@ class EmployeesService:
             "extra": {"date_sent": "2024-01-01"}
         },
         {
+            EmploymentPacket: {
+                "Employee Packet": "packet_name",
+                "Current Pack Test Date": "date_sent",
+                "Current Pack Test Date signed": "date_signed",
+                # "Pack Test document": "document", # чегото в рекурсию залипает....
+            },
+        },
+        {
             IQCCard: {
                 #         "??": "position",
                 "IQC Provider": "pack_test",
@@ -257,28 +277,37 @@ class EmployeesService:
         },
         {
             IQCCard: {
-                #         "??": "position",
-                # "IQC Provider": "pack_test",
+                "IQC Position": "position",
+                "Packtest Results": "pack_test",
                 "IQC Issue date": "date",
+                # "Pack Test document": "document",
             }
         },
-        {
-            Interaction: {
-                "Type of interaction": "type_of_interaction",
-                "Last Communication with DB": "date",
-                # "notes": "notes",
-                # "??": "negative_interaction",
-            },
-            "extra": {"negative_interaction": False}
-        },
+        # {
+        #     Interaction: {
+        #         "Type of interaction": "type_of_interaction",
+        #         "Last Communication with DB": "date",
+        #         "Interaction notes": "notes",
+        #         "Negative interaction": "negative_interaction",
+        #     },
+        #     "extra": {"negative_interaction": False}
+        # },
+        # {
+        #     Interaction: {
+        #         "Type of interaction": "type_of_interaction",
+        #         "Last Attempted Communication": "date",
+        #         "Interaction notes": "notes",
+        #         "Negative interaction": "negative_interaction",
+        #     },
+        #     "extra": {"negative_interaction": False}
+        # },
         {
             Interaction: {
                 "Type of interaction": "type_of_interaction",
                 "Last Attempted Communication": "date",
-                # "notes": "notes",
-                # "??": "negative_interaction",
+                "Negative interaction": "negative_interaction",
+                "Interaction notes": "notes",
             },
-            "extra": {"negative_interaction": False}
         },
         # {# there are no entries in exchange
         #     TaskBook: {
@@ -298,7 +327,7 @@ class EmployeesService:
                 "Current State Dispatching From": "location_state",
                 "Current City Dispatching From": "location_city",
                 "Travel Time": "travel_time",
-                # "??": "notes",
+                "Availability notes": "notes",
             },
             "extra": {"date_of_change": now()}
         },
@@ -914,7 +943,7 @@ class EmployeesService:
                         )
             else:
                 if value not in [None, "", []]:
-                    if contacts_prop_i.property_name != "text_body":
+                    if contacts_prop_i.property_name not in ["text_body", "cropped_picture_for_red_card"]:
                         try:
                             new_obj = Employees_Parameters(
                                 contacts_prop=contacts_prop_i,
@@ -1401,8 +1430,8 @@ class EmployeesService:
                                 "\n================ ERROR ================\n"
                                 f"model_class    : {model_class}\n"
                                 f"lookup         : {lookup}\n"
-                                f"defaults          : {defaults}\n"
-                                f"error_message          : {str(e)}\n"
+                                f"defaults       : {defaults}\n"
+                                f"error_message  : {str(e)}\n"
                                 f"traceback      : {traceback.format_exc()}\n"
                             )
                             if settings.DEBUG:
@@ -1557,106 +1586,6 @@ def find_property_name_by_instance(instance):
                 return friendly_name, instance_value
 
     return None, None
-
-
-def get_employee_by_full_name(full_name: str):
-    last_first = full_name.split(",", 1)
-    if len(last_first) != 2:
-        return Employees.objects.none()
-
-    from django.db.models import Q
-
-    last_name = last_first[0].strip()
-    first_middle = last_first[1].strip().split(" ", 1)
-    first_name = first_middle[0]
-    middle_name = first_middle[1] if len(first_middle) > 1 else None
-
-    query = Employees.objects.filter(
-        last_name__iexact=last_name,
-        first_name__iexact=first_name,
-    )
-
-    if middle_name:
-        query = query.filter(middle_name__iexact=middle_name)
-    else:
-        # query = query.filter(middle_name__isnull=True)
-        query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
-
-    return query
-
-
-def get_employee_by_full_name_1(full_name: str):
-    last_first = full_name.split(",", 1)
-    if len(last_first) != 2:
-        return Employees.objects.none()
-
-    last_name = last_first[0].strip()
-    first_middle = last_first[1].strip().split(" ", 1)
-    first_name = first_middle[0]
-
-    query = Employees.objects.filter(
-        last_name__iexact=last_name,
-        first_name__icontains=first_name,
-    )
-
-    return query
-
-
-def find_employee_by_name(firefighter_name: str):
-    firefighter_name = firefighter_name.strip()
-
-    name_parts = []
-    last_name = ""
-    rest = []
-
-    if "," in firefighter_name:
-        last_first = firefighter_name.split(",", 1)
-        last_name = last_first[0].strip()
-        rest = last_first[1].strip().split(" ")
-    else:
-        parts = firefighter_name.strip().split(" ")
-        if len(parts) < 2:
-            return Employees.objects.none()
-        last_name = parts[-1]
-        rest = parts[:-1]
-
-    if len(rest) == 2:
-        variants = [
-            {"first_name": rest[0], "middle_name": rest[1]},  # Имя Отчество
-            {"first_name": rest[1], "middle_name": rest[0]},  # Отчество Имя
-        ]
-    elif len(rest) == 1:
-        variants = [{"first_name": rest[0], "middle_name": None}]
-    else:
-        return Employees.objects.none()
-
-    # 2. Пробуем все комбинации
-    for var in variants:
-        from django.db.models import Q
-        query = Employees.objects.filter(
-            last_name__iexact=last_name,
-            first_name__iexact=var["first_name"]
-        )
-        if var["middle_name"]:
-            query = query.filter(Q(middle_name__iexact=var["middle_name"]))
-        else:
-            query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
-
-        if query.count() == 1:
-            print(f"[match-combo] '{firefighter_name}' → {var['first_name']} {var.get('middle_name', '')} {last_name}")
-            return query
-
-    # 3. Последняя попытка: first_name по contains
-    for var in variants:
-        query = Employees.objects.filter(
-            last_name__iexact=last_name,
-            first_name__icontains=var["first_name"]
-        )
-        if query.count() == 1:
-            print(f"[match-loose] '{firefighter_name}' → {var['first_name']}~ {last_name}")
-            return query
-
-    return Employees.objects.none()
 
 
 def get_employees_by_filter(filter_id: int):

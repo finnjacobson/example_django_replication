@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
+from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 
 from dispatch.models.VehicleCheckout import VehicleCheckout
 
@@ -74,3 +75,16 @@ class VehicleCheckoutAdmin(admin.ModelAdmin):
         js = (
             "custom_modal/custom_modal.js",
         )
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+
+        for name in ("truck",):
+            f = form.base_fields.get(name)
+            if not f:
+                continue
+            w = f.widget
+            if isinstance(w, RelatedFieldWidgetWrapper):
+                w.can_delete_related = False  # убираем опасный крестик удаления
+
+        return form
