@@ -2,13 +2,13 @@ from collections import defaultdict
 
 from pwa_crwb.decorators import employee_required
 
-from django.db.models import Subquery, OuterRef, CharField, DateField
+from django.db.models import Subquery, OuterRef, CharField, DateField, F
 from django.shortcuts import render
 from company.models import (
     Employees,
     DispatchStatus,
     Student,
-    Employees_Parameters,
+    Employees_Parameters, TrainingClass,
 )
 
 
@@ -28,10 +28,20 @@ def crew_view(request):
 
     def annotated_employees_qs(base_qs):
         return base_qs.annotate(
-            student_class_date=Subquery(
-                Student.objects.filter(employee=OuterRef("pk"))
-                .order_by("-updated_at")
-                .values("training_class__date")[:1],
+            # student_class_date=Subquery(
+            #     Student.objects.filter(employee=OuterRef("pk"))
+            #     .order_by("-updated_at")
+            #     .values("training_class__date")[:1],
+            #     output_field=DateField()
+            # ),
+            s212_class_date=Subquery(
+                TrainingClass.objects
+                .filter(
+                    student_entries__employee=OuterRef("pk"),
+                    course__training_type__name="S-212",
+                )
+                .order_by(F("date").desc(nulls_last=True), "-updated_at")  # tie-breaker
+                .values("date")[:1],
                 output_field=DateField()
             ),
             dispatch_status=Subquery(
@@ -135,7 +145,7 @@ def crew_view(request):
             "id": emp.id,
             "one": file_as or emp.email_annotate,
             "two": emp.job_title_annotate,
-            "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
+            "three": emp.s212_class_date.strftime("%m/%d/%Y") if emp.s212_class_date else None,
             "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
             "five": emp.emt_value,
             "status_color": DispatchStatus.get_color_by_label(emp.dispatch_status) or "white",

@@ -150,6 +150,61 @@
     user-select: text;
 }
 
+.crew-container .job-underline {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.crew-container .edit-two input[type="checkbox"] {
+    appearance: none; /* убираем стандартный стиль */
+    -webkit-appearance: none;
+    margin-top: 1px;
+    width: 8px;
+    height: 8px;
+    border: 1px solid #bcbcbc;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.crew-container .edit-two input[type="checkbox"]:checked {
+    background: #999;
+}
+
+.crew-container .edit-two svg {
+    vertical-align: middle;
+    opacity: 0.7;
+}
+
+.crew-container .edit-five {
+    font-size: 10px;
+    font-family: math;
+    padding: 5px 4px 5px 3px;
+}
+
+/*.crew-container .edit-two span {*/
+/*    cursor: pointer;*/
+/*}*/
+
+/*.crew-container .edit-two span:hover {*/
+/*    text-shadow: 0.5px 0.5px 1px rgba(0, 0, 0, 0.3);*/
+/*}*/
+
+
+/*.crew-container .current-trainee-mark {*/
+/*    padding-left: 4px;*/
+/*    position: relative;*/
+/*}*/
+
+/*.crew-container .current-trainee-mark::before {*/
+/*    content: "*";*/
+/*    position: absolute;*/
+/*    top: 3px;*/
+/*    left: -4px;*/
+/*    color: black;*/
+/*    font-size: 16px;*/
+/*}*/
+
 .resize-grip {
     position: absolute;
     bottom: 0;
@@ -374,10 +429,11 @@ div.zone-statuses > div.additional ul li:hover {
     cursor: pointer;
     color: #576d8c;
     border: none;
-    font-family: cursive;
+    font-weight: bold;
 }
 
 .crew-table th:last-child {
+    padding: 0;
     cursor: inherit;
 }
 
@@ -386,6 +442,7 @@ div.zone-statuses > div.additional ul li:hover {
 }
 
 .crew-table td:last-child {
+    padding: 0;
     border-left: none;
 }
 
@@ -441,14 +498,12 @@ div.zone-statuses > div.additional ul li:hover {
 
 .info-btn {
     cursor: pointer;
-    color: #c3d2ec;
-    font-size: large;
+    color: #9cb4de;
     margin-right: 5px;
 }
 
 .info-btn:hover {
     color: #6495ed;
-    font-weight: bolder;
 }
 
 .edit-crwb input[type="radio"] {
@@ -675,6 +730,20 @@ div.zone-statuses > div.additional ul li:hover {
     /*min-width: 700px;*/
     overflow: auto;
     font-size: 12px;
+}
+
+#fire-run-popup .close-cross {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 2px;
+    cursor: pointer;
+    font-size: 32px;
+    font-weight: bold;
+    user-select: none;
+    color: silver;
+    border-bottom: 1px solid silver;
+    border-right: 1px solid silver;
 }
 
 .student-table *,

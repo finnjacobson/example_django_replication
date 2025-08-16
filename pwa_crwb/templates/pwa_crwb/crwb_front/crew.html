@@ -172,11 +172,11 @@
                         {% for i in crew.employees %}
                             <tr style="background-color: {{ i.status_color }};">
                                 <td></td>
-                                <td onclick="openCardModal({{ i.id }})"><span class="name_lnk">{{ i.one }}</span></td>
-                                <td>{{ i.two }}</td>
-                                <td>{{ i.three }}</td>
-                                <td>{{ i.four }}</td>
-                                <td>{{ i.five }}</td>
+                                <td onclick="openCardModal({{ i.id }})"><span class="name_lnk">{{ i.one|default_if_none:"-" }}</span></td>
+                                <td>{{ i.two|default_if_none:"" }}</td>
+                                <td>{{ i.three|default_if_none:"" }}</td>
+                                <td>{{ i.four|default_if_none:"" }}</td>
+                                <td>{{ i.five|default_if_none:"" }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>

@@ -1,14 +1,14 @@
 import json
 
 from django.db import transaction
-from django.db.models import Subquery, OuterRef, CharField, DateField, Prefetch, Q
+from django.db.models import Subquery, OuterRef, BooleanField, CharField, DateField, Prefetch, Q, FilteredRelation, Exists, F
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, Employees_Parameters, FireRun
+from company.models import Employees, FireCrew, DispatchStatus, DispatchingStatus, Student, Employees_Parameters, FireRun, TrainingClass
 from company.services.EmployeesService import EmployeesService
 from company.utils.filters_emp import apply_all_filters_with_or
 from company.views.EmployeesParametersAjaxView import get_relation_param_to_annotation, get_employees_all_prefetch_related, get_relations_rows, \
@@ -128,7 +128,7 @@ class CrewsManagementView(View):
             # = if on fire and contract category=Engines
             #
             # “Not on Fire”
-            # =if not on fire
+            # =not contains on_fire and scheduled
             #
             # Dust Busters Plus LLC
             # = on fire status & company is Dust busters
@@ -164,7 +164,7 @@ class CrewsManagementView(View):
                 )
                 selected_groups_set.discard("On Fire Engines")
             if "Not on Fire" in selected_groups_set:
-                filters_q |= Q(dispatch_status=Status.NOT_ON_FIRE)
+                filters_q |= ~Q(dispatch_status__in=[Status.ON_FIRE, Status.SCHEDULED]) | Q(dispatch_status__isnull=True)
                 selected_groups_set.discard("Not on Fire")
             if "Dust Busters Plus LLC" in selected_groups_set:
                 filters_q |= Q(
@@ -233,12 +233,22 @@ class CrewsManagementDataView(View):
                 continue
             display_fields = filter_obj.columns
             params = filter_obj.params
-            employees_qs = (get_employees_all_prefetch_related().filter(
-                is_manifested=True, fire_crew__isnull=True
-            ).exclude(
-                employees_parameters_entries__contacts_prop__property_name="Not Eligible to Work (Button)",
-                employees_parameters_entries__value_bool=True
-            ).order_by("-updated_at"))
+
+            employees_qs = (
+                get_employees_all_prefetch_related()
+                .filter(is_manifested=True, fire_crew__isnull=True)
+                .annotate(
+                    ne_true=FilteredRelation(
+                        "employees_parameters_entries",
+                        condition=Q(
+                            employees_parameters_entries__contacts_prop_id=197,
+                            employees_parameters_entries__value_bool=True,
+                        ),
+                    )
+                )
+                .filter(ne_true__isnull=True)
+                .order_by("-updated_at")
+            )
 
             # аннотируем только нужные поля
             for field in display_fields:
@@ -298,15 +308,26 @@ class CrewsManagementDataView(View):
             Employees.objects
             .select_related("fire_crew")
             .annotate(
-                student_class_date=Subquery(
-                    Student.objects.filter(employee=OuterRef("pk"))
-                    .order_by("-updated_at")
-                    .values("training_class__date")[:1],
+                s212_class_date=Subquery(
+                    TrainingClass.objects
+                    .filter(
+                        student_entries__employee=OuterRef("pk"),
+                        course__training_type__name="S-212",
+                    )
+                    .order_by(F("date").desc(nulls_last=True), "-updated_at")  # tie-breaker
+                    .values("date")[:1],
                     output_field=DateField()
                 ),
+                # student_class_date=Subquery(
+                #     Student.objects.filter(employee=OuterRef("pk"))
+                #     .order_by("-updated_at")
+                #     .values("training_class__date")[:1],
+                #     output_field=DateField()
+                # ),
                 dispatch_status=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=45
                         contacts_prop__property_name="Dispatch Call Status"
                     ).values("value"),
                     output_field=CharField()
@@ -314,6 +335,7 @@ class CrewsManagementDataView(View):
                 mspa_expiration_date=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=26
                         contacts_prop__property_name="MSPA Expiration Date"
                     ).values("value_date"),
                     output_field=DateField()
@@ -321,6 +343,7 @@ class CrewsManagementDataView(View):
                 emt_value=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=11
                         contacts_prop__property_name="EMT"
                     ).values("value"),
                     output_field=CharField()
@@ -328,6 +351,7 @@ class CrewsManagementDataView(View):
                 job_title_annotate=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=123
                         contacts_prop__property_name="job_title"
                     ).values("value"),
                     output_field=CharField()
@@ -335,6 +359,7 @@ class CrewsManagementDataView(View):
                 surname_annotate=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=128
                         contacts_prop__property_name="surname"
                     ).values("value"),
                     output_field=CharField()
@@ -342,6 +367,7 @@ class CrewsManagementDataView(View):
                 given_name_annotate=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=140
                         contacts_prop__property_name="given_name"
                     ).values("value"),
                     output_field=CharField()
@@ -349,6 +375,7 @@ class CrewsManagementDataView(View):
                 middle_name_annotate=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=136
                         contacts_prop__property_name="middle_name"
                     ).values("value"),
                     output_field=CharField()
@@ -356,10 +383,114 @@ class CrewsManagementDataView(View):
                 email_annotate=Subquery(
                     Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
+                        # contacts_prop__id=129
                         contacts_prop__property_name="email"
                     ).values("value"),
                     output_field=CharField()
                 ),
+                ranking_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=24
+                        contacts_prop__property_name="Ranking 1 to 10"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rating_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=8
+                        contacts_prop__property_name="Rating"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                dob_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=14
+                        contacts_prop__property_name="DOB"
+                    ).values("value_date"),
+                    output_field=DateField()
+                ),
+                rec_f1_fire_days_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=162
+                        contacts_prop__property_name="Rec(fd) F1 Fire Days"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rec_f1_hotline_fires_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=163
+                        contacts_prop__property_name="Rec(fd) F1 Hotline Fires"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rec_f2_fire_days_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=166
+                        contacts_prop__property_name="Rec(fd) F2 Fire Days"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rec_f2_hotline_fires_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=167
+                        contacts_prop__property_name="Rec(fd) F2 Hotline Fires"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rec_f1t_hotline_fires_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=167
+                        contacts_prop__property_name="Rec(fd) F1(T) Hotline Fires"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rec_f1t_fire_days_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=167
+                        contacts_prop__property_name="Rec(fd) F1(T) Fire Days"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rec_crwb_hotline_fires_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=167
+                        contacts_prop__property_name="Rec(fd) CRWB(T) Hotline Fires"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                rec_crwb_fire_days_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=167
+                        contacts_prop__property_name="Rec(fd) CRWB(T) Fire Days"
+                    ).values("value"),
+                    output_field=CharField()
+                ),
+                current_trainee_annotate=Subquery(
+                    Employees_Parameters.objects.filter(
+                        employee=OuterRef("pk"),
+                        # contacts_prop__id=198
+                        contacts_prop__property_name="Current trainee"
+                    ).values("value_bool"),
+                    output_field=BooleanField()
+                ),
+                # current_trainee_annotate=Exists(
+                #     Employees_Parameters.objects.filter(
+                #         employee=OuterRef("pk"),
+                #         contacts_prop_id=198,
+                #         value_bool=True,
+                #     )
+                # )
             )
             .filter(fire_crew__isnull=False, fire_crew__visible=True)
         )
@@ -375,14 +506,34 @@ class CrewsManagementDataView(View):
             else:
                 file_as = " ".join(part for part in [given_name, middle_name] if part)
 
+            def _to_int(v):
+                if isinstance(v, int):
+                    return v
+                try:
+                    return int(str(v).strip())
+                except (TypeError, ValueError):
+                    return 0
+
             crew_map[str(emp.fire_crew_id)].append({
                 "id": emp.id,
                 "one": file_as or emp.email_annotate,
                 "two": emp.job_title_annotate,
-                "three": emp.student_class_date.strftime("%m/%d/%Y") if emp.student_class_date else None,
+                "three": emp.s212_class_date.strftime("%m/%d/%Y") if emp.s212_class_date else None,
                 "four": emp.mspa_expiration_date.strftime("%m/%d/%Y") if emp.mspa_expiration_date else None,
                 "five": emp.emt_value,
+                "six": emp.ranking_annotate,
+                "seven": emp.rating_annotate,
+                "eight": emp.dob_annotate.strftime("%m/%d/%Y") if emp.dob_annotate else None,
                 "status": emp.dispatch_status,
+                "rec_f1_fire_days": _to_int(emp.rec_f1_fire_days_annotate),
+                "rec_f1_hotline_fires": _to_int(emp.rec_f1_hotline_fires_annotate),
+                "rec_f1t_hotline_fires": _to_int(emp.rec_f1t_hotline_fires_annotate),
+                "rec_f1t_fire_days": _to_int(emp.rec_f1t_fire_days_annotate),
+                "rec_f2_fire_days": _to_int(emp.rec_f2_fire_days_annotate),
+                "rec_f2_hotline_fires": _to_int(emp.rec_f2_hotline_fires_annotate),
+                "rec_crwb_hotline_fires": _to_int(emp.rec_crwb_hotline_fires_annotate),
+                "rec_crwb_fire_days": _to_int(emp.rec_crwb_fire_days_annotate),
+                "current_trainee": emp.current_trainee_annotate,
                 "status_color": DispatchStatus.get_color_by_label(emp.dispatch_status) or "white",
                 "is_boss": emp.id == emp.fire_crew.crew_boss_id if emp.fire_crew and emp.fire_crew.crew_boss_id else False,
             })

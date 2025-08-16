@@ -54,7 +54,7 @@ function updateTables(employeesData, filterCounts) {
                 // 🛈 Первая колонка
                 let infoCell = document.createElement("td");
                 let infoBtn = document.createElement("div");
-                infoBtn.textContent = "🛈";
+                infoBtn.textContent = "ⓘ";
                 infoBtn.classList.add("info-btn");
                 infoBtn.addEventListener("click", function (e) {
                     getFireRunForEmployee(employee.id, e.pageX, e.pageY);
@@ -177,7 +177,7 @@ function crewZoneSortHandler(event) {
 
 function enableCrewZoneSorting() {
     document.querySelectorAll(".crew-zone table thead th").forEach(th => {
-        if (th.cellIndex >= 5) return; // Пропускаем колонку "X / ➜"
+        if (th.cellIndex >= 9) return; // Пропускаем колонку "X / ➜"
 
         th.classList.add("sortable");
 
@@ -245,8 +245,7 @@ function updateCrewZones(crewData) {
             oneTd.innerHTML = `<span class="clickable-name">${emp.one}</span>`;
 
             let infoBtn = document.createElement("div");
-            // infoBtn.textContent = "ⅈℹⓘ🛈Ⓘ";
-            infoBtn.textContent = "🛈";
+            infoBtn.textContent = "ⓘ";
             infoBtn.classList.add("info-btn");
             infoBtn.addEventListener("click", function (e) {
                 getFireRunForEmployee(emp.id, e.pageX, e.pageY);
@@ -259,7 +258,111 @@ function updateCrewZones(crewData) {
             });
 
             let twoTd = document.createElement("td");
-            twoTd.textContent = emp.two;
+            let twoSpan = document.createElement("span");
+            let symbolSVG = '<svg width="10" height="10"><use href="#thin_empty"></use></svg>';
+            const twoText = typeof emp?.two === "string" ? emp.two : "";
+            const f1tFires = emp.rec_f1t_hotline_fires;
+            const f1tDays = emp.rec_f1t_fire_days;
+            const crwbFires = emp.rec_crwb_hotline_fires;
+            const crwbDays = emp.rec_crwb_fire_days;
+
+            if (twoText.includes("FFT1")) {
+                if (crwbFires == 1) {
+                    symbolSVG = '<svg width="10" height="10"><use href="#thin_bar1"></use></svg>';
+                } else if (crwbFires == 2) {
+                    symbolSVG = '<svg width="10" height="10"><use href="#thin_bar2"></use></svg>';
+                } else if (crwbFires >= 3) {
+                    if (crwbDays >= 15) {
+                        symbolSVG = '<svg width="10" height="10"><use href="#thin_bar3_v"></use></svg>';
+                    } else {
+                        symbolSVG = '<svg width="10" height="10"><use href="#thin_bar3"></use></svg>';
+                    }
+                }
+            } else if (twoText.includes("FFT2")) {
+                if (f1tFires == 1) {
+                    symbolSVG = '<svg width="10" height="10"><use href="#thin_bar1"></use></svg>';
+                } else if (f1tFires == 2) {
+                    symbolSVG = '<svg width="10" height="10"><use href="#thin_bar2"></use></svg>';
+                } else if (f1tFires >= 3) {
+                    if (f1tDays >= 15) {
+                        symbolSVG = '<svg width="10" height="10"><use href="#thin_bar3_v"></use></svg>';
+                    } else {
+                        symbolSVG = '<svg width="10" height="10"><use href="#thin_bar3"></use></svg>';
+                    }
+                }
+            }
+
+            twoTd.classList.add("edit-two");
+            twoSpan.innerHTML =
+                symbolSVG +
+                (twoText && twoText.length > 11
+                    ? twoText.slice(0, 11) + "…"
+                    : (twoText || ""));
+            twoSpan.title = twoText;
+
+            // if job title contains
+            //
+            // FFT2
+            // Rec(fd) F2 Fire Days =>15
+            // Rec(fd) F2 Fire =>3
+            //
+            //
+            // FFT1
+            // Rec(fd) F1 Fire Days =>15
+            // Rec(fd) F1 Fire =>3
+            //
+            // bold and underline
+            const f1Days = emp.rec_f1_fire_days;
+            const f1Fires = emp.rec_f1_hotline_fires;
+            const f2Days = emp.rec_f2_fire_days;
+            const f2Fires = emp.rec_f2_hotline_fires;
+
+            if ((f1Days >= 15 && f1Fires >= 3 && twoText.includes("FFT1")) ||
+                (f2Days >= 15 && f2Fires >= 3 && twoText.includes("FFT2"))) {
+                twoSpan.classList.add("job-underline");
+            }
+
+            //     // TODO добавить это и в таблицы 4 основные ниже которые
+            let currenttraineeCheckbox = document.createElement("input");
+            currenttraineeCheckbox.type = "checkbox";
+            currenttraineeCheckbox.title = "Current trainee";
+            currenttraineeCheckbox.checked = emp.current_trainee === true;
+            currenttraineeCheckbox.dataset.employeeId = String(emp.id);
+
+            currenttraineeCheckbox.addEventListener("change", function () {
+                const checkbox = this;
+                const employeeId = checkbox.dataset.employeeId;
+                if (!employeeId) return;
+
+                const status = checkbox.checked; // use .checked, not .value
+                checkbox.disabled = true; // prevent double-submit
+
+                fetch("/admin/employee/employee-param-change/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
+                    },
+                    body: JSON.stringify({
+                        employee_id: employeeId,
+                        status: status,
+                        param_name: "Current trainee"
+                    })
+                })
+                    .then(res => {
+                        if (!res.ok) throw new Error("Request failed");
+                        return loadEmployeesData();
+                    })
+                    .catch(() => {
+                        checkbox.checked = !status; // rollback on failure
+                    })
+                    .finally(() => {
+                        checkbox.disabled = false;
+                    });
+            });
+
+            twoTd.appendChild(currenttraineeCheckbox);
+            twoTd.appendChild(twoSpan);
 
             let threeTd = document.createElement("td");
             threeTd.textContent = emp.three;
@@ -268,19 +371,29 @@ function updateCrewZones(crewData) {
             fourTd.textContent = emp.four;
 
             let fiveTd = document.createElement("td");
+            fiveTd.classList.add("edit-five");
             fiveTd.textContent = emp.five;
+
+            let sixTd = document.createElement("td");
+            sixTd.textContent = emp.six;
+
+            let sevenTd = document.createElement("td");
+            sevenTd.textContent = emp.seven;
+
+            let eightTd = document.createElement("td");
+            eightTd.textContent = emp.eight;
 
             let actionTd = document.createElement("td");
 
-            let removeBtn = document.createElement("div");
-            removeBtn.textContent = "✕";
-            removeBtn.classList.add("remove-btn");
-            removeBtn.addEventListener("click", function () {
-                removeEmployeeFromCrew(emp.id);
-            });
-            actionTd.appendChild(removeBtn);
+            // let removeBtn = document.createElement("div");
+            // removeBtn.textContent = "✕";
+            // removeBtn.classList.add("remove-btn");
+            // removeBtn.addEventListener("click", function () {
+            //     removeEmployeeFromCrew(emp.id);
+            // });
+            // actionTd.appendChild(removeBtn);
 
-            if (emp.two && emp.two.includes("FFT1")) {
+            if (twoText && twoText.includes("FFT1")) {
                 fft1Count += 1;
             }
             if (emp.three) {
@@ -334,6 +447,9 @@ function updateCrewZones(crewData) {
             tr.appendChild(threeTd);
             tr.appendChild(fourTd);
             tr.appendChild(fiveTd);
+            tr.appendChild(sixTd);
+            tr.appendChild(sevenTd);
+            tr.appendChild(eightTd);
             tr.appendChild(actionTd);
 
             tbody.appendChild(tr);
@@ -414,6 +530,7 @@ function removeEmployeeFromCrew(employeeId) {
 
 function getFireRunForEmployee(employeeId, x, y) {
     const infoPopup = createInfoPopup();
+    const content = infoPopup.querySelector(".popup-content");
     infoPopup.style.visibility = "hidden";
     infoPopup.style.display = "block";
 
@@ -421,7 +538,7 @@ function getFireRunForEmployee(employeeId, x, y) {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+            "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
         },
         body: JSON.stringify({employee_id: employeeId})
     })
@@ -485,7 +602,7 @@ function getFireRunForEmployee(employeeId, x, y) {
                 }
             }
 
-            infoPopup.innerHTML = html;
+            content.innerHTML = html;
 
 
             // const popupRect = infoPopup.getBoundingClientRect();
@@ -506,22 +623,35 @@ function createInfoPopup() {
 
     const div = document.createElement("div");
     div.id = "fire-run-popup";
-    document.body.appendChild(div);
+    div.style.position = "absolute"; // CHANGED: needed for left/top
+    div.style.zIndex = "9999";       // CHANGED: keep on top
+
+    // Close button
+    const closeBtn = document.createElement("span");
+    closeBtn.classList.add("close-cross");
+    closeBtn.innerHTML = "&times;";
+    closeBtn.addEventListener("click", () => div.remove());
+    div.appendChild(closeBtn);
+
+    // CHANGED: dedicated content container to avoid nuking the close button
+    const content = document.createElement("div");
+    content.className = "popup-content";
+    content.style.padding = "10px 12px 12px 12px";
+    div.appendChild(content);
 
     let hideTimeout = null;
-
     div.addEventListener("mouseleave", function () {
         div.style.opacity = "0.9";
         hideTimeout = setTimeout(() => {
             div.remove();
         }, 500);
     });
-
     div.addEventListener("mouseenter", function () {
         div.style.opacity = "1";
         clearTimeout(hideTimeout);
     });
 
+    document.body.appendChild(div);
     return div;
 }
 

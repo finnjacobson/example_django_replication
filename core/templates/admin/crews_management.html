@@ -214,6 +214,34 @@
 {% endblock %}
 
 {% block content %}
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <symbol id="thin_empty" viewBox="0 1 10 10">
+            <!-- пусто -->
+        </symbol>
+
+        <symbol id="thin_bar1" viewBox="0 1 10 10">
+            <line x1="2" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        </symbol>
+
+        <symbol id="thin_bar2" viewBox="0 1 10 10">
+            <line x1="2" y1="3.5" x2="8" y2="3.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="2" y1="6.5" x2="8" y2="6.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        </symbol>
+
+        <symbol id="thin_bar3" viewBox="0 1 10 10">
+            <line x1="2" y1="2.5" x2="8" y2="2.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="2" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="2" y1="7.5" x2="8" y2="7.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        </symbol>
+
+        <symbol id="thin_bar3_v" viewBox="0 1 10 10">
+            <line x1="2" y1="2.5" x2="8" y2="2.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="2" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="2" y1="7.5" x2="8" y2="7.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="5" y1="2" x2="5" y2="8" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        </symbol>
+    </svg>
+
     <a href="{% url "admin:company_firecrew_add" %}" class="add-crew">➕ Add Fire Crew</a>
 
     <form method="get" class="form-crews-group">
@@ -239,6 +267,9 @@
         <span data-column="3">Sawyer</span>
         <span data-column="4">MSPA</span>
         <span data-column="5">EMT</span>
+        <span data-column="6">Ranking</span>
+        <span data-column="7">Rating</span>
+        <span data-column="8">DOB</span>
     </div>
 
     <div id="custom-context-wrapper" style="display: none; position: absolute;">
@@ -473,7 +504,7 @@
                         {% if crew.dispatch_id %}
                             <a class="dispatch" href="{% url "admin:dispatch_dispatch_change" crew.dispatch_id %}" title="Edit dispatch" target="_blank" rel="noopener noreferrer">Dispatch</a>
                         {% else %}
-                            <a class="dispatch" href="{% url "admin:dispatch_dispatch_add" %}"  title="+ Add dispatch" target="_blank" rel="noopener noreferrer">Dispatch</a>
+                            <a class="dispatch" href="{% url "admin:dispatch_dispatch_add" %}" title="+ Add dispatch" target="_blank" rel="noopener noreferrer">Dispatch</a>
                         {% endif %}
                         <div class="zone-statuses">Statuses
                             <div class="additional">
@@ -489,7 +520,8 @@
                        href="{% url "employees_table" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}"
                        data-crew-id="{{ crew.id }}"
                        data-content-employees="{% url "employees_table_data" %}?f__1_0__field=fire_crew__name&f__1_0__operator=equals&f__1_0__value={{ crew.name }}&f_name={{ crew.name }}&type=CREWS_ZONES_MODAL"
-                    >{{ crew.name }}{% if crew.dispatch_status %} {{ crew.dispatch_status }}{% endif %}{% if crew.dispatch_ec_number %}, E/C: {{ crew.dispatch_ec_number }}{% endif %}{% if crew.dispatch_company %}, {{ crew.dispatch_company }}{% endif %}</a>
+                    >{{ crew.name }}{% if crew.dispatch_status %} {{ crew.dispatch_status }}{% endif %}{% if crew.dispatch_ec_number %}, E/C: {{ crew.dispatch_ec_number }}{% endif %}
+                        {% if crew.dispatch_company %}, {{ crew.dispatch_company }}{% endif %}</a>
                     <div class="counters">
                         <span class="crew-counter-fft1">?</span>
                         <span class="crew-counter-saw red">?</span>
@@ -505,6 +537,9 @@
                             <th>Sawyer (S-212)</th>
                             <th>MSPA (Driver)</th>
                             <th>EMT</th>
+                            <th>Ranking</th>
+                            <th>Rating</th>
+                            <th>DOB</th>
                             <th></th>
                         </tr>
                         </thead>

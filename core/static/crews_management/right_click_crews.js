@@ -83,11 +83,10 @@ grp.jQuery(document).ready(function () {
         const value = this.value;
         const employeeId = currentTarget.dataset.employeeId;
 
-        console.log(employeeId);
         if (!value || !employeeId) return;
 
         wrapper.style.display = "none";
-        fetch("/admin/crews-management/employee-status-change/", {
+        fetch("/admin/employee/employee-param-change/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -95,7 +94,8 @@ grp.jQuery(document).ready(function () {
             },
             body: JSON.stringify({
                 employee_id: employeeId,
-                status: value
+                status: value,
+                param_name: "Dispatch Call Status",
             })
         }).then(res => {
             if (res.ok) loadEmployeesData();
