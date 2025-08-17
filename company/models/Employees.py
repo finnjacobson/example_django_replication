@@ -1622,7 +1622,7 @@ class FireRun(models.Model):
     attitude_rating = models.CharField(max_length=10, blank=True, null=True)
     sawyer_rating = models.CharField(max_length=10, blank=True, null=True)
     month_year = models.CharField(max_length=255, blank=True, null=True)
-    hotline_shifts = models.CharField("Hotline shifts", max_length=255, blank=True, null=True)
+    hotline_shifts = models.IntegerField("Hotline shifts", blank=True, null=True)
     start_date = models.DateField("Incident date", blank=True, null=True)
     job_title = models.CharField(
         max_length=50,

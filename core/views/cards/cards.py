@@ -131,7 +131,7 @@ class CardsView(View):
 
         rows.append(["English:", "Yes"])
         rows.append(["Seasons:", dot_season.periods_count])
-        # rows.append(["Exp. code", ""]) #TODO
+        # rows.append(["Exp. code", ""])
 
         job_title = dot_season.job_title
         job_title = job_title.split()[0] if job_title and job_title.strip() else ""
