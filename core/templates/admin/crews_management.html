@@ -244,7 +244,18 @@
 
     <a href="{% url "admin:company_firecrew_add" %}" class="add-crew">➕ Add Fire Crew</a>
 
-    <form method="get" class="form-crews-group">
+    <form id="crew-group-form" method="get" class="form-crews-group">
+        <label>
+            <select name="crew_id" onchange="this.form.submit()">
+                <option value="">— Select Crew —</option>
+                {% for crew in all_crews %}
+                    <option value="{{ crew.id }}" {% if crew.id|stringformat:"s" == request.GET.crew_id %}selected{% endif %}>
+                        {{ crew.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <br>
         {% for group in groups %}
             <label>
                 <input
@@ -496,7 +507,8 @@
         {#    <div id="open-advanced-settings">Settings..</div>#}
         <div class="crew-container">
             {% for crew in crews %}
-                <div id="{{ crew.name }}_{{ crew.id }}" class="crew-zone{% if crew.dispatch_status %} {{ crew.dispatch_status|cut:" " }}{% endif %}" data-crew-id="{{ crew.id }}" data-x="0" data-y="0" data-scale="1">
+                <div id="{{ crew.name }}_{{ crew.id }}" class="crew-zone{% if crew.dispatch_status %} {{ crew.dispatch_status|cut:" " }}{% endif %}" data-crew-id="{{ crew.id }}" data-x="0" data-y="0"
+                     data-scale="1">
                     <div class="tab-link-wrap">
                         <a class="crew disable-crew" data-url="{% url "firecrew_visible_disable" crew.id %}" href="#" rel="noopener noreferrer">✖</a>
                         <a class="zone-collapse" href="#" rel="noopener noreferrer">⚊</a>

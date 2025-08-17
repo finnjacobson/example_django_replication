@@ -114,6 +114,11 @@ class CrewsManagementView(View):
             )
         )
 
+        crew_id = request.GET.get("crew_id")
+        if crew_id:
+            crews = crews.filter(id=crew_id)
+            selected_groups = None
+
         if selected_groups:
             selected_groups_set = set(selected_groups)
             # Task:
@@ -211,6 +216,7 @@ class CrewsManagementView(View):
             "filters": filters,
             "filters_all": filters_all,
             "crews": crews,
+            "all_crews": FireCrew.objects.filter(visible=True).only("id", "name"),
             "title": title,
             "statuses_for_change": STATUSES_FOR_CHANGE,
             "statuses_for_change_single": STATUSES_FOR_CHANGE,

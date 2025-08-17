@@ -7,7 +7,7 @@
 }
 
 .add-crew {
-    position: absolute;
+    position: fixed;
     top: 42px;
     right: 23px;
     z-index: 1000;
@@ -19,7 +19,7 @@
 }
 
 .form-crews-group {
-    position: absolute;
+    position: fixed;
     font-weight: bold;
     top: 63px;
     right: 0;
@@ -27,7 +27,7 @@
     background: white;
     border-radius: 0 0 0 5px;
     box-shadow: -3px 5px 6px rgb(0 0 0 / 10%);
-    z-index: 10000;
+    z-index: 1000;
 }
 
 .form-crews-group select {
@@ -38,7 +38,7 @@
 }
 
 #reset-positions {
-    position: absolute;
+    position: fixed;
     top: 37px;
     right: 135px;
     padding: 4px 8px;
@@ -574,13 +574,13 @@ div.zone-statuses > div.additional ul li:hover {
 }
 
 #global-sort-bar {
-    position: absolute;
+    position: fixed;
     background: white;
     top: 63px;
     right: 200px;
     box-shadow: -3px 5px 6px rgb(0 0 0 / 10%);
     border-radius: 0 0 0 5px;
-    z-index: 1200;
+    z-index: 1000;
 }
 
 #global-sort-bar span {
