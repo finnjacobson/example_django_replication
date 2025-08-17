@@ -166,6 +166,38 @@
                     {#alert("Submission failed. Reason: " + err.message);#}
                 }
             });
+
+
+            document.getElementById("fileInput").addEventListener("change", function (event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const preview = document.getElementById("preview");
+                preview.innerHTML = ""; // очистка прошлого
+
+                const reader = new FileReader();
+
+                if (file.type.startsWith("image/")) {
+                    reader.onload = function (e) {
+                        const img = document.createElement("img");
+                        img.src = e.target.result;
+                        img.style.height = "400px";
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                } else if (file.type === "application/pdf") {
+                    const url = URL.createObjectURL(file);
+                    const embed = document.createElement("embed");
+                    embed.src = url;
+                    embed.type = "application/pdf";
+                    embed.width = "1200";
+                    embed.height = "400";
+                    preview.appendChild(embed);
+                } else {
+                    preview.textContent = "Preview not available for this file type.";
+                }
+            });
+
         });
 
 
@@ -191,6 +223,9 @@
 
             <label for="fire_number">Fire number</label>
             <input id="fire_number" name="fire_number" type="text" autocomplete="off"/>
+
+            <label for="dispatch_ec_number">EC number</label>
+            <input id="dispatch_ec_number" name="dispatch_ec_number" type="text" autocomplete="off"/>
 
             <br>
 
@@ -270,7 +305,12 @@
             <br>
             <br>
 
-            <input name="document" type="file"/>
+            <div id="preview"></div>
+            <div>
+                <button type="button" id="clearFile">🧹</button>
+                <input class="document" name="document" type="file" id="fileInput" accept="image/*,.pdf"/>
+            </div>
+
         </div>
 
         <br>
@@ -292,7 +332,7 @@
                     <option value="{{ job_title.0 }}">{{ job_title.1 }}</option>
                 {% endfor %}
             </select>
-            <input name="date[]" placeholder="Date" value="">
+            <input name="date[]" placeholder="Date" value="" autocomplete="off">
             <input name="clock_in_1[]" placeholder="Clock in 1" value="" autocomplete="off">
             <input name="clock_out_1[]" placeholder="Clock out 1" value="" autocomplete="off">
             <input name="clock_in_2[]" placeholder="Clock in 2" value="" autocomplete="off">
@@ -567,12 +607,47 @@
             document.getElementById("incident_name").value = fire.incident_name || "";
             document.getElementById("fire_number").value = fire.fire_number || "";
             document.getElementById("incident_type").value = fire.incident_type || "";
+            document.getElementById("dispatch_ec_number").value = fire.dispatch_ec_number || "";
             document.getElementById("agency").value = fire.agency || "";
             document.getElementById("state").value = fire.state || "";
+            document.getElementById("activity_code").value = fire.activity_code || "";
+            document.getElementById("fuel_type").value = fire.fuel_type || "";
+            document.getElementById("fire_size").value = fire.fire_size || "";
             // document.getElementById("reliability_leaving").value = fire.reliability_leaving || "";
         }
 
         // TABLE
+        function getCSRFToken() {
+            const name = "csrftoken";
+            const cookies = document.cookie.split("; ");
+            for (const cookie of cookies) {
+                if (cookie.startsWith(name + "=")) {
+                    return decodeURIComponent(cookie.split("=")[1]);
+                }
+            }
+            return "";
+        }
+
+        function removeDayOnFire(id, rowEl) {
+            fetch(`/admin/day-on-fire/service/delete/${id}/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCSRFToken(),
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        rowEl.remove();
+                    } else {
+                        alert("Delete failed: " + (data.message || "Unknown error"));
+                    }
+                })
+                .catch(error => console.error("Error deleting DayOnFire:", error));
+        }
+
+
         async function loadFireRunTable() {
             try {
                 const response = await fetch("/admin/day-on-fire/service/table");
@@ -589,22 +664,43 @@
                 tbody.innerHTML = "";
 
                 // Рендер заголовков
+// Рендер заголовков
                 const headerRow = document.createElement("tr");
                 for (const col of data.columns) {
                     const th = document.createElement("th");
                     th.textContent = col.label;
                     headerRow.appendChild(th);
                 }
+// Добавляем колонку для действия (кнопка ✕)
+                const actionTh = document.createElement("th");
+                actionTh.textContent = "";  // Или "✕", если хочешь иконку
+                headerRow.appendChild(actionTh);
                 thead.appendChild(headerRow);
 
                 // Рендер строк
                 for (const row of data.rows) {
                     const tr = document.createElement("tr");
+
+                    // Основные колонки
                     for (const col of data.columns) {
                         const td = document.createElement("td");
                         td.textContent = row[col.key] || "";
                         tr.appendChild(td);
                     }
+
+                    // Колонка для кнопки ✕
+                    const actionTd = document.createElement("td");
+                    const btn = document.createElement("span");
+                    btn.textContent = "✕";
+                    btn.className = "remove-btn";
+                    btn.addEventListener("click", function () {
+                        if (confirm("Delete this DayOnFire entry?")) {
+                            removeDayOnFire(row.id, tr);
+                        }
+                    });
+                    actionTd.appendChild(btn);
+                    tr.appendChild(actionTd);
+
                     tbody.appendChild(tr);
                 }
             } catch (error) {
@@ -614,5 +710,10 @@
 
         // Запуск при загрузке страницы
         document.addEventListener("DOMContentLoaded", loadFireRunTable);
+
+        document.getElementById("clearFile").addEventListener("click", function () {
+            document.querySelector(".document").value = "";
+            document.getElementById("preview").innerHTML = "";
+        });
     </script>
 {% endblock %}

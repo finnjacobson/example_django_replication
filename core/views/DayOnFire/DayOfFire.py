@@ -238,6 +238,10 @@ class DayOnFireView(View):
                 }
             )
 
+
+        for i in range(len(employee_id_list)):
+            RecordsService.set_operational_periods_for_all_employees(employee_id=employee_id_list[i])
+
         return JsonResponse({"status": "success"}, safe=False, status=200)  # или рендер ошибки
 
 

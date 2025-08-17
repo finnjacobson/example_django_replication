@@ -7,7 +7,11 @@ from exchange.models import Contacts_Prop
 class RecordsService:
 
     @staticmethod
-    def set_operational_periods_for_all_employees():
+    def set_operational_periods_for_all_employees(employee_id: int = None, employee: Employees = None):
+        # CHANGED: allow optional single-employee recalculation
+        if employee_id is None and employee is not None:
+            employee_id = employee.id
+
         job_title_mapping = {
             "CRWB": {
                 "fire_days": "Rec(fd) CRWB Fire Days",
@@ -37,30 +41,34 @@ class RecordsService:
                 property_name__in={name for mapping in job_title_mapping.values() for name in mapping.values()}
             )
         }
-        operational_periods = RecordsService.get_operational_periods_for_all_employees()
+
+        operational_periods = RecordsService.get_operational_periods_for_all_employees(
+            employee_id=employee_id  # CHANGED: pass filter if provided
+        )
 
         for op in operational_periods:
             job_title = op.get("job_title")
             mapping = job_title_mapping.get(job_title)
+            if not mapping:
+                continue
 
-            if mapping:
-                emp_id = op.get("employee_id")
-                fire_days_prop = props_cache.get(mapping["fire_days"])
-                hotline_prop = props_cache.get(mapping["hotline_fires"])
+            emp_id = op.get("employee_id")
+            fire_days_prop = props_cache.get(mapping["fire_days"])
+            hotline_prop = props_cache.get(mapping["hotline_fires"])
 
-                if fire_days_prop:
-                    Employees_Parameters.objects.update_or_create(
-                        contacts_prop=fire_days_prop,
-                        employee_id=emp_id,
-                        defaults={"value": op.get("total_operational_periods")}
-                    )
+            if fire_days_prop:
+                Employees_Parameters.objects.update_or_create(
+                    contacts_prop=fire_days_prop,
+                    employee_id=emp_id,
+                    defaults={"value": op.get("total_operational_periods")}
+                )
 
-                if hotline_prop:
-                    Employees_Parameters.objects.update_or_create(
-                        contacts_prop=hotline_prop,
-                        employee_id=emp_id,
-                        defaults={"value": op.get("total_hotline_fires")}
-                    )
+            if hotline_prop:
+                Employees_Parameters.objects.update_or_create(
+                    contacts_prop=hotline_prop,
+                    employee_id=emp_id,
+                    defaults={"value": op.get("total_hotline_fires")}
+                )
 
         return operational_periods
 
@@ -83,31 +91,28 @@ class RecordsService:
         )
 
     @staticmethod
-    def get_operational_periods_for_all_employees():
+    def get_operational_periods_for_all_employees(employee_id: int = None, employee: Employees = None):
+        # CHANGED: optional filter by employee
+        if employee_id is None and employee is not None:
+            employee_id = employee.id
 
-        #  {'employee_id': 9958, 'job_title': 'CRWB', 'total_operational_periods': 30},
-        #  {'employee_id': 9958, 'job_title': 'CRWBT', 'total_operational_periods': 10},
-        #  {'employee_id': 9958, 'job_title': 'FFT1', 'total_operational_periods': 15},
-        #  {'employee_id': 9958, 'job_title': 'FFT1T', 'total_operational_periods': 15},
-        #  {'employee_id': 9958, 'job_title': 'FFT2', 'total_operational_periods': 39}
-        # job_title {CRWB,CRWBT,FFT1,FFT1T,FFT2}
-
+        base_qs = FireRun.objects.filter(
+            employee_id__isnull=False,
+            start_date__isnull=False,
+            operational_periods__isnull=False
+        )
+        if employee_id is not None:
+            base_qs = base_qs.filter(employee_id=employee_id)
 
         return list(
-            FireRun.objects
-            .filter(
-                employee_id__isnull=False,
-                start_date__isnull=False,
-                operational_periods__isnull=False
-            )
+            base_qs
             .values("employee_id", "job_title")
             .annotate(
                 total_operational_periods=Sum("operational_periods"),
                 total_hotline_fires=Sum(
                     Case(
                         When(
-                            Q(hotline_in_remarks=True) |
-                            Q(eval_hotline="HL"),
+                            Q(hotline_in_remarks=True) | Q(eval_hotline="HL"),
                             then=Value(1)
                         ),
                         default=Value(0),
