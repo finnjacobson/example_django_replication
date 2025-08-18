@@ -57,23 +57,12 @@
             white-space: nowrap;
         }
 
-        .crwb .id {
-            width: 80px;
-            white-space: nowrap;
-        }
-
         .crwb .name a {
             text-decoration: none;
         }
 
         .crwb .name a:hover {
             text-decoration: underline;
-        }
-
-        .crwb-caption {
-            margin: 0 0 8px;
-            font-weight: 600;
-            font-size: 16px;
         }
     </style>
 {% endblock %}
@@ -91,7 +80,6 @@
                 <table class="crwb">
                     <thead>
                     <tr>
-{#                        <th class="id">ID</th>#}
                         <th>File As</th>
                         <th class="num">Fires</th>
                         <th class="num">Periods (FireRun)</th>
@@ -101,7 +89,6 @@
                     <tbody>
                     {% for r in rows %}
                         <tr>
-{#                            <td class="id">{{ r.id }}</td>#}
                             <td class="name"><a href="{{ r.admin_url }}">{{ r.file_as|default:"-" }}</a></td>
                             <td class="num">{{ r.fires }}</td>
                             <td class="num">{{ r.periods_firerun }}</td>
@@ -109,7 +96,7 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="5" style="text-align:center; padding:16px;">No data</td>
+                            <td colspan="4" style="text-align:center; padding:16px;">No data</td>
                         </tr>
                     {% endfor %}
                     </tbody>

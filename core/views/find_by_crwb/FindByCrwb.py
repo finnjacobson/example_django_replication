@@ -1,5 +1,7 @@
-from django.db.models import Count, Sum, Case, When, IntegerField, Q
-from django.db.models.functions import Coalesce
+from django.db.models import (
+    Count, Sum, Case, When, IntegerField, Q, F, Value, CharField, Subquery, OuterRef
+)
+from django.db.models.functions import Coalesce, Concat, Trim
 from django.shortcuts import render, get_object_or_404
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
@@ -8,23 +10,15 @@ from django.urls import reverse
 from django.views import View
 
 from company.models import Employees
+from company.models import Employees_Parameters  # CHANGED: to avoid N+1 for get_file_as
 
 
 @method_decorator(staff_member_required, name="dispatch")
 class FindByCrwbView(View):
-    template_name = "admin/find_by_crwb/find_by_crwb.html"
-
     def get(self, request, *args, **kwargs):
         title = "Find by CRWB"
 
         boss_id = 23742
-        if not boss_id:
-            return render(
-                request, self.template_name,
-                {"title": title, "error": "Pass ?boss=<employee_id> for crew boss."},
-                status=400,
-            )
-
         crew_boss = get_object_or_404(Employees, id=boss_id)
 
         boss_filter = Q(fire_run_entries__crew__crew_boss=crew_boss)
@@ -63,12 +57,56 @@ class FindByCrwbView(View):
             0,
         )
 
+        # CHANGED: build file_as at DB level to avoid N+1
+        surname_sq = Subquery(
+            Employees_Parameters.objects.filter(
+                employee_id=OuterRef("pk"),
+                contacts_prop__property_name="surname",
+            ).values("value")[:1]
+        )
+        given_sq = Subquery(
+            Employees_Parameters.objects.filter(
+                employee_id=OuterRef("pk"),
+                contacts_prop__property_name="given_name",
+            ).values("value")[:1]
+        )
+        middle_sq = Subquery(
+            Employees_Parameters.objects.filter(
+                employee_id=OuterRef("pk"),
+                contacts_prop__property_name="middle_name",
+            ).values("value")[:1]
+        )
+
+        rest = Trim(
+            Concat(
+                Coalesce(F("given_db"), Value("")),
+                Value(" "),
+                Coalesce(F("middle_db"), Value("")),
+            )
+        )
+
         qs = (
             Employees.objects
             .filter(boss_filter)
             .exclude(pk=crew_boss.pk)
-            .annotate(fires=fires_annot, periods_annot_dof=periods_annot_dof, periods_annot_firerun=periods_annot_firerun)
-            .order_by("-fires", "-periods_annot_firerun")
+            .annotate(
+                fires=fires_annot,
+                periods_firerun=periods_annot_firerun,
+                periods_dof=periods_annot_dof,
+                # CHANGED: bring name parts
+                surname_db=surname_sq,
+                given_db=given_sq,
+                middle_db=middle_sq,
+            )
+            .annotate(
+                # CHANGED: final file_as string
+                file_as_db=Case(
+                    When(surname_db__isnull=False, then=Concat(F("surname_db"), Value(", "), rest)),
+                    default=rest,
+                    output_field=CharField(),
+                )
+            )
+            .order_by("-fires", "-periods_firerun", "id")
         )
 
         def admin_change_url_by_id(emp_id: int) -> str:
@@ -77,10 +115,10 @@ class FindByCrwbView(View):
         rows = [
             {
                 "id": emp.id,
-                "file_as": emp.get_file_as,
+                "file_as": emp.file_as_db,
                 "fires": emp.fires,
-                "periods_firerun": emp.periods_annot_firerun,
-                "periods_dof": emp.periods_annot_dof,
+                "periods_firerun": emp.periods_firerun,
+                "periods_dof": emp.periods_dof,
                 "admin_url": admin_change_url_by_id(emp.id),
             }
             for emp in qs
@@ -91,4 +129,4 @@ class FindByCrwbView(View):
             "crew_boss": crew_boss,
             "rows": rows,
         }
-        return render(request, self.template_name, context)
+        return render(request, "admin/find_by_crwb/find_by_crwb.html", context)
