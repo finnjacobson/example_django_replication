@@ -1,0 +1,120 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+
+    <style>
+        .crwb-wrap {
+            max-width: 1200px;
+        }
+
+        .crwb-head {
+            margin: 8px 0 14px;
+            font-size: 14px;
+            color: #2b3137;
+        }
+
+        .crwb-table-wrap {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: auto;
+            background: #fff;
+        }
+
+        table.crwb {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .crwb thead th {
+            position: sticky;
+            top: 0;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .crwb tbody td {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 8px 12px;
+            vertical-align: top;
+        }
+
+        .crwb tbody tr:nth-child(odd) {
+            background: #fcfcfd;
+        }
+
+        .crwb .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .crwb .id {
+            width: 80px;
+            white-space: nowrap;
+        }
+
+        .crwb .name a {
+            text-decoration: none;
+        }
+
+        .crwb .name a:hover {
+            text-decoration: underline;
+        }
+
+        .crwb-caption {
+            margin: 0 0 8px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% if error %}
+        <p style="color:#b00">{{ error }}</p>
+    {% else %}
+        <div class="crwb-wrap">
+            <p class="crwb-head">
+                <strong>Boss:</strong> {{ crew_boss.get_file_as|default:crew_boss }}
+            </p>
+
+            <div class="crwb-table-wrap">
+                <table class="crwb">
+                    <thead>
+                    <tr>
+{#                        <th class="id">ID</th>#}
+                        <th>File As</th>
+                        <th class="num">Fires</th>
+                        <th class="num">Periods (FireRun)</th>
+                        <th class="num">Periods (DoF)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for r in rows %}
+                        <tr>
+{#                            <td class="id">{{ r.id }}</td>#}
+                            <td class="name"><a href="{{ r.admin_url }}">{{ r.file_as|default:"-" }}</a></td>
+                            <td class="num">{{ r.fires }}</td>
+                            <td class="num">{{ r.periods_firerun }}</td>
+                            <td class="num">{{ r.periods_dof }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding:16px;">No data</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
