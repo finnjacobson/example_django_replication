@@ -2,15 +2,17 @@ from django.db.models import (
     Count, Sum, Case, When, IntegerField, Q, F, Value, CharField, Subquery, OuterRef
 )
 from django.db.models.functions import Coalesce, Concat, Trim
+from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
 from django.contrib.admin.utils import quote
 from django.urls import reverse
 from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 
 from company.models import Employees
-from company.models import Employees_Parameters  # CHANGED: to avoid N+1 for get_file_as
+from company.models import Employees_Parameters
 
 
 @method_decorator(staff_member_required, name="dispatch")
@@ -18,111 +20,117 @@ class FindByCrwbView(View):
     def get(self, request, *args, **kwargs):
         title = "Find by CRWB"
 
-        boss_id = 23742
-        crew_boss = get_object_or_404(Employees, id=boss_id)
+        # boss_id = 23742
 
-        boss_filter = Q(fire_run_entries__crew__crew_boss=crew_boss)
+        boss_id = request.GET.get("boss")
+        crew_boss = None
+        rows = []
 
-        fires_annot = Count(
-            "fire_run_entries__crew__fire",
-            distinct=True,
-            filter=boss_filter,
-        )
+        if boss_id:
+            crew_boss = get_object_or_404(Employees, id=boss_id)
 
+            boss_filter = Q(fire_run_entries__crew__crew_boss=crew_boss)
 
-        # В FireRun.operational_periods (IntegerField)
-        # Там хранится уже общее число периодов за весь ран. Это проще: берём Sum("fire_run_entries__operational_periods").
-        periods_annot_firerun = Coalesce(
-            Sum("fire_run_entries__operational_periods", filter=boss_filter),
-            0,
-        )
+            fires_annot = Count(
+                "fire_run_entries__crew__fire",
+                distinct=True,
+                filter=boss_filter,
+            )
 
 
-        # В DayOnFire.operational_periods (BooleanField)
-        # Тут каждый день на пожаре хранится флаг operational_periods=True/False. Если считать по дням, то это фактически COUNT дней, где стоит галочка.
-        periods_annot_dof = Coalesce(
-            Sum(
-                Case(
-                    When(
-                        Q(
-                            fire_run_entries__crew__crew_boss=crew_boss,
-                            fire_run_entries__day_on_fire_entries__operational_periods=True,
+            # В FireRun.operational_periods (IntegerField)
+            # Там хранится уже общее число периодов за весь ран. Это проще: берём Sum("fire_run_entries__operational_periods").
+            periods_annot_firerun = Coalesce(
+                Sum("fire_run_entries__operational_periods", filter=boss_filter),
+                0,
+            )
+
+
+            # В DayOnFire.operational_periods (BooleanField)
+            # Тут каждый день на пожаре хранится флаг operational_periods=True/False. Если считать по дням, то это фактически COUNT дней, где стоит галочка.
+            periods_annot_dof = Coalesce(
+                Sum(
+                    Case(
+                        When(
+                            Q(
+                                fire_run_entries__crew__crew_boss=crew_boss,
+                                fire_run_entries__day_on_fire_entries__operational_periods=True,
+                            ),
+                            then=1,
                         ),
-                        then=1,
-                    ),
-                    default=0,
-                    output_field=IntegerField(),
-                )
-            ),
-            0,
-        )
-
-        # CHANGED: build file_as at DB level to avoid N+1
-        surname_sq = Subquery(
-            Employees_Parameters.objects.filter(
-                employee_id=OuterRef("pk"),
-                contacts_prop__property_name="surname",
-            ).values("value")[:1]
-        )
-        given_sq = Subquery(
-            Employees_Parameters.objects.filter(
-                employee_id=OuterRef("pk"),
-                contacts_prop__property_name="given_name",
-            ).values("value")[:1]
-        )
-        middle_sq = Subquery(
-            Employees_Parameters.objects.filter(
-                employee_id=OuterRef("pk"),
-                contacts_prop__property_name="middle_name",
-            ).values("value")[:1]
-        )
-
-        rest = Trim(
-            Concat(
-                Coalesce(F("given_db"), Value("")),
-                Value(" "),
-                Coalesce(F("middle_db"), Value("")),
+                        default=0,
+                        output_field=IntegerField(),
+                    )
+                ),
+                0,
             )
-        )
 
-        qs = (
-            Employees.objects
-            .filter(boss_filter)
-            .exclude(pk=crew_boss.pk)
-            .annotate(
-                fires=fires_annot,
-                periods_firerun=periods_annot_firerun,
-                periods_dof=periods_annot_dof,
-                # CHANGED: bring name parts
-                surname_db=surname_sq,
-                given_db=given_sq,
-                middle_db=middle_sq,
+            # CHANGED: build file_as at DB level to avoid N+1
+            surname_sq = Subquery(
+                Employees_Parameters.objects.filter(
+                    employee_id=OuterRef("pk"),
+                    contacts_prop__property_name="surname",
+                ).values("value")[:1]
             )
-            .annotate(
-                # CHANGED: final file_as string
-                file_as_db=Case(
-                    When(surname_db__isnull=False, then=Concat(F("surname_db"), Value(", "), rest)),
-                    default=rest,
-                    output_field=CharField(),
+            given_sq = Subquery(
+                Employees_Parameters.objects.filter(
+                    employee_id=OuterRef("pk"),
+                    contacts_prop__property_name="given_name",
+                ).values("value")[:1]
+            )
+            middle_sq = Subquery(
+                Employees_Parameters.objects.filter(
+                    employee_id=OuterRef("pk"),
+                    contacts_prop__property_name="middle_name",
+                ).values("value")[:1]
+            )
+
+            rest = Trim(
+                Concat(
+                    Coalesce(F("given_db"), Value("")),
+                    Value(" "),
+                    Coalesce(F("middle_db"), Value("")),
                 )
             )
-            .order_by("-fires", "-periods_firerun", "id")
-        )
 
-        def admin_change_url_by_id(emp_id: int) -> str:
-            return reverse("admin:company_employees_change", args=[quote(emp_id)])
+            qs = (
+                Employees.objects
+                .filter(boss_filter)
+                .exclude(pk=crew_boss.pk)
+                .annotate(
+                    fires=fires_annot,
+                    periods_firerun=periods_annot_firerun,
+                    periods_dof=periods_annot_dof,
+                    # CHANGED: bring name parts
+                    surname_db=surname_sq,
+                    given_db=given_sq,
+                    middle_db=middle_sq,
+                )
+                .annotate(
+                    # CHANGED: final file_as string
+                    file_as_db=Case(
+                        When(surname_db__isnull=False, then=Concat(F("surname_db"), Value(", "), rest)),
+                        default=rest,
+                        output_field=CharField(),
+                    )
+                )
+                .order_by("-fires", "-periods_firerun", "id")
+            )
 
-        rows = [
-            {
-                "id": emp.id,
-                "file_as": emp.file_as_db,
-                "fires": emp.fires,
-                "periods_firerun": emp.periods_firerun,
-                "periods_dof": emp.periods_dof,
-                "admin_url": admin_change_url_by_id(emp.id),
-            }
-            for emp in qs
-        ]
+            def admin_change_url_by_id(emp_id: int) -> str:
+                return reverse("admin:company_employees_change", args=[quote(emp_id)])
+
+            rows = [
+                {
+                    "id": emp.id,
+                    "file_as": emp.file_as_db,
+                    "fires": emp.fires,
+                    "periods_firerun": emp.periods_firerun,
+                    "periods_dof": emp.periods_dof,
+                    "admin_url": admin_change_url_by_id(emp.id),
+                }
+                for emp in qs
+            ]
 
         context = {
             "title": title,
@@ -130,3 +138,86 @@ class FindByCrwbView(View):
             "rows": rows,
         }
         return render(request, "admin/find_by_crwb/find_by_crwb.html", context)
+
+@csrf_exempt
+@staff_member_required
+def search_crew_bosses(request):
+    q = (request.GET.get("q") or "").strip()
+    if not q:
+        return JsonResponse([], safe=False, status=200)
+
+    surname_sq = Subquery(
+        Employees_Parameters.objects.filter(
+            employee_id=OuterRef("pk"),
+            contacts_prop__property_name="surname"
+        ).values("value")[:1]
+    )
+    given_sq = Subquery(
+        Employees_Parameters.objects.filter(
+            employee_id=OuterRef("pk"),
+            contacts_prop__property_name="given_name"
+        ).values("value")[:1]
+    )
+    middle_sq = Subquery(
+        Employees_Parameters.objects.filter(
+            employee_id=OuterRef("pk"),
+            contacts_prop__property_name="middle_name"
+        ).values("value")[:1]
+    )
+    email_sq = Subquery(
+        Employees_Parameters.objects.filter(
+            employee_id=OuterRef("pk"),
+            contacts_prop__property_name="email"
+        ).values("value")[:1]
+    )
+
+    qs = (
+        Employees.objects
+        .annotate(
+            surname_db=surname_sq,
+            given_db=given_sq,
+            middle_db=middle_sq,
+            email_db=email_sq,
+        )
+        .annotate(
+            file_as=Case(
+                When(
+                    surname_db__isnull=False,
+                    then=Concat(
+                        F("surname_db"), Value(", "),
+                        Coalesce(F("given_db"), Value("")),
+                        Value(" "),
+                        Coalesce(F("middle_db"), Value("")),
+                        output_field=CharField(),
+                    )
+                ),
+                default=Concat(
+                    Coalesce(F("given_db"), Value("")),
+                    Value(" "),
+                    Coalesce(F("middle_db"), Value("")),
+                    output_field=CharField(),
+                ),
+                output_field=CharField(),
+            )
+            # file_as=Concat(
+            #     Coalesce(F("surname_db"), Value("")),
+            #     Value(", "),
+            #     Coalesce(F("given_db"), Value("")),
+            #     Value(" "),
+            #     Coalesce(F("middle_db"), Value("")),
+            #     output_field=CharField(),
+            # )
+        )
+        # .filter(crew_entries__isnull=False)  # CHANGED: only real crew bosses
+        .filter(Q(file_as__icontains=q) | Q(email_db__icontains=q))
+        .distinct()[:50]
+    )
+
+    results = [{
+        "id": str(e.id),
+        # CHANGED: use annotated fields; value == label для надёжного сопоставления в awesomplete
+        "label": f"{(e.file_as or e.email_db or '-')}"+(f" - {e.email_db}" if e.email_db else ""),
+        "value": f"{(e.file_as or e.email_db or '-')}"+(f" - {e.email_db}" if e.email_db else ""),
+    } for e in qs]
+
+    return JsonResponse(results, safe=False, status=200)

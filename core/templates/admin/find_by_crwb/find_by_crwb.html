@@ -6,15 +6,24 @@
     <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
 
+    <link href="{% static 'admin/dayonfire/css/awesomplete.min.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'admin/dayonfire/js/awesomplete.min.js' %}"></script>
+
     <style>
         .crwb-wrap {
             max-width: 1200px;
         }
 
-        .crwb-head {
+        .crwb-controls {
             margin: 8px 0 14px;
-            font-size: 14px;
-            color: #2b3137;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .crwb-controls input {
+            width: 460px;
+            padding: 8px 10px;
         }
 
         .crwb-table-wrap {
@@ -64,44 +73,172 @@
         .crwb .name a:hover {
             text-decoration: underline;
         }
+
+        /* Обёртка и спинер в инпуте */
+        .crwb-input-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .crwb-input {
+            padding-right: 28px;
+            min-width: 420px;
+        }
+
+        .crwb-input-wrap.is-loading::after {
+            content: "";
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            margin-top: -8px;
+            border: 2px solid #bbb;
+            border-top-color: #555;
+            border-radius: 50%;
+            animation: crwb-spin 0.8s linear infinite;
+        }
+
+        @keyframes crwb-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
     </style>
 {% endblock %}
 
 {% block content %}
-    {% if error %}
-        <p style="color:#b00">{{ error }}</p>
-    {% else %}
-        <div class="crwb-wrap">
-            <p class="crwb-head">
-                <strong>Boss:</strong> {{ crew_boss.get_file_as|default:crew_boss }}
-            </p>
-
-            <div class="crwb-table-wrap">
-                <table class="crwb">
-                    <thead>
-                    <tr>
-                        <th>File As</th>
-                        <th class="num">Fires</th>
-                        <th class="num">Periods (FireRun)</th>
-                        <th class="num">Periods (DoF)</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {% for r in rows %}
-                        <tr>
-                            <td class="name"><a href="{{ r.admin_url }}">{{ r.file_as|default:"-" }}</a></td>
-                            <td class="num">{{ r.fires }}</td>
-                            <td class="num">{{ r.periods_firerun }}</td>
-                            <td class="num">{{ r.periods_dof }}</td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="4" style="text-align:center; padding:16px;">No data</td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+    <div class="crwb-wrap">
+        <div class="crwb-controls">
+            <label for="bossSearch"><strong>Boss:</strong></label>
+            <input id="bossSearch" type="text" placeholder="Search crew boss..." autocomplete="off"
+                   value="{% if crew_boss %}{{ crew_boss.get_file_as }} - {{ crew_boss.get_email }}{% endif %}">
         </div>
-    {% endif %}
+
+        <div class="crwb-table-wrap">
+            <table class="crwb">
+                <thead>
+                <tr>
+                    <th>File As</th>
+                    <th class="num">Fires</th>
+                    <th class="num">Periods (FireRun)</th>
+                    <th class="num">Periods (DoF)</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for r in rows %}
+                    <tr>
+                        <td class="name"><a href="{{ r.admin_url }}">{{ r.file_as|default:"-" }}</a></td>
+                        <td class="num">{{ r.fires }}</td>
+                        <td class="num">{{ r.periods_firerun }}</td>
+                        <td class="num">{{ r.periods_dof }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:16px;">No data</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const inputEl = document.getElementById("bossSearch");
+
+            // обеспечим обёртку (для спинера)
+            let wrap = inputEl.closest(".crwb-input-wrap");
+            if (!wrap) {
+                wrap = document.createElement("span");
+                wrap.className = "crwb-input-wrap";
+                inputEl.classList.add("crwb-input");
+                inputEl.parentNode.insertBefore(wrap, inputEl);
+                wrap.appendChild(inputEl);
+            }
+
+            const aw = new Awesomplete(inputEl, {
+                minChars: 2,        // меньше холостых запросов
+                maxItems: 50,
+                autoFirst: true
+            });
+
+            const cache = new Map();
+            let currentList = [];
+            let controller = null;      // для отмены только при новом вводе
+            let debounceTimer = null;
+            let reqSeq = 0;             // защита от гонок ответов
+
+            function setLoading(flag) {
+                wrap.classList.toggle("is-loading", flag);
+            }
+
+            function showStatusItem(text) {
+                aw.list = [{label: text, value: ""}];
+            }
+
+            async function fetchBosses(q) {
+                // кэш
+                if (cache.has(q)) {
+                    currentList = cache.get(q);
+                    aw.list = currentList.length ? currentList : [{label: "Ничего не найдено", value: ""}];
+                    return;
+                }
+
+                // отменяем только предыдущий запрос из-за нового ввода
+                if (controller) controller.abort();
+                controller = new AbortController();
+                const signal = controller.signal;
+                const myReq = ++reqSeq;
+
+                setLoading(true);
+                showStatusItem("Идёт поиск…");
+
+                try {
+                    const resp = await fetch(`/admin/find-by-crwb/search-bosses?q=${encodeURIComponent(q)}`, {signal});
+                    const data = resp.ok ? await resp.json() : [];
+                    if (myReq !== reqSeq) return; // устаревший ответ
+                    cache.set(q, data);
+                    currentList = data;
+                    aw.list = data.length ? data : [{label: "Ничего не найдено", value: ""}];
+                } catch (err) {
+                    if (err.name === "AbortError") return; // норм: новый ввод
+                    currentList = [];
+                    aw.list = [{label: "Ошибка запроса", value: ""}];
+                } finally {
+                    if (myReq === reqSeq) setLoading(false);
+                }
+            }
+
+            inputEl.addEventListener("input", () => {
+                const q = inputEl.value.trim();
+                if (debounceTimer) clearTimeout(debounceTimer);
+                if (!q) {
+                    aw.list = [];
+                    currentList = [];
+                    setLoading(false);
+                    return;
+                }
+                debounceTimer = setTimeout(() => fetchBosses(q), 300);
+            });
+
+            inputEl.addEventListener("awesomplete-selectcomplete", () => {
+                const picked = currentList.find(x => x.value === inputEl.value);
+                if (picked && picked.id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("boss", picked.id);
+                    window.location.href = url.toString();
+                }
+            });
+
+            // Enter — взять первый валидный
+            inputEl.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && currentList.length && currentList[0].id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("boss", currentList[0].id);
+                    window.location.href = url.toString();
+                }
+            });
+        })();
+    </script>
 {% endblock %}
