@@ -692,6 +692,7 @@ class EmployeesTableData(View):
                 relation_map = get_relation_param_to_annotation()
 
                 for col_index, filter_value in column_filters.items():
+                    filter_value = (filter_value or "").strip()
                     if col_index < len(all_columns):
                         column_name = all_columns[col_index]
                         print("search_by", column_name)
@@ -723,20 +724,57 @@ class EmployeesTableData(View):
                                 employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
                                 search_filters &= Q(fire_crew_str__icontains=filter_value)
                             elif column_name == "File As":
-                                search_filters &= Q(
-                                    # Q(employees_parameters_entries__contacts_prop__property_name="file_as",
-                                    #   employees_parameters_entries__value__icontains=filter_value) |
-                                    Q(employees_parameters_entries__contacts_prop__property_name="surname",
-                                      employees_parameters_entries__value__icontains=filter_value) |
-                                    Q(employees_parameters_entries__contacts_prop__property_name="given_name",
-                                      employees_parameters_entries__value__icontains=filter_value) |
-                                    Q(employees_parameters_entries__contacts_prop__property_name="middle_name",
-                                      employees_parameters_entries__value__icontains=filter_value)
-                                )
-                                # search_filters &= Q(
-                                #     employees_parameters_entries__contacts_prop__property_name="file_as",
-                                #     employees_parameters_entries__value__icontains=filter_value
-                                # )
+
+                                # если есть запятая или пробел — включаем склейку "Фамилия, Имя Отчество"
+                                if re.search(r"[,\s]", filter_value):
+                                    surname_sq = Employees_Parameters.objects.filter(
+                                        employee=OuterRef("pk"),
+                                        contacts_prop__property_name="surname",
+                                    ).values("value")[:1]
+                                    given_sq = Employees_Parameters.objects.filter(
+                                        employee=OuterRef("pk"),
+                                        contacts_prop__property_name="given_name",
+                                    ).values("value")[:1]
+                                    middle_sq = Employees_Parameters.objects.filter(
+                                        employee=OuterRef("pk"),
+                                        contacts_prop__property_name="middle_name",
+                                    ).values("value")[:1]
+
+                                    # аннотируем один раз и фильтруем по file_as_db
+                                    employees_qs = employees_qs.annotate(
+                                        surname_db=Subquery(surname_sq),
+                                        given_db=Subquery(given_sq),
+                                        middle_db=Subquery(middle_sq),
+                                    ).annotate(
+                                        file_as_db=Case(
+                                            When(
+                                                surname_db__isnull=False,
+                                                then=Concat(
+                                                    F("surname_db"), Value(", "),
+                                                    Coalesce(F("given_db"), Value("")),
+                                                    Value(" "),
+                                                    Coalesce(F("middle_db"), Value("")),
+                                                    output_field=CharField(),
+                                                )
+                                            ),
+                                            default=Concat(
+                                                Coalesce(F("given_db"), Value("")),
+                                                Value(" "),
+                                                Coalesce(F("middle_db"), Value("")),
+                                                output_field=CharField(),
+                                            ),
+                                            output_field=CharField(),
+                                        )
+                                    )
+
+                                    search_filters &= Q(file_as_db__icontains=filter_value)
+
+                                else:
+                                    # быстрый путь: один JOIN вместо трёх (через __in)
+                                    search_filters &= Q(
+                                        employees_parameters_entries__contacts_prop__property_name__in=["surname", "given_name", "middle_name"],
+                                        employees_parameters_entries__value__icontains=filter_value,
+                                    )
                             else:
                                 search_filters &= Q(**{f"{column_name}__icontains": filter_value})
 

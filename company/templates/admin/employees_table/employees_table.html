@@ -63,28 +63,52 @@
                 grp.jQuery("#employees_table").append(filterRowHTML);
             }
 
+            let lastXhr = null;
+
             let table = grp.jQuery("#employees_table").DataTable({
-                "processing": true,
-                "serverSide": true,
-                "ajax": {
-                    "url": url,
-                    "type": "POST",
-                    "data": function (d) {
-                        // Проходим по каждому полю фильтрации и добавляем в запрос
-                        grp.jQuery("#employees_table thead input.column-search").each(function (index) {
-                            d["columns[" + index + "][search][value]"] = grp.jQuery(this).val();
-                        });
+                processing: true,
+                serverSide: true,
+
+                // кастомный ajax, чтобы можно было abort()
+                ajax: function (data, callback, settings) {
+                    // прокинем значения колонок-фильтров в payload
+                    grp.jQuery("#employees_table thead input.column-search").each(function (index) {
+                        data["columns[" + index + "][search][value]"] = grp.jQuery(this).val() || "";
+                    });
+
+                    // отменяем предыдущий незавершённый запрос
+                    if (lastXhr && lastXhr.readyState !== 4) {
+                        lastXhr.abort();
                     }
+
+                    lastXhr = grp.jQuery.ajax({
+                        url: url,
+                        type: "POST",
+                        dataType: "json",
+                        data: data,
+                        success: function (json) {
+                            callback(json);
+                        },
+                        error: function (xhr, status) {
+                            if (status === "abort") return;
+                        },
+                        complete: function () {
+                            lastXhr = null;
+                        }
+                    });
+
+                    settings.jqXHR = lastXhr;
                 },
-                "columns": columns,
-                "pagingType": "full_numbers",
-                "pageLength": defaultLength,
-                "lengthMenu": [25, 50, 100, 250, 500],
+
+                columns: columns,
+                pagingType: "full_numbers",
+                pageLength: defaultLength,
+                lengthMenu: [25, 50, 100, 250, 500],
                 {#"order": [[0, "desc"]],#}
-                "order": [],
-                "dom": '<"top"l>rt<"bottom"ip><"clear">',
-                "responsive": true,
-                "autoWidth": false
+                order: [],
+                dom: '<"top"l>rt<"bottom"ip><"clear">',
+                responsive: true,
+                autoWidth: false
             });
 
             table.on("length.dt", function (e, settings, len) {
@@ -168,17 +192,23 @@
             }
 
             // Добавляем обработчик ввода в поля поиска
-            grp.jQuery("#employees_table thead input.column-search").on("keyup change", function () {
-                let $this = grp.jQuery(this);
-                let colIndex = $this.parent().index();
-                grp.jQuery("#employees_table thead input.column-search").each(function (i, el) {
-                    if (i !== colIndex) {
-                        grp.jQuery(el).val("");
-                        table.column(i).search("");
-                    }
+            (function () {
+                let debounceTimer = null;
+
+                grp.jQuery("#employees_table thead input.column-search").on("input", function () {
+                    const $this = grp.jQuery(this);
+                    const colIndex = $this.parent().index();
+
+                    // очистить остальные инпуты (если надо)
+                    grp.jQuery("#employees_table thead input.column-search").each(function (i, el) {
+                        if (i !== colIndex) grp.jQuery(el).val("");
+                    });
+
+                    // один перерис с отменой предыдущего запроса
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => table.ajax.reload(), 500);
                 });
-                table.column(colIndex).search($this.val()).draw();
-            });
+            })();
         });
 
     </script>
@@ -194,7 +224,7 @@
                 <div class="toggle-handle" onclick="togglePanel()"></div>
                 <div id="filter-container"></div>
 
-{#                <div id="add-or-group"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"></path></svg> OR</div>#}
+                {#                <div id="add-or-group"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m6 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"></path></svg> OR</div>#}
                 <div class="add-group-buttons">
                     <button type="button" class="add-group-btn" data-logic="or">+ OR group</button>
                     <button type="button" class="add-group-btn" data-logic="and">+ AND group</button>
@@ -210,78 +240,78 @@
         </div>
     </div>
 
-<script>
+    <script>
 
-document.addEventListener("DOMContentLoaded", function () {
-    {#получаем sql query#}
-    document.getElementById("view-sql-query").addEventListener("click", () => {
-        const baseUrl = new URL("{% url 'employees_table_data' %}", window.location.origin);
+        document.addEventListener("DOMContentLoaded", function () {
+            {#получаем sql query#}
+            document.getElementById("view-sql-query").addEventListener("click", () => {
+                const baseUrl = new URL("{% url 'employees_table_data' %}", window.location.origin);
 
-        const groups = document.querySelectorAll(".filter-group");
-        groups.forEach((group, groupIndex) => {
-            const rows = group.querySelectorAll(".filter-row");
-            rows.forEach((row, rowIndex) => {
-                const elements = row.querySelectorAll("select, input");
-                elements.forEach(el => {
-                    if (el.name && el.value) {
-                        baseUrl.searchParams.append(el.name, el.value);
-                    }
+                const groups = document.querySelectorAll(".filter-group");
+                groups.forEach((group, groupIndex) => {
+                    const rows = group.querySelectorAll(".filter-row");
+                    rows.forEach((row, rowIndex) => {
+                        const elements = row.querySelectorAll("select, input");
+                        elements.forEach(el => {
+                            if (el.name && el.value) {
+                                baseUrl.searchParams.append(el.name, el.value);
+                            }
+                        });
+                    });
+                });
+
+                baseUrl.searchParams.set("get_sql_query", "1");
+
+                fetch(baseUrl.toString())
+                    .then(response => response.text())
+                    .then(sql => {
+                        document.getElementById("sql-content").textContent = sql;
+                        document.getElementById("sql-modal").style.display = "block";
+                    });
+            });
+
+            document.querySelector("#sql-modal .close-modal").addEventListener("click", () => {
+                document.getElementById("sql-modal").style.display = "none";
+            });
+
+            document.getElementById("copy-sql-btn").addEventListener("click", () => {
+                const sql = document.getElementById("sql-content").textContent;
+                navigator.clipboard.writeText(sql).then(() => {
+                    {#alert("SQL скопирован");#}
                 });
             });
-        });
-
-        baseUrl.searchParams.set("get_sql_query", "1");
-
-        fetch(baseUrl.toString())
-            .then(response => response.text())
-            .then(sql => {
-                document.getElementById("sql-content").textContent = sql;
-                document.getElementById("sql-modal").style.display = "block";
-            });
-    });
-
-    document.querySelector("#sql-modal .close-modal").addEventListener("click", () => {
-        document.getElementById("sql-modal").style.display = "none";
-    });
-
-    document.getElementById("copy-sql-btn").addEventListener("click", () => {
-        const sql = document.getElementById("sql-content").textContent;
-        navigator.clipboard.writeText(sql).then(() => {
-            {#alert("SQL скопирован");#}
-        });
-    });
 
 
+            const filterContainer = document.getElementById("filter-container");
+            const groupedFields = {{ grouped_fields|safe }};
 
-    const filterContainer = document.getElementById("filter-container");
-    const groupedFields = {{ grouped_fields|safe }};
+            function normalizeType(type) {
+                if (["datetime", "date"].includes(type)) return "date";
+                if (["string", "str"].includes(type)) return "str";
+                return type;
+            }
 
-    function normalizeType(type) {
-        if (["datetime", "date"].includes(type)) return "date";
-        if (["string", "str"].includes(type)) return "str";
-        return type;
-    }
+            function updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect) {
+                const selectedPrefix = prefixSelect.value;
+                subfieldSelect.innerHTML = '<option value=""></option>';
 
-    function updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect) {
-        const selectedPrefix = prefixSelect.value;
-        subfieldSelect.innerHTML = '<option value=""></option>';
+                if (selectedPrefix && groupedFields[selectedPrefix]) {
+                    groupedFields[selectedPrefix].forEach(function (field) {
+                        const option = document.createElement("option");
+                        option.value = field.full;
+                        {#option.textContent = field.field;#}
+                        option.textContent = field.field_trans;
+                        option.dataset.type = normalizeType(field.type);
+                        subfieldSelect.appendChild(option);
+                    });
+                }
+            }
 
-        if (selectedPrefix && groupedFields[selectedPrefix]) {
-            groupedFields[selectedPrefix].forEach(function (field) {
-                const option = document.createElement("option");
-                option.value = field.full;
-                {#option.textContent = field.field;#}
-                option.textContent = field.field_trans;
-                option.dataset.type = normalizeType(field.type);
-                subfieldSelect.appendChild(option);
-            });
-        }
-    }
-    function createEmptyFilterRow(groupIndex, rowIndex) {
-        const div = document.createElement("div");
-        div.className = "filter-row";
+            function createEmptyFilterRow(groupIndex, rowIndex) {
+                const div = document.createElement("div");
+                div.className = "filter-row";
 
-        div.innerHTML = `
+                div.innerHTML = `
             <button type="button" class="remove">✕</button>
             <select class="prefix-select">
                 <option value=""></option>
@@ -300,36 +330,36 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="filter-options"></div>
         `;
 
-        const prefixSelect = div.querySelector(".prefix-select");
-        const subfieldSelect = div.querySelector(".subfield-select");
-        const fieldInput = div.querySelector(".field-input");
-        const typeSelect = div.querySelector(".filter-type");
-        const filterOptions = div.querySelector(".filter-options");
+                const prefixSelect = div.querySelector(".prefix-select");
+                const subfieldSelect = div.querySelector(".subfield-select");
+                const fieldInput = div.querySelector(".field-input");
+                const typeSelect = div.querySelector(".filter-type");
+                const filterOptions = div.querySelector(".filter-options");
 
-        const availableSuggestions = {{ value_suggestions|safe }};
+                const availableSuggestions = {{ value_suggestions|safe }};
 
-        subfieldSelect.addEventListener("change", () => {
-            const selectedOption = subfieldSelect.options[subfieldSelect.selectedIndex];
-            if (selectedOption) {
-                const fieldType = normalizeType(selectedOption.dataset.type);
-                fieldInput.value = selectedOption.value;
-                typeSelect.value = fieldType;
-                typeSelect.dispatchEvent(new Event("change"));
-            }
-        });
+                subfieldSelect.addEventListener("change", () => {
+                    const selectedOption = subfieldSelect.options[subfieldSelect.selectedIndex];
+                    if (selectedOption) {
+                        const fieldType = normalizeType(selectedOption.dataset.type);
+                        fieldInput.value = selectedOption.value;
+                        typeSelect.value = fieldType;
+                        typeSelect.dispatchEvent(new Event("change"));
+                    }
+                });
 
-        prefixSelect.addEventListener("change", () => {
-            updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect);
-        });
+                prefixSelect.addEventListener("change", () => {
+                    updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect);
+                });
 
-        bindRemove(div);
+                bindRemove(div);
 
-        const updateOptions = () => {
-            const ftype = typeSelect.value;
-            filterOptions.innerHTML = "";
+                const updateOptions = () => {
+                    const ftype = typeSelect.value;
+                    filterOptions.innerHTML = "";
 
-            if (ftype === "date") {
-                filterOptions.innerHTML = `
+                    if (ftype === "date") {
+                        filterOptions.innerHTML = `
                     <select name="f__${groupIndex}_${rowIndex}__operator" class="operator">
                         <option value="range">range</option>
                         <option value="more_then_days">more then days</option>
@@ -339,33 +369,33 @@ document.addEventListener("DOMContentLoaded", function () {
                     </select>
                     <div class="value-inputs"></div>
                 `;
-                const opSelect = filterOptions.querySelector(".operator");
-                const valueInputs = filterOptions.querySelector(".value-inputs");
+                        const opSelect = filterOptions.querySelector(".operator");
+                        const valueInputs = filterOptions.querySelector(".value-inputs");
 
-                const updateDateInputs = () => {
-                    const op = opSelect.value;
-                    valueInputs.innerHTML = "";
-                    if (op === "range") {
-                        valueInputs.innerHTML = `
+                        const updateDateInputs = () => {
+                            const op = opSelect.value;
+                            valueInputs.innerHTML = "";
+                            if (op === "range") {
+                                valueInputs.innerHTML = `
                             <input type="text" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value_from" placeholder="From">
                             <input type="text" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value_to" placeholder="To">
                         `;
-                        grp.jQuery(valueInputs).find("input").datepicker({ dateFormat: "yy-mm-dd" });
-                    } else if (["more_then_days", "less_then_days"].includes(op)) {
-                        valueInputs.innerHTML = `<input type="number" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value" placeholder="Days from now">`;
-                    }
-                };
+                                grp.jQuery(valueInputs).find("input").datepicker({dateFormat: "yy-mm-dd"});
+                            } else if (["more_then_days", "less_then_days"].includes(op)) {
+                                valueInputs.innerHTML = `<input type="number" autocomplete="off" name="f__${groupIndex}_${rowIndex}__value" placeholder="Days from now">`;
+                            }
+                        };
 
-                opSelect.addEventListener("change", updateDateInputs);
-                updateDateInputs();
+                        opSelect.addEventListener("change", updateDateInputs);
+                        updateDateInputs();
 
-            } else {
-                const datalistId = `suggestions_f__${groupIndex}_${rowIndex}`;
-                const currentField = fieldInput.value;
+                    } else {
+                        const datalistId = `suggestions_f__${groupIndex}_${rowIndex}`;
+                        const currentField = fieldInput.value;
 
-                const suggestions = availableSuggestions[currentField] || [];
+                        const suggestions = availableSuggestions[currentField] || [];
 
-                filterOptions.innerHTML = `
+                        filterOptions.innerHTML = `
                     <select name="f__${groupIndex}_${rowIndex}__operator">
                         <option value="icontains">contains</option>
                         <option value="not_icontains">not contains</option>
@@ -381,23 +411,23 @@ document.addEventListener("DOMContentLoaded", function () {
                         ${suggestions.length ? `list="${datalistId}"` : ""}>
                     ${suggestions.length ? `<datalist id="${datalistId}">${suggestions.map(v => `<option value="${v}">`).join("")}</datalist>` : ""}
                 `;
+                    }
+                };
+
+                typeSelect.addEventListener("change", updateOptions);
+                updateOptions();
+
+                return div;
             }
-        };
 
-        typeSelect.addEventListener("change", updateOptions);
-        updateOptions();
+            function bindRemove(div) {
+                div.querySelector(".remove").addEventListener("click", () => div.remove());
+            }
 
-        return div;
-    }
-
-    function bindRemove(div) {
-        div.querySelector(".remove").addEventListener("click", () => div.remove());
-    }
-
-    function addFilterGroupWithLogic(logic = "or", autoAdd = true) {
-        const groupDiv = document.createElement("div");
-        groupDiv.className = "filter-group";
-        groupDiv.innerHTML = `
+            function addFilterGroupWithLogic(logic = "or", autoAdd = true) {
+                const groupDiv = document.createElement("div");
+                groupDiv.className = "filter-group";
+                groupDiv.innerHTML = `
             <div class="group-body"></div>
             <div class="group-controls">
                 <div class="add-filter">+ AND</div>
@@ -405,166 +435,164 @@ document.addEventListener("DOMContentLoaded", function () {
             </div>
         `;
 
-        // 👉 Добавляем hidden input с типом соединения группы
-        const groupIndex = [...filterContainer.querySelectorAll(".filter-group")].length;
-        const logicInput = document.createElement("input");
-        logicInput.type = "hidden";
-        logicInput.name = `f__${groupIndex}__group_logic`;
-        logicInput.value = logic;
-        groupDiv.appendChild(logicInput);
+                // 👉 Добавляем hidden input с типом соединения группы
+                const groupIndex = [...filterContainer.querySelectorAll(".filter-group")].length;
+                const logicInput = document.createElement("input");
+                logicInput.type = "hidden";
+                logicInput.name = `f__${groupIndex}__group_logic`;
+                logicInput.value = logic;
+                groupDiv.appendChild(logicInput);
 
-        const logicStyleElement = document.createElement("div");
-        logicStyleElement.textContent = logic.toUpperCase();
-        logicStyleElement.classList.add("style_for");
-        groupDiv.appendChild(logicStyleElement);
+                const logicStyleElement = document.createElement("div");
+                logicStyleElement.textContent = logic.toUpperCase();
+                logicStyleElement.classList.add("style_for");
+                groupDiv.appendChild(logicStyleElement);
 
-        filterContainer.appendChild(groupDiv);
-        const groupBody = groupDiv.querySelector(".group-body");
+                filterContainer.appendChild(groupDiv);
+                const groupBody = groupDiv.querySelector(".group-body");
 
-        groupDiv.querySelector(".add-filter").addEventListener("click", () => {
-            const rowIndex = groupBody.querySelectorAll(".filter-row").length;
-            const row = createEmptyFilterRow(groupIndex, rowIndex);
-            groupBody.appendChild(row);
-        });
+                groupDiv.querySelector(".add-filter").addEventListener("click", () => {
+                    const rowIndex = groupBody.querySelectorAll(".filter-row").length;
+                    const row = createEmptyFilterRow(groupIndex, rowIndex);
+                    groupBody.appendChild(row);
+                });
 
-        groupDiv.querySelector(".remove-group").addEventListener("click", () => groupDiv.remove());
+                groupDiv.querySelector(".remove-group").addEventListener("click", () => groupDiv.remove());
 
-        if (autoAdd) groupDiv.querySelector(".add-filter").click();
+                if (autoAdd) groupDiv.querySelector(".add-filter").click();
 
-        return groupDiv;
-    }
-
-
-    {#document.getElementById("add-or-group").addEventListener("click", () => addFilterGroup());#}
-    document.querySelectorAll(".add-group-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const logic = btn.dataset.logic;
-            addFilterGroupWithLogic(logic);
-        });
-    });
-
-    document.querySelector(".submit-btn").addEventListener("click", function () {
-        const form = document.createElement("form");
-        form.method = "GET";
-        form.style.display = "none";
-
-        const groups = document.querySelectorAll(".filter-group");
-        groups.forEach((group, groupIndex) => {
-            // 🔹 Добавляем group_logic один раз на группу
-            const logicInput = group.querySelector(`input[name="f__${groupIndex}__group_logic"]`);
-            if (logicInput) {
-                const hidden = document.createElement("input");
-                hidden.type = "hidden";
-                hidden.name = logicInput.name;
-                hidden.value = logicInput.value;
-                form.appendChild(hidden);
+                return groupDiv;
             }
 
-            // 🔹 Перебираем все строки внутри группы
-            const rows = group.querySelectorAll(".filter-row");
-            rows.forEach((row, rowIndex) => {
-                const elements = row.querySelectorAll("select, input");
-                elements.forEach(el => {
-                    const hidden = document.createElement("input");
-                    hidden.type = "hidden";
-                    hidden.name = el.name;
-                    hidden.value = el.value;
-                    form.appendChild(hidden);
+
+            {#document.getElementById("add-or-group").addEventListener("click", () => addFilterGroup());#}
+            document.querySelectorAll(".add-group-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const logic = btn.dataset.logic;
+                    addFilterGroupWithLogic(logic);
                 });
             });
-        });
 
-        document.body.appendChild(form);
-        form.submit();
-    });
+            document.querySelector(".submit-btn").addEventListener("click", function () {
+                const form = document.createElement("form");
+                form.method = "GET";
+                form.style.display = "none";
 
-    const params = new URLSearchParams(window.location.search);
-    const grouped = {};
-
-    for (const [key, value] of params.entries()) {
-        const match = key.match(/^f__(\d+)_(\d+)__(.+)$/);
-        if (!match) continue;
-        const [_, gIndex, rIndex, base] = match;
-        grouped[gIndex] = grouped[gIndex] || {};
-        grouped[gIndex][rIndex] = grouped[gIndex][rIndex] || {};
-        grouped[gIndex][rIndex][base] = value;
-    }
-
-    for (const [gIndex, rows] of Object.entries(grouped)) {
-        const groupLogic = params.get(`f__${gIndex}__group_logic`) || "and";
-        const group = addFilterGroupWithLogic(groupLogic, false);
-        const groupBody = group.querySelector(".group-body");
-
-        const sortedRowIndexes = Object.keys(rows).sort((a, b) => +a - +b);
-        sortedRowIndexes.forEach(rIndex => {
-            const data = rows[rIndex];
-            const row = createEmptyFilterRow(gIndex, rIndex);
-            groupBody.appendChild(row);
-
-            const field = data["field"] || "";
-            const rawType = data["type"] || "str";
-            const type = normalizeType(rawType);
-            const operator = data["operator"] || "";
-            const value = data["value"] || "";
-            const value_from = data["value_from"] || "";
-            const value_to = data["value_to"] || "";
-
-            const fieldInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__field"]`);
-            const typeSelect = row.querySelector(`select[name="f__${gIndex}_${rIndex}__type"]`);
-
-            fieldInput.value = field;
-            typeSelect.value = type;
-            typeSelect.disabled = true;
-            typeSelect.dispatchEvent(new Event("change"));
-
-            setTimeout(() => {
-                const operatorSelect = row.querySelector(`select[name="f__${gIndex}_${rIndex}__operator"]`);
-                if (operatorSelect) {
-                    operatorSelect.value = operator;
-                    operatorSelect.dispatchEvent(new Event("change"));
-                }
-
-                setTimeout(() => {
-                    const valueInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value"]`);
-                    const fromInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_from"]`);
-                    const toInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_to"]`);
-
-                    if (valueInput) valueInput.value = value;
-                    if (fromInput) fromInput.value = value_from;
-                    if (toInput) toInput.value = value_to;
-                }, 10);
-            }, 10);
-
-            const prefixSelect = row.querySelector(".prefix-select");
-            const subfieldSelect = row.querySelector(".subfield-select");
-
-            const parts = field.split("__");
-            const prefix = parts[0];
-
-            if (groupedFields[prefix]) {
-                prefixSelect.value = prefix;
-                updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect);
-                setTimeout(() => {
-                    const option = [...subfieldSelect.options].find(o => o.value === field);
-                    if (option) {
-                        subfieldSelect.value = option.value;
-                        fieldInput.value = option.value;
-                        typeSelect.value = option.dataset.type;
-                        typeSelect.dispatchEvent(new Event("change"));
+                const groups = document.querySelectorAll(".filter-group");
+                groups.forEach((group, groupIndex) => {
+                    // 🔹 Добавляем group_logic один раз на группу
+                    const logicInput = group.querySelector(`input[name="f__${groupIndex}__group_logic"]`);
+                    if (logicInput) {
+                        const hidden = document.createElement("input");
+                        hidden.type = "hidden";
+                        hidden.name = logicInput.name;
+                        hidden.value = logicInput.value;
+                        form.appendChild(hidden);
                     }
-                }, 0);
+
+                    // 🔹 Перебираем все строки внутри группы
+                    const rows = group.querySelectorAll(".filter-row");
+                    rows.forEach((row, rowIndex) => {
+                        const elements = row.querySelectorAll("select, input");
+                        elements.forEach(el => {
+                            const hidden = document.createElement("input");
+                            hidden.type = "hidden";
+                            hidden.name = el.name;
+                            hidden.value = el.value;
+                            form.appendChild(hidden);
+                        });
+                    });
+                });
+
+                document.body.appendChild(form);
+                form.submit();
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const grouped = {};
+
+            for (const [key, value] of params.entries()) {
+                const match = key.match(/^f__(\d+)_(\d+)__(.+)$/);
+                if (!match) continue;
+                const [_, gIndex, rIndex, base] = match;
+                grouped[gIndex] = grouped[gIndex] || {};
+                grouped[gIndex][rIndex] = grouped[gIndex][rIndex] || {};
+                grouped[gIndex][rIndex][base] = value;
+            }
+
+            for (const [gIndex, rows] of Object.entries(grouped)) {
+                const groupLogic = params.get(`f__${gIndex}__group_logic`) || "and";
+                const group = addFilterGroupWithLogic(groupLogic, false);
+                const groupBody = group.querySelector(".group-body");
+
+                const sortedRowIndexes = Object.keys(rows).sort((a, b) => +a - +b);
+                sortedRowIndexes.forEach(rIndex => {
+                    const data = rows[rIndex];
+                    const row = createEmptyFilterRow(gIndex, rIndex);
+                    groupBody.appendChild(row);
+
+                    const field = data["field"] || "";
+                    const rawType = data["type"] || "str";
+                    const type = normalizeType(rawType);
+                    const operator = data["operator"] || "";
+                    const value = data["value"] || "";
+                    const value_from = data["value_from"] || "";
+                    const value_to = data["value_to"] || "";
+
+                    const fieldInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__field"]`);
+                    const typeSelect = row.querySelector(`select[name="f__${gIndex}_${rIndex}__type"]`);
+
+                    fieldInput.value = field;
+                    typeSelect.value = type;
+                    typeSelect.disabled = true;
+                    typeSelect.dispatchEvent(new Event("change"));
+
+                    setTimeout(() => {
+                        const operatorSelect = row.querySelector(`select[name="f__${gIndex}_${rIndex}__operator"]`);
+                        if (operatorSelect) {
+                            operatorSelect.value = operator;
+                            operatorSelect.dispatchEvent(new Event("change"));
+                        }
+
+                        setTimeout(() => {
+                            const valueInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value"]`);
+                            const fromInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_from"]`);
+                            const toInput = row.querySelector(`input[name="f__${gIndex}_${rIndex}__value_to"]`);
+
+                            if (valueInput) valueInput.value = value;
+                            if (fromInput) fromInput.value = value_from;
+                            if (toInput) toInput.value = value_to;
+                        }, 10);
+                    }, 10);
+
+                    const prefixSelect = row.querySelector(".prefix-select");
+                    const subfieldSelect = row.querySelector(".subfield-select");
+
+                    const parts = field.split("__");
+                    const prefix = parts[0];
+
+                    if (groupedFields[prefix]) {
+                        prefixSelect.value = prefix;
+                        updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect);
+                        setTimeout(() => {
+                            const option = [...subfieldSelect.options].find(o => o.value === field);
+                            if (option) {
+                                subfieldSelect.value = option.value;
+                                fieldInput.value = option.value;
+                                typeSelect.value = option.dataset.type;
+                                typeSelect.dispatchEvent(new Event("change"));
+                            }
+                        }, 0);
+                    }
+                });
+            }
+            if (Object.keys(grouped).length === 0) {
+                addFilterGroupWithLogic("and", true);
             }
         });
-    }
-    if (Object.keys(grouped).length === 0) {
-        addFilterGroupWithLogic("and", true);
-    }
-});
 
 
-
-
-</script>
+    </script>
 
 
 
@@ -762,7 +790,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div id="advanced-settings-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal">&times;</span>
-{#            <h5>Saved filters</h5>#}
+            {#            <h5>Saved filters</h5>#}
             <br>
 
             <div class="modal-body">
@@ -780,9 +808,9 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
     </div>
 
-{#    {% if request.user.is_superuser %}#}
+    {#    {% if request.user.is_superuser %}#}
     <div id="open-settings">View settings..</div>
-{#    {% endif %}#}
+    {#    {% endif %}#}
 
     <table id="employees_table" class="display">
         <thead></thead>
