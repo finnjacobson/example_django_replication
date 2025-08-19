@@ -7,14 +7,14 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.cache import cache
-from django.db.models.functions import Cast
+from django.db.models.functions import Cast, Concat
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, BooleanField, DecimalField, FileField
+from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, BooleanField, DecimalField, FileField, F
 
 from company.models import *
 from company.services.EmployeesService import EmployeesService

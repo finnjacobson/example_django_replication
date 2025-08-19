@@ -36,8 +36,11 @@ from core.views.documents.students_docs import StudentsDocsView
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.external_pdf.external_pdf import ExternalPdfView
+from core.views.find_by_crwb.FindByCrwb import FindByCrwbView, search_crew_bosses
 from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, metrics_charts_data, metrics_charts_settings, delete_chart, save_chart
+from core.views.needs_maintenance.NeedsMaintenance import NeedsMaintenanceView
 from core.views.scans.scans import ScansView
+from core.views.schema.schema_view import schema_diagram_view
 from dispatch.views.Dispatch.dispatch_set_global_status import dispatch_set_global_status
 from dispatch.views.documents.get import DispatchDocsView
 from dispatch.views.documents.get_pdf import DispatchDocsPdfView
@@ -96,7 +99,14 @@ urlpatterns = [
     path("admin/crews-management/assign-crwb/", AssignCrewBossView.as_view(), name="assign_crwb"),
     path("admin/employee/employee-param-change/", employee_param_change, name="employee_param_change"),
 
+    path("admin/needs-maintenance/", NeedsMaintenanceView.as_view(), name="needs_maintenance"),
+
+    path("admin/find-by-crwb/", FindByCrwbView.as_view(), name="find_by_crwb"),
+    path("admin/find-by-crwb/search-bosses", search_crew_bosses, name="search-crew-bosses"),
+
     path("admin/crews-management/settings/", FilterManagementView.as_view(), name="crews_management_settings"),
+
+    path("admin/schema/", schema_diagram_view, name="schema-diagram"),
 
     path("admin/firecrew/visible/disable/<int:crew_id>", firecrew_visible_disable, name="firecrew_visible_disable"),
     path("admin/firecrew/status/change/<int:crew_id>", firecrew_status_change, name="firecrew_status_change"),

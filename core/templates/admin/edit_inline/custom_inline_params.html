@@ -1,10 +1,10 @@
-{% for group_name, fields in grouped_params.items %}
+{% for group_name, group in grouped_params.items %}
     <div class="param-container inline-group grp-group grp-tabular" id="id_{{ group_name }}">
         <h2 class="grp-collapse-handler">{{ group_name }}</h2>
 
         <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 0 5px 10px">
 
-            {% for field in fields %}
+            {% for field in group.fields %}
                 <div style="min-width: 280px; display: inline-block">
                     <label style="display: block; font-weight: bold;">
                         {{ field.name }}
@@ -16,9 +16,10 @@
                             <input type="text" name="{{ field.id }}" class="vDateField" value="{{ field.value }}">
                         {% elif field.is_file %}
                             {% if field.value %}
-                                <a href="{{ field.value }}" target="_blank">Existing file</a><br>
+                                <a href="{{ field.value.url }}" target="_blank">{{ field.value.name }}</a><br>
+                                <input type="checkbox" name="delete_{{ field.id }}"> Clear<br>
                             {% endif %}
-                            <input type="file" name="{{ field.id }}">
+                            {{ field.widget_html|safe }}
                         {% elif field.choices %}
                             <select name="{{ field.id }}">
                                 <option value="">---------</option>
@@ -34,5 +35,10 @@
             {% endfor %}
 
         </div>
+
+        {% if group.html %}
+            {{ group.html|safe }}
+        {% endif %}
+
     </div>
 {% endfor %}

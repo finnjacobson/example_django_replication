@@ -1246,12 +1246,6 @@ class EmployeesAdmin(admin.ModelAdmin):
             "Social Security Number": [
                 "Social Security Number",
             ],
-            "Medical Card": [
-                "Medical Card Expiration Date",
-                "Medical Card Issue Date",
-                "Medical Card Type",
-                "Medical Card Document",
-            ],
             "Drug test": [
                 "Drug Test date",
                 "Drug Test preseason",
@@ -1282,6 +1276,12 @@ class EmployeesAdmin(admin.ModelAdmin):
                 "MSPA Number",
                 "MSPA Pending",
                 "MSPA document",
+            ],
+            "Medical Card": [
+                "Medical Card Expiration Date",
+                "Medical Card Issue Date",
+                "Medical Card Type",
+                "Medical Card Document",
             ],
             "Fingerprint": [
                 "FP Issue date",

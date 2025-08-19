@@ -1,42 +1,61 @@
 let clickedButton = null;
 
 grp.jQuery(document).ready(function () {
-    // сохранить начальные значения в data-original
-    const paramForm = document.getElementById("employee-parameters-form");
-    if (paramForm) {
-        const inputs = paramForm.querySelectorAll("input, select, textarea");
-        inputs.forEach(input => {
+    // Сохраняем оригинальные значения (включая checkbox)
+    document.querySelectorAll(".param-container").forEach(div => {
+        div.querySelectorAll("input, select, textarea").forEach(input => {
             if (input.name) {
-                input.dataset.original = input.value;
+                if (input.type === "checkbox") {
+                    input.dataset.original = input.checked.toString();  // "true"/"false"
+                } else {
+                    input.dataset.original = input.value;
+                }
             }
         });
-    }
+    });
 
+    // Отлавливаем нажатую кнопку submit
     grp.jQuery("#employees_form input[type=submit]").on("click", function () {
         clickedButton = this;
     });
 
     grp.jQuery("#employees_form").on("submit", async function (e) {
         const form = this;
-        const paramForm = document.getElementById("employee-parameters-form");
 
-        if (!paramForm) return;  // стандартная отправка
+        const paramContainers = document.querySelectorAll(".param-container");
+        if (paramContainers.length === 0) return;
 
         e.preventDefault();
 
-        const inputs = paramForm.querySelectorAll("input, select, textarea");
-        const payload = {};
+        const inputs = [];
+        paramContainers.forEach(div => {
+            div.querySelectorAll("input, select, textarea").forEach(input => {
+                if (input.type !== "file" && !input.name.startsWith("delete_")) {
+                    inputs.push(input);
+                }
+            });
+        });
 
-        payload["employee_id"] = document.getElementById("employee-id")?.value;
+        const payload = {
+            employee_id: document.getElementById("employee-id")?.value,
+        };
 
         inputs.forEach(input => {
             if (!input.name) return;
-            if (input.value !== input.dataset.original) {
-                payload[input.name] = input.value;
+
+            if (input.type === "checkbox") {
+                const original = input.dataset.original === "true";
+                if (input.checked !== original) {
+                    payload[input.name] = input.checked ? "True" : "False";
+                }
+            } else {
+                if (input.value !== input.dataset.original) {
+                    payload[input.name] = input.value;
+                }
             }
         });
 
-        // ничего не изменено — сразу отправляем форму
+        // ничего не изменено — отправляем форму как есть
         if (Object.keys(payload).length === 1) {
             if (clickedButton && clickedButton.name) {
                 const tempBtn = document.createElement("input");

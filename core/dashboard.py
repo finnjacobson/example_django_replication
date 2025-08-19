@@ -140,74 +140,132 @@ class CustomIndexDashboard(Dashboard):
         ))
 
         self.children.append(
-            modules.LinkList(
-                _("Dispatch"),
+            modules.Group(
+                title=_("Dispatch"),
                 column=2,
                 collapsible=False,
                 children=[
-                    {
-                        "title": _("Crews management"),
-                        "url": reverse("crews_management"),
-                        "external": True,
-                    },
-                    {
-                        "title": _("Dispatch"),
-                        "url": reverse("admin:dispatch_dispatch_changelist"),
-                        "external": False,
-                    },
-                    {
-                        "title": _("Fire crews (list)"),
-                        "url": reverse("admin:company_firecrew_changelist"),
-                        "external": False,
-                    },
-                ],
+                    modules.LinkList(
+                        "",
+                        children=[
+                            {
+                                "title": _("Crews management"),
+                                "url": reverse("crews_management"),
+                                "external": True,
+                            },
+                            {
+                                "title": _("Dispatch"),
+                                "url": reverse("admin:dispatch_dispatch_changelist"),
+                                "external": False,
+                            },
+                            {
+                                "title": _("Fire crews (list)"),
+                                "url": reverse("admin:company_firecrew_changelist"),
+                                "external": False,
+                            },
+                            {
+                                "title": _("Find by crwb"),
+                                "url": reverse("find_by_crwb"),
+                                "external": True,
+                            },
+                        ],
+                    ),
+                ]
             )
         )
 
-        self.children.append(modules.ModelList(
-            _("Equipment"),
-            column=2,
-            collapsible=False,
-            # css_classes=("collapse closed",),
-            models=(
-                # "dispatch.models.Dispatch.*",
-                # "dispatch.models.Dispatch.Dispatch",
-                "dispatch.models.Dispatch.Equipment_group",
-                # "dispatch.models.Contracts.Contracts",
-                # "dispatch.models.Invoice.Invoice",
-                "dispatch.models.Dispatch.Truck",
-                "dispatch.models.Dispatch.Phone",
-                "dispatch.models.Dispatch.Radio",
-                "dispatch.models.Dispatch.Saw",
-                "dispatch.models.Dispatch.Nomex",
-                "dispatch.models.VehicleCheckout.VehicleCheckout",
-                # "dispatch.models.*",
-            ),
-        ))
+        # self.children.append(modules.ModelList(
+        #     _("Equipment"),
+        #     column=2,
+        #     collapsible=False,
+        #     # css_classes=("collapse closed",),
+        #     models=(
+        #         # "dispatch.models.Dispatch.*",
+        #         # "dispatch.models.Dispatch.Dispatch",
+        #         "dispatch.models.Dispatch.Equipment_group",
+        #         # "dispatch.models.Contracts.Contracts",
+        #         # "dispatch.models.Invoice.Invoice",
+        #         "dispatch.models.Dispatch.Truck",
+        #         "dispatch.models.Dispatch.Phone",
+        #         "dispatch.models.Dispatch.Radio",
+        #         "dispatch.models.Dispatch.Saw",
+        #         "dispatch.models.Dispatch.Nomex",
+        #         "dispatch.models.VehicleCheckout.VehicleCheckout",
+        #         # "dispatch.models.*",
+        #     ),
+        # ))
+        self.children.append(
+            modules.Group(
+                title=_("Equipmen"),
+                column=2,
+                collapsible=False,
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=(
+                            # "dispatch.models.Dispatch.*",
+                            # "dispatch.models.Dispatch.Dispatch",
+                            "dispatch.models.Dispatch.Equipment_group",
+                            # "dispatch.models.Contracts.Contracts",
+                            # "dispatch.models.Invoice.Invoice",
+                            "dispatch.models.Dispatch.Truck",
+                            "dispatch.models.Dispatch.Phone",
+                            "dispatch.models.Dispatch.Radio",
+                            "dispatch.models.Dispatch.Saw",
+                            "dispatch.models.Dispatch.Nomex",
+                            "dispatch.models.VehicleCheckout.VehicleCheckout",
+                            # "dispatch.models.*",
+                        ),
+                    ),
+                    modules.LinkList(
+                        "",
+                        children=[
+                            {
+                                "title": _("Needs maintenance"),
+                                "url": reverse("needs_maintenance"),
+                                "external": True,
+                            },
+                        ],
+                    ),
+                ]
+            )
+        )
 
-        self.children.append(modules.ModelList(
-            _("Training"),
-            column=2,
-            collapsible=False,
-            # css_classes=("collapse closed",),
-            models=(
-                "company.models.Employees.TrainingType",
-                "company.models.Employees.Course",
-                "company.models.Employees.TrainingClass",
-                "company.models.Employees.Student",
-            ),
-        ))
+        self.children.append(
+            modules.Group(
+                title=_("Training"),
+                column=2,
+                collapsible=False,
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=(
+                            "company.models.Employees.TrainingType",
+                            "company.models.Employees.Course",
+                            "company.models.Employees.TrainingClass",
+                            "company.models.Employees.Student",
+                        ),
+                    ),
+                ]
+            )
+        )
 
-        self.children.append(modules.ModelList(
-            _("Finance"),
-            column=2,
-            collapsible=False,
-            # css_classes=("collapse closed",),
-            models=(
-                "dispatch.models.Contracts.Contracts",
-                "dispatch.models.Invoice.Invoice",
-            ),
-        ))
+        self.children.append(
+            modules.Group(
+                title=_("Finance"),
+                column=2,
+                collapsible=False,
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=(
+                            "dispatch.models.Contracts.Contracts",
+                            "dispatch.models.Invoice.Invoice",
+                        ),
+                    ),
+                ]
+            )
+        )
 
         self.children.append(
             modules.Group(
@@ -341,6 +399,11 @@ class CustomIndexDashboard(Dashboard):
                         'url': reverse('metrics_charts'),
                         'external': False,
                     },
+                    {
+                        'title': _('schema diagram'),
+                        'url': reverse('schema-diagram'),
+                        'external': False,
+                    },
                 ]
             ))
 
@@ -354,34 +417,34 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(ChartModule())
 
-# python manage.py shell
-# >>> from django.contrib import admin
-# >>> admin.site._registry
+        # python manage.py shell
+        # >>> from django.contrib import admin
+        # >>> admin.site._registry
 
-# 🔹 auth.models.models.Group
-# 🔹 auth.models.models.User
-# 🔹 django_celery_results.models.models.TaskResult
-# 🔹 django_celery_results.models.models.GroupResult
-# 🔹 exchange.models.Employees.EmployeesNew
-# 🔹 company.models.Employees.Employees
-# 🔹 privser.models.Contacts.Contacts
-# 🔹 exchange.models.ContactsProp.Contacts_Prop
-# 🔹 privser.models.CustomFields.Custom_Fields
-# 🔹 core.models.DocumentationPage.Documentation_Page
-# 🔹 privser.models.RequestFromPrivser.Request_From_Privser
-# 🔹 synchronization.models.Sync.Sync
-# 🔹 company.models.Employees.DispatchingStatus
-# 🔹 company.models.Employees.EmergencyContact
-# 🔹 company.models.Employees.MSPA
-# 🔹 company.models.Employees.IdentificationDocuments
-# 🔹 company.models.Employees.CompanyManifest
-# 🔹 company.models.Employees.DrugTest
-# 🔹 company.models.Employees.NomexCheckOut
-# 🔹 company.models.Employees.NomexCheckIn
-# 🔹 company.models.Employees.EmploymentPacket
-# 🔹 company.models.Employees.IQCCard
-# 🔹 company.models.Employees.Interaction
-# 🔹 company.models.Employees.TaskBook
-# 🔹 company.models.Employees.Availability
-# 🔹 company.models.Employees.CurrentAssigned
-# 🔹 company.models.Employees.RateOfPay
+        # 🔹 auth.models.models.Group
+        # 🔹 auth.models.models.User
+        # 🔹 django_celery_results.models.models.TaskResult
+        # 🔹 django_celery_results.models.models.GroupResult
+        # 🔹 exchange.models.Employees.EmployeesNew
+        # 🔹 company.models.Employees.Employees
+        # 🔹 privser.models.Contacts.Contacts
+        # 🔹 exchange.models.ContactsProp.Contacts_Prop
+        # 🔹 privser.models.CustomFields.Custom_Fields
+        # 🔹 core.models.DocumentationPage.Documentation_Page
+        # 🔹 privser.models.RequestFromPrivser.Request_From_Privser
+        # 🔹 synchronization.models.Sync.Sync
+        # 🔹 company.models.Employees.DispatchingStatus
+        # 🔹 company.models.Employees.EmergencyContact
+        # 🔹 company.models.Employees.MSPA
+        # 🔹 company.models.Employees.IdentificationDocuments
+        # 🔹 company.models.Employees.CompanyManifest
+        # 🔹 company.models.Employees.DrugTest
+        # 🔹 company.models.Employees.NomexCheckOut
+        # 🔹 company.models.Employees.NomexCheckIn
+        # 🔹 company.models.Employees.EmploymentPacket
+        # 🔹 company.models.Employees.IQCCard
+        # 🔹 company.models.Employees.Interaction
+        # 🔹 company.models.Employees.TaskBook
+        # 🔹 company.models.Employees.Availability
+        # 🔹 company.models.Employees.CurrentAssigned
+        # 🔹 company.models.Employees.RateOfPay
