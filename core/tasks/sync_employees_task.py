@@ -1,6 +1,8 @@
 from celery import shared_task
 from django.conf import settings
+from django.db import transaction
 
+from company.models import Employees_Parameters
 from company.services.EmployeesService import get_employees_by_filter, EmployeesService
 from privser.models import Custom_Fields, Contacts_Parameters
 from privser.models import Contacts as ContactsPrivser
@@ -11,6 +13,50 @@ def sync_employees_task(direction, employee_filter_id, selected_fields):
     employees_qs = get_employees_by_filter(employee_filter_id)
     # employees_qs = get_employees_by_filter(employee_filter_id)
     # employees_qs = Employees.objects.filter(email = "Test12@Automation.com")
+
+    if direction == "django_to_privser":
+        from synchronization.services.SyncDeliveryService import SyncDeliveryService
+        from core.tasks import handle_sync_delivery_log_task
+        for employee in employees_qs:
+            # print("employee.email", employee.get_email)
+            changed_properties_new = {}
+            for custom_fields_id in selected_fields:
+                custom_fields_instance = Custom_Fields.objects.filter(id=custom_fields_id).first()
+
+                if custom_fields_instance:
+                    # print("custom_fields_instance_privser_name", custom_fields_instance.privser_name)
+                    # print("custom_fields_instance_privser_id", custom_fields_instance.privser_id)
+                    contacts_prop_instance = custom_fields_instance.exchange_property
+                    # print("contacts_prop_instance", contacts_prop_instance)
+                    # print("employee", employee)
+                    contacts_parameters_instance = Employees_Parameters.objects.filter(contacts_prop=contacts_prop_instance, employee=employee).first()
+                    # print("contacts_parameters_instance", contacts_parameters_instance)
+
+
+                    if contacts_parameters_instance:
+                        changed_properties_new[contacts_prop_instance] = contacts_parameters_instance.value
+
+            for contacts_prop_obj, param_value in changed_properties_new.items():
+                print("_____________", employee.get_email)
+                print(contacts_prop_obj, param_value)
+
+
+
+                # changed_parameters: dict = None,  # dict[Contacts_Prop, new_value]
+                # old_parameters: dict = None,  # dict[Contacts_Prop, old_value]
+
+                sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+                    employee=employee,
+                    changed_parameters={contacts_prop_obj: param_value},
+                    old_parameters={contacts_prop_obj: 'unknown'},
+                    target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+                    modified_by="External Sync"
+                )
+                for sync_delivery_log_id in sync_delivery_log_ids:
+                    if settings.DEBUG:
+                        handle_sync_delivery_log_task.run(sync_delivery_log_id)
+                    else:
+                        transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
 
     if direction == "privser_to_exc":
         from synchronization.services.SyncDeliveryService import SyncDeliveryService
