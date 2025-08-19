@@ -1,3 +1,5 @@
+import re
+
 from django.db.models import (
     Count, Sum, Case, When, IntegerField, Q, F, Value, CharField, Subquery, OuterRef
 )
@@ -37,14 +39,12 @@ class FindByCrwbView(View):
                 filter=boss_filter,
             )
 
-
             # В FireRun.operational_periods (IntegerField)
             # Там хранится уже общее число периодов за весь ран. Это проще: берём Sum("fire_run_entries__operational_periods").
             periods_annot_firerun = Coalesce(
                 Sum("fire_run_entries__operational_periods", filter=boss_filter),
                 0,
             )
-
 
             # В DayOnFire.operational_periods (BooleanField)
             # Тут каждый день на пожаре хранится флаг operational_periods=True/False. Если считать по дням, то это фактически COUNT дней, где стоит галочка.
@@ -139,6 +139,7 @@ class FindByCrwbView(View):
         }
         return render(request, "admin/find_by_crwb/find_by_crwb.html", context)
 
+
 @csrf_exempt
 @staff_member_required
 def search_crew_bosses(request):
@@ -146,78 +147,94 @@ def search_crew_bosses(request):
     if not q:
         return JsonResponse([], safe=False, status=200)
 
-    surname_sq = Subquery(
-        Employees_Parameters.objects.filter(
-            employee_id=OuterRef("pk"),
-            contacts_prop__property_name="surname"
-        ).values("value")[:1]
-    )
-    given_sq = Subquery(
-        Employees_Parameters.objects.filter(
-            employee_id=OuterRef("pk"),
-            contacts_prop__property_name="given_name"
-        ).values("value")[:1]
-    )
-    middle_sq = Subquery(
-        Employees_Parameters.objects.filter(
-            employee_id=OuterRef("pk"),
-            contacts_prop__property_name="middle_name"
-        ).values("value")[:1]
-    )
-    email_sq = Subquery(
-        Employees_Parameters.objects.filter(
-            employee_id=OuterRef("pk"),
-            contacts_prop__property_name="email"
-        ).values("value")[:1]
-    )
+    # если есть запятая ИЛИ пробел — используем склейку в БД
+    use_concat = bool(re.search(r"[,\s]", q))
 
-    qs = (
-        Employees.objects
-        .annotate(
-            surname_db=surname_sq,
-            given_db=given_sq,
-            middle_db=middle_sq,
-            email_db=email_sq,
+    if use_concat:
+        # --- аннотируем file_as и email_db через Subquery
+        surname_sq = Subquery(
+            Employees_Parameters.objects.filter(
+                employee_id=OuterRef("pk"),
+                contacts_prop__property_name="surname"
+            ).values("value")[:1]
         )
-        .annotate(
-            file_as=Case(
-                When(
-                    surname_db__isnull=False,
-                    then=Concat(
-                        F("surname_db"), Value(", "),
+        given_sq = Subquery(
+            Employees_Parameters.objects.filter(
+                employee_id=OuterRef("pk"),
+                contacts_prop__property_name="given_name"
+            ).values("value")[:1]
+        )
+        middle_sq = Subquery(
+            Employees_Parameters.objects.filter(
+                employee_id=OuterRef("pk"),
+                contacts_prop__property_name="middle_name"
+            ).values("value")[:1]
+        )
+        email_sq = Subquery(
+            Employees_Parameters.objects.filter(
+                employee_id=OuterRef("pk"),
+                contacts_prop__property_name="email"
+            ).values("value")[:1]
+        )
+
+        qs = (
+            Employees.objects
+            # .filter(crew_entries__isnull=False)  # ← включи, если нужны только реальные crew boss’ы
+            .annotate(
+                surname_db=surname_sq,
+                given_db=given_sq,
+                middle_db=middle_sq,
+                email_db=email_sq,
+            )
+            .annotate(
+                file_as=Case(
+                    When(
+                        surname_db__isnull=False,
+                        then=Concat(
+                            F("surname_db"), Value(", "),
+                            Coalesce(F("given_db"), Value("")),
+                            Value(" "),
+                            Coalesce(F("middle_db"), Value("")),
+                            output_field=CharField(),
+                        )
+                    ),
+                    default=Concat(
                         Coalesce(F("given_db"), Value("")),
                         Value(" "),
                         Coalesce(F("middle_db"), Value("")),
                         output_field=CharField(),
-                    )
-                ),
-                default=Concat(
-                    Coalesce(F("given_db"), Value("")),
-                    Value(" "),
-                    Coalesce(F("middle_db"), Value("")),
+                    ),
                     output_field=CharField(),
-                ),
-                output_field=CharField(),
+                )
             )
-            # file_as=Concat(
-            #     Coalesce(F("surname_db"), Value("")),
-            #     Value(", "),
-            #     Coalesce(F("given_db"), Value("")),
-            #     Value(" "),
-            #     Coalesce(F("middle_db"), Value("")),
-            #     output_field=CharField(),
-            # )
+            .filter(Q(file_as__icontains=q) | Q(email_db__icontains=q))
+            .distinct()
+            .order_by("file_as")[:50]
         )
-        # .filter(crew_entries__isnull=False)  # CHANGED: only real crew bosses
-        .filter(Q(file_as__icontains=q) | Q(email_db__icontains=q))
-        .distinct()[:50]
-    )
 
-    results = [{
-        "id": str(e.id),
-        # CHANGED: use annotated fields; value == label для надёжного сопоставления в awesomplete
-        "label": f"{(e.file_as or e.email_db or '-')}"+(f" - {e.email_db}" if e.email_db else ""),
-        "value": f"{(e.file_as or e.email_db or '-')}"+(f" - {e.email_db}" if e.email_db else ""),
-    } for e in qs]
+        results = [{
+            "id": str(e.id),
+            "label": (e.file_as or e.email_db or "-") + (f" - {e.email_db}" if getattr(e, "email_db", None) else ""),
+            "value": (e.file_as or e.email_db or "-") + (f" - {e.email_db}" if getattr(e, "email_db", None) else ""),
+        } for e in qs]
+
+    else:
+        # --- быстрый поиск без склейки: OR по фамилии/имени/отчеству/email
+        qs = (
+            Employees.objects
+            # .filter(crew_entries__isnull=False)  # ← включи при необходимости
+            .filter(
+                employees_parameters_entries__contacts_prop__property_name__in=["surname", "given_name", "middle_name", "email"],
+                employees_parameters_entries__value__icontains=q,
+            )
+            .distinct()
+            .order_by("id")[:50]
+        )
+
+        results = [{
+            "id": str(e.id),
+            "label": f"{e.get_file_as} - {e.get_email}",
+            "value": f"{e.get_file_as} - {e.get_email}",
+        } for e in qs]
 
     return JsonResponse(results, safe=False, status=200)
