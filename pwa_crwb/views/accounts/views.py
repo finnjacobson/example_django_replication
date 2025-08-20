@@ -21,9 +21,9 @@ def login_view(request):
             emp = Employees.objects.get(
                 Q(
                     Q(employees_parameters_entries__contacts_prop__property_name="email",
-                      employees_parameters_entries__value__icontains=raw_input) |
+                      employees_parameters_entries__value=raw_input) |
                     Q(employees_parameters_entries__contacts_prop__property_name="MobilePhone",
-                      employees_parameters_entries__value__icontains=raw_input)
+                      employees_parameters_entries__value=raw_input)
                 )
             )
             request.session["employee_id"] = emp.id
