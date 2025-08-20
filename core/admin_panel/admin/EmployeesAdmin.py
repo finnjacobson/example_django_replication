@@ -8,6 +8,7 @@ from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import format_html_join
+from django.utils.http import urlencode
 # from django import forms
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
@@ -1002,9 +1003,14 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     @admin.display(description="")
     def show_emp_info(self, obj):
+        url = reverse("find_by_crwb") + "?" + urlencode({"boss": obj.id})
         return format_html(
-            '<span>{}</span><span>{}</span><span>{}</span>',
-            obj.get_job_title, obj.get_email, obj.get_phone
+            '<span>{}</span><span>{}</span><span>{}</span><span><a href="{}">{}</a></span>',
+            obj.get_job_title,
+            obj.get_email,
+            obj.get_phone,
+            url,
+            "collaborators",
         )
 
     @admin.display(description="")

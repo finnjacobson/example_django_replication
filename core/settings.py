@@ -68,6 +68,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "more_admin_filters",
+    "rangefilter",
     "django_extensions",
     "dalf",
     "sorl.thumbnail",
@@ -85,6 +87,7 @@ INSTALLED_APPS = [
     "frontend",
     "pwa_vehicle",
     "pwa_crwb",
+    "import_export",
     # "debug_toolbar",
 ]
 

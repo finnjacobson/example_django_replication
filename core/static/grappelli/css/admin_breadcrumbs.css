@@ -21,3 +21,7 @@
     outline: none;
     box-shadow: none;
 }
+
+.grp-pulldown-container.grp-pulldown-state-open .grp-pulldown-content {
+    padding: 8px
+}

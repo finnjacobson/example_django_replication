@@ -29,6 +29,7 @@ STATUSES_FOR_CHANGE = [
     (DispatchStatus.RNR.value[0], DispatchStatus.RNR.value[0]),
 ]
 
+FILTERS_COUNT = 4
 
 def get_filters(user):
     saved_order_instance = Saved_Filter_Order.objects.filter(user=user).first()
@@ -39,8 +40,8 @@ def get_filters(user):
 
         ordered_filters = [filters_dict[str(i)] for i in ids if str(i) in filters_dict]
 
-        if len(ordered_filters) < 4:
-            missing = 4 - len(ordered_filters)
+        if len(ordered_filters) < FILTERS_COUNT:
+            missing = FILTERS_COUNT - len(ordered_filters)
             extra_filters = list(
                 Saved_Filter.objects.exclude(id__in=[int(i) for i in ids])
                 .order_by("-id")[:missing]
@@ -49,15 +50,15 @@ def get_filters(user):
 
             if ordered_filters:
                 last = ordered_filters[-1]
-                while len(ordered_filters) < 4:
+                while len(ordered_filters) < FILTERS_COUNT:
                     ordered_filters.append(last)
 
-        return ordered_filters[:4]
+        return ordered_filters[:FILTERS_COUNT]
 
-    base = list(Saved_Filter.objects.order_by("-id")[:4])
+    base = list(Saved_Filter.objects.order_by("-id")[:FILTERS_COUNT])
     if not base:
         return []
-    while len(base) < 4:
+    while len(base) < FILTERS_COUNT:
         base.append(base[-1])
     return base
 

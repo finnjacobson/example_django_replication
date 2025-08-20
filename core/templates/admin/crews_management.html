@@ -339,37 +339,39 @@
             let contactsList = document.getElementById("contacts-list");
             let settingsChanged = false;
 
-            openSettingsBtn.addEventListener("click", function () {
-                fetch("{% url "columns_settings_json" %}?type=CREWS_ZONES_MODAL")
-                    .then(response => response.json())
-                    .then(data => {
-                        contactsList.innerHTML = "";
-                        data.forEach(setting => {
-                            let li = document.createElement("li");
-                            li.classList.add("contact-item");
-                            li.setAttribute("data-name", setting.field_name);
-                            li.innerHTML = `
-                    <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
-                    ${setting.field_name}
-                `;
-                            contactsList.appendChild(li);
-                        });
-
-                        new Sortable(contactsList, {
-                            animation: 150,
-                            onEnd: () => settingsChanged = true
-                        });
-
-                        document.querySelectorAll(".visibility-toggle").forEach(input => {
-                            input.addEventListener("change", () => {
-                                settingsChanged = true;
+            if (openSettingsBtn) {
+                openSettingsBtn.addEventListener("click", function () {
+                    fetch("{% url "columns_settings_json" %}?type=CREWS_ZONES_MODAL")
+                        .then(response => response.json())
+                        .then(data => {
+                            contactsList.innerHTML = "";
+                            data.forEach(setting => {
+                                let li = document.createElement("li");
+                                li.classList.add("contact-item");
+                                li.setAttribute("data-name", setting.field_name);
+                                li.innerHTML = `
+                        <input type="checkbox" class="visibility-toggle" ${setting.visible ? "checked" : ""}>
+                        ${setting.field_name}
+                    `;
+                                contactsList.appendChild(li);
                             });
-                        });
 
-                        settingsModal.classList.add("open");
-                    })
-                    .catch(error => console.error("Settings load error:", error));
-            });
+                            new Sortable(contactsList, {
+                                animation: 150,
+                                onEnd: () => settingsChanged = true
+                            });
+
+                            document.querySelectorAll(".visibility-toggle").forEach(input => {
+                                input.addEventListener("change", () => {
+                                    settingsChanged = true;
+                                });
+                            });
+
+                            settingsModal.classList.add("open");
+                        })
+                        .catch(error => console.error("Settings load error:", error));
+                });
+            }
 
             closeSettingsBtn.addEventListener("click", function () {
                 settingsModal.classList.remove("open");

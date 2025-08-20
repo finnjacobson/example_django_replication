@@ -207,13 +207,14 @@
 
 .resize-grip {
     position: absolute;
-    bottom: 0;
+    bottom: -315px;
+    border-radius: 5px 5px 0 0;
     left: 0;
-    height: 8px;
+    height: 320px;
     width: 100%;
     cursor: ns-resize;
-    background: #ccc; /* можешь убрать/затемнить */
-    z-index: 999;
+    background: linear-gradient(#ccc, #fff);
+    z-index: 0;
 }
 
 .crew-zone {
