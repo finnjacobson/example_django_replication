@@ -6,9 +6,10 @@ from django.utils.html import format_html
 from import_export.admin import ExportMixin
 from import_export import resources, fields
 from import_export.formats import base_formats
+from more_admin_filters import MultiSelectDropdownFilter
+from rangefilter.filters import DateRangeFilter
 
 from company.models.Employees import FireRun, DayOnFire
-
 
 class FireRunResource(resources.ModelResource):
     firefighter_name = fields.Field(column_name="Firefighter Name")
@@ -213,16 +214,13 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         ts = timezone.now().strftime("%Y-%m-%d-%H-%M-%S")
         return f"fire_run-{ts}.{file_format.get_extension()}"
 
-    def get_export_queryset(self, request):
-        # CHANGED: speed up export by preloading FKs
-        qs = super().get_export_queryset(request)
-        return qs.select_related("employee", "crew", "crew__fire", "crew__crew_boss")
-
     list_per_page = 100
 
     search_fields = ("employee__email", "crew__fire__fire_number", "crew__c_number", "crew__fire__incident_name",)
     list_filter = (
         ("crew", DALFRelatedFieldAjax),
+        ("job_title", MultiSelectDropdownFilter),
+        ("start_date", DateRangeFilter),
     )
 
     autocomplete_fields = ("employee", "crew")

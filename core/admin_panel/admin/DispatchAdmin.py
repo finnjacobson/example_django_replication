@@ -82,12 +82,23 @@ class CustomDispatchChangeList(ChangeList):
 
 @admin.register(Dispatch)
 class DispatchAdmin(admin.ModelAdmin):
+    @admin.display(description="Crew")
+    def crew_link(self, obj):
+        crew_id = obj.crew.id if obj.crew else ""
+        url = reverse("crews_management") + "?" + urlencode({"crew_id": crew_id})
+        return format_html(
+            '<a class="" href="{}">{}</a>',
+            url,
+            obj.crew,
+        )
+
+
     def get_readonly_fields(self, request, obj=None):
         if obj and obj.status == Status.NOT_ON_FIRE:
             # сюда ставишь свой список readonly для NOT_ON_FIRE
             return (
                 "equipment_group",
-                "crew",
+                "crew_link",
                 "fire",
                 "contract",
                 "contract_info",
@@ -253,7 +264,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "updated_at",
         "__str__",
         "company",
-        "crew",
+        "crew_link",
         "contract",
         "ec_number",
         "first_operational_period",
