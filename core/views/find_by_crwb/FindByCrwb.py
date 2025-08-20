@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 
-from company.models import Employees
+from company.models import Employees, DispatchStatus
 from company.models import Employees_Parameters
 
 
@@ -95,6 +95,7 @@ class FindByCrwbView(View):
 
             qs = (
                 Employees.objects
+                .filter(is_manifested=True)
                 .filter(boss_filter)
                 .exclude(pk=crew_boss.pk)
                 .annotate(
@@ -112,7 +113,31 @@ class FindByCrwbView(View):
                         When(surname_db__isnull=False, then=Concat(F("surname_db"), Value(", "), rest)),
                         default=rest,
                         output_field=CharField(),
-                    )
+                    ),
+                    dispatch_status=Subquery(
+                        Employees_Parameters.objects.filter(
+                            employee=OuterRef("pk"),
+                            # contacts_prop__id=45
+                            contacts_prop__property_name="Dispatch Call Status"
+                        ).values("value"),
+                        output_field=CharField()
+                    ),
+                    job_title_annotate=Subquery(
+                        Employees_Parameters.objects.filter(
+                            employee=OuterRef("pk"),
+                            # contacts_prop__id=123
+                            contacts_prop__property_name="job_title"
+                        ).values("value"),
+                        output_field=CharField()
+                    ),
+                    availability_status_annotate=Subquery(
+                        Employees_Parameters.objects.filter(
+                            employee=OuterRef("pk"),
+                            # contacts_prop__id=123
+                            contacts_prop__property_name="Availability status"
+                        ).values("value"),
+                        output_field=CharField()
+                    ),
                 )
                 .order_by("-fires", "-periods_firerun", "id")
             )
@@ -125,6 +150,11 @@ class FindByCrwbView(View):
                     "id": emp.id,
                     "file_as": emp.file_as_db,
                     "fires": emp.fires,
+                    "crew": emp.fire_crew.name if emp.fire_crew else "",
+                    "status": emp.dispatch_status,
+                    "status_color": DispatchStatus.get_color_by_label(emp.dispatch_status) or "white",
+                    "job_title": emp.job_title_annotate,
+                    "availability_status": emp.availability_status_annotate,
                     "periods_firerun": emp.periods_firerun,
                     "periods_dof": emp.periods_dof,
                     "admin_url": admin_change_url_by_id(emp.id),
