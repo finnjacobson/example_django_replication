@@ -223,13 +223,14 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         ("start_date", DateRangeFilter),
     )
 
-    autocomplete_fields = ("employee", "crew")
+    autocomplete_fields = ("employee", "crwb", "crew")
 
     list_display = (
         "updated_at",
         "employee",
         "job_title",
         # "firefighter_name",
+        "crwb",
         "start_date",
         "total_shift_tickets",
         "operational_periods",
@@ -278,6 +279,7 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         "job_title",
         # "firefighter_name",
         "start_date",
+        "crwb",
         "total_shift_tickets",
         "operational_periods",
         "activity_code",

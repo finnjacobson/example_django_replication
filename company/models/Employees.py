@@ -13,6 +13,7 @@ from sorl.thumbnail import get_thumbnail
 
 from core.middleware import get_current_user
 from core.utils import model_directory_path, model_directory_path_ava
+from exchange.models import Contacts_Prop
 
 
 class DispatchStatus(Enum):
@@ -382,11 +383,17 @@ class Employees(models.Model):
 
         super().save(*args, **kwargs)
 
-    def get_param_value(self, property_name: str):
+    def get_param_value(self, property_name: str, property_type=Contacts_Prop.TypeChoices.STRING):
         try:
-            return self.employees_parameters_entries.select_related("contacts_prop").get(
-                contacts_prop__property_name=property_name
-            ).value
+            # Лень расширять это для всех типов.
+            if property_type == Contacts_Prop.TypeChoices.DOCUMENT:
+                return self.employees_parameters_entries.select_related("contacts_prop").get(
+                    contacts_prop__property_name=property_name
+                ).value_file
+            else:
+                return self.employees_parameters_entries.select_related("contacts_prop").get(
+                    contacts_prop__property_name=property_name
+                ).value
         except:
             return None
 
@@ -1607,6 +1614,12 @@ class FireRun(models.Model):
         Employees,
         on_delete=models.CASCADE,
         related_name="fire_run_entries",
+        blank=True, null=True
+    )
+    crwb = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="fire_run_entries_as_crwb",
         blank=True, null=True
     )
     crew = models.ForeignKey(

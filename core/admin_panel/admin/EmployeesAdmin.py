@@ -738,6 +738,7 @@ class RateOfPayInline(admin.TabularInline):
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
+    fk_name = "employee"
     extra = 0
     can_delete = False
     show_change_link = False
