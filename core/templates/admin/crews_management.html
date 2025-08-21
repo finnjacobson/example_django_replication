@@ -514,6 +514,7 @@
                     <div class="tab-link-wrap">
                         <a class="crew disable-crew" data-url="{% url "firecrew_visible_disable" crew.id %}" href="#" rel="noopener noreferrer">✖</a>
                         <a class="zone-collapse" href="#" rel="noopener noreferrer">⚊</a>
+                        <a class="mspa" href="/admin/crew/mspa/?crew={{ crew.id }}" target="_blank" rel="noopener noreferrer">Mspa</a>
                         <a class="cards" href="/admin/cards/crew/?crew={{ crew.id }}" target="_blank" rel="noopener noreferrer">Cards</a>
                         {% if crew.dispatch_id %}
                             <a class="dispatch" href="{% url "admin:dispatch_dispatch_change" crew.dispatch_id %}" title="Edit dispatch" target="_blank" rel="noopener noreferrer">Dispatch</a>

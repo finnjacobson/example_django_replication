@@ -77,7 +77,12 @@
 {% block hero %}
     <div id="overlay" style="display:none;"></div>
     <section class="content-bg">
-        <h2><a href="{% url 'pwa_crwb_crew' %}">Crew</a> <a class="active" href="{% url 'pwa_crwb_dispatch' %}">Dispatch</a></h2>
+        <h2>
+            <a href="{% url 'pwa_crwb_crew' %}">Crew</a>
+            <a class="active" href="{% url 'pwa_crwb_dispatch' %}">Dispatch</a>
+            <a href="{% url 'pwa_crwb_mspa' %}">MSPA</a>
+        </h2>
+        </h2>
         <div class="main-container">
             {% if dispatch_data %}
                 {% for item in dispatch_data %}

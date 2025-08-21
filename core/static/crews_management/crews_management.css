@@ -209,11 +209,11 @@
     position: absolute;
     bottom: -315px;
     border-radius: 5px 5px 0 0;
-    left: 0;
+    left: -0.5%;
     height: 320px;
-    width: 100%;
+    width: 101%;
     cursor: ns-resize;
-    background: linear-gradient(#ccc, #fff);
+    background: linear-gradient(#8ba0b3, #fff);
     z-index: 0;
 }
 

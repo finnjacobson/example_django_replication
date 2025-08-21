@@ -23,6 +23,7 @@ from core.views.api.push_to_exchange import forcepush_to_exchange, remove_from_s
 from core.views.api.push_to_privser import forcepush_to_privser
 from core.views.autocomplete import *
 from core.views.cards.cards import CardsView, CrewCardsView
+from core.views.crew.mspa import CrewMSPAView
 from core.views.crews_management.CrewsManagement import (
     CrewsManagementView,
     CrewsManagementDataView,
@@ -144,6 +145,7 @@ urlpatterns = [
     path("admin/day-on-fire/service/delete/<int:obj_id>/", delete_dayonfire, name="delete_dayonfire"),
     path("admin/cards/", CardsView.as_view(), name="cards_create"),
     path("admin/cards/crew/", CrewCardsView.as_view(), name="cards_crew_create"),
+    path("admin/crew/mspa/", CrewMSPAView.as_view(), name="crew_mspa"),
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),
     path("admin/dispatch/manifest/get/docx", DispatchDocsView.as_view(), name="dispatch_docs_docx_get"),
     path("admin/dispatch/manifest/get/pdf", DispatchDocsPdfView.as_view(), name="dispatch_docs_pdf_get"),
@@ -169,8 +171,8 @@ urlpatterns = [
     # path("api/edit/", edit_field, name="api_edit_field"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
-if settings.DEBUG:
-    import debug_toolbar
-    urlpatterns += [
-        path("__debug__/", include(debug_toolbar.urls)),
-    ]
+# if settings.DEBUG:
+#     import debug_toolbar
+#     urlpatterns += [
+#         path("__debug__/", include(debug_toolbar.urls)),
+#     ]

@@ -261,6 +261,7 @@ class CustomIndexDashboard(Dashboard):
                         models=(
                             "dispatch.models.Contracts.Contracts",
                             "dispatch.models.Invoice.Invoice",
+                            "dispatch.models.Dispatch.DispatchInvoicesProxy",
                         ),
                     ),
                 ]

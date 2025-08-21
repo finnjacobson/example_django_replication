@@ -173,6 +173,13 @@ class Dispatch(models.Model):
         super().save(*args, **kwargs)
 
 
+class DispatchInvoicesProxy(Dispatch):
+    class Meta:
+        proxy = True
+        verbose_name = "Finance tracking"
+        verbose_name_plural = "Finance tracking"
+
+
 class Nomex(models.Model):
     equipment_group = models.ForeignKey(Equipment_group, on_delete=models.SET_NULL, related_name="nomex_entries", blank=True, null=True)
     type = models.CharField(
