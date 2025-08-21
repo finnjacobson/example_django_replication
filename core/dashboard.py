@@ -144,6 +144,7 @@ class CustomIndexDashboard(Dashboard):
                 title=_("Dispatch"),
                 column=2,
                 collapsible=False,
+                # css_classes=["dispatch-links"],
                 children=[
                     modules.LinkList(
                         "",

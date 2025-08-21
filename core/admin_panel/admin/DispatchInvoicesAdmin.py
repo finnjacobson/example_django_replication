@@ -1,6 +1,6 @@
 import os
 
-from dalf.admin import DALFRelatedFieldAjax
+# from dalf.admin import DALFRelatedFieldAjax
 from django.contrib import admin
 from django.db.models import Count, Prefetch
 from django.urls import reverse
@@ -11,7 +11,6 @@ from dispatch.models import Invoice
 
 
 class HasInvoicesFilter(admin.SimpleListFilter):
-    # CHANGED: custom filter
     title = "Has invoices"
     parameter_name = "has_invoices"
 
@@ -47,33 +46,31 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
     )
     list_per_page = 100
 
-    # CHANGED: поиск
     search_fields = (
         "ec_number",
         "company",
         "status",
-        "fire__incident_name",
-        "fire__fire_number",
-        "fire__state",
-        "crew__c_number",
+        # "fire__incident_name",  # uncomment if you want search by fire
+        # "fire__fire_number",
+        # "fire__state",
         "invoices_entries__invoice_number",
         "invoices_entries__status",
     )
 
-    # CHANGED: фильтры
     list_filter = (
         "company",
         "status",
         ("payroll_date", admin.DateFieldListFilter),
-        ("first_operational_period", admin.DateFieldListFilter),
+        # ("first_operational_period", admin.DateFieldListFilter),  # keep if useful
         HasInvoicesFilter,
-        "invoices_entries__status",          # статус инвойсов (через связку)
+        "invoices_entries__status",
+        # ("invoices_entries", DALFRelatedFieldAjax),  # CHANGED: enable if you want AJAX pick by Invoice
     )
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return (
-            qs.select_related("crew", "fire")
+            qs.select_related("crew", "fire")  # keep: your __str__ touches crew/fire
               .prefetch_related(
                   Prefetch(
                       "invoices_entries",
@@ -82,6 +79,7 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
                       ).order_by("-updated_at")
                   )
               )
+              # .annotate(_inv_cnt=Count("invoices_entries", distinct=True))  # CHANGED: for count sorting/filtering
         )
 
     @admin.display(
@@ -144,3 +142,8 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
             '<ul style="list-style:none; margin:0; padding:0; line-height:1.35;">{}</ul>',
             format_html_join("", "{}", ((r,) for r in rows)),
         )
+
+    # # CHANGED: optional count column with proper ordering
+    # @admin.display(description="# Inv", ordering="_inv_cnt")
+    # def invoice_count_col(self, obj):
+    #     return obj._inv_cnt
