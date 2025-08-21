@@ -2,11 +2,29 @@ import os
 
 from dalf.admin import DALFRelatedFieldAjax
 from django.contrib import admin
+from django.db.models import Count, Prefetch
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 
 from dispatch.models.Dispatch import DispatchInvoicesProxy
 from dispatch.models import Invoice
+
+
+class HasInvoicesFilter(admin.SimpleListFilter):
+    # CHANGED: custom filter
+    title = "Has invoices"
+    parameter_name = "has_invoices"
+
+    def lookups(self, request, model_admin):
+        return (("1", "With invoices"), ("0", "Without invoices"))
+
+    def queryset(self, request, queryset):
+        queryset = queryset.annotate(_inv_cnt=Count("invoices_entries", distinct=True))
+        if self.value() == "1":
+            return queryset.filter(_inv_cnt__gt=0)
+        if self.value() == "0":
+            return queryset.filter(_inv_cnt=0)
+        return queryset
 
 
 @admin.register(DispatchInvoicesProxy)
@@ -28,17 +46,50 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
         "payroll_date",
     )
     list_per_page = 100
-    search_fields = ()
-    list_filter = (
-        ("dispatch_title", DALFRelatedFieldAjax),
+
+    # CHANGED: поиск
+    search_fields = (
+        "ec_number",
+        "company",
+        "status",
+        "fire__incident_name",
+        "fire__fire_number",
+        "fire__state",
+        "crew__c_number",
+        "invoices_entries__invoice_number",
+        "invoices_entries__status",
     )
+
+    # CHANGED: фильтры
+    list_filter = (
+        "company",
+        "status",
+        ("payroll_date", admin.DateFieldListFilter),
+        ("first_operational_period", admin.DateFieldListFilter),
+        HasInvoicesFilter,
+        "invoices_entries__status",          # статус инвойсов (через связку)
+    )
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return (
+            qs.select_related("crew", "fire")
+              .prefetch_related(
+                  Prefetch(
+                      "invoices_entries",
+                      queryset=Invoice.objects.only(
+                          "id", "invoice_number", "invoice_amount", "status", "invoice_date", "file", "updated_at"
+                      ).order_by("-updated_at")
+                  )
+              )
+        )
 
     @admin.display(
         description="Dispatch",
         # ordering="-updated_at"
     )
     def dispatch_title(self, obj):
-        url = reverse(f"admin:dispatch_dispatch_change", args=[obj.pk])
+        url = reverse("admin:dispatch_dispatch_change", args=[obj.pk])
         return format_html('<a href="{}">{}</a>', url, str(obj))
 
     @admin.display(
