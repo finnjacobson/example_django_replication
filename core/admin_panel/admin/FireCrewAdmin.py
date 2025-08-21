@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 
 from django.contrib import admin
 from django.urls import reverse
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from company.models.Employees import FireCrew, FireCrewHistory
 
@@ -83,7 +83,12 @@ class FireCrewAdmin(admin.ModelAdmin):
 
     @admin.display(description="Employee Emails")
     def employee_list(self, obj):
-        return ", ".join(obj.employees.values_list("email", flat=True))
+        # return ", ".join(obj.employees.values_list("email", flat=True))
+
+        return format_html(
+            "<ul style='margin: 0; padding-left: 1.2em; list-style-type: none;'>{}</ul>",
+            format_html_join("", "<li>{}</li>", ((str(i),) for i in obj.employees.values_list("email", flat=True)))
+        )
 
     @admin.display(description="Employees in this crew")
     def employees_display(self, obj):
