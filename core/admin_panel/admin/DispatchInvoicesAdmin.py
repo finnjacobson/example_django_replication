@@ -1,3 +1,5 @@
+import os
+
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
@@ -46,19 +48,28 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
             return "-"
         app = Invoice._meta.app_label
         model = Invoice._meta.model_name
-        rows = [
-            format_html(
-                '<a href="{}">{}</a>{}',
-                reverse(f"admin:{app}_{model}_change", args=[inv.pk]),
-                inv.invoice_number or f"Invoice #{inv.pk}",
+        rows = []
+        for inv in invs:
+            invoice_link = reverse(f"admin:{app}_{model}_change", args=[inv.pk])
+            file_html = ""
+            if inv.file:
+                filename = os.path.basename(inv.file.name)
+                file_html = format_html(
+                    ' - <a href="{}" target="_blank">{}</a>',
+                    inv.file.url,
+                    filename,
+                )
+            rows.append(
                 format_html(
-                    " - {}{}",
-                    f" ${inv.invoice_amount}" if inv.invoice_amount is not None else "",
+                    '<a href="{}">{}</a> - {}{}{}',
+                    invoice_link,
+                    inv.invoice_number or f"Invoice #{inv.pk}",
+                    f"${inv.invoice_amount}" if inv.invoice_amount is not None else "",
                     f", {inv.status}" if inv.status else "",
-                ),
+                    # f", {inv.invoice_date.strftime('%Y-%m-%d')}" if inv.invoice_date else "",
+                    file_html,
+                )
             )
-            for inv in invs
-        ]
         return format_html(
             '<div style="line-height:1.3;">{}</div>',
             format_html_join("", "{}<br>", ((r,) for r in rows)),
