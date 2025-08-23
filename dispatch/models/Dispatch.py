@@ -124,8 +124,8 @@ class Dispatch(models.Model):
     first_operational_period = models.DateField("First operational period", blank=True, null=True)
     fourteenth_operational_period = models.DateField("14th operational period", blank=True, null=True)
 
+    payroll_run = models.FileField("Payroll Run", upload_to=model_directory_path, blank=True, null=True)
     payroll_ready = models.FileField("Payroll Ready", upload_to=model_directory_path, blank=True, null=True)
-    payroll_date = models.DateField("Payroll Run", blank=True, null=True)
 
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)

@@ -37,12 +37,12 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
     list_display = (
         "dispatch_title",
         "invoices_column",
+        "payroll_run",
         "payroll_ready",
-        "payroll_date",
     )
     list_editable = (
+        "payroll_run",
         "payroll_ready",
-        "payroll_date",
     )
     list_per_page = 100
 
@@ -60,7 +60,6 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
     list_filter = (
         "company",
         "status",
-        ("payroll_date", admin.DateFieldListFilter),
         # ("first_operational_period", admin.DateFieldListFilter),  # keep if useful
         HasInvoicesFilter,
         "invoices_entries__status",

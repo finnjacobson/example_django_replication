@@ -21,9 +21,10 @@ class FireRunResource(resources.ModelResource):
     operational_periods = fields.Field(column_name="Operational Periods")
     incident_type = fields.Field(column_name="Incident Type")
     fuel_type = fields.Field(column_name="Fuel Type 1-4")
-    fire_size = fields.Field(column_name="Fire Size A, B, C")
+    fire_size = fields.Field(column_name="Fire Size A, B, C, D, E, F, G")
     incident_name = fields.Field(column_name="Incident Name")
-    agency_ask_chris = fields.Field(column_name="Agency ask chris,")
+    incident_type_dup = fields.Field(column_name="Incident Type")
+    agency_ask_chris = fields.Field(column_name="Agency")
     state_dup = fields.Field(column_name="State")
     operational_dup = fields.Field(column_name="Operational")
     month_year = fields.Field(column_name="Month/Year")
@@ -41,31 +42,32 @@ class FireRunResource(resources.ModelResource):
     class Meta:
         model = FireRun
         fields = (
-            "firefighter_name",
-            "job_code",
-            "activity_code",
-            "start_date",
-            "agency",
-            "state",
-            "operational_periods",
-            "incident_type",
-            "fuel_type",
-            "fire_size",
-            "incident_name",
-            "agency_ask_chris",
-            "state_dup",
-            "operational_dup",
-            "month_year",
-            "hotline_shifts",
-            "fire_number",
-            "eval_hotline",
-            "hotline_in_remarks",
-            "total_shift",
-            "crew_boss",
-            "contract_number",
-            "crew_number",
-            "rating",
-            "ranking",
+            "firefighter_name",# Firefighter Name
+            "job_code",# Job Code
+            "activity_code",# Activity Code (WF)
+            "start_date",# Start Date
+            "agency",# Agency
+            "state",# State
+            "operational_periods",# Operational Periods
+            "incident_type",# Incident Type
+            "fuel_type",# Fuel Type 1-4
+            "fire_size",# Fire Size A, B, C, D, E, F, G
+            "incident_name",# Incident Name
+            "incident_type_dup",# Incident Type
+            "agency_ask_chris",# Agency ask chris,
+            "state_dup",# State
+            "operational_dup",# Operational Periods
+            "month_year",# Month/Year
+            "hotline_shifts",# Hotline Shifts
+            "fire_number",# Fire Number box9
+            "eval_hotline",# Eval Hotline? (B/LC/HL/NA)
+            "hotline_in_remarks",# Hotline in Remarks? (Y/N)
+            "total_shift",# Total Shift Tickets
+            "crew_boss",# Crew Boss
+            "contract_number",# Contract Number box4
+            "crew_number",# Crew Number
+            "rating",# Rating
+            "ranking",# Ranking
         )
         export_order = fields
 
@@ -123,6 +125,9 @@ class FireRunResource(resources.ModelResource):
     def dehydrate_state_dup(self, obj):
         return self.dehydrate_state(obj)
 
+    def dehydrate_incident_type_dup(self, obj):
+        return self.dehydrate_incident_type(obj)
+
     def dehydrate_operational_dup(self, obj):
         return self.dehydrate_operational_periods(obj)
 
@@ -150,8 +155,9 @@ class FireRunResource(resources.ModelResource):
         return obj.total_shift_tickets or ""
 
     def dehydrate_crew_boss(self, obj):
-        crew = obj.crew
-        boss = crew.crew_boss if crew else None
+        # crew = obj.crew
+        # boss = crew.crew_boss if crew else None
+        boss = obj.crwb
         if not boss:
             return ""
         return boss.get_file_as
@@ -246,7 +252,7 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         "professionalism_rating",
         "attitude_rating",
         "sawyer_rating",
-        "month_year",
+        # "month_year",
         "hotline_shifts",
         "created_at",
         # "modified_by",
@@ -269,7 +275,7 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         "professionalism_rating",
         "attitude_rating",
         "sawyer_rating",
-        "month_year",
+        # "month_year",
         "hotline_shifts",
     )
     ordering = ()
@@ -294,7 +300,7 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         "professionalism_rating",
         "attitude_rating",
         "sawyer_rating",
-        "month_year",
+        # "month_year",
         "hotline_shifts",
         ("updated_at",
          "modified_by"),
@@ -312,6 +318,7 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         css = {
             "all": (
                 "core/DALFRelatedFieldAjax.css",
+                "core/fire_run_admin.css",
                 # "grappelli/css/admin_breadcrumbs.css",
             )
         }

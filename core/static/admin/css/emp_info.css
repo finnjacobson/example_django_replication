@@ -32,7 +32,14 @@
 .grp-row.document .c-2,
 .grp-cell.document_preview {
     float: right;
-    width: auto;
+}
+
+.grp-row.document_preview > div {
+    width: 600px !important;
+}
+
+.grp-row.document_preview > div.grp-cell.document_preview {
+    width: auto !important;
 }
 
 .show_emp_info .c-1 {

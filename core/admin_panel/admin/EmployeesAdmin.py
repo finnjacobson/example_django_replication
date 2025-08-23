@@ -3,7 +3,7 @@ from datetime import date
 from django.contrib import admin
 # from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget, AdminRadioSelect
 # from django.core.files.uploadedfile import UploadedFile
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Case, When, IntegerField
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -1004,6 +1004,8 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     @admin.display(description="")
     def show_emp_info(self, obj):
+        if not obj.id:
+            return ""
         url = reverse("find_by_crwb") + "?" + urlencode({"boss": obj.id})
         return format_html(
             '<span>{}</span><span>{}</span><span>{}</span><span><a href="{}">{}</a></span>',
@@ -1117,8 +1119,17 @@ class EmployeesAdmin(admin.ModelAdmin):
 
     def employees_parameters_block_for_admin(self, obj, request):
         FIELDS = [
-            "Available for Dispatch",
+            "surname",
+            "given_name",
+            "middle_name",
+            "job_title",
             "Crew",
+            "Email",
+            "MobilePhone",
+            "Ranking 1 to 10",
+            "Rating",
+            "Ready",
+            "Available for Dispatch",
             "Currency Exp. Date",
             "Current Refresher Date",
             "Current trainee",
@@ -1126,7 +1137,6 @@ class EmployeesAdmin(admin.ModelAdmin):
             "Dispatch Center",
             "DOB",
             "E-Verify",
-            "Email",
             "EMT",
             "End of Season Call",
             "EXPERIENCE AND LSA",
@@ -1136,29 +1146,22 @@ class EmployeesAdmin(admin.ModelAdmin):
             "Field Training Completion Date",
             "File Updated Through",
             # "file_as",
-            "Finger Print Experation",
+            # "Finger Print Experation",
             "First Aid (Instructor)",
             "First Aid Online",
             "First Aid Skills Session",
             "First Aid/CPR",
-            "given_name",
             "ICA Number",
             "ICS Certification Date",
             "Identification Type",
             "Instructor 1",
-            "job_title",
             "Last Fire",
             "Last Login LD",
             "Male (For Company Manifest)",
-            "middle_name",
-            "MobilePhone",
             "MSPA Conviction Question 1",
             "MSPA Conviction Question 2",
             "Payroll ID",
             "Race/Ethnicity",
-            "Ranking 1 to 10",
-            "Rating",
-            "Ready",
             "Rec(fd) CRWB Fire Days",
             "Rec(fd) CRWB Hotline Fires",
             "Rec(fd) CRWB(T) Fire Days",
@@ -1178,8 +1181,6 @@ class EmployeesAdmin(admin.ModelAdmin):
             "Records F2 Fire Days",
             "Records F2 Hotline Fires",
             "Sawyer",
-            "surname",
-            "Test-LN-12",
             "Unvailable Date",
             "WFTG Profile",
             "Not Eligible to Work (Button)",
@@ -1193,9 +1194,18 @@ class EmployeesAdmin(admin.ModelAdmin):
             )
         ).get(id=obj.id)
 
+        order_case = Case(
+            *[When(property_name=name, then=idx) for idx, name in enumerate(FIELDS)],
+            output_field=IntegerField(),
+        )
+
         all_params = list(
-            Contacts_Prop.objects.filter(property_name__in=FIELDS)
-            .values_list("id", "property_name", "property_type").order_by("property_name")
+            Contacts_Prop.objects
+            .filter(property_name__in=FIELDS)
+            .annotate(_ord=order_case)
+            .order_by("_ord")
+            # .order_by("property_name")
+            .values_list("id", "property_name", "property_type")
         )
 
         data = get_employee_params_dict(employee, all_params)
@@ -1375,6 +1385,28 @@ class EmployeesAdmin(admin.ModelAdmin):
         )
 
         return mark_safe(html_content)
+    def employees_parameters_custom_block_for_admin_light(self, obj, request):
+        FIELDS = {
+            "additional": [
+                "I-9",
+                "Dispatch Call Status",
+            ],
+        }
+
+        html_blocks = {}
+
+        grouped_params = get_grouped_parameters(obj, FIELDS, extra_html_blocks=html_blocks)
+
+        html_content = render_to_string(
+            "admin/edit_inline/custom_inline_params_light.html",
+            {
+                "grouped_params": grouped_params,
+                "html_blocks": html_blocks,
+            },
+            request=request
+        )
+
+        return mark_safe(html_content)
 
     # @admin.display(description="")
     # def employees_info_block_for_admin(self, obj):
@@ -1391,7 +1423,7 @@ class EmployeesAdmin(admin.ModelAdmin):
             (None, {
                 "fields": (
                     "show_emp_info",
-                    ("document_preview", "fire_crew", "type", "is_manifested",),
+                    ("document_preview", "fire_crew", "type", "is_manifested", ),
                     # (
                         # "document_preview",
                         # "employees_info_block_for_admin"
@@ -1417,6 +1449,12 @@ class EmployeesAdmin(admin.ModelAdmin):
         ]
 
         if obj:
+            fieldsets.append((
+                None, {
+                "fields": (),
+                "description": self.employees_parameters_custom_block_for_admin_light(obj, request)
+            }
+            ))
             fieldsets.append((
                 None, {
                 "fields": (),

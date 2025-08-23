@@ -24,6 +24,15 @@
     <link href="{% static 'core/custom_styles.css' %}" rel="stylesheet"/>
     <link href="{% static 'admin/css/modal.css' %}" rel="stylesheet"/>
 
+    <style>
+        .add-emp {
+            position: fixed;
+            top: 42px;
+            right: 23px;
+            z-index: 1000;
+        }
+    </style>
+
     <script>
         grp.jQuery(document).ready(function () {
             let url = "{{ url|safe }}";
@@ -810,6 +819,7 @@
 
     {#    {% if request.user.is_superuser %}#}
     <div id="open-settings">View settings..</div>
+    <a href="{% url "add_employee" %}" class="add-emp">➕ Add contact</a>
     {#    {% endif %}#}
 
     <table id="employees_table" class="display">

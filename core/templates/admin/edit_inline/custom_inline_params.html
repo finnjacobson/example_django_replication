@@ -1,6 +1,8 @@
 {% for group_name, group in grouped_params.items %}
     <div class="param-container inline-group grp-group grp-tabular" id="id_{{ group_name }}">
-        <h2 class="grp-collapse-handler">{{ group_name }}</h2>
+        {% if group_name %}
+            <h2 class="grp-collapse-handler">{{ group_name }}</h2>
+        {% endif %}
 
         <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 0 5px 10px">
 
