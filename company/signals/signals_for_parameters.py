@@ -1,25 +1,21 @@
 from datetime import datetime
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
 from company.models import Employees_Parameters, Employee_Change_Queue
 from core.services.ManifestService import ManifestService
+from core.tasks import check_possibility_firecrew_task
 from exchange.models import Contacts_Prop
 import logging
 
 PROP_MAP = {
-    "MobilePhone": "phone",
     "Email": "email",
-    "given_name": "first_name",
-    "middle_name": "middle_name",
-    "surname": "last_name",
-    "job_title": "job_title",
 }
 
 
 def sync_employee_core_fields_from_param(instance: Employees_Parameters):
-    logger = logging.getLogger("my_log")
 
     try:
         prop_name = instance.contacts_prop.property_name
@@ -50,6 +46,14 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
             #     param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
 
             if param_value != current_value:
+                # Меняем емеил и для привсер таблицы:
+                from privser.models import Contacts
+                contact_privser_qs = Contacts.objects.filter(email=current_value).filter()
+                if contact_privser_qs.exists():
+                    contact_privser_obj = contact_privser_qs.first()
+                    contact_privser_obj.email = param_value
+                    contact_privser_obj.save(update_fields=["email"])
+
                 setattr(employee, model_field, param_value)
                 updated_fields.append(model_field)
 
@@ -57,8 +61,10 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
             try:
                 employee.save(update_fields=updated_fields)
             except Exception as e:
+                logger = logging.getLogger("my_log")
                 logger.error(f"[sync_param] save failed: employee_id={employee.id}, fields={updated_fields}, error={e}")
     except Exception as e:
+        logger = logging.getLogger("my_log")
         logger.error(f"[sync_param] general error: {e}")
 
 
@@ -67,9 +73,23 @@ def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
     sync_employee_core_fields_from_param(instance)
     try_send_employee_to_paychex_if_training_completed(instance)
 
-
-    if instance.contacts_prop.property_name in ("Manifest Date, 2025", "Manifest Date"):
+    contacts_prop_property_name = instance.contacts_prop.property_name
+    if contacts_prop_property_name in ("Manifest Date, 2025", "Manifest Date"):
         transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee_id))
+
+    if contacts_prop_property_name == "Not Eligible to Work (Button)":
+        if instance.value_bool:
+            if settings.DEBUG:
+                check_possibility_firecrew_task.run(employee_id=instance.employee_id)
+            else:
+                transaction.on_commit(lambda employee_id=instance.employee_id: check_possibility_firecrew_task.delay(employee_id=employee_id))
+
+    if contacts_prop_property_name == "Crew":
+        if instance.value:
+            if settings.DEBUG:
+                check_possibility_firecrew_task.run(employee_id=instance.employee_id)
+            else:
+                transaction.on_commit(lambda employee_id=instance.employee_id: check_possibility_firecrew_task.delay(employee_id=employee_id))
 
 
     if created:
@@ -104,12 +124,24 @@ def process_value_date(sender, instance, **kwargs):
                 instance.value_date = None
         except Exception:
             instance.value_date = None
-    else:
-        instance.value_date = None
+    elif instance.contacts_prop.property_type == Contacts_Prop.TypeChoices.BOOL:
+        if isinstance(instance.value, bool):
+            instance.value_bool = instance.value
+            return
+        try:
+            from core.services.SanitazerService import SanitazerService
+            parsed = SanitazerService.normalize_from_str_by_property_type(
+                value=instance.value,
+                property_type=instance.contacts_prop.property_type,
+            )
+            if isinstance(parsed, bool):
+                instance.value_bool = parsed
+        except Exception:
+            instance.value_bool = False
 
 def try_send_employee_to_paychex_if_training_completed(instance: Employees_Parameters):
     if instance.contacts_prop.property_name == "Rating" and instance.value == "E":
-        print("Rating = E")
+        # print("Rating = E")
         from core.tasks.check_and_send_employee_to_paychex import check_and_send_employee_to_paychex
         check_and_send_employee_to_paychex.apply_async(
             args=[instance.employee.id],
