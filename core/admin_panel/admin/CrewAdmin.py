@@ -2,6 +2,7 @@ from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.http import urlencode
 
 from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
@@ -110,7 +111,15 @@ class CrewAdmin(DALFModelAdmin):
         ("fire", DALFRelatedFieldAjax),
     )
     list_select_related = ("fire",)
-    autocomplete_fields = ("fire",)
+    autocomplete_fields = ("fire", "crew_boss")
+
+    @admin.display(description="")
+    def filter_list_by_crew_name(self, instance):
+        url = reverse("admin:company_crew_changelist")
+        query = urlencode({"q": f"{instance.crew_name}"})
+        full_url = f"{url}?{query}"
+        return format_html('<a href="{}" rel="noreferrer noopener">filter</a>', full_url)
+
     list_display = (
         "updated_at",
         "crew_name",
@@ -130,7 +139,7 @@ class CrewAdmin(DALFModelAdmin):
     ordering = ()
 
     fields = (
-        "crew_name",
+        ("crew_name", "filter_list_by_crew_name"),
         # "crew_boss",
         "fire",
         "c_number",
@@ -139,6 +148,7 @@ class CrewAdmin(DALFModelAdmin):
          "modified_by")
     )
     readonly_fields = (
+        "filter_list_by_crew_name",
         "updated_at",
         "modified_by",
     )
