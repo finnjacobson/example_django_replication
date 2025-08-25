@@ -470,40 +470,52 @@
             syncCrewHours(this.value);
         });
 
-        function applyCrewDatePickers(container) {
-            const todayStr = flatpickr.formatDate(new Date(), "m/d/Y");
+        function getMasterDate() {
+            return (document.getElementById("date").value || "").trim();
+        }
 
-            // Init date field
-            container.querySelectorAll("input[name='date[]']").forEach(input => {
+        function applyCrewDatePickers(container) {
+            const masterDate = getMasterDate();
+
+            // Init date field(s)
+            container.querySelectorAll("input[name='date[]']").forEach((input) => {
+                // Prefer: existing value set by caller -> master date -> today
+                const initial = (input.value && input.value.trim())
+                    || masterDate
+                    || flatpickr.formatDate(new Date(), "m/d/Y");
+
                 flatpickr(input, {
                     dateFormat: "m/d/Y",
-                    defaultDate: todayStr,
+                    defaultDate: initial,
                     allowInput: true
                 });
-                input.value = todayStr;
+
+                // NOTE: do NOT overwrite input.value here
+                // (this was the root cause — it forced "today" every time)
             });
 
             // Init time fields
-            container.querySelectorAll("input[name='clock_in_1[]'], input[name='clock_out_1[]'], input[name='clock_in_2[]'], input[name='clock_out_2[]']")
-                .forEach(input => {
-                    flatpickr(input, {
-                        enableTime: true,
-                        noCalendar: true,
-                        dateFormat: "H:i",
-                        time_24hr: true,
-                        allowInput: false,
-                        onChange() {
-                            const row = input.closest(".crew-row");
-                            const val = calculateHoursFromValues(
-                                row.querySelector("input[name='clock_in_1[]']").value,
-                                row.querySelector("input[name='clock_out_1[]']").value,
-                                row.querySelector("input[name='clock_in_2[]']").value,
-                                row.querySelector("input[name='clock_out_2[]']").value
-                            );
-                            row.querySelector("input[name='hours_per_day[]']").value = val;
-                        }
-                    });
+            container.querySelectorAll(
+                "input[name='clock_in_1[]'], input[name='clock_out_1[]'], input[name='clock_in_2[]'], input[name='clock_out_2[]']"
+            ).forEach((input) => {
+                flatpickr(input, {
+                    enableTime: true,
+                    noCalendar: true,
+                    dateFormat: "H:i",
+                    time_24hr: true,
+                    allowInput: false,
+                    onChange() {
+                        const row = input.closest(".crew-row");
+                        const val = calculateHoursFromValues(
+                            row.querySelector("input[name='clock_in_1[]']").value,
+                            row.querySelector("input[name='clock_out_1[]']").value,
+                            row.querySelector("input[name='clock_in_2[]']").value,
+                            row.querySelector("input[name='clock_out_2[]']").value
+                        );
+                        row.querySelector("input[name='hours_per_day[]']").value = val;
+                    }
                 });
+            });
         }
 
 

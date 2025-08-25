@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import datetime
 from decimal import Decimal
 
 from django.db.models import Q
@@ -10,6 +10,7 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 
 from company.models import Employees, Fire, DayOnFire, Crew, FireRun, JobTitle
+from core.services.RecordsService import RecordsService
 from dispatch.models import Dispatch
 
 
@@ -19,7 +20,11 @@ class DayOnFireView(View):
     def get(self, request):
         dispatches = (
             Dispatch.objects
-            .filter(fire__isnull=False, crew__isnull=False, crew__visible=True)
+            .filter(
+                fire__isnull=False,
+                # crew__isnull=False,
+                # crew__visible=True
+            )
             .select_related("fire")  # чтобы не плодить SQL
             .order_by("-updated_at")
         )
@@ -47,7 +52,7 @@ class DayOnFireView(View):
             "title": "Day On fire Service Page",
             "prepared_dispatches": prepared_dispatches,
             "job_title_list": job_title_unum,
-            "today": date.today().strftime("%Y-%m-%d")
+            # "today": date.today().strftime("%Y-%m-%d")
         })
 
     def post(self, request):
@@ -64,9 +69,10 @@ class DayOnFireView(View):
         activity_code = request.POST.get("activity_code")
         fuel_type = request.POST.get("fuel_type")
         fire_size = request.POST.get("fire_size")
+        dispatch_ec_number = request.POST.get("dispatch_ec_number")
 
-        hotline_in_remarks = bool(request.POST.get("hotline_in_remarks"))
-        operational_periods = bool(request.POST.get("operational_periods"))
+        hotline_in_remarks_form = bool(request.POST.get("hotline_in_remarks"))
+        operational_periods_form = bool(request.POST.get("operational_periods"))
         document = request.FILES.get("document")
 
         # Функция склейки даты и времени
@@ -120,7 +126,7 @@ class DayOnFireView(View):
                 "message": f"Missing dispatch"
             }, status=400)
 
-        fire, _ = Fire.objects.get_or_create(
+        fire, create_fire = Fire.objects.get_or_create(
             incident_name=incident_name,
             fire_number=fire_number,
             defaults={
@@ -133,6 +139,28 @@ class DayOnFireView(View):
                 "modified_by": request_username
             }
         )
+
+        if not create_fire:
+            if activity_code and not fire.activity_code:
+                fire.activity_code = activity_code
+
+            if fuel_type and not fire.fuel_type:
+                fire.fuel_type = fuel_type
+
+            if fire_size and not fire.fire_size:
+                fire.fire_size = fire_size
+
+            if incident_type and not fire.incident_type:
+                fire.incident_type = incident_type
+
+            if agency and not fire.agency:
+                fire.agency = agency
+
+            if state and not fire.state:
+                fire.state = state
+
+            fire.save()
+
         # def normalize(val):
         #     return val.strip() if val and val.strip() != "" else None
         # try:
@@ -180,7 +208,7 @@ class DayOnFireView(View):
 
         crew, _ = Crew.objects.get_or_create(
             fire=fire,
-            c_number=dispatch.crew.name,
+            c_number=dispatch_ec_number,
             defaults={
                 "crew_name": crew_name,
                 "crew_boss": crew_boss,
@@ -196,33 +224,44 @@ class DayOnFireView(View):
         for row in rows:
             employee = Employees.objects.get(id=row["employee_id"])
 
-            fire_run, _ = FireRun.objects.get_or_create(
-                employee=employee,
-                firefighter_name=row["employee_name"],
+            fire_run, create_fire_run = FireRun.objects.get_or_create(
                 crew=crew,
-                start_date=row["date"],
+                employee=employee,
                 job_title=row["job_title"],
 
-                # hotline_in_remarks=...,
-                # operational_periods=...,
-
-                # month_year=month_year,
-                # hotline_shifts=hotline_shifts,
-                # CRWB_potential=crwb_potential,
-                # rating=rating,
-                # ranking=ranking,
-                # professionalism_rating=professionalism_rating,
-                # attitude_rating=attitude_rating,
-                # sawyer_rating=sawyer_rating,
+                #     firefighter_name = models.CharField(max_length=255, blank=True, null=True)  # Логируем и заполняем из этого employee
+                #     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
+                #     rating = models.CharField("Rating", max_length=10, blank=True, null=True)
+                #     ranking = models.CharField("Ranking", max_length=10, blank=True, null=True)
+                #     professionalism_rating = models.CharField(max_length=10, blank=True, null=True)
+                #     attitude_rating = models.CharField(max_length=10, blank=True, null=True)
+                #     sawyer_rating = models.CharField(max_length=10, blank=True, null=True)
+                #     hotline_shifts = models.CharField("Hotline shifts", max_length=255, blank=True, null=True)
+                #     start_date = models.DateField("Incident date", blank=True, null=True)
+                #     total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True) # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
+                #     operational_periods = models.IntegerField("Operational periods", blank=True, null=True)
+                #     activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
+                #     fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
+                #     fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True) # move to Fire. Need to remove from here
+                #     eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
+                #     hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
 
                 defaults={
+                    "hotline_shifts": 1 if hotline_in_remarks_form else 0,
+                    "crwb": crew_boss,
+                    "operational_periods": 1 if operational_periods_form else 0,
+                    "firefighter_name": row["employee_name"],
+                    "start_date": row["date"],
                     "modified_by": request_username
                 }
             )
 
-            day = DayOnFire.objects.update_or_create(
+            # print("_____")
+            # print("row:", row["date"])
+            # print("fire_run.start_date:", fire_run.start_date)
+
+            day, day_created = DayOnFire.objects.update_or_create(
                 fire_run=fire_run,
-                job_title=row["job_title"],  # если у тебя уже готово
                 date=row["date"],
                 # crew_time_report=..., #?
                 defaults={
@@ -231,12 +270,28 @@ class DayOnFireView(View):
                     "clockin2": row["clockin2"],
                     "clockout2": row["clockout2"],
                     "hours_per_day": row["hours_per_day"],
-                    "hotline_in_remarks": hotline_in_remarks,
-                    "operational_periods": operational_periods,
+                    "hotline_in_remarks": hotline_in_remarks_form,
+                    "operational_periods": operational_periods_form,
+                    "job_title": row["job_title"],
                     "document": document,
                     "modified_by": request_username
                 }
             )
+
+            if not create_fire_run:
+                if hotline_in_remarks_form is True:
+                    fire_run.hotline_in_remarks = True
+                    if day_created:
+                        fire_run.hotline_shifts = int(fire_run.hotline_shifts or 0) + 1
+
+                if operational_periods_form is True:
+                    if day_created:
+                        fire_run.operational_periods = int(fire_run.operational_periods or 0) + 1
+
+                if row["date"] < fire_run.start_date:
+                    fire_run.start_date=row["date"]
+
+                fire_run.save()
 
 
         for i in range(len(employee_id_list)):
@@ -252,27 +307,34 @@ def get_crew_employees(request, dispatch_id):
         dispatch = Dispatch.objects.get(id=dispatch_id)
         crew = dispatch.crew
         fire = dispatch.fire
-        if not crew:
-            return JsonResponse([], safe=False)
+        # if not crew:
+        #     return JsonResponse([], safe=False)
 
-        employees = Employees.objects.filter(fire_crew=crew).distinct()
-        emp_data = [
-            {
-                "id": e.id,
-                "name": e.get_file_as,
-                "job_title": e.get_job_title or ""
-            }
-            for e in employees
-        ]
+        emp_data = []
+        if crew:
+            employees = Employees.objects.filter(fire_crew=crew).distinct()
+            emp_data = [
+                {
+                    "id": e.id,
+                    "name": e.get_file_as,
+                    "job_title": e.get_job_title or ""
+                }
+                for e in employees
+            ]
 
         fire_data = {
             "fire_id": fire.id,
             "fire": str(fire),
             "incident_name": fire.incident_name,
             "fire_number": fire.fire_number,
+
+            "dispatch_ec_number": dispatch.ec_number,
             "incident_type": fire.incident_type,
             "agency": fire.agency,
             "state": fire.state,
+            "activity_code": fire.activity_code,
+            "fuel_type": fire.fuel_type,
+            "fire_size": fire.fire_size,
             "reliability_leaving": fire.reliability_leaving,
         }
         return JsonResponse({"emp_data": emp_data, "fire_data": fire_data}, safe=False)
@@ -319,7 +381,7 @@ def get_dayonfire_table(request):
             "fire_run__crew__fire",
             "fire_run__employee"
         )
-        .order_by("-id")[:20]
+        .order_by("-id")[:500]
     )
 
     data = []
@@ -335,7 +397,7 @@ def get_dayonfire_table(request):
         # clockout2 = dof.clockout2.astimezone().strftime("%H:%M") if dof.clockout2 else ""
 
         data.append({
-            # "id": dof.id,
+            "id": dof.id,
             "date": dof.date.strftime("%m/%d/%Y") if dof.date else "",
             "employee": employee.get_file_as if employee else "",
             "job_title": dof.job_title or "",
@@ -377,3 +439,26 @@ def get_dayonfire_table(request):
         ],
         "rows": data
     })
+
+@csrf_exempt
+@staff_member_required
+def delete_dayonfire(request, obj_id):
+    if request.method != "POST":
+        return JsonResponse({"status": "error", "message": "Only POST allowed"}, status=405)
+
+    try:
+        obj = DayOnFire.objects.get(id=obj_id)
+
+        fire_run = obj.fire_run
+
+        if int(fire_run.hotline_shifts or 0) > 0:
+            fire_run.hotline_shifts = int(fire_run.hotline_shifts or 0) - 1
+
+        if int(fire_run.operational_periods or 0) > 0:
+            fire_run.operational_periods = int(fire_run.operational_periods or 0) - 1
+
+        fire_run.save()
+        obj.delete()
+        return JsonResponse({"status": "success"})
+    except DayOnFire.DoesNotExist:
+        return JsonResponse({"status": "error", "message": "DayOnFire not found"}, status=404)
