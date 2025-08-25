@@ -30,7 +30,7 @@ class Command(BaseCommand):
             for image_field in [
                 obj.photo_exchange,
                 obj.photo_privser_cropped_picture_for_red_card,
-                obj.photo_privser_passport_picture,
+                # obj.photo_privser_passport_picture,
                 obj.photo_privser_picture_at_field_training,
             ]:
                 if image_field:
