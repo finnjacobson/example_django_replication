@@ -744,6 +744,14 @@ class FireRunInline(admin.TabularInline):
     show_change_link = False
     ordering = ("-start_date",)
 
+    @admin.display(description="Crew boss")
+    def filter_list_by_crew_name(self, instance):
+        crew_crew_name = self.crew_crew_name(instance)
+        if not crew_crew_name or crew_crew_name == "-":
+            return "-"
+        url = reverse("admin:company_crew_change", args=[instance.crew.id])
+        return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, crew_crew_name)
+
     fields = (
         "job_title",
         "crew_fire_activity_code",
@@ -755,7 +763,8 @@ class FireRunInline(admin.TabularInline):
         "crew_fire_fuel_type",
         "crew_fire_fire_size",
         "crew_fire_incident_name",
-        "crew_crew_name",
+        # "crew_crew_name",
+        "filter_list_by_crew_name",
         "hotline_shifts",
         "eval_hotline",
         "hotline_in_remarks",
@@ -1385,6 +1394,7 @@ class EmployeesAdmin(admin.ModelAdmin):
         )
 
         return mark_safe(html_content)
+
     def employees_parameters_custom_block_for_admin_light(self, obj, request):
         FIELDS = {
             "additional": [
@@ -1423,10 +1433,10 @@ class EmployeesAdmin(admin.ModelAdmin):
             (None, {
                 "fields": (
                     "show_emp_info",
-                    ("document_preview", "fire_crew", "type", "is_manifested", ),
+                    ("document_preview", "fire_crew", "type", "is_manifested",),
                     # (
-                        # "document_preview",
-                        # "employees_info_block_for_admin"
+                    # "document_preview",
+                    # "employees_info_block_for_admin"
                     # ),
                     "document",
                     (
