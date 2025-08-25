@@ -56,18 +56,20 @@ class CustomIndexDashboard(Dashboard):
             for f in saved_filters
         ]
 
-        self.children.append(modules.LinkList(
-            _('Employees'),
-            column=1,
-            children=[
-                {
-                    'title': 'Employees',
-                    'url': reverse('employees_table'),
-                    'external': False,
-                },
-                *filter_links,
-            ],
-        ))
+        self.children.append(
+            modules.LinkList(
+                _('Employees'),
+                column=1,
+                children=[
+                    {
+                        'title': 'Employees',
+                        'url': reverse('employees_table'),
+                        'external': False,
+                    },
+                    *filter_links,
+                ],
+            )
+        )
 
         # self.children.append(modules.ModelList(
         #     _("Company original"),
@@ -103,41 +105,47 @@ class CustomIndexDashboard(Dashboard):
             )
         ))
 
-        self.children.append(modules.ModelList(
-            _("Exchange"),
-            column=1,
-            collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-12",),
-            models=(
-                # "company.models.Employees.EmployeesNew",
-                "exchange.models.ContactsProp.Contacts_Prop",
-            ),
-        ), )
+        self.children.append(
+            modules.LinkList(
+                _("Settings"),
+                column=1,
+                collapsible=True,
+                css_classes=("collapse closed grp-closed g-d-12",),
+                children=[
+                    {
+                        "title": _("Privser contacts"),
+                        "url": reverse("admin:privser_contacts_changelist"),
+                        "external": True,
+                    },
+                    {
+                        "title": _("Properties"),
+                        "url": reverse("admin:exchange_contacts_prop_changelist"),
+                        "external": True,
+                    },
+                    {
+                        "title": _("Synchronized fields"),
+                        "url": reverse("admin:privser_custom_fields_changelist"),
+                        "external": True,
+                    },
+                ],
+            )
+        )
 
-        self.children.append(modules.ModelList(
-            _("Privser"),
-            column=1,
-            collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-12",),
-            models=(
-                "privser.models.Contacts.Contacts",
-                "privser.models.CustomFields.Custom_Fields",
-            ),
-        ))
-
-        self.children.append(modules.ModelList(
-            _("Logs"),
-            column=1,
-            collapsible=False,
-            # css_classes=("collapse closed",),
-            models=(
-                # "synchronization.models.Sync.*",
-                "synchronization.models.SyncDeliveryLogs.Sync_Delivery_Logs",
-                # "synchronization.models.SyncParametersLogs.Sync_Parameters_Logs",
-                "company.models.EmployeeChangeQueue.Employee_Change_Queue",
-                "core.models.MqttLog.Mqtt_Log",
-            ),
-        ))
+        self.children.append(
+            modules.ModelList(
+                _("Logs"),
+                column=1,
+                collapsible=False,
+                # css_classes=("collapse closed",),
+                models=(
+                    # "synchronization.models.Sync.*",
+                    "synchronization.models.SyncDeliveryLogs.Sync_Delivery_Logs",
+                    # "synchronization.models.SyncParametersLogs.Sync_Parameters_Logs",
+                    "company.models.EmployeeChangeQueue.Employee_Change_Queue",
+                    "core.models.MqttLog.Mqtt_Log",
+                ),
+            )
+        )
 
         self.children.append(
             modules.Group(
@@ -346,6 +354,7 @@ class CustomIndexDashboard(Dashboard):
                 "django_celery_results.TaskResult",
                 "django_celery_results.GroupResult",
                 "synchronization.sync_parameters_logs",
+                "core.task_toggle",
                 "core.mqtt_log",
             ),
             css_classes=["g-d-12"]
