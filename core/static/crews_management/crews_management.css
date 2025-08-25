@@ -224,7 +224,7 @@
     border: 1px solid #ccc;
     padding: 30px 15px 10px;
     margin-bottom: 10px;
-    min-width: 500px;
+    min-width: 700px;
     min-height: 70px;
     text-align: left;
     position: relative;
@@ -242,7 +242,7 @@
 }
 
 .crew-zone.Scheduled {
-    box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #94862c;
+    box-shadow: 2px 2px 10px rgb(0 0 0 / 30%), inset 0 50px 2px -20px #aa823f;
 }
 
 .crew-zone.collapsed {
@@ -322,7 +322,7 @@
     left: 0;
     box-sizing: border-box;
     z-index: 10;
-    text-shadow: 1px -1px 1px #0000009c;
+    text-shadow: 1px 0 0 #0000009c;
 }
 
 .crew-zone .tab-link-wrap {
@@ -354,7 +354,7 @@
 
 .crew-zone.Scheduled .tab-link-wrap > div,
 .crew-zone.Scheduled .tab-link-wrap > a {
-    background: linear-gradient(#06455bde, #94862c);
+    background: linear-gradient(#06455bde, #aa823f);
 }
 
 .crew-zone .tab-link-wrap > div:hover,
@@ -369,7 +369,7 @@
 
 .crew-zone.Scheduled .tab-link-wrap > div:hover,
 .crew-zone.Scheduled .tab-link-wrap > a:hover {
-    background: linear-gradient(#000, #94862c);
+    background: linear-gradient(#000, #aa823f);
 }
 
 .crew-zone .tab-link-wrap > .zone-statuses:hover .additional,
@@ -402,7 +402,7 @@
 }
 
 .crew-zone.Scheduled .tab-link-wrap > div.zone-statuses > div.additional {
-    background: linear-gradient(#94862c, #000);
+    background: linear-gradient(#aa823f, #000);
 }
 
 div.zone-statuses > div.additional ul li {

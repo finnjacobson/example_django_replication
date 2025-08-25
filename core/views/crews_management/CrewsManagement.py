@@ -26,6 +26,7 @@ STATUSES_FOR_CHANGE = [
     (DispatchStatus.ACCEPTED_DISPATCH.value[0], DispatchStatus.ACCEPTED_DISPATCH.value[0]),
     (DispatchStatus.RESTING.value[0], DispatchStatus.RESTING.value[0]),
     (DispatchStatus.NOT_ON_FIRE.value[0], DispatchStatus.NOT_ON_FIRE.value[0]),
+    (DispatchStatus.IN_ROUTE.value[0], DispatchStatus.IN_ROUTE.value[0]),
     (DispatchStatus.RNR.value[0], DispatchStatus.RNR.value[0]),
 ]
 
@@ -155,17 +156,17 @@ class CrewsManagementView(View):
                 #     employees__employees_parameters_entries__contacts_prop__property_name="Dispatch Call Status",
                 #     employees__employees_parameters_entries__value="On Fire"
                 # )
-                filters_q |= Q(dispatch_status=Status.ON_FIRE)
+                filters_q |= Q(dispatch_status__in=[Status.ON_FIRE, Status.SCHEDULED])
                 selected_groups_set.discard("On Fire")
             if "On Fire Crews" in selected_groups_set:
                 filters_q |= Q(
-                    dispatch_status=Status.ON_FIRE,
+                    dispatch_status__in=[Status.ON_FIRE, Status.SCHEDULED],
                     dispatch_contract_type_category=ContractType.CREW
                 )
                 selected_groups_set.discard("On Fire Crews")
             if "On Fire Engines" in selected_groups_set:
                 filters_q |= Q(
-                    dispatch_status=Status.ON_FIRE,
+                    dispatch_status__in=[Status.ON_FIRE, Status.SCHEDULED],
                     dispatch_contract_type_category=ContractType.ENGINE
                 )
                 selected_groups_set.discard("On Fire Engines")
