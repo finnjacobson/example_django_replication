@@ -17,7 +17,7 @@ def crew_view(request):
     employee = Employees.objects.get(id=request.session["employee_id"])
 
     job_title = employee.get_job_title or ""
-    if "crwb" not in job_title.lower():
+    if "crwb" not in job_title.lower() and "engb" not in job_title.lower():
         context = {
             "employee": employee,
             "crews_list": [],
