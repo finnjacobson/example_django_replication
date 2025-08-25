@@ -29,4 +29,4 @@ class Request_From_n8n(models.Model):
 
     def __str__(self):
         # return self.email if self.email else "None"
-        return self.request or "null"
+        return self.request or "-"

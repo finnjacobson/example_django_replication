@@ -30,4 +30,4 @@ class Contacts_Prop_Logs(models.Model):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
     def __str__(self):
-        return self.email
+        return self.email or "-"

@@ -21,7 +21,7 @@ class Fields_Settings(models.Model):
     )
 
     def __str__(self):
-        return self.user.username
+        return self.user.username or "-"
 
     class Meta:
         constraints = [

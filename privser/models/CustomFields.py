@@ -26,4 +26,4 @@ class Custom_Fields(models.Model):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
     def __str__(self):
-        return self.privser_name
+        return self.privser_name or "-"

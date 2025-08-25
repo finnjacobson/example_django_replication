@@ -13,7 +13,7 @@ class Saved_Filter(models.Model):
     dashboard = models.BooleanField(default=False)
 
     def __str__(self):
-        return self.name
+        return self.name or "-"
 
     def get_query_string(self):
         query_dict = []

@@ -31,7 +31,7 @@ class Contacts_Prop(models.Model):
     #     return json.dumps(string_fields, ensure_ascii=False, indent=4)
 
     def __str__(self):
-        return self.property_name
+        return self.property_name or "-"
         # return self.to_json()
 
     class Meta:

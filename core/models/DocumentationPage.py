@@ -15,4 +15,4 @@ class Documentation_Page(models.Model):
         verbose_name_plural = "Documentation: Pages"
 
     def __str__(self):
-        return self.title
+        return self.title or "-"

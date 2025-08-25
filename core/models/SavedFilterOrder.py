@@ -6,4 +6,4 @@ class Saved_Filter_Order(models.Model):
     order = models.JSONField()
 
     def __str__(self):
-        return self.user.username
+        return self.user.username or "-"

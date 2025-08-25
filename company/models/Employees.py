@@ -448,7 +448,7 @@ class FireCrew(models.Model):
         ]
 
     def __str__(self):
-        return self.name
+        return self.name or "-"
         # parts = []
         #
         # if self.name:
@@ -1253,7 +1253,7 @@ class Notes(models.Model):
     def __str__(self):
         if len(self.body) > 100:
             return f"{self.body[:100]}..."
-        return self.body
+        return self.body or "-"
 
 
 class TrainingType(models.Model):
@@ -1273,7 +1273,7 @@ class TrainingType(models.Model):
         verbose_name_plural = "Class type"
 
     def __str__(self):
-        return self.name
+        return self.name or "-"
 
 
 class Course(models.Model):
@@ -1299,7 +1299,7 @@ class Course(models.Model):
         verbose_name_plural = "Courses"
 
     def __str__(self):
-        return self.training_type.name
+        return self.training_type.name or "-"
 
     # def __str__(self):
     #     parts = []

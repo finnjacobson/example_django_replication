@@ -22,4 +22,4 @@ class Employee_Last_Updates(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.id
+        return self.id or "-"

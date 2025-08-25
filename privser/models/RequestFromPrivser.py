@@ -31,4 +31,4 @@ class Request_From_Privser(models.Model):
 
     def __str__(self):
         # return self.email if self.email else "None"
-        return self.email or "null"
+        return self.email or "-"

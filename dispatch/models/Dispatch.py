@@ -79,7 +79,7 @@ class Equipment_group(models.Model):
         verbose_name_plural = "Equipment groups"
 
     def __str__(self):
-        return self.name
+        return self.name or "-"
 
 
 class Dispatch(models.Model):

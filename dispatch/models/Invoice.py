@@ -70,4 +70,4 @@ class Invoice(models.Model):
         verbose_name_plural = "Invoices"
 
     def __str__(self):
-        return self.invoice_number
+        return self.invoice_number or "-"
