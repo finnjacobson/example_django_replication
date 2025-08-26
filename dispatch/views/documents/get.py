@@ -83,6 +83,8 @@ class DispatchDocsView(View):
                 "emp_exp": color_str[0].upper() if color_str else ""
             })
 
+        employees = _order_employees(employees)
+
         docx_service = DocxService()
         docx_service.setContext(context)
         docx_service.setEmployeesList(employees)
@@ -116,3 +118,43 @@ def normalize_job_title(raw_title: str) -> str:
         return JobTitle.REP.value
 
     return ""
+
+def _order_employees(employees: list[dict]) -> list[dict]:
+    # group by position code
+    crwb   = [e for e in employees if (e.get("emp_ipos") == "CRWB")]
+    crwbt  = [e for e in employees if (e.get("emp_ipos") == "CRWBT")]
+    engb   = [e for e in employees if (e.get("emp_ipos") == "ENGB")]
+    engbt  = [e for e in employees if (e.get("emp_ipos") == "ENGBT")]
+    fft1   = [e for e in employees if (e.get("emp_ipos") == "FFT1")]
+    others = [e for e in employees if e not in crwb + crwbt + engb + engbt + fft1]
+
+    # base order without FFT1 (they go by fixed slots later)
+    base = crwb + crwbt + engb + engbt + others
+
+    # place FFT1 at exact 1-based positions [2, 11, 20]
+    target_positions = [2, 11, 20]
+    res = list(base)
+    i_fft = 0
+    for pos in target_positions:
+        if i_fft >= len(fft1):
+            break
+        idx = max(0, pos - 1)
+        if idx >= len(res):
+            res.extend([] for _ in range(idx - len(res)))  # no-op, keeps logic explicit
+            res.append(fft1[i_fft])
+        else:
+            res.insert(idx, fft1[i_fft])
+        i_fft += 1
+
+    # append any remaining FFT1 after all forced positions (keep relative order)
+    if i_fft < len(fft1):
+        res.extend(fft1[i_fft:])
+
+    # strip accidental Nones (not expected, but safe)
+    res = [e for e in res if isinstance(e, dict)]
+
+    # renumber sequentially
+    for i, e in enumerate(res, start=1):
+        e["emp_nun"] = str(i)
+
+    return res
