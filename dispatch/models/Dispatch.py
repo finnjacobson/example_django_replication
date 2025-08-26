@@ -51,6 +51,10 @@ class Status(models.TextChoices):
     NOT_ON_FIRE = "Not On Fire", "Not On Fire"
     SCHEDULED = "Scheduled", "Scheduled"
 
+class StatusFinance(models.TextChoices):
+    NEEDS_INVOICE = "Needs invoice", "Needs invoice"
+    MULTIPLE_INVOICES = "Multiple invoices", "Multiple invoices"
+
 
 class Company(models.TextChoices):
     DUST_BUSTERS_PLUS_LLC = "Dust Busters Plus LLC", "Dust Busters Plus LLC"
@@ -126,6 +130,14 @@ class Dispatch(models.Model):
 
     payroll_run = models.FileField("Payroll Run", upload_to=model_directory_path, blank=True, null=True)
     payroll_ready = models.FileField("Payroll Ready", upload_to=model_directory_path, blank=True, null=True)
+    status_finance = models.CharField(
+        "Status",
+        max_length=25,
+        choices=StatusFinance.choices,
+        blank=True,
+        null=True,
+    )
+    notes_finance = models.TextField("Notes", blank=True, null=True)
 
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)

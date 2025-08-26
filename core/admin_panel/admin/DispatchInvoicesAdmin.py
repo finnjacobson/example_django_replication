@@ -37,12 +37,16 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
     list_display = (
         "dispatch_title",
         "invoices_column",
+        "status_finance",
         "payroll_run",
         "payroll_ready",
+        "notes_finance",
     )
     list_editable = (
         "payroll_run",
         "payroll_ready",
+        "status_finance",
+        "notes_finance",
     )
     list_per_page = 100
 
@@ -63,6 +67,7 @@ class DispatchInvoicesAdmin(admin.ModelAdmin):
         # ("first_operational_period", admin.DateFieldListFilter),  # keep if useful
         HasInvoicesFilter,
         "invoices_entries__status",
+        "status_finance",
         # ("invoices_entries", DALFRelatedFieldAjax),  # CHANGED: enable if you want AJAX pick by Invoice
     )
 
