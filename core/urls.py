@@ -34,6 +34,7 @@ from core.views.cropped.edit import CroppedEditView
 from core.views.csv.status import CsvImportStatusView
 from core.views.documents.exhibit_docs import ExhibitDocsView
 from core.views.documents.students_docs import StudentsDocsView
+from core.views.employees.EmployeesAdd import EmployeesAdd
 from core.views.employees.EmployeesParametersView import update_employee_parameters
 from core.views.external_sync.external_sync import ExternalSyncView
 from core.views.external_pdf.external_pdf import ExternalPdfView
@@ -99,6 +100,8 @@ urlpatterns = [
     path("admin/crews-management/firerun-employee/", FireRunForEmployeeView.as_view(), name="firerun_for_employee"),
     path("admin/crews-management/assign-crwb/", AssignCrewBossView.as_view(), name="assign_crwb"),
     path("admin/employee/employee-param-change/", employee_param_change, name="employee_param_change"),
+
+    path("admin/add/employees/", EmployeesAdd.as_view(), name="add_employee"),
 
     path("admin/needs-maintenance/", NeedsMaintenanceView.as_view(), name="needs_maintenance"),
 

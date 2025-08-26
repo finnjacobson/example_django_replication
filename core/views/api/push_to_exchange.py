@@ -5,6 +5,7 @@ from django.shortcuts import redirect
 
 from company.models import Employees
 from core.tasks import handle_sync_delivery_log_task
+from privser.models import Contacts as ContactsPrivser
 from synchronization.models import Sync_Delivery_Logs
 from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
@@ -53,8 +54,11 @@ def forcepush_to_exchange(request, obj_id):
 
 @staff_member_required
 def remove_from_system(request, obj_id):
-    if not request.user.is_authenticated:
-        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+    try:
+        email = Employees.objects.get(id=obj_id).email
+        ContactsPrivser.objects.get(email=email).delete()
+    except Exception as e:
+        pass
 
     from django.db import connection
 

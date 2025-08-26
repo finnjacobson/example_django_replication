@@ -35,7 +35,7 @@ def update_contact_from_privser_by_id(request, obj_id):
 
     email = Contacts.objects.get(id=obj_id).email
     print("email: ", email)
-    cont = PrivserAPI2Service().get_contacts_by_email(email=email)
+    cont = PrivserAPI2Service().get_contacts_by_email(email=email)["contact"][0]
 
     contact_id = cont.get("id")
 
@@ -48,15 +48,12 @@ def update_contact_from_privser_by_id(request, obj_id):
 
 @staff_member_required
 def update_contact_from_privser_by_email(request, obj_email):
-    if not request.user.is_authenticated:
-        return JsonResponse({"errors": "You are not authorized to view this page."}, status=403)
+    # priv_cont = Contacts.objects.get(email=obj_email)
+    # email = priv_cont.email
+    # print("email: ", email)
+    cont = PrivserAPI2Service().get_contacts_by_email(email=obj_email)["contact"][0]
 
-    priv_cont = Contacts.objects.get(email=obj_email)
-    # Contacts_Parameters.objects.filter(contacts=priv_cont).delete()
-
-    email = priv_cont.email
-    print("email: ", email)
-    cont = PrivserAPI2Service().get_contacts_by_email(email=email)
+    print(cont)
 
     contact_id = cont.get("id")
 
