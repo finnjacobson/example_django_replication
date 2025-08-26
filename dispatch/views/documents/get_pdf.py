@@ -26,7 +26,7 @@ class DispatchDocsPdfView(View):
         incident_number = dispatch_instance.fire.fire_number if dispatch_instance.fire else ""
         ec_number = dispatch_instance.ec_number
         ec_number = ec_number.replace("C-", "", 1) # если нужно убрать только первое вхождение "C-"
-        resource_number = dispatch_instance.contract.resource_number
+        resource_number = dispatch_instance.contract.resource_number if dispatch_instance.contract else ""
 
         context = {
             "Incident Name": incident_name,
