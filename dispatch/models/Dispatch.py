@@ -2,8 +2,9 @@ from datetime import timedelta
 
 from django.contrib import admin
 from django.db import models
+from django.db.models import Q
 from django.utils.html import format_html
-
+from django.core.exceptions import ValidationError, NON_FIELD_ERRORS
 from core.utils import model_directory_path
 
 NOMEXTYPE_CHOICES = [
@@ -88,6 +89,14 @@ class Equipment_group(models.Model):
 
 class Dispatch(models.Model):
     crew = models.ForeignKey("company.FireCrew", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
+    crew_archived = models.ForeignKey(
+        "company.FireCrew",
+        on_delete=models.SET_NULL,
+        related_name="dispatch_archived_entries",
+        blank=True,
+        null=True,
+        verbose_name="Crew (archived)",
+    )
     fire = models.ForeignKey("company.Fire", on_delete=models.SET_NULL, related_name="dispatch_entries", blank=True, null=True)
     contract = models.ForeignKey("dispatch.Contracts", on_delete=models.SET_NULL, related_name="dispatch_entries", null=True, blank=True)
     # equipment_group = models.ForeignKey(
@@ -97,7 +106,6 @@ class Dispatch(models.Model):
     #     blank=True,
     #     null=True
     # )
-    # CHANGED: FK -> M2M (same name)
     equipment_group = models.ManyToManyField(
         "dispatch.Equipment_group",
         related_name="dispatch_entries",
@@ -162,6 +170,17 @@ class Dispatch(models.Model):
             models.Index(fields=["crew", "updated_at"]),
             models.Index(fields=["status"]),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["crew"],
+                name="uniq_dispatch_crew"
+            ),
+            # ADDED: never allow both crew and crew_archived at the same time
+            models.CheckConstraint(
+                check=~(Q(crew__isnull=False) & Q(crew_archived__isnull=False)),
+                name="no_crew_and_archived_together",
+            ),
+        ]
 
     def __str__(self):
         parts = []
@@ -182,9 +201,37 @@ class Dispatch(models.Model):
             )
         return ", ".join(parts)
 
+    def clean(self):
+        super().clean()
+        if self.crew_id and self.crew_archived_id:
+            raise ValidationError({NON_FIELD_ERRORS: ["Crew and archived crew cannot be set together."]})
+            # raise ValidationError("Crew and archived crew cannot be set together.")
+            # raise ValidationError({
+            #     "crew": "Crew and archived crew cannot be set together.",
+            #     "crew_archived": "Crew and archived crew cannot be set together.",
+            # })
+
+        # if self.crew_id:
+        #     qs = Dispatch.objects.filter(crew_id=self.crew_id)
+        #     if self.pk:
+        #         qs = qs.exclude(pk=self.pk)
+        #     if qs.exists():
+        #         # raise ValidationError({NON_FIELD_ERRORS: ["This crew is already used by another Dispatch."]})
+        #         # raise ValidationError("This crew is already used by another Dispatch.")
+        #         raise ValidationError({
+        #             "crew": "This crew is already used by another Dispatch.",
+        #         })
+
     def save(self, *args, **kwargs):
+        if self.status == Status.NOT_ON_FIRE and self.crew_id:
+            if self.crew_archived_id and self.crew_archived_id != self.crew_id:
+                raise ValidationError("Archived crew already set and differs from current crew.")
+            self.crew_archived_id = self.crew_id
+            self.crew_id = None
+
         if self.first_operational_period:
             self.fourteenth_operational_period = self.first_operational_period + timedelta(days=13)
+
         super().save(*args, **kwargs)
 
 

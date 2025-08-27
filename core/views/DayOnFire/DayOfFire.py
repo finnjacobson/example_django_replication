@@ -448,17 +448,17 @@ def delete_dayonfire(request, obj_id):
 
     try:
         obj = DayOnFire.objects.get(id=obj_id)
-
-        fire_run = obj.fire_run
-
-        if int(fire_run.hotline_shifts or 0) > 0:
-            fire_run.hotline_shifts = int(fire_run.hotline_shifts or 0) - 1
-
-        if int(fire_run.operational_periods or 0) > 0:
-            fire_run.operational_periods = int(fire_run.operational_periods or 0) - 1
-
-        fire_run.save()
-        obj.delete()
-        return JsonResponse({"status": "success"})
     except DayOnFire.DoesNotExist:
         return JsonResponse({"status": "error", "message": "DayOnFire not found"}, status=404)
+
+    fire_run = obj.fire_run
+
+    if obj.hotline_in_remarks and int(fire_run.hotline_shifts or 0) > 0:
+        fire_run.hotline_shifts = int(fire_run.hotline_shifts or 0) - 1
+
+    if obj.operational_periods and int(fire_run.operational_periods or 0) > 0:
+        fire_run.operational_periods = int(fire_run.operational_periods or 0) - 1
+
+    fire_run.save()
+    obj.delete()
+    return JsonResponse({"status": "success"})

@@ -19,6 +19,8 @@
     <link href="{% static 'admin/dayonfire/css/awesomplete.min.css' %}" rel="stylesheet"/>
     <script type="text/javascript" src="{% static 'admin/dayonfire/js/awesomplete.min.js' %}"></script>
 
+    <script type="text/javascript" src="{% static 'employees_table/js/Sortable.min.js' %}"></script>
+
     <link href="{% static 'admin/dayonfire/css/day_on_fire.css' %}" rel="stylesheet"/>
 
     <script>
@@ -324,6 +326,7 @@
 
     <template id="crew-template">
         <div class="crew-row">
+            <span class="drag-handle" style="cursor: grab; padding:0 5px;">⇅</span>
             <input type="hidden" name="employee_id[]" value="">
             <input class="employee-autocomplete" type="text" name="employee_name[]" placeholder="Search employee..." value="">
             <select name="job_title[]">
@@ -588,6 +591,7 @@
                 {% endfor %}
 
                 row.innerHTML = `
+            <span class="drag-handle" style="cursor: grab; padding:0 5px;">⇅</span>
             <input name="employee_id[]" type="hidden" value="${member.id || ""}" />
             <input name="employee_name[]" type="text" placeholder="Name" value="${member.name || ""}" readonly />
             <select name="job_title[]" title="${memberJobTitle}" data-jt="${memberJobTitle}">
@@ -626,6 +630,8 @@
             document.getElementById("fuel_type").value = fire.fuel_type || "";
             document.getElementById("fire_size").value = fire.fire_size || "";
             // document.getElementById("reliability_leaving").value = fire.reliability_leaving || "";
+
+            if (window.__restoreCrewOrder) window.__restoreCrewOrder();
         }
 
         // TABLE
@@ -728,4 +734,67 @@
             document.getElementById("preview").innerHTML = "";
         });
     </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById("crew-container");
+            const storageKey = "dayonfire_crew_order"; // CHANGED: localStorage key
+
+            function getRowId(row) {
+                // CHANGED: use employee_id as stable key; skip empty ids
+                const inp = row.querySelector("input[name='employee_id[]']");
+                return inp ? (inp.value || "") : "";
+            }
+
+            function saveOrder() {
+                const ids = Array.from(container.children)
+                    .map(getRowId)
+                    .filter(id => id); // only non-empty
+                localStorage.setItem(storageKey, JSON.stringify(ids));
+            }
+
+            function restoreOrder() {
+                const raw = localStorage.getItem(storageKey);
+                if (!raw) return;
+                let ids;
+                try {
+                    ids = JSON.parse(raw) || [];
+                } catch {
+                    return;
+                }
+                if (!Array.isArray(ids) || !ids.length) return;
+
+                const rows = Array.from(container.children);
+                ids.forEach(id => {
+                    const row = rows.find(r => getRowId(r) === id);
+                    if (row) container.appendChild(row);
+                });
+            }
+
+            // CHANGED: init Sortable with a handle and save on drop
+            new Sortable(container, {
+                handle: ".drag-handle",
+                animation: 150,
+                onEnd: saveOrder
+            });
+
+            // CHANGED: add reset button right above the container
+            const resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.textContent = "Reset order";
+            resetBtn.style.margin = "6px 0";
+            resetBtn.style.display = "none";
+            resetBtn.style.background = "red";
+            resetBtn.addEventListener("click", () => {
+                localStorage.removeItem(storageKey);
+                location.reload();
+            });
+            container.parentElement.insertBefore(resetBtn, container);
+
+            // Делаем доступным из других мест (после автозаполнения экипажа)
+            window.__restoreCrewOrder = restoreOrder;
+        });
+    </script>
+
+
 {% endblock %}

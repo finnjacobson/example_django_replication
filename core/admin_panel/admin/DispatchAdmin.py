@@ -7,7 +7,7 @@ from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.db.models import Case, When, Value, IntegerField
 from django.http import HttpResponseRedirect
 from django.urls import reverse
-from django.utils.html import format_html_join
+from django.utils.html import format_html, format_html_join
 from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 
@@ -84,60 +84,50 @@ class CustomDispatchChangeList(ChangeList):
 class DispatchAdmin(admin.ModelAdmin):
     @admin.display(description="Crew")
     def crew_link(self, obj):
-        crew_id = obj.crew.id if obj.crew else ""
+        crew_obj = obj.crew or obj.crew_archived
+        crew_id = crew_obj.id if crew_obj else ""
+
         url = reverse("crews_management") + "?" + urlencode({"crew_id": crew_id})
         return format_html(
             '<a class="" href="{}">{}</a>',
             url,
-            obj.crew,
+            crew_obj,
         )
 
 
-    def get_readonly_fields(self, request, obj=None):
-        if obj and obj.status == Status.NOT_ON_FIRE:
-            # сюда ставишь свой список readonly для NOT_ON_FIRE
-            return (
-                "equipment_group",
-                "crew_link",
-                "fire",
-                "contract",
-                "contract_info",
-                "ec_number",
-                "manifest",
-                "manifest_preview",
-                "resource_order",
-                "resource_order_preview",
-                # "equipment_groups_str",
-                "all_equipment_display",
-                "first_operational_period",
-                "fourteenth_operational_period",
-                # "status",
-                "camp_location",
-                "working_location",
-                "needs_maintenance",
-                "company",
-                "notes",
-                "set_global_status",
-                "day_on_fire_link",
-                "updated_at",
-                "modified_by",
-                "docx_link",
-                "pdf_link",
-            )
-        # обычный список readonly
-        return (
-            "manifest_preview",
-            "resource_order_preview",
-            # "equipment_groups_str",
-            "all_equipment_display",
-            "contract_info",
-            "updated_at",
-            "modified_by",
-            "docx_link",
-            "pdf_link",
-            "set_global_status",
-            "day_on_fire_link",
-        )
+    # def get_readonly_fields(self, request, obj=None):
+    #     if obj and obj.status == Status.NOT_ON_FIRE:
+    #         # сюда ставишь свой список readonly для NOT_ON_FIRE
+    #         return (
+    #             "equipment_group",
+    #             "crew",
+    #             "fire",
+    #             "contract",
+    #             "contract_info",
+    #             "ec_number",
+    #             "manifest",
+    #             "manifest_preview",
+    #             "resource_order",
+    #             "resource_order_preview",
+    #             "equipment_groups_str",
+    #             "all_equipment_display",
+    #             "first_operational_period",
+    #             "fourteenth_operational_period",
+    #             # "status",
+    #             "camp_location",
+    #             "working_location",
+    #             "needs_maintenance",
+    #             "company",
+    #             "notes",
+    #             "set_global_status",
+    #             "day_on_fire_link",
+    #             "updated_at",
+    #             "modified_by",
+    #             "docx_link",
+    #             "pdf_link",
+    #         )
+    #     # обычный список readonly
+    #     return self.readonly_fields
 
     # def get_changelist_formset(self, request, **kwargs):
     #     FormSet = super().get_changelist_formset(request, **kwargs)
@@ -185,11 +175,14 @@ class DispatchAdmin(admin.ModelAdmin):
     form = DispatchForm
 
     list_per_page = 100
-    search_fields = ("crew__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number",)
-    autocomplete_fields = ("crew", "contract", "fire", "equipment_group")
+    search_fields = ("crew__name", "crew_archived__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number",)
+    autocomplete_fields = ("crew", "crew_archived", "contract", "fire", "equipment_group")
     list_display_links = ("updated_at",)
 
     # list_display_links = ("updated_at",)
+
+    def get_fieldsets(self, request, obj=None):
+        return ((None, {"fields": self.fields}),)
 
     @admin.display(description="")
     def docx_link(self, instance):
@@ -299,13 +292,15 @@ class DispatchAdmin(admin.ModelAdmin):
 
     fields = (
         "equipment_group",
-        "crew",
+        ("crew", "crew_archived"),
         "fire",
         "contract",
         "contract_info",
         "ec_number",
-        ("manifest", "manifest_preview"),
-        ("resource_order", "resource_order_preview"),
+        "manifest",
+        "resource_order",
+        # ("manifest", "manifest_preview"),
+        # ("resource_order", "resource_order_preview"),
         # "equipment_groups_str",
         "all_equipment_display",
         "first_operational_period",
@@ -315,16 +310,29 @@ class DispatchAdmin(admin.ModelAdmin):
         "working_location",
         "needs_maintenance",
         "company",
-        "notes",
+        # "notes",
         "set_global_status",
         "day_on_fire_link",
         ("updated_at", "modified_by"),
         ("docx_link", "pdf_link"),
     )
-    readonly_fields = ()
+    readonly_fields = (
+        "manifest_preview",
+        "resource_order_preview",
+        "all_equipment_display",
+        "contract_info",
+        "updated_at",
+        "modified_by",
+        "docx_link",
+        "pdf_link",
+        "set_global_status",
+        "day_on_fire_link",
+        "equipment_groups_str",
+    )
 
     list_filter = (
         ("crew", RelatedOnlyFieldListFilter),
+        ("crew_archived", RelatedOnlyFieldListFilter),
         ("fire", RelatedOnlyFieldListFilter),
         ("contract", RelatedOnlyFieldListFilter),
         ("equipment_group", RelatedOnlyFieldListFilter),
@@ -387,13 +395,34 @@ class DispatchAdmin(admin.ModelAdmin):
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
 
-        for name in ("crew", "fire", "contract"):
+        for name in ("crew", "crew_archived", "fire", "contract"):
             f = form.base_fields.get(name)
-            if not f:
-                continue
-            w = f.widget
-            if isinstance(w, RelatedFieldWidgetWrapper):
-                w.can_delete_related = False  # убираем опасный крестик удаления
+            if f and isinstance(f.widget, RelatedFieldWidgetWrapper):
+                f.widget.can_delete_related = False  # как и было
+
+        if obj and obj.status == Status.NOT_ON_FIRE:
+            for name in (
+                "crew",
+                "crew_archived",
+                "equipment_group",
+                "fire",
+                "contract",
+                "ec_number",
+                "first_operational_period",
+                "fourteenth_operational_period",
+                "camp_location",
+                "working_location",
+                "needs_maintenance",
+                "company",
+                "notes",
+            ):
+                if name in form.base_fields:
+                    form.base_fields[name].disabled = True
+
+                for name_a in ("crew", "crew_archived", "fire", "contract", "equipment_group"):
+                    f = form.base_fields.get(name_a)
+                    if f and isinstance(f.widget, RelatedFieldWidgetWrapper):
+                        f.widget.can_add_related = False
 
         return form
 
