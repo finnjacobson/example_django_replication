@@ -184,18 +184,27 @@ class DispatchAdmin(admin.ModelAdmin):
     def get_fieldsets(self, request, obj=None):
         return ((None, {"fields": self.fields}),)
 
-    @admin.display(description="")
-    def docx_link(self, instance):
-        if instance.pk:
-            url = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
-            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "docx")
-        return "-"
+    # @admin.display(description="")
+    # def docx_link(self, instance):
+    #     if instance.pk:
+    #         url = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
+    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "docx")
+    #     return "-"
+    #
+    # @admin.display(description="")
+    # def pdf_link(self, instance):
+    #     if instance.pk:
+    #         url = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
+    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "pdf")
+    #     return "-"
 
     @admin.display(description="")
-    def pdf_link(self, instance):
+    def all_links(self, instance):
         if instance.pk:
-            url = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
-            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "pdf")
+            url_docx = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
+            url_pdf = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
+            url_vipr = reverse("dispatch_docs_vipr_get") + "?" + urlencode({"id": str(instance.pk)})
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">docx</a><br/><a href="{}" target="_blank" rel="noreferrer noopener">pdf</a><br/><a href="{}" target="_blank" rel="noreferrer noopener">VIPR</a>', url_docx, url_pdf, url_vipr)
         return "-"
 
     @admin.display(description="Global status")
@@ -272,8 +281,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "fire",
         # "equipment_groups_str",
         "all_equipment_display",
-        "docx_link",
-        "pdf_link",
+        "all_links",
         "set_global_status",
         "day_on_fire_link",
         # "modified_by",
@@ -314,7 +322,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "set_global_status",
         "day_on_fire_link",
         ("updated_at", "modified_by"),
-        ("docx_link", "pdf_link"),
+        "all_links",
     )
     readonly_fields = (
         "manifest_preview",
@@ -323,8 +331,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "contract_info",
         "updated_at",
         "modified_by",
-        "docx_link",
-        "pdf_link",
+        "all_links",
         "set_global_status",
         "day_on_fire_link",
         "equipment_groups_str",

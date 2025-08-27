@@ -1,13 +1,20 @@
 from django.views import View
 from django.http import HttpRequest, HttpResponse
 
+from pathlib import Path
+from io import BytesIO
+from django.conf import settings
+from docxtpl import DocxTemplate
+
 from company.models import JobTitle
-from core.services.DocsService import DocxService
 from core.services.DotDeterminantService import DotDeterminantService
 from dispatch.models import Dispatch
 
 
 class DispatchDocsView(View):
+    doc_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "Hand Crew Manifest 2.0.docx"
+    output_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "filled_manifest.docx"
+
     def get(self, request: HttpRequest) -> HttpResponse:
         dispatch_id = request.GET.get("id")
 
@@ -85,14 +92,30 @@ class DispatchDocsView(View):
 
         employees = _order_employees(employees)
 
-        docx_service = DocxService()
-        docx_service.setContext(context)
-        docx_service.setEmployeesList(employees)
-        docx_service.setVehiclesList(vehicles)
-        # docx_service.render_docx_to_file()
-        res = docx_service.generate_docx_response()
+        res = self.generate_docx_response(context, employees, vehicles)
 
         return res
+
+    def generate_docx_response(self, context, employees, vehicles, filename="filled_manifest") -> HttpResponse:
+        doc = DocxTemplate(str(self.doc_path))
+        context = {
+            **context,
+            "employees": employees,
+            "vehicles": vehicles,
+        }
+        doc.render(context)
+        # doc.save(str(self.output_path)) # file save
+        buffer = BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+
+        response = HttpResponse(
+            buffer.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+        response["Content-Disposition"] = f'attachment; filename="{filename}.docx"'
+        return response
+
 
 def normalize_job_title(raw_title: str) -> str:
     if not raw_title:
@@ -119,13 +142,14 @@ def normalize_job_title(raw_title: str) -> str:
 
     return ""
 
+
 def _order_employees(employees: list[dict]) -> list[dict]:
     # group by position code
-    crwb   = [e for e in employees if (e.get("emp_ipos") == "CRWB")]
-    crwbt  = [e for e in employees if (e.get("emp_ipos") == "CRWBT")]
-    engb   = [e for e in employees if (e.get("emp_ipos") == "ENGB")]
-    engbt  = [e for e in employees if (e.get("emp_ipos") == "ENGBT")]
-    fft1   = [e for e in employees if (e.get("emp_ipos") == "FFT1")]
+    crwb = [e for e in employees if (e.get("emp_ipos") == "CRWB")]
+    crwbt = [e for e in employees if (e.get("emp_ipos") == "CRWBT")]
+    engb = [e for e in employees if (e.get("emp_ipos") == "ENGB")]
+    engbt = [e for e in employees if (e.get("emp_ipos") == "ENGBT")]
+    fft1 = [e for e in employees if (e.get("emp_ipos") == "FFT1")]
     others = [e for e in employees if e not in crwb + crwbt + engb + engbt + fft1]
 
     # base order without FFT1 (they go by fixed slots later)

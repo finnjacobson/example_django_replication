@@ -45,6 +45,7 @@ from core.views.scans.scans import ScansView
 from core.views.schema.schema_view import schema_diagram_view
 from dispatch.views.Dispatch.dispatch_set_global_status import dispatch_set_global_status
 from dispatch.views.documents.get import DispatchDocsView
+from dispatch.views.documents.get_VIPR import DispatchDocsVIPRView
 from dispatch.views.documents.get_pdf import DispatchDocsPdfView
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_email
@@ -151,6 +152,7 @@ urlpatterns = [
     path("admin/crew/mspa/", CrewMSPAView.as_view(), name="crew_mspa"),
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),
     path("admin/dispatch/manifest/get/docx", DispatchDocsView.as_view(), name="dispatch_docs_docx_get"),
+    path("admin/dispatch/manifest/get/vipr", DispatchDocsVIPRView.as_view(), name="dispatch_docs_vipr_get"),
     path("admin/dispatch/manifest/get/pdf", DispatchDocsPdfView.as_view(), name="dispatch_docs_pdf_get"),
     path("admin/dispatch/set-global-status/on-fire/<str:status>/<str:obj_id>", dispatch_set_global_status, name="dispatch_set_global_status"),
     path("admin/exhibit/get/docx", ExhibitDocsView.as_view(), name="exhibit_docx_get"),

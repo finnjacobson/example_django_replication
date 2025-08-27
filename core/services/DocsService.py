@@ -5,7 +5,7 @@ from django.http import HttpResponse
 from docxtpl import DocxTemplate
 
 
-class DocxService:
+class DocxService: # ПРОСТО ДЛЯ ПРИМЕРА ВИСИТ, ВООБЩЕ УДАЛИТЬ ЕГО МОЖНО И НУЖНО
     doc_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "Hand Crew Manifest 2.0.docx"
     output_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "filled_manifest.docx"
 
