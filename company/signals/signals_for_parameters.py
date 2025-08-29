@@ -16,7 +16,6 @@ PROP_MAP = {
 
 
 def sync_employee_core_fields_from_param(instance: Employees_Parameters):
-
     try:
         prop_name = instance.contacts_prop.property_name
         model_field = PROP_MAP.get(prop_name)

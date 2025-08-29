@@ -318,7 +318,7 @@ class DispatchAdmin(admin.ModelAdmin):
         "working_location",
         "needs_maintenance",
         "company",
-        # "notes",
+        "notes",
         "set_global_status",
         "day_on_fire_link",
         ("updated_at", "modified_by"),
