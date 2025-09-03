@@ -548,7 +548,18 @@ function getFireRunForEmployee(employeeId, x, y) {
 
             const fire_runs = res.data.fire_runs;
             const students = res.data.students;
+            const info = res.data.info;
             let html = "";
+
+            html += `<table class="info-table" style="margin-bottom: 15px;"><thead><tr>`;
+            // info.forEach(([key]) => {
+            //     html += `<th>${key}</th>`;
+            // });
+            html += `</tr></thead><tbody><tr>`;
+            info.forEach(([_, date]) => {
+                html += `<td>${date}</td>`;
+            });
+            html += `</tr></tbody></table>`;
 
             if (fire_runs.length === 0 && students.length === 0) {
                 html = `<div style="padding: 5px 10px; font-style: italic;">No data available</div>`;

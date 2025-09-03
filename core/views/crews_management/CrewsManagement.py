@@ -665,7 +665,55 @@ class FireRunForEmployeeView(View):
                     employee=OuterRef("pk"),
                     training_class__course__training_type__name="IS-200"
                 ).order_by("-training_class__date").values("training_class__date")[:1]
-            )
+            ),
+            surname_annotate=Subquery(
+                Employees_Parameters.objects.filter(
+                    employee=OuterRef("pk"),
+                    # contacts_prop__id=128
+                    contacts_prop__property_name="surname"
+                ).values("value"),
+                output_field=CharField()
+            ),
+            given_name_annotate=Subquery(
+                Employees_Parameters.objects.filter(
+                    employee=OuterRef("pk"),
+                    # contacts_prop__id=140
+                    contacts_prop__property_name="given_name"
+                ).values("value"),
+                output_field=CharField()
+            ),
+            middle_name_annotate=Subquery(
+                Employees_Parameters.objects.filter(
+                    employee=OuterRef("pk"),
+                    # contacts_prop__id=136
+                    contacts_prop__property_name="middle_name"
+                ).values("value"),
+                output_field=CharField()
+            ),
+            email_annotate=Subquery(
+                Employees_Parameters.objects.filter(
+                    employee=OuterRef("pk"),
+                    # contacts_prop__id=129
+                    contacts_prop__property_name="email"
+                ).values("value"),
+                output_field=CharField()
+            ),
+            ICA_annotate=Subquery(
+                Employees_Parameters.objects.filter(
+                    employee=OuterRef("pk"),
+                    # contacts_prop__id=129
+                    contacts_prop__property_name="ICA Number"
+                ).values("value"),
+                output_field=CharField()
+            ),
+            DOB_annotate=Subquery(
+                Employees_Parameters.objects.filter(
+                    employee=OuterRef("pk"),
+                    # contacts_prop__id=129
+                    contacts_prop__property_name="DOB"
+                ).values("value_date"),
+                output_field=CharField()
+            ),
         ).get(pk=employee_id)
 
         students_list = []
@@ -678,7 +726,27 @@ class FireRunForEmployeeView(View):
         if employees_qs.last_is200_date:
             students_list.append(["IS-200:", employees_qs.last_is200_date.strftime("%m/%d/%Y")])
 
-        return JsonResponse({"status": "ok", "data": {"fire_runs": fire_runs_list, "students": students_list}})
+
+        info_list = []
+        surname = employees_qs.surname_annotate
+        given_name = employees_qs.given_name_annotate
+        middle_name = employees_qs.middle_name_annotate
+        if surname:
+            rest = " ".join(part for part in [given_name, middle_name] if part)
+            file_as = f"{surname}, {rest}" if rest else surname
+        else:
+            file_as = " ".join(part for part in [given_name, middle_name] if part)
+        if file_as:
+            info_list.append(["file_as", file_as or employees_qs.email_annotate])
+
+        if employees_qs.ICA_annotate:
+            info_list.append(["ICA Number", employees_qs.ICA_annotate])
+
+        if employees_qs.DOB_annotate:
+            info_list.append(["DOB", employees_qs.DOB_annotate.strftime("%m/%d/%Y")])
+
+
+        return JsonResponse({"status": "ok", "data": {"fire_runs": fire_runs_list, "students": students_list, "info": info_list}})
         #
         # except Exception as e:
         #     return JsonResponse({"status": "error", "message": str(e)}, status=500)
