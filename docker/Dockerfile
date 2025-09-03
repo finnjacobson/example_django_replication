@@ -6,7 +6,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     DEBIAN_FRONTEND=noninteractive
 
-# Библиотеки для mysqlclient и части Python-зависимостей
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential pkg-config \
       default-libmysqlclient-dev \
@@ -15,15 +14,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Ставим зависимости один раз (кэшируется при билде)
+# install deps first for caching
 COPY requirements.txt /app/requirements.txt
 RUN pip install --upgrade pip && pip install -r /app/requirements.txt
 
-# Точка входа
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 EXPOSE 8000
 ENTRYPOINT ["/entrypoint.sh"]
-# В dev будет runserver; CMD оставим по умолчанию
 CMD ["bash","-lc","python manage.py runserver 0.0.0.0:8000"]
