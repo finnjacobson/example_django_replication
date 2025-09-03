@@ -37,8 +37,10 @@ class DispatchDocsPdfView(View):
 
         # crew
         crew = dispatch_instance.crew
+        crew_name = crew.name if crew else ""
+
         context.update({
-            "Crew Name": crew.name if crew else "",
+            "Crew Name": crew_name,
             "Hand Crew Manifest Y": True,
             "Hand Crew Manifest N": False,
             "Number of Employees": str(crew.employees.count() if crew else 0),
@@ -95,6 +97,6 @@ class DispatchDocsPdfView(View):
         # })
 
         return render(request, "documents/pdf.html", {
-            "file_name": "equipment_manifest.pdf",
+            "file_name": f"ODF Eqp Manifest {crew_name}.pdf",
             "pdf_context": json.dumps(context)
         })

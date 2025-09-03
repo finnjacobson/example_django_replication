@@ -204,7 +204,14 @@ class DispatchAdmin(admin.ModelAdmin):
             url_docx = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
             url_pdf = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
             url_vipr = reverse("dispatch_docs_vipr_get") + "?" + urlencode({"id": str(instance.pk)})
-            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">docx</a><br/><a href="{}" target="_blank" rel="noreferrer noopener">pdf</a><br/><a href="{}" target="_blank" rel="noreferrer noopener">VIPR</a>', url_docx, url_pdf, url_vipr)
+            url_vipr_eqp = reverse("dispatch_vipr_eqp_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
+            return format_html(
+                '<a href="{}" target="_blank" rel="noreferrer noopener">Hand Crew Manifest.docx</a><br/>'
+                '<a href="{}" target="_blank" rel="noreferrer noopener">ODF Eqp Manifest.pdf</a><br/>'
+                '<a href="{}" target="_blank" rel="noreferrer noopener">VIPR Crew Manifest.docx</a><br/>'
+                '<a href="{}" target="_blank" rel="noreferrer noopener">VIPR Eqp Manifest.pdf</a><br/>',
+                url_docx, url_pdf, url_vipr, url_vipr_eqp
+            )
         return "-"
 
     @admin.display(description="Global status")

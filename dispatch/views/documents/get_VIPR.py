@@ -13,7 +13,7 @@ from dispatch.models import Dispatch
 
 class DispatchDocsVIPRView(View):
     doc_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "VIPR Manifest Form FILLABLE.docx"
-    output_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "VIPR Manifest.docx"
+    output_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "VIPR Crew Manifest.docx"
 
     def get(self, request: HttpRequest) -> HttpResponse:
         dispatch_id = request.GET.get("id")
@@ -35,6 +35,9 @@ class DispatchDocsVIPRView(View):
         contractor = dispatch_instance.company or ""
         dispatch_address = dispatch_instance.contract.dispatch_address if dispatch_instance.contract else ""
         contract_number = dispatch_instance.contract.number if dispatch_instance.contract else ""
+
+        crew = dispatch_instance.crew
+        crew_name = crew.name if crew else ""
 
         context = {
             "incident_ordering": incident_ordering,
@@ -92,11 +95,11 @@ class DispatchDocsVIPRView(View):
 
         employees = _order_employees(employees)
 
-        res = self.generate_docx_response(context, employees, vehicles)
+        res = self.generate_docx_response(context, employees, vehicles, filename=f"VIPR Crew Manifest {crew_name}")
 
         return res
 
-    def generate_docx_response(self, context, employees, vehicles, filename="VIPR Manifest") -> HttpResponse:
+    def generate_docx_response(self, context, employees, vehicles, filename="VIPR Crew Manifest") -> HttpResponse:
         doc = DocxTemplate(str(self.doc_path))
         context = {
             **context,

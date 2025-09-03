@@ -13,7 +13,7 @@ from dispatch.models import Dispatch
 
 class DispatchDocsView(View):
     doc_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "Hand Crew Manifest 2.0.docx"
-    output_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "filled_manifest.docx"
+    output_path = Path(settings.BASE_DIR) / "core" / "documents_templates" / "manifests" / "Hand Crew Manifest.docx"
 
     def get(self, request: HttpRequest) -> HttpResponse:
         dispatch_id = request.GET.get("id")
@@ -36,6 +36,9 @@ class DispatchDocsView(View):
         dispatch_address = dispatch_instance.contract.dispatch_address if dispatch_instance.contract else ""
         contract_number = dispatch_instance.contract.number if dispatch_instance.contract else ""
 
+        crew = dispatch_instance.crew
+        crew_name = crew.name if crew else ""
+
         context = {
             "incident_ordering": incident_ordering,
             "incident_name": incident_name,
@@ -49,7 +52,7 @@ class DispatchDocsView(View):
         groups = list(dispatch_instance.equipment_group.all())
         truck_entries = [t for g in groups for t in g.truck_entries.all()]
 
-        employees_entries = dispatch_instance.crew.employees.all() if dispatch_instance.crew else []
+        employees_entries = crew.employees.all() if crew else []
 
         vehicles = []
         for truck_entry in truck_entries:
@@ -92,11 +95,11 @@ class DispatchDocsView(View):
 
         employees = _order_employees(employees)
 
-        res = self.generate_docx_response(context, employees, vehicles)
+        res = self.generate_docx_response(context, employees, vehicles, filename=f"Hand Crew Manifest {crew_name}")
 
         return res
 
-    def generate_docx_response(self, context, employees, vehicles, filename="filled_manifest") -> HttpResponse:
+    def generate_docx_response(self, context, employees, vehicles, filename="Hand Crew Manifest") -> HttpResponse:
         doc = DocxTemplate(str(self.doc_path))
         context = {
             **context,
