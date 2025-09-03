@@ -1,0 +1,7 @@
+services:
+  web:
+    volumes:
+      - ..:/app:z
+    environment:
+      DEBUG: "True"
+    command: ["bash","-lc","python manage.py runserver 0.0.0.0:8000"]
