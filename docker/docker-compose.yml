@@ -6,7 +6,7 @@ services:
       - "--collation-server=utf8mb4_0900_ai_ci"
     environment:
       MYSQL_DATABASE: "${DB_NAME}"
-      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"   # CHANGED: только root
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
