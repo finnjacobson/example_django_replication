@@ -4,10 +4,9 @@ from django.views import View
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
-from company.models import Employees, Employees_Pictures, Student, Employees_Parameters, FireCrew
+from company.models import Employees, Employees_Pictures, Student, Employees_Parameters, FireCrew, Company
 from core.services.DotDeterminantService import DotDeterminantService
 from dispatch.models import Dispatch
-from dispatch.models.Dispatch import Company
 
 
 class CrewCardsView(View):
@@ -155,8 +154,8 @@ class CardsView(View):
 
         selected_company = None
         dispatch = Dispatch.objects.filter(crew=employee_instance.fire_crew).order_by("-updated_at").first()
-        if dispatch and dispatch.company:
-            selected_company = dispatch.company
+        if dispatch and dispatch.company_rel:
+            selected_company = dispatch.company_rel
 
         return render(
             request,
@@ -172,7 +171,7 @@ class CardsView(View):
                 "rows": rows,
                 "q_rows": q_rows,
                 "color": dot_season.color,
-                "Company": Company,
+                "company_names": list(Company.objects.values_list("name", flat=True)),
                 "selected_company": selected_company,
                 "pictures": photo,
             }

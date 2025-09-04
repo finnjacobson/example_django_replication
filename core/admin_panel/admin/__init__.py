@@ -59,6 +59,7 @@ from .TruckAdmin import TruckAdmin
 from .DrawsAdmin import DrawsAdmin
 from .MqttLogAdmin import MqttLogAdmin
 from .VehicleCheckoutAdmin import VehicleCheckoutAdmin
+from .CompanyAdmin import CompanyAdmin
 
 
 class GlobalMediaMixin:

@@ -3,6 +3,7 @@ from dalf.admin import DALFModelAdmin, DALFRelatedFieldAjax
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
+from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 
 from dispatch.models import Contracts, Dispatch
@@ -101,6 +102,14 @@ class ContractsAdmin(DALFModelAdmin):
     # def has_delete_permission(self, request, obj=None):
     #     return False
 
+    @admin.display(description="Company")
+    def company_rel_link(self, instance):
+        company = instance.company_rel
+        if company:
+            url = reverse("admin:company_company_change", args=[company.id])
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, company.__str__())
+        return "-"
+
     list_per_page = 100
     search_fields = (
         "number",
@@ -117,13 +126,15 @@ class ContractsAdmin(DALFModelAdmin):
         "truck__serial_number",
         "truck__make",
         "truck__model",
+        "company_rel__name",
     )
     list_filter = (
         ("truck", DALFRelatedFieldAjax),
         "type_category",
         "region",
         "agency",
-        "company",
+        # "company",
+        "company_rel",
     )
     autocomplete_fields = ("truck", "crew_boss_primary", "crew_boss_alternate", "crew_boss_alternate_2")
 
@@ -148,7 +159,8 @@ class ContractsAdmin(DALFModelAdmin):
         "crew_boss_primary",
         "crew_boss_alternate",
         "crew_boss_alternate_2",
-        "company",
+        # "company",
+        "company_rel",
         "number",
         "award_number",
         "resource_number",
@@ -169,7 +181,8 @@ class ContractsAdmin(DALFModelAdmin):
         "crew_boss_primary",
         "crew_boss_alternate",
         "crew_boss_alternate_2",
-        "company",
+        # "company",
+        "company_rel",
         "number",
         "award_number",
         "resource_number",
@@ -192,7 +205,8 @@ class ContractsAdmin(DALFModelAdmin):
         "crew_boss_primary",
         "crew_boss_alternate",
         "crew_boss_alternate_2",
-        "company",
+        # "company",
+        "company_rel",
         "number",
         "award_number",
         "resource_number",

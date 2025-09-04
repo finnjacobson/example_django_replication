@@ -175,7 +175,15 @@ class DispatchAdmin(admin.ModelAdmin):
     form = DispatchForm
 
     list_per_page = 100
-    search_fields = ("crew__name", "crew_archived__name", "fire__incident_name", "fire__state", "fire__agency", "fire__fire_number",)
+    search_fields = (
+        "crew__name",
+        "crew_archived__name",
+        "fire__incident_name",
+        "fire__state",
+        "fire__agency",
+        "fire__fire_number",
+        "company_rel__name",
+    )
     autocomplete_fields = ("crew", "crew_archived", "contract", "fire", "equipment_group")
     list_display_links = ("updated_at",)
 
@@ -229,6 +237,14 @@ class DispatchAdmin(admin.ModelAdmin):
             return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">DOF</a>', url)
         return "-"
 
+    @admin.display(description="Company")
+    def company_rel_link(self, instance):
+        company = instance.company_rel
+        if company:
+            url = reverse("admin:company_company_change", args=[company.id])
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, company.__str__())
+        return "-"
+
     @admin.display(description="Contract info")
     def contract_info(self, instance):
         if not instance or not instance.pk:
@@ -272,7 +288,8 @@ class DispatchAdmin(admin.ModelAdmin):
     list_display = (
         "updated_at",
         "__str__",
-        "company",
+        # "company",
+        "company_rel_link",
         "crew_link",
         "contract",
         "ec_number",
@@ -324,7 +341,8 @@ class DispatchAdmin(admin.ModelAdmin):
         "camp_location",
         "working_location",
         "needs_maintenance",
-        "company",
+        # "company",
+        "company_rel",
         "notes",
         "set_global_status",
         "day_on_fire_link",
@@ -351,7 +369,8 @@ class DispatchAdmin(admin.ModelAdmin):
         ("contract", RelatedOnlyFieldListFilter),
         ("equipment_group", RelatedOnlyFieldListFilter),
         StatusCustomFilter,
-        "company",
+        # "company",
+        "company_rel",
         "needs_maintenance",
     )
 
@@ -427,7 +446,8 @@ class DispatchAdmin(admin.ModelAdmin):
                 "camp_location",
                 "working_location",
                 "needs_maintenance",
-                "company",
+                # "company",
+                "company_rel",
                 "notes",
             ):
                 if name in form.base_fields:

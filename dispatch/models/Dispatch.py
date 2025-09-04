@@ -57,6 +57,7 @@ class StatusFinance(models.TextChoices):
     MULTIPLE_INVOICES = "Multiple invoices", "Multiple invoices"
 
 
+# TODO больше не юзаем. Сделали в бд
 class Company(models.TextChoices):
     DUST_BUSTERS_PLUS_LLC = "Dust Busters Plus LLC", "Dust Busters Plus LLC"
     IDAHO_LAND_SERVICES_LLC = "Idaho Land Services LLC", "Idaho Land Services LLC"
@@ -145,6 +146,16 @@ class Dispatch(models.Model):
         blank=True,
         null=True,
     )
+
+    company_rel = models.ForeignKey(
+        "company.Company",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="dispatch_entries",
+        verbose_name="Company"
+    )
+
     notes_finance = models.TextField("Notes", blank=True, null=True)
 
     updated_at = models.DateTimeField(auto_now=True)

@@ -110,8 +110,8 @@ class CrewsManagementView(View):
                 dispatch_contract_type_category=Subquery(
                     dispatch_subquery.values("contract__type_category")[:1]
                 ),
-                dispatch_contract_company=Subquery(
-                    dispatch_subquery.values("contract__company")[:1]
+                dispatch_contract__company_rel__id=Subquery(
+                    dispatch_subquery.values("contract__company_rel__id")[:1]
                 ),
             )
         )
@@ -176,25 +176,25 @@ class CrewsManagementView(View):
             if "Dust Busters Plus LLC" in selected_groups_set:
                 filters_q |= Q(
                     dispatch_status=Status.ON_FIRE,
-                    dispatch_contract_company=Company.DUST_BUSTERS_PLUS_LLC
+                    dispatch_contract__company_rel__id=1
                 )
                 selected_groups_set.discard("Dust Busters Plus LLC")
             if "Idaho Land Services LLC" in selected_groups_set:
                 filters_q |= Q(
                     dispatch_status=Status.ON_FIRE,
-                    dispatch_contract_company=Company.IDAHO_LAND_SERVICES_LLC
+                    dispatch_contract__company_rel__id=2
                 )
                 selected_groups_set.discard("Idaho Land Services LLC")
             if "DBP South LLC" in selected_groups_set:
                 filters_q |= Q(
                     dispatch_status=Status.ON_FIRE,
-                    dispatch_contract_company=Company.DBP_SOUTH_LLC
+                    dispatch_contract__company_rel__id=3
                 )
                 selected_groups_set.discard("DBP South LLC")
             if "Southern Solutions LLC" in selected_groups_set:
                 filters_q |= Q(
                     dispatch_status=Status.ON_FIRE,
-                    dispatch_contract_company=Company.SOUTHERN_SOLUTIONS_LLC
+                    dispatch_contract__company_rel__id=4
                 )
                 selected_groups_set.discard("Southern Solutions LLC")
 

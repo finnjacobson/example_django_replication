@@ -157,8 +157,8 @@
             <span id="company-print-text">{{ selected_company|default:"Dust Busters Plus LLC" }}</span>
 
             <select class="company-select" onchange="syncCompanyText(this)">
-                {% for value, label in Company.choices %}
-                    <option value="{{ value }}" {% if value == selected_company %}selected{% endif %}>{{ label }}</option>
+                {% for name in company_names %}
+                    <option value="{{ name }}" {% if name == selected_company %}selected{% endif %}>{{ name }}</option>
                 {% endfor %}
             </select>
 

@@ -8,6 +8,7 @@ class ContractType(models.TextChoices):
     CREW = "Crew", "Crew"
 
 
+# TODO больше не юзаем. Сделали в бд
 class Company(models.TextChoices):
     DUST_BUSTERS_PLUS_LLC = "Dust Busters Plus LLC", "Dust Busters Plus LLC"
     IDAHO_LAND_SERVICES_LLC = "Idaho Land Services LLC", "Idaho Land Services LLC"
@@ -77,6 +78,16 @@ class Contracts(models.Model):
         editable=True,
         verbose_name="Company"
     )
+
+    company_rel = models.ForeignKey(
+        "company.Company",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="contracts_entries",
+        verbose_name="Company"
+    )
+
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
