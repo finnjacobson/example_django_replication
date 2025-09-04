@@ -231,9 +231,25 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
 
     autocomplete_fields = ("employee", "crwb", "crew")
 
+    # #TO-DO
+    # @admin.display(description="Rating emp")
+    # def rating_from_emp(self, obj):
+    #     if obj.employee:
+    #         return obj.employee.get_param_value("Rating")
+    #     return ""
+    #
+    # #TO-DO
+    # @admin.display(description="Ranking emp")
+    # def ranking_from_emp(self, obj):
+    #     if obj.employee:
+    #         return obj.employee.get_param_value("Ranking 1 to 10")
+    #     return ""
+
     list_display = (
         "updated_at",
         "employee",
+        "rating",
+        "ranking",
         "job_title",
         # "firefighter_name",
         "crwb",
@@ -247,7 +263,9 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
         "hotline_in_remarks",
         "crew",
         "CRWB_potential",
+        # "rating_from_emp",#TO-DO
         "rating",
+        # "ranking_from_emp",#TO-DO
         "ranking",
         "professionalism_rating",
         "attitude_rating",
