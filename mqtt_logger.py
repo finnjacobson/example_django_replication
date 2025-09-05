@@ -1,18 +1,16 @@
 import paho.mqtt.client as mqtt
 import json
 import django
-# Django setup
 import os
+
+from django.conf import settings
+
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
 django.setup()
 
-# from dotenv import load_dotenv
-# load_dotenv()
-
-from decouple import config
-mqtt_host = config("MQTT_HOST", default=None)
-mqtt_user = config("MQTT_USER", default=None)
-mqtt_pass = config("MQTT_PASS", default=None)
+mqtt_host = settings.MQTT_HOST
+mqtt_user = settings.MQTT_USER
+mqtt_pass = settings.MQTT_PASS
 
 from django.utils.timezone import now
 from core.models import Mqtt_Log
