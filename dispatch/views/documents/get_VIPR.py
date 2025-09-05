@@ -32,7 +32,7 @@ class DispatchDocsVIPRView(View):
         incident_name = dispatch_instance.fire.incident_name if dispatch_instance.fire else ""
         incident_number = dispatch_instance.fire.fire_number if dispatch_instance.fire else ""
         resource_number = dispatch_instance.ec_number or ""
-        contractor = dispatch_instance.company or ""
+        contractor = dispatch_instance.company_rel.name if dispatch_instance.company_rel else ""
         dispatch_address = dispatch_instance.contract.dispatch_address if dispatch_instance.contract else ""
         contract_number = dispatch_instance.contract.number if dispatch_instance.contract else ""
 

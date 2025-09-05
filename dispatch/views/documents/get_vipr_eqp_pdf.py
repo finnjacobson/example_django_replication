@@ -23,7 +23,7 @@ class DispatchPdfViprEqpView(View):
         )
 
         crew = dispatch_instance.crew
-        company_name = dispatch_instance.company
+        company_name = dispatch_instance.company_rel.name if dispatch_instance.company_rel else ""
         crew_name = crew.name if crew else ""
         context = {
             "Company Name": company_name,

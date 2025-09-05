@@ -108,6 +108,8 @@ class Contracts(models.Model):
 
     def __str__(self):
         parts = []
+        if self.truck:
+            parts.append(self.truck.vin_number or "")
         if self.resource_number:
             parts.append(self.resource_number)
         if self.type_category:
