@@ -4,20 +4,19 @@ from exchangelib.indexed_properties import EmailAddress
 from exchangelib.protocol import BaseProtocol, NoVerifyHTTPAdapter
 import warnings
 from urllib3.exceptions import InsecureRequestWarning
-from decouple import config
 from exchangelib.errors import UnauthorizedError, ErrorServerBusy, MultipleObjectsReturned, DoesNotExist
+from django.conf import settings
 
 from exchange.models import Contacts_Prop
 
 warnings.simplefilter("ignore", InsecureRequestWarning)
 BaseProtocol.HTTP_ADAPTER_CLS = NoVerifyHTTPAdapter
 
-exchange_primary_smtp_address = config("EXCHANGE_PRIMARY_SMTP_ADDRESS", default=None)
-exchange_username = config("EXCHANGE_USERNAME", default=None)
-exchange_password = config("EXCHANGE_PASSWORD", default=None)
-property_set_id_conf = config("EXCHANGE_PROPERTY_SET_ID_CONF", default=None)
-folder_path = config("EXCHANGE_FOLDER_PATH", default=None)
-
+exchange_primary_smtp_address = settings.EXCHANGE_PRIMARY_SMTP_ADDRESS
+exchange_username = settings.EXCHANGE_USERNAME
+exchange_password = settings.EXCHANGE_PASSWORD
+property_set_id_conf = settings.EXCHANGE_PROPERTY_SET_ID_CONF
+folder_path = settings.EXCHANGE_FOLDER_PATH
 
 class ExchangeService:
     ignore_register_property_list = [

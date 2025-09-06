@@ -1,7 +1,6 @@
 from django.views import View
 from exchangelib import Credentials, Account, Contact, ExtendedProperty, EWSDateTime, Configuration, DELEGATE
 from django.http import JsonResponse
-from decouple import config
 from datetime import datetime
 import json
 import pytz

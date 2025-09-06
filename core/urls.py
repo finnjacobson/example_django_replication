@@ -172,6 +172,7 @@ urlpatterns = [
     path("api/indeed/", handle_requested_data_indeed, name="api_indeed"),
     path("api/n8n/", handle_requested_data_n8n, name="api_n8n"),
     path("api/employees/", EmployeeDataAPIView.as_view(), name="api_employees_update"),
+    path("", include("django_admin_flexlist.urls")),
     # path("request/to/exchange/<int:request_to_exchange_id>/<str:operation>", request_to_exchange, name="request_to_exchange"),
     # path("request/to/privser/<int:request_to_privser_id>", request_to_privser, name="request_to_privser"),
     # path("update/statuses/contacts/", request_to_exchange_update_statuses_user_not_found, name="request_to_exchange_update_statuses_user_not_found"),
@@ -180,8 +181,6 @@ urlpatterns = [
     # path("api/edit/", edit_field, name="api_edit_field"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
-# if settings.DEBUG:
-#     import debug_toolbar
-#     urlpatterns += [
-#         path("__debug__/", include(debug_toolbar.urls)),
-#     ]
+if settings.DEBUG and "debug_toolbar" in settings.INSTALLED_APPS:
+    import debug_toolbar
+    urlpatterns += [path("__debug__/", include(debug_toolbar.urls))]

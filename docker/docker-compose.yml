@@ -4,6 +4,8 @@ services:
     command:
       - "--character-set-server=utf8mb4"
       - "--collation-server=utf8mb4_0900_ai_ci"
+    env_file:
+      - ../.env
     environment:
       MYSQL_DATABASE: "${DB_NAME}"
       MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
@@ -27,6 +29,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     working_dir: /app
+    env_file:
+      - ../.env
     environment:
       DEBUG: "${DEBUG}"
       DB_ENGINE: "mysql"
@@ -43,7 +47,6 @@ services:
         condition: service_started
     ports:
       - "127.0.0.1:8000:8000"
-    command: ["bash","-lc","python manage.py runserver 0.0.0.0:8000"]
 
 volumes:
   db_data:

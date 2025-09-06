@@ -1,8 +1,8 @@
 import requests
-from decouple import config
+from django.conf import settings
 
 from company.models import Employee_Change_Queue
-url_sent_changed_parameters = config("URL_SENT_CHANGED_PARAMETERS", default=None)
+url_sent_changed_parameters = settings.URL_SENT_CHANGED_PARAMETERS
 
 class ChangedParametersService:
 

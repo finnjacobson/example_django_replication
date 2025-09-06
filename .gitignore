@@ -1,5 +1,5 @@
 .venv/
-.idea/
+venv/
 *.pyc
 /static/
 .env
@@ -10,3 +10,18 @@ db.sqlite3
 /uploaded_documents/
 crontab
 /cache/
+.pycharm_tmp
+.git
+.idea
+.vscode/
+.env.*
+media/
+staticfiles/
+__pycache__/
+*.bak
+*.swp
+static/
+uploaded_documents/
+cache/
+server/
+node_modules/

@@ -1,8 +1,8 @@
 import requests
-from decouple import config
+from django.conf import settings
 
-privser_url = config("PRIVSER_URL", default=None)
-api_key = config("PRIVSER_API_KEY", default=None)
+privser_url = settings.PRIVSER_URL
+api_key = settings.PRIVSER_API_KEY
 
 # https://help.gohighlevel.com/support/solutions/articles/48001060529-highlevel-api
 class PrivserAPIService:

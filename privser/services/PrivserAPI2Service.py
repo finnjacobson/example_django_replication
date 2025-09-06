@@ -1,16 +1,17 @@
 # https://highlevel.stoplight.io/docs/integrations
 import http.client
 import json
-from decouple import config
+
+from django.conf import settings
 
 from core.exceptions import StopTask
 from synchronization.models import Sync_Delivery_Logs
 
 
 class PrivserAPI2Service:
-    api_url = config("PRIVSER_API2_URL", default=None)
-    api_key = config("PRIVSER_API2_KEY", default=None)
-    location_id = config("PRIVSER_LOCATION_ID", default=None)
+    api_url = settings.PRIVSER_API2_URL
+    api_key = settings.PRIVSER_API2_KEY
+    location_id = settings.PRIVSER_LOCATION_ID
 
     def _get_headers(self):
         headers = {

@@ -4,3 +4,6 @@ services:
       - ..:/app:z
     environment:
       DEBUG: "True"
+      TMPDIR: "/app/.pycharm_tmp"
+    security_opt:
+      - label=disable

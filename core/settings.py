@@ -9,14 +9,15 @@ https://docs.djangoproject.com/en/5.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
-import os
+from importlib.util import find_spec
 
-from dotenv import load_dotenv
+import environ
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(os.path.join(BASE_DIR, ".env"))
+env = environ.Env()
+env.read_env(BASE_DIR / ".env")
 
 MANUALS_DIR = BASE_DIR / "docs"
 
@@ -26,10 +27,10 @@ MANUALS_DIR = BASE_DIR / "docs"
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-*c5#jqyx=sjk=5y*zvl3t28472!fm9lxtjc9tz2b)zy2!rg8ko"
 
-EXTERNAL_API_TOKEN = os.getenv("EXTERNAL_API_TOKEN")
+EXTERNAL_API_TOKEN = env("EXTERNAL_API_TOKEN")
 
 # SECURITY WARNING: don"t run with debug turned on in production!
-DEBUG = os.getenv("DEBUG") == "True"
+DEBUG = env.bool("DEBUG", default=False)
 
 FILE_UPLOAD_MAX_MEMORY_SIZE = 524288000  # 500MB
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
@@ -56,9 +57,35 @@ GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
 # GRAPPELLI_AUTOCOMPLETE_SEARCH_FIELDS = {}
 # GRAPPELLI_CLEAN_INPUT_TYPES = True
 
+
+
+PRIVSER_API2_URL = env("PRIVSER_API2_URL", default=None)
+PRIVSER_API2_KEY = env("PRIVSER_API2_KEY", default=None)
+PRIVSER_LOCATION_ID = env("PRIVSER_LOCATION_ID", default=None)
+
+
+PRIVSER_URL = env("PRIVSER_URL", default=None)
+PRIVSER_API_KEY = env("PRIVSER_API_KEY", default=None)
+
+URL_SENT_CHANGED_PARAMETERS = env("URL_SENT_CHANGED_PARAMETERS", default=None)
+
+MQTT_HOST = env("MQTT_HOST", default=None)
+MQTT_USER = env("MQTT_USER", default=None)
+MQTT_PASS = env("MQTT_PASS", default=None)
+
+PAYCHEX_CLIENT_ID = env("PAYCHEX_CLIENT_ID", default=None)
+PAYCHEX_CLIENT_SECRET = env("PAYCHEX_CLIENT_SECRET", default=None)
+PAYCHEX_BASE_URL = env("PAYCHEX_BASE_URL", default=None)
+
+EXCHANGE_PRIMARY_SMTP_ADDRESS = env("EXCHANGE_PRIMARY_SMTP_ADDRESS", default=None)
+EXCHANGE_USERNAME = env("EXCHANGE_USERNAME", default=None)
+EXCHANGE_PASSWORD = env("EXCHANGE_PASSWORD", default=None)
+EXCHANGE_PROPERTY_SET_ID_CONF = env("EXCHANGE_PROPERTY_SET_ID_CONF", default=None)
+EXCHANGE_FOLDER_PATH = env("EXCHANGE_FOLDER_PATH", default=None)
+
 INSTALLED_APPS = [
     "dal",
-    "dal_select2",  # для красивого выпадающего списка (можно и без него)
+    "dal_select2",
     "django.contrib.contenttypes",
     "grappelli.dashboard",
     "core",
@@ -70,7 +97,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "more_admin_filters",
     "rangefilter",
-    "django_extensions",
+    "django_admin_flexlist",
     "dalf",
     "sorl.thumbnail",
     "django_celery_results",
@@ -88,14 +115,15 @@ INSTALLED_APPS = [
     "pwa_vehicle",
     "pwa_crwb",
     "import_export",
-    # "debug_toolbar",
 ]
+
+if DEBUG and find_spec("django_extensions"):
+    INSTALLED_APPS.append("django_extensions")
 
 THUMBNAIL_DEBUG = False  # отключает лишний мусор в логах
 THUMBNAIL_KVSTORE = 'sorl.thumbnail.kvstores.cached_db_kvstore.KVStore'
 
 MIDDLEWARE = [
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -106,6 +134,13 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.CurrentUserMiddleware",
 ]
+
+INTERNAL_IPS = []
+
+if DEBUG and find_spec("debug_toolbar"):
+    # INSTALLED_APPS.insert(0, "debug_toolbar")
+    # MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
+    INTERNAL_IPS = ["127.0.0.1", "::1"]
 
 # DEBUG_TOOLBAR_PANELS = [
 #     "debug_toolbar.panels.versions.VersionsPanel",
@@ -123,16 +158,18 @@ MIDDLEWARE = [
 #     # "debug_toolbar.panels.profiling.ProfilingPanel",  ← отключена
 # ]
 
-INTERNAL_IPS = [
-    "127.0.0.1",
-]
+# DEBUG_TOOLBAR_CONFIG = {
+#     "SHOW_TOOLBAR_CALLBACK": lambda request: True,  # не забудь это
+#     "SHOW_COLLAPSED": True,
+#     "INTERCEPT_REDIRECTS": False,
+# }
 
 ROOT_URLCONF = "core.urls"
 
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         # "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
@@ -155,11 +192,11 @@ WSGI_APPLICATION = "core.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("DB_NAME"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST"),
-        "PORT": os.getenv("DB_PORT"),
+        "NAME": env("DB_NAME"),
+        "USER": env("DB_USER"),
+        "PASSWORD": env("DB_PASSWORD"),
+        "HOST": env("DB_HOST"),
+        "PORT": env("DB_PORT"),
     },
     # "sqlite": {
     #     "ENGINE": "django.db.backends.sqlite3",
@@ -222,13 +259,11 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-        },
+        "console": {"class": "logging.StreamHandler"},
         "my_log_file": {
             "level": "DEBUG",
             "class": "logging.handlers.TimedRotatingFileHandler",
-            "filename": os.path.join(BASE_DIR, "logs/my_log_file.log"),
+            "filename": BASE_DIR / "logs" / "my_log_file.log",
             "when": "midnight",  # каждый день новый файл
             "backupCount": 10,  # сколько старых файлов хранить
             "encoding": "utf-8",
@@ -237,7 +272,7 @@ LOGGING = {
         "my_info_file": {
             "level": "DEBUG",
             "class": "logging.handlers.TimedRotatingFileHandler",
-            "filename": os.path.join(BASE_DIR, "logs/my_info_file.log"),
+            "filename": BASE_DIR / "logs" / "my_info_file.log",
             "when": "midnight",
             "backupCount": 10,
             "encoding": "utf-8",
@@ -246,7 +281,7 @@ LOGGING = {
         "my_import_csv_file": {
             "level": "DEBUG",
             "class": "logging.handlers.TimedRotatingFileHandler",
-            "filename": os.path.join(BASE_DIR, "logs/my_import_csv_file.log"),
+            "filename": BASE_DIR / "logs" / "my_import_csv_file.log",
             "when": "midnight",
             "backupCount": 10,
             "encoding": "utf-8",
@@ -255,13 +290,14 @@ LOGGING = {
         "my_mqtt_file": {
             "level": "DEBUG",
             "class": "logging.handlers.TimedRotatingFileHandler",
-            "filename": os.path.join(BASE_DIR, "logs/my_mqtt_file.log"),
+            "filename": BASE_DIR / "logs" / "my_mqtt_file.log",
             "when": "midnight",
             "backupCount": 10,
             "encoding": "utf-8",
             "delay": True,
         },
     },
+
     "loggers": {
         "django": {
             "handlers": ["console"],
