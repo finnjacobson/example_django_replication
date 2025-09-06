@@ -3,6 +3,13 @@ from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models import Invoice
 
+from decimal import Decimal
+from django.db.models import Sum
+from django.template.response import TemplateResponse
+
+from dispatch.models.Invoice import Status
+
+PAID_STATUSES = (Status.PAID,)
 
 @admin.register(Invoice)
 class InvoiceAdmin(FlexListAdmin):
@@ -15,7 +22,6 @@ class InvoiceAdmin(FlexListAdmin):
     search_fields = ("invoice_number",)
     autocomplete_fields = ("dispatch",)
     list_display_links = ("updated_at",)
-
     list_display = (
         "updated_at",
         "dispatch",
@@ -51,7 +57,6 @@ class InvoiceAdmin(FlexListAdmin):
         "change_in_payment",
     )
     ordering = ("-updated_at",)
-
     fields = (
         "dispatch",
         "invoice_date",
@@ -68,11 +73,24 @@ class InvoiceAdmin(FlexListAdmin):
         "notes",
         ("created_at", "updated_at")
     )
-    readonly_fields = (
-        "created_at",
-        "updated_at",
-    )
+    readonly_fields = ("created_at", "updated_at",)
+    list_filter = ("status",)
 
-    list_filter = (
-        "status",
-    )
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(request, extra_context=extra_context)
+
+        # (не обязательно) жёстко укажем путь к шаблону для этой модели
+        if isinstance(response, TemplateResponse):
+            response.template_name = "admin/dispatch/invoice/change_list.html"
+            if getattr(response, "template_name_list", None):
+                response.template_name_list = ["admin/dispatch/invoice/change_list.html"]
+
+        # прокидываем суммы в контекст текущего queryset (учтёт фильтры/поиск)
+        if hasattr(response, "context_data") and response.context_data and "cl" in response.context_data:
+            qs = response.context_data["cl"].queryset
+            paid_total = qs.filter(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
+            not_paid_total = qs.exclude(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
+            response.context_data["summary_paid_total"] = paid_total
+            response.context_data["summary_not_paid_total"] = not_paid_total
+
+        return response
