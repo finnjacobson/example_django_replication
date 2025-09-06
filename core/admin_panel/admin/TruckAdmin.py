@@ -3,6 +3,7 @@ from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
+from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models.Dispatch import Truck
 from dispatch.models.VehicleCheckout import VehicleCheckout
@@ -41,7 +42,7 @@ class VehicleCheckoutInline(admin.TabularInline):
 
 
 @admin.register(Truck)
-class TruckAdmin(admin.ModelAdmin):
+class TruckAdmin(FlexListAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("equipment_group")

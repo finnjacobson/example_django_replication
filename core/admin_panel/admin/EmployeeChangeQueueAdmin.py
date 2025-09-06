@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.db.models import Count
+from django_admin_flexlist import FlexListAdmin
 
 from company.models import Employee_Change_Queue
 
@@ -20,7 +21,7 @@ class StatusCodeFilter(admin.SimpleListFilter):
         return queryset
 
 @admin.register(Employee_Change_Queue)
-class EmployeeChangeQueueAdmin(admin.ModelAdmin):
+class EmployeeChangeQueueAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

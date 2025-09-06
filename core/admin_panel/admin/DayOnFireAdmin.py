@@ -1,11 +1,12 @@
 from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import DayOnFire
 
 
 @admin.register(DayOnFire)
-class DayOnFireAdmin(DALFModelAdmin):
+class DayOnFireAdmin(FlexListAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

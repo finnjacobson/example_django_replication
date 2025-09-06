@@ -1,8 +1,10 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from company.models.Employees import IQCCard
 
 @admin.register(IQCCard)
-class IQCCardAdmin(admin.ModelAdmin):
+class IQCCardAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

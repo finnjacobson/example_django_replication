@@ -1,10 +1,11 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import TrainingType
 
 
 @admin.register(TrainingType)
-class TrainingTypeAdmin(admin.ModelAdmin):
+class TrainingTypeAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

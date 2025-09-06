@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
+from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import Fire, Crew
 
@@ -30,7 +31,7 @@ class CrewInline(admin.TabularInline):
 
 
 @admin.register(Fire)
-class FireAdmin(admin.ModelAdmin):
+class FireAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

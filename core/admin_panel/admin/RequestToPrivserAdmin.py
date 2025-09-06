@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from django_admin_flexlist import FlexListAdmin
 
 from privser.models import Request_To_Privser
 
 
 @admin.register(Request_To_Privser)
-class RequestToPrivserAdmin(admin.ModelAdmin):
+class RequestToPrivserAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

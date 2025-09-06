@@ -6,6 +6,8 @@ from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from django_admin_flexlist import FlexListAdmin
+
 from company.models.Employees import FireCrew, FireCrewHistory
 from dispatch.models import Dispatch
 
@@ -37,7 +39,7 @@ class FireCrewHistoryInline(admin.TabularInline):
 
 
 @admin.register(FireCrew)
-class FireCrewAdmin(admin.ModelAdmin):
+class FireCrewAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

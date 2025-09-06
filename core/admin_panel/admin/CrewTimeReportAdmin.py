@@ -1,5 +1,7 @@
 from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 # from django.urls import reverse
 # from django.utils.html import format_html
 
@@ -30,7 +32,7 @@ class DayOnFireInline(admin.TabularInline):
     ordering = ("-id",)
 
 @admin.register(CrewTimeReport)
-class CrewTimeReportAdmin(DALFModelAdmin):
+class CrewTimeReportAdmin(FlexListAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

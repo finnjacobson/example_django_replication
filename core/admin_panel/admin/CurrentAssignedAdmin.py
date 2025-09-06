@@ -1,8 +1,10 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from company.models.Employees import CurrentAssigned
 
 @admin.register(CurrentAssigned)
-class CurrentAssignedAdmin(admin.ModelAdmin):
+class CurrentAssignedAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

@@ -1,12 +1,13 @@
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
+from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models.Dispatch import Radio
 
 
 @admin.register(Radio)
-class RadioAdmin(admin.ModelAdmin):
+class RadioAdmin(FlexListAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("equipment_group")

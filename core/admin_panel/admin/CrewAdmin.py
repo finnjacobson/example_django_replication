@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.http import urlencode
+from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
@@ -96,7 +97,7 @@ class EvaluationInline(admin.TabularInline):
 
 
 @admin.register(Crew)
-class CrewAdmin(DALFModelAdmin):
+class CrewAdmin(FlexListAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

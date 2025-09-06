@@ -27,7 +27,7 @@
 #     ordering = ("-id",)
 #
 # @admin.register(Request_To_Exchange)
-# class RequestToExchangeAdmin(admin.ModelAdmin):
+# class RequestToExchangeAdmin(FlexListAdmin):
 #     def has_add_permission(self, request):
 #         return False
 #

@@ -191,7 +191,7 @@
 #
 #
 # @admin.register(Sync)
-# class SyncAdmin(admin.ModelAdmin):
+# class SyncAdmin(FlexListAdmin):
 #     def has_add_permission(self, request):
 #         return False
 #

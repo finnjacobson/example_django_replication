@@ -1,7 +1,9 @@
 from dalf.admin import DALFModelAdmin, DALFRelatedFieldAjax
 from django.contrib import admin
+from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.html import format_html
+from django_admin_flexlist import FlexListAdmin
 
 from import_export.admin import ExportMixin
 from import_export import resources, fields
@@ -210,7 +212,17 @@ class DayOnFireInline(admin.TabularInline):
 
 
 @admin.register(FireRun)
-class FireRunAdmin(ExportMixin, DALFModelAdmin):
+class FireRunAdmin(FlexListAdmin, ExportMixin, DALFModelAdmin):
+    change_list_template = "admin/company/firerun/change_list.html"
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(request, extra_context=extra_context)
+        if isinstance(response, TemplateResponse):
+            response.template_name = "admin/company/firerun/change_list.html"
+            if getattr(response, "template_name_list", None):
+                response.template_name_list = ["admin/company/firerun/change_list.html"]
+        return response
+
     resource_class = FireRunResource
     formats = (base_formats.CSV, base_formats.XLSX)
 
@@ -248,8 +260,6 @@ class FireRunAdmin(ExportMixin, DALFModelAdmin):
     list_display = (
         "updated_at",
         "employee",
-        "rating",
-        "ranking",
         "job_title",
         # "firefighter_name",
         "crwb",

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import Course, TrainingClass
 
@@ -49,7 +50,7 @@ class TrainingClassInline(admin.TabularInline):
 
 
 @admin.register(Course)
-class CourseAdmin(admin.ModelAdmin):
+class CourseAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

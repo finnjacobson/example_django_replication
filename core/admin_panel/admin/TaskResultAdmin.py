@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
 from django_celery_results.models import TaskResult
 from django.db.models import Count
 
@@ -20,7 +21,7 @@ class TaskStateFilter(admin.SimpleListFilter):
 
 
 @admin.register(TaskResult)
-class TaskResultAdmin(admin.ModelAdmin):
+class TaskResultAdmin(FlexListAdmin):
     list_display = (
         "task_id",
         "periodic_task_name",

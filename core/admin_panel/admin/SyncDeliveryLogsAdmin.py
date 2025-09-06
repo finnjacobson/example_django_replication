@@ -3,6 +3,7 @@ from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django_admin_flexlist import FlexListAdmin
 
 from synchronization.models import Sync_Delivery_Logs
 
@@ -25,7 +26,7 @@ class StatusCodeFilter(admin.SimpleListFilter):
 
 
 @admin.register(Sync_Delivery_Logs)
-class SyncDeliveryLogsAdmin(admin.ModelAdmin):
+class SyncDeliveryLogsAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

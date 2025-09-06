@@ -3,6 +3,7 @@ from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
+from django_admin_flexlist import FlexListAdmin
 
 from core.models import Mqtt_Log
 from core.services.MqttScansService import MqttScansService
@@ -29,7 +30,7 @@ def beacon_visits_block_for_admin(self, obj, request):
 
 
 @admin.register(Phone)
-class PhoneAdmin(admin.ModelAdmin):
+class PhoneAdmin(FlexListAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("equipment_group")

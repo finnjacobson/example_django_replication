@@ -66,7 +66,7 @@ textarea.vLargeTextField {
     max-width: 320px;
 }
 
-.accent-for-label{
+.accent-for-label {
     display: block;
     font-weight: bold;
     font-size: 14px;
@@ -76,7 +76,7 @@ textarea.vLargeTextField {
 
 }
 
-.accent-for-data{
+.accent-for-data {
     display: inline-block;
     min-height: 70px;
 }
@@ -105,15 +105,30 @@ textarea.vLargeTextField {
     width: 385px !important;
     min-width: 300px;
 }
-.grp-container  .select2-container--default .select2-selection--multiple .select2-selection__choice {
+
+.grp-container .select2-container--default .select2-selection--multiple .select2-selection__choice {
     float: none;
     width: min-content;
 }
 
-.grp-container  textarea {
+.grp-container textarea {
     height: 100px;
 }
 
 div.grp-readonly {
     border: none;
+}
+
+/*django_admin_flexlist*/
+body .daf-edit-layout-dialog-content {
+    background-color: white !important;
+}
+
+/*django_admin_flexlist*/
+body .daf-edit-layout-dialog-content button {
+    margin: inherit;
+    width: auto;
+    height: auto;
+    border: 1px solid lightgray;
+
 }

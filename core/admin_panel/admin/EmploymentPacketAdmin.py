@@ -1,9 +1,11 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from company.models.Employees import EmploymentPacket
 
 
 @admin.register(EmploymentPacket)
-class EmploymentPacketAdmin(admin.ModelAdmin):
+class EmploymentPacketAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

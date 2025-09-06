@@ -1,8 +1,10 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from company.models.Employees import NomexCheckIn
 
 @admin.register(NomexCheckIn)
-class NomexCheckInAdmin(admin.ModelAdmin):
+class NomexCheckInAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

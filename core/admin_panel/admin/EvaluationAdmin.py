@@ -1,10 +1,11 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import Evaluation
 
 
 @admin.register(Evaluation)
-class EvaluationAdmin(admin.ModelAdmin):
+class EvaluationAdmin(FlexListAdmin):
     list_per_page = 100
     search_fields = ("crew__fire__incident_name",)
     autocomplete_fields = ("crew",)

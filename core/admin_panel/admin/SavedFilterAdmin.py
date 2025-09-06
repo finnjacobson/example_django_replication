@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from django_admin_flexlist import FlexListAdmin
 
 from core.models import Saved_Filter
 
 
 @admin.register(Saved_Filter)
-class SavedFilterAdmin(admin.ModelAdmin):
+class SavedFilterAdmin(FlexListAdmin):
     list_display_links = None
 
     def has_add_permission(self, request):

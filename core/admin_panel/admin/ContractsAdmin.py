@@ -5,6 +5,7 @@ from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
+from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models import Contracts, Dispatch
 
@@ -94,7 +95,7 @@ class DispatchInline(admin.TabularInline):
 
 
 @admin.register(Contracts)
-class ContractsAdmin(DALFModelAdmin):
+class ContractsAdmin(FlexListAdmin, DALFModelAdmin):
     # form = ContractsForm
 
     # def has_add_permission(self, request):

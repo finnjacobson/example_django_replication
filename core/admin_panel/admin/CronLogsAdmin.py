@@ -1,8 +1,10 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from core.models import Cron_Logs
 
 @admin.register(Cron_Logs)
-class CronLogsAdmin(admin.ModelAdmin):
+class CronLogsAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

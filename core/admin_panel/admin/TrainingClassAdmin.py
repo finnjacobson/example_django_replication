@@ -2,6 +2,7 @@ from datetime import datetime
 
 from django.contrib import admin
 from django.db.models import Q
+from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import TrainingClass, Student
 
@@ -42,7 +43,7 @@ class StudentInline(admin.TabularInline):
 
 
 @admin.register(TrainingClass)
-class TrainingClassAdmin(admin.ModelAdmin):
+class TrainingClassAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

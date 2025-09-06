@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from django_admin_flexlist import FlexListAdmin
 
 from privser.models import Contacts as ContactsPrivser, Contacts_Parameters
 
@@ -33,7 +34,7 @@ class ContactsParametersInline(admin.TabularInline):  # admin.StackedInline
 
 
 @admin.register(ContactsPrivser)
-class ContactsPrivserAdmin(admin.ModelAdmin):
+class ContactsPrivserAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

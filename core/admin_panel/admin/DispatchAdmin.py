@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
+from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models.Dispatch import *
 
@@ -81,7 +82,7 @@ class CustomDispatchChangeList(ChangeList):
 
 
 @admin.register(Dispatch)
-class DispatchAdmin(admin.ModelAdmin):
+class DispatchAdmin(FlexListAdmin):
     @admin.display(description="Crew")
     def crew_link(self, obj):
         crew_obj = obj.crew or obj.crew_archived
@@ -602,7 +603,7 @@ class EquipmentGroupForm(forms.ModelForm):
 
 
 @admin.register(Equipment_group)
-class EquipmentGroupAdmin(admin.ModelAdmin):
+class EquipmentGroupAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

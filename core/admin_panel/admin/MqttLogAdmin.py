@@ -1,10 +1,11 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
 
 from core.models import Mqtt_Log
 
 
 @admin.register(Mqtt_Log)
-class MqttLogAdmin(admin.ModelAdmin):
+class MqttLogAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

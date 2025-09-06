@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.db.models import Count, Prefetch
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
+from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models.Dispatch import DispatchInvoicesProxy
 from dispatch.models import Invoice
@@ -27,7 +28,7 @@ class HasInvoicesFilter(admin.SimpleListFilter):
 
 
 @admin.register(DispatchInvoicesProxy)
-class DispatchInvoicesAdmin(admin.ModelAdmin):
+class DispatchInvoicesAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

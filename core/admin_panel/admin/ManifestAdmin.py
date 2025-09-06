@@ -1,6 +1,8 @@
 from django.contrib import admin
 from datetime import timedelta
 from django.utils.timezone import now
+from django_admin_flexlist import FlexListAdmin
+
 from company.models.Employees import CompanyManifest
 
 class Last12MonthsFilter(admin.SimpleListFilter):
@@ -19,7 +21,7 @@ class Last12MonthsFilter(admin.SimpleListFilter):
         return queryset
 
 @admin.register(CompanyManifest)
-class ManifestAdmin(admin.ModelAdmin):
+class ManifestAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

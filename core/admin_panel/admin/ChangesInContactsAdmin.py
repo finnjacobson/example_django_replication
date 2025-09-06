@@ -24,7 +24,7 @@ class ContactsParametersInline(admin.TabularInline):  #admin.StackedInline
     ordering = ("-updated_at",)
 
 @admin.register(ChangesInContacts)
-class ChangesInContactsAdmin(admin.ModelAdmin):
+class ChangesInContactsAdmin(FlexListAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

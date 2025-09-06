@@ -2,7 +2,7 @@
 # from exchange.models import Contacts_Prop_Logs
 
 # @admin.register(Contacts_Prop_Logs)
-# class ExchangeSentParametersLogsAdmin(admin.ModelAdmin):
+# class ExchangeSentParametersLogsAdmin(FlexListAdmin):
 #     def has_add_permission(self, request):
 #         return False
 #

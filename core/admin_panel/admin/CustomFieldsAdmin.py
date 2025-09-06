@@ -1,10 +1,12 @@
 from django.urls import reverse
 from django.utils.html import format_html
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from privser.models import Custom_Fields
 
 @admin.register(Custom_Fields)
-class CustomFieldsAdmin(admin.ModelAdmin):
+class CustomFieldsAdmin(FlexListAdmin):
 
 
     # actions = ("update_fields")

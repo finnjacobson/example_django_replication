@@ -12,6 +12,7 @@ from django.utils.http import urlencode
 # from django import forms
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
+from django_admin_flexlist import FlexListAdmin
 
 from company.models import Employees_Parameters, Employees_Pictures
 from company.models.Employees import *
@@ -929,7 +930,7 @@ def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict
 
 
 @admin.register(Employees)
-class EmployeesAdmin(admin.ModelAdmin):
+class EmployeesAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

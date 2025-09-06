@@ -1,12 +1,13 @@
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
+from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models.VehicleCheckout import VehicleCheckout
 
 
 @admin.register(VehicleCheckout)
-class VehicleCheckoutAdmin(admin.ModelAdmin):
+class VehicleCheckoutAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

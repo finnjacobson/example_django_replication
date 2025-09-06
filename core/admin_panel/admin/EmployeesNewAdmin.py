@@ -6,6 +6,7 @@ from django.urls import reverse
 
 # from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
+from django_admin_flexlist import FlexListAdmin
 
 from company.models import Employees_Parameters, Employees_Pictures
 from company.models.Employees import *
@@ -800,7 +801,7 @@ def get_employee_params_dict(employee, params):
 
 
 @admin.register(ContactsExchange)
-class EmployeesNewAdmin(admin.ModelAdmin):
+class EmployeesNewAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

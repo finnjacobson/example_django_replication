@@ -3,6 +3,8 @@ from django.contrib import admin
 from django.contrib.admin.widgets import AdminDateWidget
 from django.utils.text import slugify
 from django.db.models import Prefetch
+from django_admin_flexlist import FlexListAdmin
+
 # from django.db.models import OuterRef, Subquery, CharField, Prefetch
 
 from company.models.Employees import *
@@ -182,7 +184,7 @@ class PassportParametersInline(admin.TabularInline):
 
 
 @admin.register(ContactsExchange)
-class EmployeesNewAdmin_temp(admin.ModelAdmin):
+class EmployeesNewAdmin_temp(FlexListAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 

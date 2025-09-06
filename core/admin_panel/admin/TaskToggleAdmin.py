@@ -1,9 +1,11 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from core.models.TaskToggle import Task_Toggle
 
 
 @admin.register(Task_Toggle)
-class TaskToggleAdmin(admin.ModelAdmin):
+class TaskToggleAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

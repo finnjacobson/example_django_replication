@@ -1,9 +1,11 @@
 from django.contrib import admin
+from django_admin_flexlist import FlexListAdmin
+
 from company.models.Employees import TaskBook
 
 
 @admin.register(TaskBook)
-class TaskBookAdmin(admin.ModelAdmin):
+class TaskBookAdmin(FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
