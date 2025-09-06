@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
 
-from import_export.admin import ExportMixin
+from import_export.admin import ExportActionModelAdmin
 from import_export import resources, fields
 from import_export.formats import base_formats
 from more_admin_filters import MultiSelectDropdownFilter
@@ -212,16 +212,24 @@ class DayOnFireInline(admin.TabularInline):
 
 
 @admin.register(FireRun)
-class FireRunAdmin(FlexListAdmin, ExportMixin, DALFModelAdmin):
-    change_list_template = "admin/company/firerun/change_list.html"
-
+class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     def changelist_view(self, request, extra_context=None):
-        response = super().changelist_view(request, extra_context=extra_context)
-        if isinstance(response, TemplateResponse):
-            response.template_name = "admin/company/firerun/change_list.html"
-            if getattr(response, "template_name_list", None):
-                response.template_name_list = ["admin/company/firerun/change_list.html"]
-        return response
+        resp = super().changelist_view(request, extra_context=extra_context)
+        if isinstance(resp, TemplateResponse):
+            # Определим, какой шаблон реально собираются рендерить
+            names = []
+            if getattr(resp, "template_name_list", None):
+                names = list(resp.template_name_list)
+            elif getattr(resp, "template_name", None):
+                t = resp.template_name
+                names = [t] if isinstance(t, str) else list(t)
+
+            # Подменяем ТОЛЬКО если это changelist-страница
+            if any("change_list" in str(n) for n in names):
+                resp.template_name = "django_admin_flexlist/change_list.html"
+                if getattr(resp, "template_name_list", None):
+                    resp.template_name_list = ["django_admin_flexlist/change_list.html"]
+        return resp
 
     resource_class = FireRunResource
     formats = (base_formats.CSV, base_formats.XLSX)
