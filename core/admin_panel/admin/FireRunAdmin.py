@@ -1,5 +1,6 @@
 from dalf.admin import DALFModelAdmin, DALFRelatedFieldAjax
 from django.contrib import admin
+from django.contrib.admin.views.main import ChangeList
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.html import format_html
@@ -215,19 +216,14 @@ class DayOnFireInline(admin.TabularInline):
 class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     def changelist_view(self, request, extra_context=None):
         resp = super().changelist_view(request, extra_context=extra_context)
-        if isinstance(resp, TemplateResponse):
-            # Определим, какой шаблон реально собираются рендерить
-            names = []
-            if getattr(resp, "template_name_list", None):
-                names = list(resp.template_name_list)
-            elif getattr(resp, "template_name", None):
-                t = resp.template_name
-                names = [t] if isinstance(t, str) else list(t)
 
-            # Подменяем ТОЛЬКО если это changelist-страница
-            if any("change_list" in str(n) for n in names):
+        # Подменяем шаблон ТОЛЬКО для страницы списка (а не для confirm-delete, результатов действий и т.п.)
+        if isinstance(resp, TemplateResponse):
+            ctx = getattr(resp, "context_data", None) or {}
+            cl = ctx.get("cl")
+            if isinstance(cl, ChangeList):
                 resp.template_name = "django_admin_flexlist/change_list.html"
-                if getattr(resp, "template_name_list", None):
+                if getattr(resp, "template_name_list", None) is not None:
                     resp.template_name_list = ["django_admin_flexlist/change_list.html"]
         return resp
 

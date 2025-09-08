@@ -1,16 +1,32 @@
 from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
+from django.contrib.admin.views.main import ChangeList
+from django.template.response import TemplateResponse
 from django_admin_flexlist import FlexListAdmin
+from import_export.admin import ExportActionModelAdmin
 
 from company.models.Employees import DayOnFire
 
 
 @admin.register(DayOnFire)
-class DayOnFireAdmin(FlexListAdmin, DALFModelAdmin):
+class DayOnFireAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
+
+    def changelist_view(self, request, extra_context=None):
+        resp = super().changelist_view(request, extra_context=extra_context)
+
+        # Подменяем шаблон ТОЛЬКО для страницы списка (а не для confirm-delete, результатов действий и т.п.)
+        if isinstance(resp, TemplateResponse):
+            ctx = getattr(resp, "context_data", None) or {}
+            cl = ctx.get("cl")
+            if isinstance(cl, ChangeList):
+                resp.template_name = "django_admin_flexlist/change_list.html"
+                if getattr(resp, "template_name_list", None) is not None:
+                    resp.template_name_list = ["django_admin_flexlist/change_list.html"]
+        return resp
 
     autocomplete_fields = ("fire_run",)
 
