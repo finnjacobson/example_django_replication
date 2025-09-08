@@ -1,62 +1,34 @@
-import os
+import paho.mqtt.client as mqtt
 import json
-import logging
-import warnings
-from datetime import datetime, UTC
-
-# 1) Django сначала настраиваем, потом импортируем settings/модели
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
 import django
-django.setup()
+import os
 
 from django.conf import settings
-from django.db import close_old_connections
-from django.utils.timezone import now
 
-import paho.mqtt.client as mqtt
-from urllib3.exceptions import InsecureRequestWarning
-from exchangelib.errors import UnauthorizedError, ErrorServerBusy, MultipleObjectsReturned, DoesNotExist
-from exchangelib.protocol import BaseProtocol, NoVerifyHTTPAdapter
-
-from core.models import Mqtt_Log  # импорт после django.setup()
-
-# 2) Предупреждения TLS и отключение verify в exchangelib (как у тебя)
-warnings.simplefilter("ignore", InsecureRequestWarning)
-BaseProtocol.HTTP_ADAPTER_CLS = NoVerifyHTTPAdapter
-
-logger = logging.getLogger("my_mqtt")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
+django.setup()
 
 mqtt_host = settings.MQTT_HOST
 mqtt_user = settings.MQTT_USER
 mqtt_pass = settings.MQTT_PASS
 
-def _to_dt(ts):
-    """ts может быть сек или мс; вернём aware UTC datetime."""
-    if ts is None:
-        return None
-    try:
-        ts = float(ts)
-        if ts > 1e12:  # миллисекунды
-            ts = ts / 1000.0
-        return datetime.fromtimestamp(ts, UTC)
-    except Exception as e:
-        logger.warning(f"Invalid timestamp: {ts} | {e}")
-        return None
+from django.utils.timezone import now
+from core.models import Mqtt_Log
+import logging
+from datetime import datetime, UTC
 
-# 3) Коллбеки MQTT (оставляем старую сигнатуру, включим совместимость API v1)
 def on_connect(client, userdata, flags, rc):
-    logger.info(f"Connected to MQTT with code={rc}")
-    client.subscribe("#")
+    print("Connected with result code", rc)
+    client.subscribe("#")  # подписка на все топики, можешь ограничить
 
-def on_disconnect(client, userdata, rc):
-    logger.warning(f"Disconnected from MQTT broker. Code: {rc}")
+
+logger = logging.getLogger("my_mqtt")
 
 def on_message(client, userdata, msg):
-    # защищаемся от «застывших» коннектов к БД
-    close_old_connections()
     try:
-        payload = msg.payload.decode(errors="replace")
-        logger.debug(f"{now()} | Topic: {msg.topic} | Data: {payload}")
+        payload = msg.payload.decode()
+        logger.debug(f"{now()} | {now().isoformat()}")
+        logger.debug(f"Topic: {msg.topic} | Data: {payload}")
 
         try:
             parsed = json.loads(payload)
@@ -67,7 +39,12 @@ def on_message(client, userdata, msg):
         raw_timestamp = parsed.get("currentTimestamp") if parsed else None
         device_name = parsed.get("deviceName") if parsed else None
 
-        dt = _to_dt(raw_timestamp)
+        dt = None
+        if raw_timestamp:
+            try:
+                dt = datetime.fromtimestamp(raw_timestamp, UTC)
+            except (ValueError, TypeError) as e:
+                logger.warning(f"Invalid timestamp: {raw_timestamp} | {e}")
 
         if isinstance(condition, list):
             for beacon in condition:
@@ -92,23 +69,17 @@ def on_message(client, userdata, msg):
             )
 
     except Exception as e:
-        logger.error(f"Unhandled error in on_message: {e}", exc_info=True)
+        logger.error(f"Unhandled error in on_message: {e}")
+        print("Error:", e)
 
-# 4) Клиент MQTT: фикс для paho-mqtt v2 — включаем API v1, чтобы не менять сигнатуры
-client = mqtt.Client(
-    protocol=mqtt.MQTTv311,
-    callback_api_version=mqtt.CallbackAPIVersion.VERSION1,
-)
+def on_disconnect(client, userdata, rc):
+    logger.warning(f"Disconnected from MQTT broker. Code: {rc}")
 
-if mqtt_user:
-    client.username_pw_set(mqtt_user, mqtt_pass)
-
+client = mqtt.Client()
+client.username_pw_set(mqtt_user, mqtt_pass)
+# client.username_pw_set(os.getenv("MQTT_USER"), os.getenv("MQTT_PASS"))
 client.on_connect = on_connect
 client.on_message = on_message
 client.on_disconnect = on_disconnect
-
-# чуть устойчивости к разрывам
-client.reconnect_delay_set(min_delay=1, max_delay=30)
-
 client.connect(mqtt_host, 1883, 60)
 client.loop_forever()
