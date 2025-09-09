@@ -204,7 +204,7 @@ class DayOnFireInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
-    ordering = ("-id",)
+    ordering = ("date",)
 
     @admin.display(description="Updated At")
     def updated_at_link(self, instance):
