@@ -12,6 +12,14 @@ from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 from django_admin_flexlist import FlexListAdmin
 
+from django.db.models import (
+    Case, When, Value, IntegerField, CharField, OuterRef, Subquery, F
+)
+from django.db.models.functions import Coalesce, Concat
+from django.db.models.expressions import Func
+
+from company.models import Employees_Parameters
+
 from dispatch.models.Dispatch import *
 
 
@@ -149,16 +157,45 @@ class DispatchAdmin(FlexListAdmin):
     def get_changelist(self, request, **kwargs):
         return CustomDispatchChangeList
 
+    # CHANGED: добавляем аннотацию, собирающую строку в точности как __str__
     def get_queryset(self, request):
         qs = super().get_queryset(request)
+
+        # boss surname from Employees_Parameters(property_name='surname')
+        boss_surname_sq = Subquery(
+            Employees_Parameters.objects
+            .filter(employee_id=OuterRef("crew__crew_boss_id"),
+                    contacts_prop__property_name="surname")
+            .values("value")[:1]
+        )
+
+        # if surname == '' → treat as NULL to fall back to crew__name
+        boss_or_crew = Coalesce(
+            NullIf(boss_surname_sq, Value("")),
+            F("crew__name"),
+            output_field=CharField(),
+        )
+
         qs = qs.annotate(
             status_priority=Case(
                 When(status=Status.ON_FIRE, then=Value(0)),
                 When(status=Status.SCHEDULED, then=Value(1)),
                 default=Value(2),
                 output_field=IntegerField(),
-            )
+            ),
+            # EXACT order as in __str__:
+            # [boss surname or crew], ec_number, fire_number, incident_name, state
+            str_for_search=ConcatWS(
+                Value(", "),
+                boss_or_crew,
+                F("ec_number"),
+                F("fire__fire_number"),
+                F("fire__incident_name"),
+                F("fire__state"),
+                output_field=CharField(),
+            ),
         )
+
         return qs.prefetch_related(
             "equipment_group",
             "equipment_group__truck_entries",
@@ -177,12 +214,14 @@ class DispatchAdmin(FlexListAdmin):
 
     list_per_page = 100
     search_fields = (
+        "str_for_search",
         "crew__name",
+        # "ec_number",
         "crew_archived__name",
-        "fire__incident_name",
-        "fire__state",
+        # "fire__incident_name",
+        # "fire__state",
         "fire__agency",
-        "fire__fire_number",
+        # "fire__fire_number",
         "company_rel__name",
     )
     autocomplete_fields = ("crew", "crew_archived", "contract", "fire", "equipment_group")
@@ -695,3 +734,9 @@ class EquipmentGroupAdmin(FlexListAdmin):
     #     SawInline,
     #     TruckInline,
     # )
+
+class ConcatWS(Func):
+    function = "CONCAT_WS"
+
+class NullIf(Func):
+    function = "NULLIF"
