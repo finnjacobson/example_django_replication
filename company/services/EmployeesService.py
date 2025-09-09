@@ -944,14 +944,21 @@ class EmployeesService:
             else:
                 if value not in [None, "", []]:
                     if contacts_prop_i.property_name not in ["text_body", "cropped_picture_for_red_card"]:
-                        try:
-                            new_obj = Employees_Parameters(
-                                contacts_prop=contacts_prop_i,
-                                employee=self.employee_obj,
-                                value=value,
-                                modified_by=modified_by,
-                                updated_at=update_time
-                            )
+                        with transaction.atomic():
+                            if len(value) > 512:
+                                new_obj = Employees_Parameters(
+                                    contacts_prop=contacts_prop_i,
+                                    employee=self.employee_obj,
+                                    value_long=value,
+                                    modified_by=modified_by,
+                                )
+                            else:
+                                new_obj = Employees_Parameters(
+                                    contacts_prop=contacts_prop_i,
+                                    employee=self.employee_obj,
+                                    value=value,
+                                    modified_by=modified_by,
+                                )
                             new_obj.save()
                             old_params_prop_to_val[contacts_prop_i] = None
                             new_params_prop_to_val[contacts_prop_i] = value
