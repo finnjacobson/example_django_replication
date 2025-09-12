@@ -151,39 +151,48 @@ class PrivserAPI2Service:
         return diff
 
     def upload_custom_field_file(self, contact_id: str, field_id: str, file_field):
-        import os
+        if file_field:
+            file_path = file_field.path
+            file_name = os.path.basename(file_path)
 
-        file_path = file_field.path
-        file_name = os.path.basename(file_path)
+            content_type, encoding = mimetypes.guess_type(file_path)
+            content_type = content_type or None
 
-        if not file_name.lower().endswith(".jpg"):
-            file_name += ".jpg"
-        content_type = "image/jpeg"
+            with open(file_path, "rb") as f:
+                files = {
+                    field_id: (file_name, f, content_type)
+                }
 
-        with open(file_path, "rb") as f:
-            files = {
-                field_id: (file_name, f, content_type)
-            }
+                headers = {
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Version": "2021-07-28"
+                }
+                params = {
+                    "contactId": contact_id,
+                    "locationId": self.location_id
+                }
 
-            headers = {
-                "Authorization": f"Bearer {self.api_key}",
-                "Version": "2021-07-28"
-            }
-            params = {
-                "contactId": contact_id,
-                "locationId": self.location_id
-            }
+                import requests
+                response = requests.post(
+                    "https://services.leadconnectorhq.com/forms/upload-custom-files",
+                    headers=headers,
+                    params=params,
+                    files=files
+                )
 
-            import requests
-            response = requests.post(
-                "https://services.leadconnectorhq.com/forms/upload-custom-files",
-                headers=headers,
-                params=params,
-                files=files
-            )
+                response.raise_for_status()
+                return response.json()
+        else:
+            return None
+            # Пока не придумал как удалять картинки удалённо. Потом подумаю..
+            # sync_custom_fields_privser_dict = [{
+            #     "id": field_id,
+            #     "key": "Photo: Driver Front Corner",
+            #     "field_value": False
+            # }]
+            # print("sync_custom_fields_privser_dict:", sync_custom_fields_privser_dict)
+            # self.update_contacts_fields(contact_id, main_fields=[], custom_fields_list=sync_custom_fields_privser_dict)
 
-            response.raise_for_status()
-            return response.json()
 
     def get_contacts_by_email(self, email):
         query = {

@@ -1,14 +1,22 @@
 from datetime import datetime
+from urllib.parse import unquote
 
+import requests
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
+from django.utils.text import get_valid_filename
+
 from company.models import Employees_Parameters, Employee_Change_Queue
 from core.services.ManifestService import ManifestService
 from core.tasks import check_possibility_firecrew_task
 from exchange.models import Contacts_Prop
 import logging
+
+from privser.models import Contacts as ContactsPrivser
+from privser.services.PrivserAPI2Service import PrivserAPI2Service
 
 PROP_MAP = {
     "Email": "email",
@@ -72,6 +80,7 @@ def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
     sync_employee_core_fields_from_param(instance)
     try_send_employee_to_paychex_if_training_completed(instance)
 
+    # contacts_prop_property_type = instance.contacts_prop.property_type
     contacts_prop_property_name = instance.contacts_prop.property_name
     if contacts_prop_property_name in ("Manifest Date, 2025", "Manifest Date"):
         transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee_id))
@@ -90,6 +99,7 @@ def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
             else:
                 transaction.on_commit(lambda employee_id=instance.employee_id: check_possibility_firecrew_task.delay(employee_id=employee_id))
 
+    # if contacts_prop_property_type == Contacts_Prop.TypeChoices.DOCUMENT and instance.value:
 
     if created:
         create_change_queue(instance)
@@ -138,6 +148,86 @@ def process_value_date(sender, instance, **kwargs):
         except Exception:
             instance.value_bool = False
 
+
+@receiver(post_save, sender=Employees_Parameters)
+def save_document_from_value(sender, instance, created, **kwargs):
+    try:
+        if instance.contacts_prop.property_type != Contacts_Prop.TypeChoices.DOCUMENT:
+            return
+    except Exception:
+        return
+
+
+    if not instance.value and instance.value_file:
+        # print("PUSH!PUSH!PUSH!PUSH!PUSH!PUSH!PUSH!")
+        # print("________________________________________________")
+        priv_cont = ContactsPrivser.objects.get(email=instance.employee.email)
+
+        privser_api2_service = PrivserAPI2Service()
+        try:
+            privser_api2_service.upload_custom_field_file(
+                contact_id=priv_cont.contact_id,
+                field_id=instance.contacts_prop.custom_fields.privser_id,
+                file_field=instance.value_file
+            )
+        except Exception:
+            pass
+
+    elif not instance.value and not instance.value_file:
+        # Пока не придумал как удалять картинки удалённо. Потом подумаю..
+        return
+        print("del!!del!!del!!del!!del!!del!!del!!")
+        print("________________________________________________")
+
+
+        priv_cont = ContactsPrivser.objects.get(email=instance.employee.email)
+
+        privser_api2_service = PrivserAPI2Service()
+        try:
+            privser_api2_service.upload_custom_field_file(
+                contact_id=priv_cont.contact_id,
+                field_id=instance.contacts_prop.custom_fields.privser_id,
+                file_field=instance.value_file
+            )
+        except Exception:
+            pass
+
+    try:
+        # value->value_file
+        image_entry = instance.value
+        if not image_entry or not isinstance(image_entry, dict):
+            return
+
+        url = image_entry.get("url")
+        if not url:
+            return
+
+        originalname = image_entry.get("meta", {}).get("originalname")
+        if originalname:
+            originalname = get_valid_filename(unquote(originalname))
+
+        if not originalname:
+            return
+
+        response = requests.get(url, stream=True, timeout=30)
+        if response.status_code == 200:
+            content = ContentFile(response.content)
+            # сохраняем в storage, но не дергаем instance.save()
+            getattr(instance, "value_file").save(originalname, content, save=False)
+
+            # обновляем БД напрямую — чтобы не вызвать сигналы и не уйти в рекурсию
+            Employees_Parameters.objects.filter(pk=instance.pk).update(
+                value=None,
+                value_file=instance.value_file.name
+            )
+    except Exception:
+        # на ошибке не ломаем всё — чистим in-memory поле как у тебя было
+        try:
+            instance.value_file = None
+        except Exception:
+            pass
+
+
 def try_send_employee_to_paychex_if_training_completed(instance: Employees_Parameters):
     if instance.contacts_prop.property_name == "Rating" and instance.value == "E":
         # print("Rating = E")
@@ -147,6 +237,7 @@ def try_send_employee_to_paychex_if_training_completed(instance: Employees_Param
             countdown=60  # 1 минута задержки
         )
         # check_and_send_employee_to_paychex(instance.employee.id)
+
 
 def create_change_queue(instance: Employees_Parameters):
     Employee_Change_Queue.objects.create(

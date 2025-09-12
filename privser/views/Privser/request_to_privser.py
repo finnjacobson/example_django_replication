@@ -36,6 +36,7 @@ def update_contact_from_privser_by_id(request, obj_id):
     email = Contacts.objects.get(id=obj_id).email
     print("email: ", email)
     cont = PrivserAPI2Service().get_contacts_by_email(email=email)["contact"][0]
+    priv_cont.delete()
 
     contact_id = cont.get("id")
 
@@ -53,11 +54,11 @@ def update_contact_from_privser_by_email(request, obj_email):
     # print("email: ", email)
     cont = PrivserAPI2Service().get_contacts_by_email(email=obj_email)["contact"][0]
 
-    print(cont)
+    # print(cont)
 
     contact_id = cont.get("id")
 
-    print("cont: ", contact_id)
+    # print("cont: ", contact_id)
 
     PrivserUpdatesService.update_all_fields_from_contact_id(contact_id=contact_id, ignore_diff_properties=False)
 

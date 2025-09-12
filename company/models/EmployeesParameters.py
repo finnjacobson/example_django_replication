@@ -23,6 +23,7 @@ class Employees_Parameters(models.Model):
         db_column="contacts_prop_id"
     )
     value = models.CharField(max_length=512, blank=True, null=True, db_index=True)
+    # value_long = models.TextField(blank=True, null=True) # То что не поместилось в value
     value_date = models.DateTimeField(blank=True, null=True)
     value_file = models.FileField(upload_to=model_directory_path_property, blank=True, null=True)
     value_bool = models.BooleanField(default=False)

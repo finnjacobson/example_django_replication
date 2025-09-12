@@ -1264,7 +1264,11 @@ class EmployeesAdmin(FlexListAdmin):
                 "Driver's License State, Number",
                 "Driver's License Endorsements",
                 "Driver's License Restrictions",
-                "Driver's License Document",
+                # "Driver's License Document",
+                "Front of ID",
+                "Back of ID",
+                "ID 2 Front",
+                "ID 2 Back",
             ],
             "Passport": [
                 "Passport Number",

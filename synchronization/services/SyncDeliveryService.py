@@ -5,6 +5,7 @@ from core.exceptions import StopTask
 from core.services.SanitazerService import SanitazerService
 from core.task_toggle import is_task_enabled
 from privser.models import Custom_Fields, Contacts
+from privser.services.PrivserAPI2Service import PrivserAPI2Service
 from synchronization.models.SyncDeliveryLogs import Sync_Delivery_Logs
 from core.tasks import update_exc_contact_by_email_with_data_task, update_privser_contact_task
 
