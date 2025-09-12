@@ -1,4 +1,4 @@
-FROM python:3.12-bookworm
+FROM python:3.13-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -14,10 +14,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# ставим только ПРОД-зависимости
 COPY requirements.txt /app/requirements.txt
-RUN pip install --upgrade pip && pip install -r /app/requirements.txt
+# RUN pip install --upgrade pip && pip install -r /app/requirements.txt
 
+# единая, явная установка зависимостей и проверка
+RUN python -m pip install --upgrade pip \
+ && python -m pip install --no-cache-dir -r /app/requirements.txt \
+ && python -m pip check
+# debug tool
+#RUN python -m pip install debugpy
 
 # код приложения (в деве перекроется volume’ом)
 COPY . /app
@@ -28,7 +33,5 @@ RUN chmod +x /entrypoint.sh
 
 EXPOSE 8000
 
-# ВАЖНО: здесь задаём дефолт — runserver.
-# В деве ты переопределишь командой в compose (см. ниже).
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["bash","-lc","python manage.py runserver 0.0.0.0:8000"]

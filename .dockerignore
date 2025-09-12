@@ -22,3 +22,5 @@ server/
 /uploaded_documents/
 node_modules/
 .pycharm_tmp
+.uploaded_documents
+uploaded_documents

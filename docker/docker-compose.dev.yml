@@ -1,7 +1,7 @@
 services:
   web:
     volumes:
-      - ..:/app:z
+      - /home/dima/Desktop/MyPython/Project/dbfightfire:/app:z
     environment:
       DEBUG: "True"
       TMPDIR: "/app/.pycharm_tmp"
