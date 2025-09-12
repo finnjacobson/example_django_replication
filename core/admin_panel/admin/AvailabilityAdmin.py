@@ -11,7 +11,12 @@ class AvailabilityAdmin(FlexListAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("employee__email", "availability_status", "date_of_change")
+    search_fields = (
+        "employee__email",
+        "availability_status",
+        # "date_of_change"
+        "travel_time"
+    )
     autocomplete_fields = ("employee",)
     list_display_links = ("updated_at",)
 
@@ -21,7 +26,8 @@ class AvailabilityAdmin(FlexListAdmin):
         "availability_status",
         "location_state",
         "location_city",
-        "date_of_change",
+        # "date_of_change",
+        "travel_time",
         "date_of_expected_future_change",
         "notes",
         # "modified_by",
@@ -38,7 +44,8 @@ class AvailabilityAdmin(FlexListAdmin):
         "availability_status",
         "location_state",
         "location_city",
-        "date_of_change",
+        # "date_of_change",
+        "travel_time",
         "date_of_expected_future_change",
         "notes",
         ("updated_at", "modified_by",)
@@ -49,4 +56,11 @@ class AvailabilityAdmin(FlexListAdmin):
         "modified_by",
     )
 
-    list_filter = ("availability_status", "date_of_change", "date_of_expected_future_change", "location_state", "location_city",)
+    list_filter = (
+        "availability_status",
+        # "date_of_change",
+        "travel_time",
+        "date_of_expected_future_change",
+        "location_state",
+        "location_city",
+    )

@@ -425,7 +425,7 @@ class AvailabilityInline(admin.TabularInline):
 
     fields = (
         "availability_status",
-        "date_of_change",
+        # "date_of_change",
         "date_of_expected_future_change",
         "location_state",
         "location_city",

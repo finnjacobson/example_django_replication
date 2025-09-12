@@ -38,8 +38,8 @@ class ContactsPrivserAdmin(FlexListAdmin):
     def has_add_permission(self, request):
         return False
 
-    def has_delete_permission(self, request, obj=None):
-        return False
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
 
     # def execute_link(self, obj):
     #     return format_html(

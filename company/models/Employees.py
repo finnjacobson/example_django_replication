@@ -691,7 +691,7 @@ class DispatchingStatus(models.Model):
     time = models.CharField(max_length=50, blank=True,
                             null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
     # office_personnel = models.IntegerField(blank=True, null=True)
-    notes = models.TextField(blank=True, null=True)
+    notes = models.TextField(blank=True, default="")
     positive_interaction = models.BooleanField(default=False)
     dispatch_status = models.CharField(
         max_length=50,
@@ -700,9 +700,9 @@ class DispatchingStatus(models.Model):
         blank=True,
         null=True
     )
-    dispatch_category = models.CharField(max_length=50, blank=True, null=True)
+    dispatch_category = models.CharField(max_length=50, blank=True, default="")
     ETA = models.DateTimeField(blank=True, null=True)
-    location = models.CharField(max_length=255, blank=True, null=True)
+    location = models.CharField(max_length=255, blank=True, default="")
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1037,7 +1037,7 @@ class Interaction(models.Model):
     )
     date = models.DateTimeField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
-    notes = models.TextField(blank=True, null=True)
+    notes = models.TextField(blank=True, default="")
     negative_interaction = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -1154,10 +1154,10 @@ class Availability(models.Model):
     date_of_change = models.DateField(blank=True, null=True)
     date_of_expected_future_change = models.DateField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
-    notes = models.TextField(blank=True, null=True)
+    notes = models.TextField(blank=True, default="")
     travel_time = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    location_state = models.CharField("Current Location, State", max_length=255, blank=True, null=True)
-    location_city = models.CharField("Current Location, City", max_length=255, blank=True, null=True)
+    location_state = models.CharField("Current Location, State", max_length=255, blank=True, default="")
+    location_city = models.CharField("Current Location, City", max_length=255, blank=True, default="")
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1182,8 +1182,8 @@ class Availability(models.Model):
         if self.availability_status:
             parts.append(f"Status: {self.availability_status}")
 
-        if self.date_of_change:
-            parts.append(f"Date of change: {self.date_of_change}")
+        # if self.date_of_change:
+        #     parts.append(f"Date of change: {self.date_of_change}")
 
         if self.date_of_expected_future_change:
             parts.append(f"Expected change date: {self.date_of_expected_future_change}")

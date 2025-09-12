@@ -1236,7 +1236,7 @@ class EmployeesAdmin(FlexListAdmin):
         FIELDS = {
             "Availability": [
                 "Availability status",
-                "Date of change",
+                # "Date of change",
                 "Date of expected future change",
                 "Current State Dispatching From",
                 "Current City Dispatching From",
@@ -1326,12 +1326,13 @@ class EmployeesAdmin(FlexListAdmin):
             Availability,
             columns=[
                 "availability_status",
-                "date_of_change",
+                # "date_of_change",
                 "date_of_expected_future_change",
                 "location_state",
                 "location_city",
                 "travel_time",
                 "notes",
+                "updated_at",
             ],
         )
         dispatchingstatus_table = render_table(
