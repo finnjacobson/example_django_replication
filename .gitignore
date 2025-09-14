@@ -20,7 +20,6 @@ staticfiles/
 __pycache__/
 *.bak
 *.swp
-static/
 uploaded_documents/
 cache/
 server/

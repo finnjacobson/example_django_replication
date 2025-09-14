@@ -29,6 +29,15 @@
     padding: 0 !important;
 }
 
+.grp-cells.document_preview {
+    border: none !important;
+    margin-top: 5px;
+}
+
+fieldset.grp-module .grp-row.grp-cells.document_preview {
+    overflow: visible;
+}
+
 .grp-row.document .c-2,
 .grp-cell.document_preview {
     float: right;
@@ -40,6 +49,33 @@
 
 .grp-row.document_preview > div.grp-cell.document_preview {
     width: auto !important;
+    position: absolute;
+    right: 0;
+    z-index: 1;
+}
+
+.show_emp_info {
+    background: darkslategrey;
+    color: white;
+    border: none;
+    outline: 1px solid darkslategrey;
+}
+
+.show_emp_info span {
+    color: white;
+}
+
+#employees_form fieldset:first-child label {
+    color: #264040 !important;
+    font-weight: bold;
+}
+
+#employees_form fieldset:first-child {
+    vertical-align: baseline;
+}
+
+#employees_form fieldset:first-child .grp-row {
+    border: none;
 }
 
 .show_emp_info .c-1 {
@@ -73,4 +109,8 @@
 
 .grp-row.remove_link > div {
     padding: 0 !important;
+}
+
+#grp-content-title h1 {
+    color: #264040;
 }

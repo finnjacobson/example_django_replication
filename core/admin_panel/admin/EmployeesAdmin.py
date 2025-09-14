@@ -1012,6 +1012,10 @@ class EmployeesAdmin(FlexListAdmin):
     list_per_page = 100
     search_fields = ("email", "id")
 
+    autocomplete_fields = ("fire_crew", "user",)
+
+    raw_id_fields = ("fire_crew", "user",)
+
     @admin.display(description="")
     def show_emp_info(self, obj):
         if not obj.id:
@@ -1445,13 +1449,13 @@ class EmployeesAdmin(FlexListAdmin):
                     # "employees_info_block_for_admin"
                     # ),
                     "document",
-                    (
-                        # "created_at",
-                        "updated_at",
-                        "last_modified_name",
-                        "last_modified_time",
-                        "datetime_created",
-                    ),
+                    "user",
+                    # "created_at",
+                    "last_modified_name",
+                    "updated_at",
+                    # "last_modified_time",
+                    # "datetime_created",
+
                     (
                         (
                             "pull_link_exc",

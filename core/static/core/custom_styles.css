@@ -41,6 +41,7 @@ textarea.vLargeTextField {
 }
 
 #employees_form .document {
+    border: none;
     max-height: 0;
     overflow: hidden;
     padding-top: 0;
