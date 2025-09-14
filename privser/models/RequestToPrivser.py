@@ -1,4 +1,3 @@
-from django.contrib import admin
 from django.db import models
 
 from company.models import Employees
@@ -28,7 +27,6 @@ class Request_To_Privser(models.Model):
         verbose_name = "Request"
         verbose_name_plural = "Requests"
 
-    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 

@@ -1,6 +1,5 @@
 import os
 
-from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
 from sorl.thumbnail import get_thumbnail
@@ -39,7 +38,6 @@ class Employees_Pictures(models.Model):
         verbose_name = "Photo"
         verbose_name_plural = "Photos"
 
-    @admin.display(description="Photo exchange")
     def photo_exchange_preview(self):
         if self.photo_exchange:
             thumb = self.generate_thumbnail(self.photo_exchange)
@@ -50,7 +48,6 @@ class Employees_Pictures(models.Model):
             )
         return format_html('<div class="img-click">No Image</div>')
 
-    @admin.display(description="Photo priv cropped picture for red card")
     def photo_privser_cropped_picture_for_red_card_preview(self):
         if self.photo_privser_cropped_picture_for_red_card:
             thumb = self.generate_thumbnail(self.photo_privser_cropped_picture_for_red_card)
@@ -64,7 +61,6 @@ class Employees_Pictures(models.Model):
         url_edit = reverse("pictures_cropped_edit") + "?" + urlencode({"id": str(self.id)})
         return format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, "Create Photo")
 
-    @admin.display(description="Photo priv passport")
     def photo_privser_passport_picture_preview(self):
         if self.photo_privser_passport_picture:
             thumb = self.generate_thumbnail(self.photo_privser_passport_picture)
@@ -75,7 +71,6 @@ class Employees_Pictures(models.Model):
             )
         return format_html('<div class="img-click">No Image</div>')
 
-    @admin.display(description="Photo priv picture at field training")
     def photo_privser_picture_at_field_training_preview(self):
         if self.photo_privser_picture_at_field_training:
             thumb = self.generate_thumbnail(self.photo_privser_picture_at_field_training)

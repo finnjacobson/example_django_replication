@@ -1,6 +1,5 @@
 from datetime import timedelta
 
-from django.contrib import admin
 from django.db import models
 from django.db.models import Q
 from django.utils.html import format_html
@@ -161,13 +160,11 @@ class Dispatch(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
-    @admin.display(description="Manifest")
     def manifest_preview(self):
         if self.manifest:
             return format_html('<a href="{}" target="_blank">document</a>', self.manifest.url)
         return ""
 
-    @admin.display(description="Resource order")
     def resource_order_preview(self):
         if self.resource_order:
             return format_html('<a href="{}" target="_blank">document</a>', self.resource_order.url)
@@ -514,31 +511,26 @@ class Truck(models.Model):
 
     updated_at = models.DateTimeField("Updated at", auto_now=True)
 
-    @admin.display(description="Front")
     def picture_front_preview(self):
         if self.picture_front:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_front.url)
         return ""
 
-    @admin.display(description="Rear")
     def picture_rear_preview(self):
         if self.picture_rear:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_rear.url)
         return ""
 
-    @admin.display(description="Driver Side")
     def picture_driver_side_preview(self):
         if self.picture_driver_side:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_driver_side.url)
         return ""
 
-    @admin.display(description="Passenger Side")
     def picture_passenger_side_preview(self):
         if self.picture_passenger_side:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.picture_passenger_side.url)
         return ""
 
-    @admin.display(description="QR Code")
     def qr_code_preview(self):
         if self.qr_code:
             return format_html('<img src="{}" style="max-height: 80px; max-width: 80px;" />', self.qr_code.url)

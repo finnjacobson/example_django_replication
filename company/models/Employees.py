@@ -3,7 +3,6 @@ import os
 from enum import Enum
 from django.conf import settings
 
-from django.contrib import admin
 from django.db.models import UniqueConstraint, Value
 from django.db.models.functions import Coalesce
 from django.utils.html import format_html
@@ -241,6 +240,7 @@ class Employees(models.Model):
     document = models.ImageField(upload_to=model_directory_path_ava, blank=True, null=True, verbose_name="Photo")
     document_modified_time = models.DateTimeField(blank=True, null=True)
     created_in_exchange = models.SmallIntegerField(default=0)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="employee")
 
     class Meta:
         verbose_name = "Employee"
@@ -253,7 +253,6 @@ class Employees(models.Model):
             models.Index(fields=["fire_crew"]),
         ]
 
-    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 
@@ -286,7 +285,6 @@ class Employees(models.Model):
     def get_phone(self):
         return self.get_param_value("MobilePhone")
 
-    @admin.display(description="Photo")
     def document_preview(self):
         if self.document:
             thumb = get_thumbnail(self.document, "200x200", crop=False, upscale=False, quality=60)
@@ -606,7 +604,6 @@ class MSPA(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
@@ -673,7 +670,6 @@ class IdentificationDocuments(models.Model):
             parts.append(f"Restriction: {self.restriction}")
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
@@ -964,7 +960,6 @@ class EmploymentPacket(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
@@ -1014,7 +1009,6 @@ class IQCCard(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
@@ -1130,7 +1124,6 @@ class TaskBook(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
@@ -1379,7 +1372,6 @@ class TrainingClass(models.Model):
         #
         # return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             ext = os.path.splitext(self.document.name)[1].lower()
@@ -1436,7 +1428,6 @@ class Student(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             ext = os.path.splitext(self.document.name)[1].lower()
@@ -1741,7 +1732,6 @@ class CrewTimeReport(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
@@ -1796,7 +1786,6 @@ class Evaluation(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
@@ -1876,7 +1865,6 @@ class DayOnFire(models.Model):
 
         return ", ".join(parts)
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)

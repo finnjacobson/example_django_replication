@@ -1,4 +1,3 @@
-from django.contrib import admin
 from django.db import models
 
 from exchange.models import Contacts_Prop
@@ -21,7 +20,6 @@ class Custom_Fields(models.Model):
         verbose_name = "Custom field"
         verbose_name_plural = "Custom fields"
 
-    @admin.display(description="Updated")
     def updated_at_readable(self):
         return self.updated_at.strftime("%m-%d-%Y %H:%M:%S")
 

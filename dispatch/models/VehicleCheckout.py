@@ -1,4 +1,3 @@
-from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
 from sorl.thumbnail import get_thumbnail
@@ -41,7 +40,6 @@ class VehicleCheckout(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    @admin.display(description="Front")
     def picture_front_preview(self):
         if self.picture_front:
             thumb = self.generate_thumbnail(self.picture_front)
@@ -52,7 +50,6 @@ class VehicleCheckout(models.Model):
             )
         return ""
 
-    @admin.display(description="Rear")
     def picture_rear_preview(self):
         if self.picture_rear:
             thumb = self.generate_thumbnail(self.picture_rear)
@@ -63,7 +60,6 @@ class VehicleCheckout(models.Model):
             )
         return ""
 
-    @admin.display(description="Driver Side")
     def picture_driver_side_preview(self):
         if self.picture_driver_side:
             thumb = self.generate_thumbnail(self.picture_driver_side)
@@ -74,7 +70,6 @@ class VehicleCheckout(models.Model):
             )
         return ""
 
-    @admin.display(description="Passenger Side")
     def picture_passenger_side_preview(self):
         if self.picture_passenger_side:
             thumb = self.generate_thumbnail(self.picture_passenger_side)
