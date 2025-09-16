@@ -46,7 +46,7 @@ def dispatch_set_global_status(request, status, obj_id):
     with transaction.atomic():
         # Update dispatch status
         dispatch.status = dispatch_status
-        dispatch.save(update_fields=["status", "updated_at"])
+        dispatch.save()
 
         groups = list(dispatch.equipment_group.all())
         for eg in groups:
