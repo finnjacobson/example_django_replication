@@ -8,7 +8,7 @@ from typing import Dict, Any, Optional
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.db import transaction
+from django.db import transaction, IntegrityError
 
 from company.models.EmployeesParameters import Employees_Parameters
 from core.models import Employee_Last_Updates
@@ -329,7 +329,7 @@ class EmployeesService:
                 "Travel Time": "travel_time",
                 "Availability notes": "notes",
             },
-            "extra": {"date_of_change": now()}
+            # "extra": {"date_of_change": now()}
         },
         {
             Student: {
