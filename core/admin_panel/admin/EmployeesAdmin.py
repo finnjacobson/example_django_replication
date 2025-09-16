@@ -3,14 +3,12 @@ from datetime import date
 from django.contrib import admin
 # from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget, AdminRadioSelect
 # from django.core.files.uploadedfile import UploadedFile
-from django.db.models import Count, Prefetch, Case, When, IntegerField
+from django.db.models import Count, Prefetch, Case, When, IntegerField, Q
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import format_html_join
 from django.utils.http import urlencode
-# from django import forms
-# from company.models.EmployeesParameters import Employees_Parameters
 from django.utils.safestring import mark_safe
 from django_admin_flexlist import FlexListAdmin
 
@@ -966,6 +964,35 @@ class EmployeesAdmin(FlexListAdmin):
     #         "draws_entries",
     #     )
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        # Предположение: у тебя связка называется employees_parameters_entries; делаем prefetch для скорости
+        return qs.prefetch_related(
+            Prefetch("employees_parameters_entries__contacts_prop")
+        )
+
+    def get_search_results(self, request, queryset, search_term):
+        if not search_term:
+            return super().get_search_results(request, queryset, search_term)
+
+        q = search_term.strip()
+        # Список property_name, по которым ищем
+        props = ["surname", "given_name", "middle_name", "email"]
+
+        q_filter = Q()
+
+        for prop in props:
+            q_filter |= Q(
+                employees_parameters_entries__contacts_prop__property_name=prop,
+                employees_parameters_entries__value__icontains=q
+            )
+
+        # Дополнительно ищем по реальному полю email (если хочешь)
+        # q_filter |= Q(email__icontains=q)
+
+        queryset = queryset.filter(q_filter).distinct()
+        return queryset, True
+
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
         if obj:
@@ -1148,6 +1175,7 @@ class EmployeesAdmin(FlexListAdmin):
             "Current Refresher Date",
             "Current trainee",
             "Date of Last Fire",
+            "Dispatch Category",
             "Dispatch Center",
             "DOB",
             "E-Verify",
