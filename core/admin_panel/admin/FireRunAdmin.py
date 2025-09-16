@@ -246,6 +246,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     )
 
     autocomplete_fields = ("employee", "crwb", "crew")
+    raw_id_fields = ("employee", "crwb", "crew")
 
     # #TO-DO
     # @admin.display(description="Rating emp")

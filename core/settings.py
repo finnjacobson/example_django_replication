@@ -98,6 +98,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "more_admin_filters",
     "rangefilter",
+    "django_extensions",
     "dalf",
     "sorl.thumbnail",
     "django_celery_results",
@@ -117,8 +118,8 @@ INSTALLED_APPS = [
     "import_export",
 ]
 
-if DEBUG and find_spec("django_extensions"):
-    INSTALLED_APPS.append("django_extensions")
+# if DEBUG and find_spec("django_extensions"):
+    # INSTALLED_APPS.append("django_extensions")
 
 THUMBNAIL_DEBUG = False  # отключает лишний мусор в логах
 THUMBNAIL_KVSTORE = 'sorl.thumbnail.kvstores.cached_db_kvstore.KVStore'
@@ -301,7 +302,7 @@ LOGGING = {
     "loggers": {
         "django": {
             "handlers": ["console"],
-            "level": "INFO",
+            "level": "WARNING",
         },
         "my_log": {
             "handlers": ["my_log_file"],
