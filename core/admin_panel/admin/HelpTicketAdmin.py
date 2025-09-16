@@ -9,33 +9,25 @@ class AttachedToFilter(SimpleListFilter):
     title = "Attached to"
     parameter_name = "attached_to"
 
-    #     employee = models.ForeignKey("company.Employees", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_employee")
-    #     crew = models.ForeignKey("company.Crew", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_crew")
-    #     dispatch = models.ForeignKey("dispatch.Dispatch", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_dispatch")
-    #     equipment_group = models.ForeignKey("dispatch.Equipment_group", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_equipment_group")
-    #     saw = models.ForeignKey("dispatch.Saw", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_saw")
-    #     radio = models.ForeignKey("dispatch.Radio", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_radio")
-    #     phone = models.ForeignKey("dispatch.Phone", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_phone")
-    #     truck = models.ForeignKey("dispatch.Truck", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_truck")
-
     def lookups(self, request, model_admin):
         return [
-            ("employee", "Employee"),
-            ("crew", "Crew"),
+            ("employees", "Employees"),
+            ("firecrew", "FireCrew"),
             ("dispatch", "Dispatch"),
             ("equipment_group", "Equipment group"),
             ("saw", "Saw"),
             ("radio", "Radio"),
             ("phone", "Phone"),
             ("truck", "Truck"),
+            ("none", "No attachment"),
         ]
 
     def queryset(self, request, queryset):
         v = self.value()
-        if v == "employee":
-            return queryset.filter(employee__isnull=False)
-        if v == "crew":
-            return queryset.filter(crew__isnull=False)
+        if v == "employees":
+            return queryset.filter(employees__isnull=False)
+        if v == "firecrew":
+            return queryset.filter(firecrew__isnull=False)
         if v == "dispatch":
             return queryset.filter(dispatch__isnull=False)
         if v == "equipment_group":
@@ -50,9 +42,9 @@ class AttachedToFilter(SimpleListFilter):
             return queryset.filter(truck__isnull=False)
         if v == "none":
             return queryset.filter(
-                employee__isnull=True,
+                employees__isnull=True,
+                firecrew__isnull=True,
                 dispatch__isnull=True,
-                crew__isnull=True,
                 equipment_group__isnull=True,
                 saw__isnull=True,
                 radio__isnull=True,
@@ -67,8 +59,8 @@ class HelpTicketAdmin(FlexListAdmin):
     list_per_page = 100
 
     autocomplete_fields = (
-        "employee",
-        "crew",
+        "employees",
+        "firecrew",
         "dispatch",
         "equipment_group",
         "saw",
@@ -76,14 +68,142 @@ class HelpTicketAdmin(FlexListAdmin):
         "phone",
         "truck",
         "created_by",
-        "responsible_person",
+        "created_for",
+        "assigned_to",
     )
 
-    list_display = ("id", "title", "status", "priority", "created_at", "get_attached_display")
+    # fallback for huge tables (если автокомплит не работает) — добавь raw_id_fields
+    raw_id_fields = (
+        "employees",
+        "firecrew",
+        "dispatch",
+        "equipment_group",
+        "saw",
+        "radio",
+        "phone",
+        "truck",
+        "created_by",
+        "created_for",
+        "assigned_to",
+    )
+
+    list_display = (
+        "created_at",
+        "title",
+        "created_for",
+        "assigned_to",
+        "get_attached_display",
+        "status",
+        "priority",
+        "document_preview",
+        "created_by",
+        "created_by_admin",
+    )
+
+    # list_editable = (
+    # )
+    ordering = ("priority", "-updated_at",)
+
+    fields = (
+        "title",
+        "employees",
+        "firecrew",
+        "dispatch",
+        "equipment_group",
+        "saw",
+        "radio",
+        "phone",
+        "truck",
+        "status",
+        "priority",
+        ("created_for",
+         "assigned_to",),
+        "body",
+        "note",
+        "document",
+        "created_by",
+        "created_by_admin",
+        # "date_opened",
+        "date_completed",
+        ("created_at",
+         "updated_at"),
+    )
+
+    def get_readonly_fields(self, request, obj=None):
+        print("get_readonly_fields")
+        # superuser всегда может редактировать всё
+        # if request.user.is_superuser:
+        #     return super().get_readonly_fields(request, obj)
+
+        # если создаём новый объект — не делаем массовый readonly (пользователь создаёт)
+        if obj is None:
+            return super().get_readonly_fields(request, obj)
+
+        # если created_by_admin установлен и НЕ равен текущему юзеру — делаем почти всё readonly
+        creator = getattr(obj, "created_by_admin", None)
+        if creator and creator != request.user:
+            return (
+                "title",
+                "employees",
+                "firecrew",
+                "dispatch",
+                "equipment_group",
+                "saw",
+                "radio",
+                "phone",
+                "truck",
+                "priority",
+                "created_for",
+                "assigned_to",
+                "body",
+                "document",
+                "created_by",
+                "created_by_admin",
+                "date_completed",
+                "created_at",
+                "updated_at",
+            )
+        else:
+            return (
+                "created_by",
+                "created_by_admin",
+                "created_at",
+                "updated_at",
+            )
+
+    readonly_fields = (
+        # "date_opened",
+        "created_by",
+        "created_by_admin",
+        "created_at",
+        "updated_at",
+    )
+
     list_filter = (AttachedToFilter, "status", "priority")
+    search_fields = ("title",)
 
     def get_attached_display(self, obj):
         name, instance = obj.get_attached()
-        return f"{name}:{getattr(instance, 'id', '')}" if name else "—"
+        if not name:
+            return "—"
+        return name
 
     get_attached_display.short_description = "Attached"
+
+    def document_preview(self, obj):
+        return obj.document_preview()
+
+    document_preview.short_description = "Preview"
+    document_preview.allow_tags = True
+
+    def save_model(self, request, obj, form, change):
+        if not change and request.user.is_authenticated:
+            obj.created_by_admin = request.user
+            employee = getattr(request.user, "employee", None)
+            if employee and not obj.created_by:
+                obj.created_by = employee
+        super().save_model(request, obj, form, change)
+
+    class Media:
+        js = ("admin/js/help_ticket_attach.js",)
+        css = {"all": ("admin/css/help_ticket_attach.css",)}

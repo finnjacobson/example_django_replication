@@ -1,4 +1,3 @@
-from django.contrib import admin
 from . import TaskResultAdmin
 
 # from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin
@@ -60,6 +59,7 @@ from .DrawsAdmin import DrawsAdmin
 from .MqttLogAdmin import MqttLogAdmin
 from .VehicleCheckoutAdmin import VehicleCheckoutAdmin
 from .CompanyAdmin import CompanyAdmin
+from .HelpTicketAdmin import HelpTicketAdmin
 
 
 class GlobalMediaMixin:
@@ -69,11 +69,13 @@ class GlobalMediaMixin:
                 "core/collapsible.css",
                 "core/custom_styles.css",
                 "grappelli/css/admin_breadcrumbs.css",
+                "admin/css/helpticket_overlay.css",
             )
         }
         js = (
             "grappelli/js/admin_breadcrumbs.js",
             "core/collapsible.js",
+            "admin/js/helpticket_overlay_ajax_no_template.js",
         )
 
 

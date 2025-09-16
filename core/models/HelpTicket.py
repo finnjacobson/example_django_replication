@@ -1,21 +1,33 @@
-from django.contrib import admin
+from django.conf import settings
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.utils.html import format_html
 
 from core.utils import model_directory_path
 
+ALLOWED_ATTACHMENT_FIELDS = {
+    "employees",
+    "firecrew",
+    "dispatch",
+    "equipment_group",
+    "saw",
+    "radio",
+    "phone",
+    "truck",
+}
+
 STATUS_CHOICES = [
-    ("send", "send"),
-    ("processing", "processing"),
-    ("completed", "completed"),
-    ("unresolved", "unresolved"),
+    ("send", "Send"),
+    ("processing", "Processing"),
+    ("completed", "Completed"),
+    ("unresolved", "Unresolved"),
 ]
 
 PRIORITY_LEVEL = [
-    ("extreme", "extreme"),
-    ("high", "high"),
-    ("mid", "mid"),
-    ("low", "low"),
+    ("extreme", "Extreme"),
+    ("high", "High"),
+    ("mid", "Middle"),
+    ("low", "Low"),
 ]
 
 # Запросы примеры:
@@ -33,6 +45,7 @@ PRIORITY_LEVEL = [
 class HelpTicket(models.Model):
     id = models.AutoField(primary_key=True)
     title = models.CharField("Title", max_length=255)
+    body = models.TextField("Ticket", blank=True, null=True)
     note = models.TextField("Note", blank=True, null=True)
     status = models.CharField("Status", max_length=50, choices=STATUS_CHOICES, default="send")
     priority = models.CharField("Priority level", max_length=50, choices=PRIORITY_LEVEL, default="mid")
@@ -40,11 +53,12 @@ class HelpTicket(models.Model):
     date_opened = models.DateTimeField("Date opened", blank=True, null=True)
     date_completed = models.DateTimeField("Date completed", blank=True, null=True)
 
-    responsible_person = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="responsible_person_tickets", verbose_name="Responsible person")
+    created_for = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="created_for_tickets", verbose_name="Created for")
+    assigned_to = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="assigned_to_tickets", verbose_name="Assigned to")
 
     # <-- four target FKs (nullable) -->
-    employee = models.ForeignKey("company.Employees", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_employee")
-    crew = models.ForeignKey("company.Crew", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_crew")
+    employees = models.ForeignKey("company.Employees", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_employees")
+    firecrew = models.ForeignKey("company.FireCrew", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_firecrew")
     dispatch = models.ForeignKey("dispatch.Dispatch", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_dispatch")
     equipment_group = models.ForeignKey("dispatch.Equipment_group", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_equipment_group")
     saw = models.ForeignKey("dispatch.Saw", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_saw")
@@ -53,6 +67,7 @@ class HelpTicket(models.Model):
     truck = models.ForeignKey("dispatch.Truck", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_truck")
 
     created_by = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="created_tickets", verbose_name="Created by")
+    created_by_admin = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="created_tickets_admin", verbose_name="Created by admin")
     metadata = models.JSONField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -60,8 +75,8 @@ class HelpTicket(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["employee"]),
-            models.Index(fields=["crew"]),
+            models.Index(fields=["employees"]),
+            models.Index(fields=["firecrew"]),
             models.Index(fields=["dispatch"]),
             models.Index(fields=["equipment_group"]),
             models.Index(fields=["saw"]),
@@ -74,15 +89,24 @@ class HelpTicket(models.Model):
     def __str__(self):
         return f"{self.title}"
 
-    @admin.display(description="Preview")
     def document_preview(self):
         if self.document:
             return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
         return ""
 
     def get_attached(self):
-        for name in ("employee", "crew", "dispatch", "equipment_group", "saw", "radio", "phone", "truck"):
+        for name in ALLOWED_ATTACHMENT_FIELDS:
             obj = getattr(self, name)
             if obj is not None:
                 return name, obj
         return None, None
+
+    def clean(self):
+        targets = ALLOWED_ATTACHMENT_FIELDS
+        set_targets = [t for t in targets if getattr(self, t) is not None]
+        if len(set_targets) > 1:
+            raise ValidationError("Ticket must be attached to at most one object. Found: " + ", ".join(set_targets))
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)

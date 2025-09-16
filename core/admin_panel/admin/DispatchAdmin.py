@@ -4,7 +4,6 @@ from django import forms
 from django.contrib.admin import RelatedOnlyFieldListFilter, SimpleListFilter
 from django.contrib.admin.views.main import ChangeList
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
-from django.db.models import Case, When, Value, IntegerField
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
@@ -459,7 +458,9 @@ class DispatchAdmin(FlexListAdmin):
         return mark_safe("".join(chunks)) if chunks else "-"
 
     class Media:
-        js = ("admin/dispatch/dispatch_row_highlight.js",)
+        js = (
+            "admin/dispatch/dispatch_row_highlight.js",
+        )
         css = {
             "all": (
                 "admin/dispatch/dispatch_row_highlight.css",

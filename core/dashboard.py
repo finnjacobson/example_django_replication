@@ -239,6 +239,21 @@ class CustomIndexDashboard(Dashboard):
                 ]
             )
         )
+        self.children.append(
+            modules.Group(
+                title=_("Tickets"),
+                column=2,
+                collapsible=False,
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=(
+                            "core.models.HelpTicket.HelpTicket",
+                        ),
+                    ),
+                ]
+            )
+        )
 
         self.children.append(
             modules.Group(

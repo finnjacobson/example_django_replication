@@ -18,10 +18,32 @@ document.addEventListener("DOMContentLoaded", function () {
         container.id = "ticket-overlay-container";
         document.body.appendChild(container);
 
+        // global close button
+        var closeAll = document.createElement("button");
+        closeAll.className = "ticket-close-all";
+        closeAll.setAttribute("aria-label", "Close tickets");
+        closeAll.textContent = "×";
+        closeAll.addEventListener("click", function (e) {
+          e.preventDefault();
+          container.style.display = "none";
+        });
+        container.appendChild(closeAll);
+
         data.tickets.forEach(function (t) {
           var el = document.createElement("div");
           // классы для раскраски: status-<status>, priority-<priority>
           el.className = "ticket " + "status-" + cssSafe(t.status) + " " + "priority-" + cssSafe(t.priority);
+
+          // close button for this ticket
+          var closeBtn = document.createElement("button");
+          closeBtn.className = "ticket-close";
+          closeBtn.setAttribute("aria-label", "Close ticket");
+          closeBtn.textContent = "×";
+          closeBtn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            el.style.display = "none";
+          });
+          el.appendChild(closeBtn);
 
           // title
           var title = document.createElement("a");

@@ -1,23 +1,13 @@
-.help-ticket-attach-wrapper {
-    margin: 0;
-}
-
 #id_attached_type {
-    margin: 0;
-}
-
-#id_attached_type {
-    margin: -6px;
-}
-
-.help-ticket-attach-wrapper select {
-    margin: 9px 0 4px !important;
-}
-
-.help-ticket-attach-label {
-    margin: 0 72px 0 10px;
+    margin: 8px;
+    z-index: 100;
+    position: relative;
 }
 
 .help-ticket-hidden {
     display: none !important;
+}
+
+.field-catch {
+    margin-top: -43px;
 }

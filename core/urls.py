@@ -43,6 +43,7 @@ from core.views.metrics_charts import metrics_charts, metrics_charts_dashboard, 
 from core.views.needs_maintenance.NeedsMaintenance import NeedsMaintenanceView
 from core.views.scans.scans import ScansView
 from core.views.schema.schema_view import schema_diagram_view
+from core.views.tickets import admin_tickets_json
 from dispatch.views.Dispatch.dispatch_set_global_status import dispatch_set_global_status
 from dispatch.views.documents.get import DispatchDocsView
 from dispatch.views.documents.get_Extension_Form import DispatchDocsExtensionFormView
@@ -79,6 +80,11 @@ urlpatterns = [
     path("test/", TestView.as_view(), name="test"),
     path("pwa-test/", PWAView.as_view(), name="test"),
     path("docs/", docs_redirect_view),
+    path(
+      "admin/<str:app_label>/<str:model_name>/<int:object_id>/tickets-json/",
+      admin.site.admin_view(admin_tickets_json),
+      name="admin_tickets_json",
+    ),
     path("admin/employees/update-parameters/", update_employee_parameters, name="update_employee_parameters"),
     path("admin/columns-settings/json/", columns_settings_view_json, name="columns_settings_json"),
     path("admin/update-columns-settings/", update_columns_settings, name="update_columns_settings"),
