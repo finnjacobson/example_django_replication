@@ -18,6 +18,7 @@ from django.db.models.functions import Coalesce, Concat
 from django.db.models.expressions import Func
 
 from company.models import Employees_Parameters
+from dispatch.models import Invoice
 
 from dispatch.models.Dispatch import *
 
@@ -101,7 +102,6 @@ class DispatchAdmin(FlexListAdmin):
             url,
             crew_obj,
         )
-
 
     # def get_readonly_fields(self, request, obj=None):
     #     if obj and obj.status == Status.NOT_ON_FIRE:
@@ -286,6 +286,44 @@ class DispatchAdmin(FlexListAdmin):
             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, company.__str__())
         return "-"
 
+    @admin.display(description="Invoices")
+    def invoices_column(self, obj):
+        invs = obj.invoices_entries.all()
+        if not invs.exists():
+            return "-"
+
+        app = Invoice._meta.app_label
+        model = Invoice._meta.model_name
+
+        def fmt_amount(x):
+            return f"${x:,.2f}" if x is not None else ""
+
+        def make_row(inv):
+            inv_url = reverse(f"admin:{app}_{model}_change", args=[inv.pk])
+
+            meta_parts = []
+            if inv.invoice_amount is not None:
+                meta_parts.append(fmt_amount(inv.invoice_amount))
+            if inv.status:
+                meta_parts.append(inv.status)
+            meta_html = " · ".join(meta_parts)
+
+            return format_html(
+                '<li style="margin:0; padding:6px 0; border-bottom:1px solid #eee;">'
+                '<div><a href="{}"><strong>{}</strong></a></div>'
+                '<div style="font-size:12px; color:#555;">{}</div>'
+                '</li>',
+                inv_url,
+                inv.invoice_number or format_html("Invoice #{}", inv.pk),
+                meta_html,
+            )
+
+        rows = [make_row(inv) for inv in invs]
+        return format_html(
+            '<ul style="list-style:none; margin:0; padding:0; line-height:1.35;">{}</ul>',
+            format_html_join("", "{}", ((r,) for r in rows)),
+        )
+
     @admin.display(description="Contract info")
     def contract_info(self, instance):
         if not instance or not instance.pk:
@@ -333,6 +371,7 @@ class DispatchAdmin(FlexListAdmin):
         "company_rel_link",
         "crew_link",
         "contract",
+        "invoices_column",
         "ec_number",
         "first_operational_period",
         "fourteenth_operational_period",
@@ -478,20 +517,20 @@ class DispatchAdmin(FlexListAdmin):
 
         if obj and obj.status == Status.NOT_ON_FIRE:
             for name in (
-                "crew",
-                "crew_archived",
-                "equipment_group",
-                "fire",
-                "contract",
-                "ec_number",
-                "first_operational_period",
-                "fourteenth_operational_period",
-                "camp_location",
-                "working_location",
-                "needs_maintenance",
-                # "company",
-                "company_rel",
-                "notes",
+                    "crew",
+                    "crew_archived",
+                    "equipment_group",
+                    "fire",
+                    "contract",
+                    "ec_number",
+                    "first_operational_period",
+                    "fourteenth_operational_period",
+                    "camp_location",
+                    "working_location",
+                    "needs_maintenance",
+                    # "company",
+                    "company_rel",
+                    "notes",
             ):
                 if name in form.base_fields:
                     form.base_fields[name].disabled = True
@@ -736,8 +775,10 @@ class EquipmentGroupAdmin(FlexListAdmin):
     #     TruckInline,
     # )
 
+
 class ConcatWS(Func):
     function = "CONCAT_WS"
+
 
 class NullIf(Func):
     function = "NULLIF"
