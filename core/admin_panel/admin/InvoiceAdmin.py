@@ -121,7 +121,7 @@ class InvoiceAdmin(FlexListAdmin):
                 qs = cl.queryset
                 paid_total = qs.filter(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
                 not_paid_total = qs.exclude(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
-                resp.context_data["summary_paid_total"] = paid_total
-                resp.context_data["summary_not_paid_total"] = not_paid_total
+                resp.context_data["summary_paid_total"] = f"{paid_total:,.2f}"
+                resp.context_data["summary_not_paid_total"] = f"{not_paid_total:,.2f}"
 
         return resp

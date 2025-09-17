@@ -5,11 +5,11 @@
     <div style="margin:0; display: flex; gap: 12px; flex-wrap: inherit; float: left;">
         <div style="padding:8px 12px;">
             <strong>Not paid:</strong>
-            <span>{{ summary_not_paid_total|default_if_none:"0"|floatformat:2 }}</span>
+            <span>{{ summary_not_paid_total }}</span>
         </div>
         <div style="padding:8px 12px;">
             <strong>Paid:</strong>
-            <span>{{ summary_paid_total|default_if_none:"0"|floatformat:2 }}</span>
+            <span>{{ summary_paid_total }}</span>
         </div>
     </div>
 
