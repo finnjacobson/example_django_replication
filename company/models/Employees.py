@@ -173,6 +173,8 @@ class EmployeeType(Enum):
     INSTRUCTOR = "Instructor"
     NORMAL = "Normal"
     SQUAD_BOSS = "Squad Boss"
+    CREW_REP = "Crew Rep"
+
 
 
 class Hotline(Enum):
@@ -1330,6 +1332,7 @@ class TrainingClass(models.Model):
     test_score = models.IntegerField(blank=True, null=True)
     date = models.DateField(blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
+    association = models.CharField("Association", max_length=255, blank=True, null=True)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)

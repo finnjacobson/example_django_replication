@@ -94,6 +94,7 @@ class TrainingClassAdmin(FlexListAdmin):
         # "employee",
         "date",
         "course",
+        "association",
         "instructor",
         "test_score",
         "location",
@@ -103,6 +104,7 @@ class TrainingClassAdmin(FlexListAdmin):
     )
     list_editable = (
         "course",
+        "association",
         "test_score",
         "location",
         # "document",
@@ -113,6 +115,7 @@ class TrainingClassAdmin(FlexListAdmin):
         # "employee",
         "instructor",
         "course",
+        "association",
         "test_score",
         "date",
         "location",
