@@ -6,6 +6,11 @@
         .main-container {
             max-width: inherit;
             overflow-x: auto;
+            margin-top: 35px;
+        }
+
+        .main-container a{
+            display: inline-block;
         }
 
         .content-bg h2 {
@@ -28,6 +33,17 @@
             color: whitesmoke;
             opacity: 1;
         }
+
+        .card hr {
+            width: 65px;
+            border: 1px dashed rgba(255, 87, 34, 0.35);
+        }
+
+        a.pdf-thumb {
+            height: 0;
+            margin: 0;
+            padding: 5px 0 0 0;
+        }
     </style>
 {% endblock %}
 {% block title %}Dispatch{% endblock %}
@@ -47,6 +63,7 @@
         <div class="main-container">
             {% for c in cards %}
                 <div class="card">
+                    <hr>
                     <div class="hdr">
                         <div class="meta">
                             <span>{{ c.name }}</span><br/>
@@ -55,7 +72,7 @@
                     </div>
 
                     <a class="pdf-thumb" href="{{ c.file_url }}" target="_blank" rel="noreferrer noopener" data-pdf="{{ c.file_url }}">
-                        <canvas width="200"></canvas>
+                        <canvas width="200" height="0"></canvas>
                     </a>
                 </div>
             {% empty %}

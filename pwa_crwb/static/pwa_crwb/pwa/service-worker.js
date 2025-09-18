@@ -1,4 +1,4 @@
-const CACHE_NAME = "pwa_crwb-db-cache-v2.21";  // Увеличь версию при каждом обновлении
+const CACHE_NAME = "pwa_crwb-db-cache-v2.31";  // Увеличь версию при каждом обновлении
 const urlsToCache = [
   "/crwb/login/",
   "/crwb/register/",

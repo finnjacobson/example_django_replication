@@ -369,7 +369,7 @@
     left: 0;
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 100%;
     border: 20px solid #1b00ff;
     box-sizing: border-box;
     z-index: 1;

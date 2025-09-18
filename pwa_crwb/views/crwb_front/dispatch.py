@@ -2,7 +2,7 @@ from dispatch.models.Dispatch import Dispatch, Status
 from pwa_crwb.decorators import employee_required
 
 from django.shortcuts import render
-from company.models import Employees
+from company.models import Employees, EmployeeType
 
 
 @employee_required
@@ -41,9 +41,26 @@ def dispatch_view(request):
             "phones": phones,
         })
 
+    list_dispatches_on = False
+    # job_title = employee.get_job_title or ""
+    # if "crwb" in job_title.lower() or "engb" in job_title.lower():
+    #     list_dispatches_on = True
+    if employee.type == EmployeeType.CREW_REP.name:
+        list_dispatches_on = True
+
+    list_dispatches = (
+        Dispatch.objects
+        .filter(status__in=[Status.ON_FIRE])
+        .select_related("company_rel", "contract", "fire", "crew__crew_boss")
+        .all()
+        .order_by("-updated_at")
+    )
+
     context = {
         "employee": employee,
         "dispatch_data": dispatch_data,
+        "list_dispatches": list_dispatches,
+        "list_dispatches_on": list_dispatches_on,
     }
 
     return render(request, "pwa_crwb/crwb_front/dispatch.html", context)

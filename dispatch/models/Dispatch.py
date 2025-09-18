@@ -51,6 +51,7 @@ class Status(models.TextChoices):
     NOT_ON_FIRE = "Not On Fire", "Not On Fire"
     SCHEDULED = "Scheduled", "Scheduled"
 
+
 class StatusFinance(models.TextChoices):
     NEEDS_INVOICE = "Needs invoice", "Needs invoice"
     MULTIPLE_INVOICES = "Multiple invoices", "Multiple invoices"
@@ -189,6 +190,22 @@ class Dispatch(models.Model):
                 name="no_crew_and_archived_together",
             ),
         ]
+
+    @property
+    def display_name(self):
+        parts = []
+        if self.crew and getattr(self.crew, "crew_boss", None):
+            surname = self.crew.crew_boss.get_param_value("surname")
+            if surname:
+                parts.append(str(surname))
+        if self.fire:
+            if getattr(self.fire, "fire_number", None):
+                parts.append(str(self.fire.fire_number))
+            if getattr(self.fire, "incident_name", None):
+                parts.append(str(self.fire.incident_name))
+            if getattr(self.fire, "state", None):
+                parts.append(str(self.fire.state))
+        return ", ".join(parts) or str(self)
 
     def __str__(self):
         parts = []
