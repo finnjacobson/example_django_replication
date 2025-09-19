@@ -14,7 +14,7 @@ from django_admin_flexlist import FlexListAdmin
 from django.db.models import (
     Case, When, Value, IntegerField, CharField, OuterRef, Subquery, F
 )
-from django.db.models.functions import Coalesce, Concat
+from django.db.models.functions import Coalesce
 from django.db.models.expressions import Func
 
 from company.models import Employees_Parameters
@@ -472,10 +472,17 @@ class DispatchAdmin(FlexListAdmin):
         def render_items(title, items):
             if not items:
                 return ""
+
+            def link_for(item):
+                app = item._meta.app_label
+                model = item._meta.model_name
+                url = reverse(f"admin:{app}_{model}_change", args=[item.pk])
+                return format_html('<a href="{}" target="_blank">{}</a>', url, str(item))
+
             return format_html(
                 "<strong>{}</strong><ul style='font-style: italic; margin: 0 0 5px 10px;'>{}</ul>",
                 title,
-                format_html_join("", "<li style='font-weight: normal;'>{}</li>", ((str(i),) for i in items)),
+                format_html_join("", "<li style='font-weight: normal;'>{}</li>", ((link_for(i),) for i in items)),
             )
 
         chunks = []
@@ -741,19 +748,20 @@ class EquipmentGroupAdmin(FlexListAdmin):
 
     @admin.display(description="Equipment")
     def all_equipment_display(self, obj):
-        def render_section(title, items):
+        def render_items(title, items):
             if not items:
                 return ""
+
+            def link_for(item):
+                app = item._meta.app_label
+                model = item._meta.model_name
+                url = reverse(f"admin:{app}_{model}_change", args=[item.pk])
+                return format_html('<a href="{}" target="_blank">{}</a>', url, str(item))
+
             return format_html(
-                "<strong>{}</strong><ul style='font-style: italic; margin: 0 0 5px 10px;'>"
-                "{}"
-                "</ul>",
+                "<strong>{}</strong><ul style='font-style: italic; margin: 0 0 5px 10px;'>{}</ul>",
                 title,
-                format_html_join(
-                    "",
-                    "<li>{}</li>",
-                    ((str(i),) for i in items)
-                )
+                format_html_join("", "<li style='font-weight: normal;'>{}</li>", ((link_for(i),) for i in items)),
             )
 
         if not obj:
@@ -761,15 +769,14 @@ class EquipmentGroupAdmin(FlexListAdmin):
 
         eg = obj
 
-        sections = [
-            render_section("Truck:", eg.truck_entries.all()),
-            render_section("Saw:", eg.saws_entries.all()),
-            render_section("Phone:", eg.phone_entries.all()),
-            render_section("Radio:", eg.radio_entries.all()),
-            render_section("Nomex:", eg.nomex_entries.all()),
+        section_parts = [
+            render_items("Truck:", eg.truck_entries.all()),
+            render_items("Saw:", eg.saws_entries.all()),
+            render_items("Phone:", eg.phone_entries.all()),
+            render_items("Radio:", eg.radio_entries.all()),
+            render_items("Nomex:", eg.nomex_entries.all()),
         ]
-        return mark_safe("".join(sections)) if any(sections) else "-"
-
+        return mark_safe("".join(section_parts)) if any(section_parts) else "-"
     # inlines = (
     #     NomexInline,
     #     RadioInline,
