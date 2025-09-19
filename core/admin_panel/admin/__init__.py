@@ -70,6 +70,7 @@ class GlobalMediaMixin:
                 "core/custom_styles.css",
                 "grappelli/css/admin_breadcrumbs.css",
                 "admin/css/helpticket_overlay.css",
+                "admin/css/fixed_admin_header.css",
             )
         }
         js = (
