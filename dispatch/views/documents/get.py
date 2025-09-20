@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.views import View
 from django.http import HttpRequest, HttpResponse
 
@@ -9,6 +10,7 @@ from docxtpl import DocxTemplate
 from company.models import JobTitle
 from core.services.DotDeterminantService import DotDeterminantService
 from dispatch.models import Dispatch
+from exchange.models import Contacts_Prop
 
 
 class DispatchDocsView(View):
@@ -64,14 +66,36 @@ class DispatchDocsView(View):
             else:
                 make_model = make or model
 
-            vehicles.append({
-                "veh_drv_1": "",
-                "veh_drv_2": "",
-                "veh_drv_3": "",
-                "veh_m": make_model or "",
-                "veh_year": truck_entry.year or "",
-                "veh_lic": truck_entry.license_plate or ""
-            })
+            for employee_drv in employees_entries:
+                veh_drv_2 = employee_drv.get_param_value(property_name="MSPA Expiration Date", property_type=Contacts_Prop.TypeChoices.SYSTEM_TIME)
+                if veh_drv_2 and veh_drv_2.date() > timezone.localdate():
+                    print("veh_drv_2: ", veh_drv_2.strftime("%m/%d/%Y"))
+
+                    vehicles.append({
+                        "veh_drv_1": employee_drv.get_file_as or "",
+                        "veh_drv_2": veh_drv_2.strftime("%m/%d/%Y") if veh_drv_2 else "",
+                        "veh_drv_3": employee_drv.get_param_value(property_name="Driver's License State, Number") or "",
+                        "veh_m": make_model or "",
+                        "veh_year": truck_entry.year or "",
+                        "veh_lic": truck_entry.license_plate or ""
+                    })
+
+        if not vehicles:
+            for truck_entry in truck_entries:
+                make = truck_entry.make or ""
+                model = truck_entry.model or ""
+                if make and model:
+                    make_model = f"{make}/{model}"
+                else:
+                    make_model = make or model
+                vehicles.append({
+                    "veh_drv_1": "",
+                    "veh_drv_2": "",
+                    "veh_drv_3": "",
+                    "veh_m": make_model or "",
+                    "veh_year": truck_entry.year or "",
+                    "veh_lic": truck_entry.license_plate or ""
+                })
 
         employees = []
         i = 0
