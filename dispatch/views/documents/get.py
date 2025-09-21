@@ -107,7 +107,8 @@ class DispatchDocsView(View):
             employees.append({
                 "emp_nun": str(i),
                 # CHANGED: fix quote nesting in f-string
-                "emp_name": f"{employee.get_param_value('surname')}, {employee.get_param_value('given_name')}",
+                "emp_name": employee.get_file_as,
+                # "emp_name": f"{employee.get_param_value('surname')}, {employee.get_param_value('given_name')}",
                 "emp_m": "" if female else "X",
                 "emp_f": female if female else "",
                 "emp_ica": employee.get_param_value("ICA Number") or "",
