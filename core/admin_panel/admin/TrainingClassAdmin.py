@@ -14,8 +14,9 @@ class StudentInline(admin.TabularInline):
     fields = (
         # "updated_at_link",
         "employee",
-        "test_score",
         "training_class",
+        "test_score",
+        "verified",
         "document_preview",
         "document",
         # "updated_at",

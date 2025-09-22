@@ -19,12 +19,14 @@ class StudentAdmin(FlexListAdmin):
         "get_course",
         "training_class",
         "test_score",
+        "verified",
         "document",
         # "document_preview",
         # "modified_by",
     )
     list_editable = (
         "test_score",
+        "verified",
         # "training_class",
         # "document",
     )
@@ -32,14 +34,17 @@ class StudentAdmin(FlexListAdmin):
 
     fields = (
         "employee",
-        "test_score",
+        "get_course",
         "training_class",
+        "test_score",
+        "verified",
         "document",
         "document_preview",
         "updated_at",
         "modified_by",
     )
     readonly_fields = (
+        "get_course",
         "updated_at",
         "modified_by",
         "document_preview",

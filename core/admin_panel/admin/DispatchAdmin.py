@@ -477,7 +477,7 @@ class DispatchAdmin(FlexListAdmin):
                 app = item._meta.app_label
                 model = item._meta.model_name
                 url = reverse(f"admin:{app}_{model}_change", args=[item.pk])
-                return format_html('<a href="{}" target="_blank">{}</a>', url, str(item))
+                return format_html('<a href="{}" target="_blank" style="color:#000">{}</a>', url, str(item))
 
             return format_html(
                 "<strong>{}</strong><ul style='font-style: italic; margin: 0 0 5px 10px;'>{}</ul>",
@@ -497,7 +497,8 @@ class DispatchAdmin(FlexListAdmin):
             if any(section_parts):
                 chunks.append(
                     format_html(
-                        "<div style='margin-bottom:8px;'><div><strong>Group: {}</strong></div>{}</div>",
+                        '<div style="margin-bottom:8px;"><div><strong>Group: <a href="{}" target="_blank" style="color:#000">{}</a></strong></div>{}</div>',
+                        reverse(f"admin:{eg._meta.app_label}_{eg._meta.model_name}_change", args=[eg.pk]),
                         eg.name,
                         mark_safe("".join(section_parts)),
                     )

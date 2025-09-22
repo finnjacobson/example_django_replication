@@ -665,6 +665,7 @@ class StudentInline(admin.TabularInline):
         # "get_training_type_name",
         "training_class",
         "test_score",
+        "verified",
         "document",
         "document_preview",
     )

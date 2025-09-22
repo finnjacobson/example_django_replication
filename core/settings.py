@@ -73,6 +73,7 @@ MQTT_HOST = env("MQTT_HOST", default=None)
 MQTT_USER = env("MQTT_USER", default=None)
 MQTT_PASS = env("MQTT_PASS", default=None)
 
+PAYCHEX_COMPANY_ID = env("PAYCHEX_COMPANY_ID", default=None)
 PAYCHEX_CLIENT_ID = env("PAYCHEX_CLIENT_ID", default=None)
 PAYCHEX_CLIENT_SECRET = env("PAYCHEX_CLIENT_SECRET", default=None)
 PAYCHEX_BASE_URL = env("PAYCHEX_BASE_URL", default=None)

@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from dateutil.parser import parse
 from datetime import datetime, timezone, date
+from typing import Optional
 
 from django.utils.timezone import make_aware, is_naive
 from exchangelib import EWSDateTime, EWSTimeZone
@@ -283,3 +284,17 @@ class SanitazerService:
         if is_naive(dt):
             return make_aware(dt)
         return dt.astimezone(timezone.utc)
+
+    @staticmethod
+    def parse_iso_date_to_date(s: Optional[str]):
+        """Принимает '2025-09-08T00:00:00Z' -> возвращает date() или None."""
+        if not s:
+            return None
+        try:
+            # fromisoformat не понимает 'Z'
+            return datetime.fromisoformat(s.replace("Z", "+00:00")).date()
+        except Exception:
+            try:
+                return datetime.strptime(s.split("T")[0], "%Y-%m-%d").date()
+            except Exception:
+                return None

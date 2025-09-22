@@ -127,7 +127,6 @@ AVAILABILITY_STATUS = [
     ("Transfer", "Transfer"),
 ]
 
-
 MEDICAL_CARD_TYPE = [
     ("DOL", "DOL"),
     ("DOT", "DOT"),
@@ -174,7 +173,6 @@ class EmployeeType(Enum):
     NORMAL = "Normal"
     SQUAD_BOSS = "Squad Boss"
     CREW_REP = "Crew Rep"
-
 
 
 class Hotline(Enum):
@@ -390,6 +388,10 @@ class Employees(models.Model):
                 return self.employees_parameters_entries.select_related("contacts_prop").get(
                     contacts_prop__property_name=property_name
                 ).value_file
+            elif property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
+                return self.employees_parameters_entries.select_related("contacts_prop").get(
+                    contacts_prop__property_name=property_name
+                ).value_date
             else:
                 return self.employees_parameters_entries.select_related("contacts_prop").get(
                     contacts_prop__property_name=property_name
@@ -1395,11 +1397,13 @@ class Student(models.Model):
     training_class = models.ForeignKey(
         TrainingClass,
         on_delete=models.CASCADE,
-        related_name="student_entries"
+        related_name="student_entries",
+        verbose_name="Class"
     )
-    test_score = models.IntegerField(blank=True, null=True)
+    test_score = models.IntegerField("Test score", blank=True, null=True)
+    verified = models.DateField("Verified", blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField("Document", upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1638,11 +1642,11 @@ class FireRun(models.Model):
         blank=True,
         null=True
     )
-    total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True) # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
+    total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True)  # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
     operational_periods = models.IntegerField("Operational periods", blank=True, null=True)
-    activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
-    fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
-    fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True) # move to Fire. Need to remove from here
+    activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True)  # move to Fire. Need to remove from here
+    fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)  # move to Fire. Need to remove from here
+    fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True)  # move to Fire. Need to remove from here
     eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
     hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1824,7 +1828,7 @@ class DayOnFire(models.Model):
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.DecimalField(max_digits=4, decimal_places=2, blank=True, null=True)
     hotline_in_remarks = models.BooleanField("Hotline in remarks", default=False)
-    operational_periods = models.BooleanField("Operational periods", default=False)#TODO we need to count operational periods and hotline shifts from the sum of the day on fire but we need those fields on day on fire for that.
+    operational_periods = models.BooleanField("Operational periods", default=False)  # TODO we need to count operational periods and hotline shifts from the sum of the day on fire but we need those fields on day on fire for that.
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     # job_title = models.CharField(max_length=255, blank=True, null=True)
     # total_shift_tickets = models.IntegerField(blank=True, null=True)

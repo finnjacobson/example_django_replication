@@ -60,6 +60,8 @@ from .MqttLogAdmin import MqttLogAdmin
 from .VehicleCheckoutAdmin import VehicleCheckoutAdmin
 from .CompanyAdmin import CompanyAdmin
 from .HelpTicketAdmin import HelpTicketAdmin
+from .PaychexCompanyWorkersAdmin import PaychexCompanyWorkersAdmin
+from .PaychexPaycheckAdmin import PaychexPaycheckAdmin
 
 
 class GlobalMediaMixin:

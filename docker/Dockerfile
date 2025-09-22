@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DEBIAN_FRONTEND=noninteractive
 
 # системные либы для mysqlclient/lxml/Pillow/graphviz
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends mc nano \
       build-essential pkg-config \
       default-libmysqlclient-dev \
       libjpeg62-turbo zlib1g libxml2 libxslt1.1 graphviz \
