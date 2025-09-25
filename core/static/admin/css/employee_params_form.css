@@ -70,3 +70,8 @@
 #employee-parameters-form .datetimeshortcuts a {
     display: none;
 }
+
+.grp-td.rating input,
+.grp-td.ranking input {
+    width: 10ch;
+}

@@ -5,6 +5,7 @@ from django.db import models
 class ApiType(Enum):
     PRIVSER = "Privser"
     EXCHANGE = "Exchange"
+    PAYCHEX = "Paychex"
 
 class Employee_Last_Updates(models.Model):
     id = models.AutoField(primary_key=True)

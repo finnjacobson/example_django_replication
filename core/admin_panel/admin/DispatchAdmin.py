@@ -231,35 +231,22 @@ class DispatchAdmin(FlexListAdmin):
     def get_fieldsets(self, request, obj=None):
         return ((None, {"fields": self.fields}),)
 
-    # @admin.display(description="")
-    # def docx_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "docx")
-    #     return "-"
-    #
-    # @admin.display(description="")
-    # def pdf_link(self, instance):
-    #     if instance.pk:
-    #         url = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
-    #         return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, "pdf")
-    #     return "-"
-
     @admin.display(description="")
     def all_links(self, instance):
         if instance.pk:
-            url_docx = reverse("dispatch_docs_docx_get") + "?" + urlencode({"id": str(instance.pk)})
-            url_pdf = reverse("dispatch_docs_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
-            url_vipr = reverse("dispatch_docs_vipr_get") + "?" + urlencode({"id": str(instance.pk)})
-            url_vipr_eqp = reverse("dispatch_vipr_eqp_pdf_get") + "?" + urlencode({"id": str(instance.pk)})
-            url_extension_form = reverse("dispatch_extension_form_get") + "?" + urlencode({"id": str(instance.pk)})
             return format_html(
-                '<a href="{}" target="_blank" rel="noreferrer noopener">Hand Crew Manifest.docx</a><br/>'
+                '<a href="{}" target="_blank" rel="noreferrer noopener">ODF Hand Crew Manifest.docx</a><br/>'
                 '<a href="{}" target="_blank" rel="noreferrer noopener">ODF Eqp Manifest.pdf</a><br/>'
+                '<a href="{}" target="_blank" rel="noreferrer noopener">ODF Extension Form.docx</a><br/>'
                 '<a href="{}" target="_blank" rel="noreferrer noopener">VIPR Crew Manifest.docx</a><br/>'
                 '<a href="{}" target="_blank" rel="noreferrer noopener">VIPR Eqp Manifest.pdf</a><br/>'
-                '<a href="{}" target="_blank" rel="noreferrer noopener">Extension Form.docx</a><br/>',
-                url_docx, url_pdf, url_vipr, url_vipr_eqp, url_extension_form
+                '<a href="{}" target="_blank" rel="noreferrer noopener">VIPR Extension Form.pdf</a><br/>',
+                reverse("dispatch_docs_odf_crew_manifest_docx_get") + "?" + urlencode({"id": str(instance.pk)}),
+                reverse("dispatch_docs_odf_eqp_manifest_pdf_get") + "?" + urlencode({"id": str(instance.pk)}),
+                reverse("dispatch_docs_odf_extension_form_docx_get") + "?" + urlencode({"id": str(instance.pk)}),
+                reverse("dispatch_docs_vipr_crew_manifest_docx_get") + "?" + urlencode({"id": str(instance.pk)}),
+                reverse("dispatch_vipr_eqp_manifest_pdf_get") + "?" + urlencode({"id": str(instance.pk)}),
+                reverse("dispatch_vipr_extension_form_pdf_get") + "?" + urlencode({"id": str(instance.pk)}),
             )
         return "-"
 
