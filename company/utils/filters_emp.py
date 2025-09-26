@@ -1,8 +1,8 @@
 from datetime import date, timedelta
 from collections import defaultdict
-from django.db.models import Q, OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel, Exists
+from django.db.models import Q, F, FloatField, OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel, Exists
 from company.models import Employees, Employees_Parameters, Student
-
+from django.db.models.functions import Cast
 
 def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_model):
     """
@@ -117,6 +117,7 @@ def filter_employees_by_exact_parameters(qs, filters):
         value_q = Q()
         is_empty_logic = False
 
+        casts = {}
         for f in value_filters:
             full_field = f.get("field")
             field_name = full_field.split("__")[-1]
@@ -155,9 +156,14 @@ def filter_employees_by_exact_parameters(qs, filters):
                 value_q &= expr
 
             elif operator in ["more", "less"]:
+                try:
+                    num_val = float(val)
+                except (TypeError, ValueError):
+                    continue
+                ann_name = f"_num_{field_name}"
                 op = "gte" if operator == "more" else "lte"
-                expr = Q(**{f"{field_name}__{op}": val})
-                value_q &= expr
+                value_q &= Q(**{f"{ann_name}__{op}": num_val})
+                casts[field_name] = ann_name
 
             else:
                 lookup = {
@@ -172,6 +178,14 @@ def filter_employees_by_exact_parameters(qs, filters):
                 if operator == "not_icontains":
                     expr = ~expr
                 value_q &= expr
+
+        # apply casts annotations if needed
+        if casts:
+            annotate_kwargs = {
+                ann: Cast(F(field_name), FloatField())
+                for field_name, ann in casts.items()
+            }
+            sub_q = sub_q.annotate(**annotate_kwargs)
 
         if is_empty_logic:
             conditions |= ~Exists(sub_q.filter(value_q))

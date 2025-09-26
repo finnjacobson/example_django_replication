@@ -103,6 +103,22 @@ class DispatchAdmin(FlexListAdmin):
             crew_obj,
         )
 
+    @admin.display(description="Contract")
+    def contract_link(self, obj):
+        contract = obj.contract
+        if contract:
+            url = reverse("admin:dispatch_contracts_change", args=[contract.id])
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, contract.__str__())
+        return "-"
+
+    @admin.display(description="Fire")
+    def fire_link(self, obj):
+        fire = obj.fire
+        if fire:
+            url = reverse("admin:company_fire_change", args=[fire.id])
+            return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, fire.__str__())
+        return "-"
+
     # def get_readonly_fields(self, request, obj=None):
     #     if obj and obj.status == Status.NOT_ON_FIRE:
     #         # сюда ставишь свой список readonly для NOT_ON_FIRE
@@ -357,7 +373,7 @@ class DispatchAdmin(FlexListAdmin):
         # "company",
         "company_rel_link",
         "crew_link",
-        "contract",
+        "contract_link",
         "invoices_column",
         "ec_number",
         "first_operational_period",
@@ -369,7 +385,7 @@ class DispatchAdmin(FlexListAdmin):
         "working_location",
         "needs_maintenance",
         "notes",
-        "fire",
+        "fire_link",
         # "equipment_groups_str",
         "all_equipment_display",
         "all_links",

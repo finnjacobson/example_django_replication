@@ -7,7 +7,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.cache import cache
-from django.db.models.functions import Cast, Concat
+from django.db.models.functions import Cast
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
@@ -387,7 +387,6 @@ def get_relations_rows(employee, field=None):
     DIRECT_FIELDS = {
         "Fire Crew": lambda e: e.fire_crew.name if e.fire_crew else "",
         "Last modified name": lambda e: e.last_modified_name,
-        "First Last name": lambda e: e.first_last_name,
         "Modified time in exc": lambda e: e.last_modified_time.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.last_modified_time else "",
         "Created in exc": lambda e: e.datetime_created.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.datetime_created else "",
         "Created": lambda e: e.created_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.created_at else "",
@@ -543,8 +542,6 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
     # order
     manual = {
         "id": "id",
-        "File As": "last_name",
-        "First Last name": "first_name",
         "Fire Crew": "fire_crew__name",
         "Created": "created_at",
         "Last modified name": "last_modified_name",
@@ -626,11 +623,12 @@ class EmployeesTableData(View):
 
             relations_params, relations_params_trans = get_relations_params()
             if order_column_index is not None and order_dir is not None:
+                from company.models import Employees_Parameters
                 all_columns = ["File As"] + all_params + relations_params
                 order_column_name = all_columns[order_column_index]
-                print("order_column_index", order_column_index)
-                print("order_column_name", order_column_name)
-                print("order_dir", order_dir)
+                # print("order_column_index", order_column_index)
+                # print("order_column_name", order_column_name)
+                # print("order_dir", order_dir)
 
                 relation_param_to_annotation = get_relation_param_to_annotation()
 
@@ -643,6 +641,8 @@ class EmployeesTableData(View):
 
                 # Для ордера по полям из таблицы параметров
                 if order_column_name not in relation_param_to_annotation:
+                    if order_column_name == "File As":
+                        order_column_name = "surname"
                     # Получаем тип параметра напрямую
                     param_type_subquery = Contacts_Prop.objects.filter(
                         property_name=order_column_name
@@ -724,6 +724,27 @@ class EmployeesTableData(View):
                                 employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
                                 search_filters &= Q(fire_crew_str__icontains=filter_value)
                             elif column_name == "File As":
+
+                                # filter_value — строка поиска, employees_qs — твой queryset
+                                tokens = [t.strip() for t in re.split(r"[,\s]+", filter_value) if t.strip()]
+                                # опционально фильтруем слишком короткие токены
+                                tokens = [t for t in tokens if len(t) >= 2]
+
+                                if tokens:
+                                    from company.models import Employees_Parameters
+
+                                    props = ["surname", "given_name", "middle_name"]
+
+                                    # для каждого токена: либо сотрудник найден в таблице параметров, либо совпадение по email
+                                    for token in tokens:
+                                        sub = Employees_Parameters.objects.filter(
+                                            contacts_prop__property_name__in=props,
+                                            value__icontains=token
+                                        ).values("employee_id")
+                                        search_filters &= Q(pk__in=sub)
+                                else:
+                                    # если строка пустая/невалидная — не добавляем фильтр
+                                    pass
 
                                 # если есть запятая или пробел — включаем склейку "Фамилия, Имя Отчество"
                                 if re.search(r"[,\s]", filter_value):

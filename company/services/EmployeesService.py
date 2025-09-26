@@ -17,7 +17,7 @@ from core.models.FieldsSettings import Fields_Settings, Type
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts_Prop
 from company.models.Employees import *
-from django.utils.timezone import now
+from django.utils import timezone
 
 
 class EmployeesService:
@@ -1458,7 +1458,7 @@ class EmployeesService:
                 "contact_id": contact_id,
                 "date_updated": date_updated,
                 "date_updated_str": str(date_updated_str),
-                "updated_at": now(),
+                "updated_at": timezone.now(),
             }
         )
         return obj

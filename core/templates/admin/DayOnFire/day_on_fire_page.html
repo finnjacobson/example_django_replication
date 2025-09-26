@@ -544,19 +544,55 @@
                 const hiddenInput = newRow.querySelector("input[name='employee_id[]']");
                 let currentList = [];
 
+                //const awesomplete = new Awesomplete(inputEl, {
+                //    minChars: 1,
+                //    autoFirst: true,
+                //    maxItems: 25,
+                //    replace: function (text) {
+                //        inputEl.value = text.value;
+                //
+                //        const matched = currentList.find(item => item.value === text.value && item.label === text.label);
+                //        if (matched && hiddenInput) {
+                //            hiddenInput.value = matched.id;
+                //        } else if (hiddenInput) {
+                //            hiddenInput.value = "";
+                //        }
+                //    }
+                //});
+
                 const awesomplete = new Awesomplete(inputEl, {
                     minChars: 1,
                     autoFirst: true,
                     maxItems: 25,
-                    replace: function (text) {
-                        inputEl.value = text.value;
+                    // Отключаем клиентскую фильтрацию — показываем ровно то, что прислал сервер
+                    filter: function () {
+                        return true;
+                    },
+                    // Отключаем сортировку, чтобы сохранить порядок от сервера
+                    sort: false,
 
-                        const matched = currentList.find(item => item.value === text.value && item.label === text.label);
+                    // Как рендерить один элемент (используем label для отображения)
+                    item: function (item, input) {
+                        // item.label — строка, которую пришёл сервер
+                        return Awesomplete.ITEM(item.label, input);
+                    },
+
+                    // Что делать при выборе
+                    replace: function (item) {
+                        // item — объект из списка (тот самый {id,label,value})
+                        inputEl.value = item.value;
+
+                        const matched = currentList.find(it => String(it.value) === String(item.value) && it.label === item.label);
                         if (matched && hiddenInput) {
                             hiddenInput.value = matched.id;
                         } else if (hiddenInput) {
                             hiddenInput.value = "";
                         }
+                    },
+
+                    // Если ты присылаешь объект, data() позволяет Awesomplete "понимать" объект
+                    data: function (item, input) {
+                        return item;
                     }
                 });
 

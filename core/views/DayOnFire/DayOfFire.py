@@ -13,6 +13,8 @@ from company.models import Employees, Fire, DayOnFire, Crew, FireRun, JobTitle
 from core.services.LastFireService import LastFireService
 from core.services.RecordsService import RecordsService
 from dispatch.models import Dispatch
+import re
+from company.models import Employees_Parameters
 
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -352,18 +354,23 @@ def search_employees(request):
     if not q:
         return JsonResponse([], safe=False, status=200)
 
-    employees = (
-        Employees.objects
-        .filter(
-            Q(
-                Q(employees_parameters_entries__contacts_prop__property_name="surname", employees_parameters_entries__value__icontains=q) |
-                Q(employees_parameters_entries__contacts_prop__property_name="given_name", employees_parameters_entries__value__icontains=q) |
-                Q(employees_parameters_entries__contacts_prop__property_name="middle_name", employees_parameters_entries__value__icontains=q) |
-                Q(employees_parameters_entries__contacts_prop__property_name="email", employees_parameters_entries__value__icontains=q)
-            ),
-            is_manifested=True
-        ).distinct()[:25]
-    )
+    # Разбиваем по запятым/пробелам, убираем короткие токены, ограничиваем количество
+    tokens = [t.strip() for t in re.split(r"[,\s]+", q) if t.strip()]
+    tokens = [t for t in tokens if len(t) >= 2][:4]
+
+    props = ["surname", "given_name", "middle_name", "email"]
+
+    employees_qs = Employees.objects.filter(is_manifested=True)
+
+    for token in tokens:
+        sub = Employees_Parameters.objects.filter(
+            contacts_prop__property_name__in=props,
+            value__icontains=token
+        ).values_list("employee_id", flat=True)
+
+        employees_qs = employees_qs.filter(Q(pk__in=sub) | Q(email__icontains=token))
+
+    employees = employees_qs.distinct()[:25]
 
     results = [{
         "id": str(e.id),
@@ -373,6 +380,33 @@ def search_employees(request):
 
     return JsonResponse(results, safe=False, status=200)
 
+# @csrf_exempt
+# @staff_member_required
+# def search_employees(request):
+#     q = request.GET.get("q", "").strip()
+#     if not q:
+#         return JsonResponse([], safe=False, status=200)
+#
+#     employees = (
+#         Employees.objects
+#         .filter(
+#             Q(
+#                 Q(employees_parameters_entries__contacts_prop__property_name="surname", employees_parameters_entries__value__icontains=q) |
+#                 Q(employees_parameters_entries__contacts_prop__property_name="given_name", employees_parameters_entries__value__icontains=q) |
+#                 Q(employees_parameters_entries__contacts_prop__property_name="middle_name", employees_parameters_entries__value__icontains=q) |
+#                 Q(employees_parameters_entries__contacts_prop__property_name="email", employees_parameters_entries__value__icontains=q)
+#             ),
+#             is_manifested=True
+#         ).distinct()[:25]
+#     )
+#
+#     results = [{
+#         "id": str(e.id),
+#         "label": f"{e.get_file_as} - {e.get_email}",
+#         "value": e.get_file_as
+#     } for e in employees]
+#
+#     return JsonResponse(results, safe=False, status=200)
 
 @csrf_exempt
 @staff_member_required

@@ -61,6 +61,10 @@ fieldset.grp-module .grp-row.grp-cells.document_preview {
     outline: 1px solid darkslategrey;
 }
 
+.show_emp_info a:HOVER {
+    color: #4ba0bd;
+}
+
 .show_emp_info span {
     color: white;
 }

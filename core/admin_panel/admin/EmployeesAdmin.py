@@ -1,3 +1,4 @@
+import re
 from datetime import date
 
 from django.contrib import admin
@@ -771,7 +772,25 @@ class FireRunInline(admin.TabularInline):
         "rating",
         "ranking",
     )
-    readonly_fields = fields
+    readonly_fields = (
+        "job_title",
+        "crew_fire_activity_code",
+        "start_date",
+        "crew_fire_agency",
+        "crew_fire_state",
+        "operational_periods",
+        "crew_fire_incident_type",
+        "crew_fire_fuel_type",
+        "crew_fire_fire_size",
+        "crew_fire_incident_name",
+        # "crew_crew_name",
+        "filter_list_by_crew_name",
+        "hotline_shifts",
+        "eval_hotline",
+        "hotline_in_remarks",
+        # "rating",
+        # "ranking",
+    )
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -976,23 +995,48 @@ class EmployeesAdmin(FlexListAdmin):
         if not search_term:
             return super().get_search_results(request, queryset, search_term)
 
-        q = search_term.strip()
-        # Список property_name, по которым ищем
+        tokens = [t.strip() for t in re.split(r"[,\s]+", search_term) if t.strip()]
+
+        if not tokens:
+            return super().get_search_results(request, queryset, search_term)
+
+        from company.models import Employees_Parameters
+
         props = ["surname", "given_name", "middle_name", "email"]
 
-        q_filter = Q()
+        overall_q = Q()
+        for token in tokens[:4]:
+            sub = Employees_Parameters.objects.filter(
+                contacts_prop__property_name__in=props,
+                value__icontains=token
+            ).values("employee_id")
+            token_q = Q(pk__in=sub) | Q(email__icontains=token)
+            overall_q &= token_q
 
-        for prop in props:
-            q_filter |= Q(
-                employees_parameters_entries__contacts_prop__property_name=prop,
-                employees_parameters_entries__value__icontains=q
-            )
-
-        # Дополнительно ищем по реальному полю email (если хочешь)
-        # q_filter |= Q(email__icontains=q)
-
-        queryset = queryset.filter(q_filter).distinct()
+        queryset = queryset.filter(overall_q).distinct()
         return queryset, True
+
+    # def get_search_results22(self, request, queryset, search_term):
+    #     if not search_term:
+    #         return super().get_search_results(request, queryset, search_term)
+    #
+    #     q = search_term.strip()
+    #     # Список property_name, по которым ищем
+    #     props = ["surname", "given_name", "middle_name", "email"]
+    #
+    #     q_filter = Q()
+    #
+    #     for prop in props:
+    #         q_filter |= Q(
+    #             employees_parameters_entries__contacts_prop__property_name=prop,
+    #             employees_parameters_entries__value__icontains=q
+    #         )
+    #
+    #     # Дополнительно ищем по реальному полю email (если хочешь)
+    #     # q_filter |= Q(email__icontains=q)
+    #
+    #     queryset = queryset.filter(q_filter).distinct()
+    #     return queryset, True
 
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
@@ -1055,7 +1099,7 @@ class EmployeesAdmin(FlexListAdmin):
             obj.get_email,
             obj.get_phone,
             url,
-            "collaborators",
+            "CRWB Worked With",
         )
 
     @admin.display(description="")
