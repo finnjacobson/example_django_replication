@@ -50,9 +50,11 @@ from dispatch.views.documents.get_Extension_Form import DispatchDocsExtensionFor
 from dispatch.views.documents.get_VIPR import DispatchDocsVIPRView
 from dispatch.views.documents.get_pdf import DispatchDocsPdfView
 from dispatch.views.documents.get_vipr_eqp_pdf import DispatchPdfViprEqpView
+from dispatch.views.documents.get_vipr_extension_form_pdf import DispatchPdfExtensionFormView
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_email
 from paychex.views.paychex.test import PaychexTestView
+from paychex.views.paychex.worker_transactions import worker_transactions, worker_transactions_json
 from privser.views.Privser.api import handle_requested_data
 from privser.views.Privser.request_to_privser import update_contact_from_privser_by_id, update_contact_from_privser_by_email
 # from synchronization.views.Synchronization.request_to_privser import sync_update_all_by_email
@@ -147,7 +149,6 @@ urlpatterns = [
     # path("admin/sync/update/all/<str:obj_id>", sync_update_all_by_email, name="sync_update_all_by_email"),
     path("admin/external_sync/", ExternalSyncView.as_view(), name="external_sync"),
     path("admin/external_pdf/", ExternalPdfView.as_view(), name="external_pdf"),
-    path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),
     path("admin/csv/import/", CsvImportFormView.as_view(), name="csv_import"),
     path("admin/csv/import/status/", CsvImportStatusView.as_view(), name="csv_import_status"),
     path("admin/day-on-fire/service/", DayOnFireView.as_view(), name="day_on_fire_service"),
@@ -159,16 +160,20 @@ urlpatterns = [
     path("admin/cards/crew/", CrewCardsView.as_view(), name="cards_crew_create"),
     path("admin/crew/mspa/", CrewMSPAView.as_view(), name="crew_mspa"),
     path("admin/pictures/cropped/edit", CroppedEditView.as_view(), name="pictures_cropped_edit"),
-    path("admin/dispatch/manifest/get/docx", DispatchDocsView.as_view(), name="dispatch_docs_docx_get"),
-    path("admin/dispatch/manifest/get/vipr", DispatchDocsVIPRView.as_view(), name="dispatch_docs_vipr_get"),
-    path("admin/dispatch/manifest/get/pdf", DispatchDocsPdfView.as_view(), name="dispatch_docs_pdf_get"),
-    path("admin/dispatch/manifest/get/vipr/eqp/pdf", DispatchPdfViprEqpView.as_view(), name="dispatch_vipr_eqp_pdf_get"),
-    path("admin/dispatch/manifest/get/extension-form/docx", DispatchDocsExtensionFormView.as_view(), name="dispatch_extension_form_get"),
+    path("admin/dispatch/manifest/get/odf_crew_manifest/docx", DispatchDocsView.as_view(), name="dispatch_docs_odf_crew_manifest_docx_get"),
+    path("admin/dispatch/manifest/get/odf_eqp_manifest/pdf", DispatchDocsPdfView.as_view(), name="dispatch_docs_odf_eqp_manifest_pdf_get"),
+    path("admin/dispatch/manifest/get/odf_extension_form/docx", DispatchDocsExtensionFormView.as_view(), name="dispatch_docs_odf_extension_form_docx_get"),
+    path("admin/dispatch/manifest/get/vipr_crew_manifest/docx", DispatchDocsVIPRView.as_view(), name="dispatch_docs_vipr_crew_manifest_docx_get"),
+    path("admin/dispatch/manifest/get/vipr_eqp_manifest/pdf", DispatchPdfViprEqpView.as_view(), name="dispatch_vipr_eqp_manifest_pdf_get"),
+    path("admin/dispatch/manifest/get/vipr_extension_form/pdf", DispatchPdfExtensionFormView.as_view(), name="dispatch_vipr_extension_form_pdf_get"),
     path("admin/dispatch/set-global-status/on-fire/<str:status>/<str:obj_id>", dispatch_set_global_status, name="dispatch_set_global_status"),
     path("admin/exhibit/get/docx", ExhibitDocsView.as_view(), name="exhibit_docx_get"),
     path("admin/students/get/pdf", StudentsDocsView.as_view(), name="students_pdf_get"),
     path("admin/scans/phone", ScansView.as_view(), name="scans_phone"),
-    # path("admin/logs/", logs_view, name="logs"),
+    path("admin/paychex/test/", PaychexTestView.as_view(), name="paychex_test"),
+    path("admin/paychex/workers/<int:pk>/transactions/", worker_transactions, name="paychex_worker_transactions"),
+    path("admin/paychex/workers/<int:pk>/transactions/json/", worker_transactions_json, name="paychex_worker_transactions_json"),
+                  # path("admin/logs/", logs_view, name="logs"),
     path("admin/", admin.site.urls),
     path("", include("frontend.urls")),
     path("pwa/", include("pwa_vehicle.urls")),
