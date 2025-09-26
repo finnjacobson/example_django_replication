@@ -753,6 +753,11 @@ class FireRunInline(admin.TabularInline):
         url = reverse("admin:company_crew_change", args=[instance.crew.id])
         return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, crew_crew_name)
 
+    @admin.display(description="Crew boss")
+    def crwb_link_to_firerun(self, instance):
+        url = reverse("admin:company_firerun_change", args=[instance.id])
+        return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, instance.crwb or "-")
+
     fields = (
         "job_title",
         "crew_fire_activity_code",
@@ -765,7 +770,8 @@ class FireRunInline(admin.TabularInline):
         "crew_fire_fire_size",
         "crew_fire_incident_name",
         # "crew_crew_name",
-        "filter_list_by_crew_name",
+        # "filter_list_by_crew_name",
+        "crwb_link_to_firerun",
         "hotline_shifts",
         "eval_hotline",
         "hotline_in_remarks",
@@ -784,7 +790,8 @@ class FireRunInline(admin.TabularInline):
         "crew_fire_fire_size",
         "crew_fire_incident_name",
         # "crew_crew_name",
-        "filter_list_by_crew_name",
+        # "filter_list_by_crew_name",
+        "crwb_link_to_firerun",
         "hotline_shifts",
         "eval_hotline",
         "hotline_in_remarks",

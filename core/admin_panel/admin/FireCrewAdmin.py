@@ -63,6 +63,9 @@ class FireCrewAdmin(FlexListAdmin):
 
     list_per_page = 100
     search_fields = ("employees__email", "name")
+
+    autocomplete_fields = ("crew_boss",)
+
     list_display = (
         "updated_at",
         "name",
@@ -79,11 +82,12 @@ class FireCrewAdmin(FlexListAdmin):
         "group",
         "visible",
         "name",
+        "crew_boss",
     )
     ordering = ("-updated_at",)
 
     readonly_fields = (
-        "crew_boss",
+        # "crew_boss",
         "updated_at",
         "modified_by",
         "employees_display",

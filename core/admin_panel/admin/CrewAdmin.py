@@ -10,13 +10,14 @@ from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
-    autocomplete_fields = ("crew","employee",)
+    autocomplete_fields = ("crew","employee","crwb",)
     fields = (
         "updated_at_link",
         "employee",
         "job_title",
         "start_date",
         "total_shift_tickets",
+        "crwb",
         "operational_periods",
         "activity_code",
         "fuel_type",
@@ -133,7 +134,8 @@ class CrewAdmin(FlexListAdmin, DALFModelAdmin):
     )
     list_editable = (
         # "fire",
-        # "crew_name",
+        "crew_name",
+        # "crew_boss",
         "c_number",
         "contract",
     )

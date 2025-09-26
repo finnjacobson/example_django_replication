@@ -13,6 +13,21 @@ from more_admin_filters import MultiSelectDropdownFilter
 from rangefilter.filters import DateRangeFilter
 
 from company.models.Employees import FireRun, DayOnFire
+from dispatch.models import Dispatch
+
+
+class DispatchStatusFilter(admin.SimpleListFilter):
+    title = "Dispatch status"
+    parameter_name = "dispatch_status"
+
+    def lookups(self, request, model_admin):
+        return [(k, v) for k, v in Dispatch._meta.get_field("status").choices if k]
+
+    def queryset(self, request, queryset):
+        val = self.value()
+        if not val:
+            return queryset
+        return queryset.filter(crew__fire__dispatch_entries__status=val).distinct()
 
 class FireRunResource(resources.ModelResource):
     firefighter_name = fields.Field(column_name="Firefighter Name")
@@ -241,7 +256,10 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     search_fields = ("employee__email", "crew__fire__fire_number", "crew__c_number", "crew__fire__incident_name",)
     list_filter = (
         ("crew", DALFRelatedFieldAjax),
+        ("crwb", DALFRelatedFieldAjax),
+        ("employee", DALFRelatedFieldAjax),
         ("job_title", MultiSelectDropdownFilter),
+        DispatchStatusFilter,
         ("start_date", DateRangeFilter),
     )
 
@@ -292,8 +310,10 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     )
     list_editable = (
         # "crew",
+        "employee",
         "job_title",
         # "firefighter_name",
+        "crwb",
         "start_date",
         "total_shift_tickets",
         "operational_periods",
@@ -302,6 +322,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         "fire_size",
         "eval_hotline",
         "hotline_in_remarks",
+        "crew",
         "CRWB_potential",
         "rating",
         "ranking",
