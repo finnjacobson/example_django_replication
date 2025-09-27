@@ -1,11 +1,12 @@
 from django.contrib import admin
-from django.contrib.admin import SimpleListFilter
+from django.http import HttpResponseRedirect
 from django_admin_flexlist import FlexListAdmin
 
+from company.models import Employees
 from core.models import HelpTicket
 
 
-class AttachedToFilter(SimpleListFilter):
+class AttachedToFilter(admin.SimpleListFilter):
     title = "Attached to"
     parameter_name = "attached_to"
 
@@ -54,9 +55,86 @@ class AttachedToFilter(SimpleListFilter):
         return queryset
 
 
+class AssignedCombinedFilter(admin.SimpleListFilter):
+    title = "Assigned"
+    parameter_name = "assigned_to_combined"
+    MAX_LOOKUPS = 100
+
+    def lookups(self, request, model_admin):
+        qs = model_admin.get_queryset(request)
+        assigned_ids = list(
+            qs.order_by().values_list("assigned_to", flat=True).distinct()[: self.MAX_LOOKUPS]
+        )
+        assigned_ids = [i for i in assigned_ids if i]
+        employees = Employees.objects.filter(pk__in=assigned_ids)
+        lookups = [
+            ("all", "All"),
+            ("me", "Assigned to me"),
+            ("unassigned", "Unassigned"),
+        ]
+        for e in employees:
+            label = e
+            lookups.append((str(e.pk), label))
+        return lookups
+
+    def queryset(self, request, queryset):
+        val = self.value()
+        if not val or val == "all":
+            return queryset
+        if val == "me":
+            emp = getattr(request.user, "employee", None)
+            if emp:
+                return queryset.filter(assigned_to=emp, status__in=["processing", "send"])
+            return queryset.filter(assigned_to__user=request.user, status__in=["processing", "send"])
+        if val == "unassigned":
+            return queryset.filter(assigned_to__isnull=True)
+        try:
+            return queryset.filter(assigned_to__pk=int(val))
+        except Exception:
+            return queryset
+
+    # ---- вот эта штука убирает дефолтный duplicate "All" ----
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            yield {
+                "selected": self.value() == lookup,
+                "query_string": changelist.get_query_string({self.parameter_name: lookup}),
+                "display": title,
+            }
+
+
+class StatusCombinedFilter(admin.SimpleListFilter):
+    title = "Status"
+    parameter_name = "status_combined"
+
+    def lookups(self, request, model_admin):
+        return [
+            ("send", "Send"),
+            ("processing", "Processing"),
+            ("completed", "Completed"),
+            ("unresolved", "Unresolved"),
+            ("processing_send", "Processing & Send"),
+        ]
+
+    def queryset(self, request, queryset):
+        val = self.value()
+        if not val or val == "all":
+            return queryset
+        if val == "processing_send":
+            return queryset.filter(status__in=["processing", "send"])
+        return queryset.filter(status=val)
+
+
 @admin.register(HelpTicket)
 class HelpTicketAdmin(FlexListAdmin):
     list_per_page = 100
+
+    def changelist_view(self, request, extra_context=None):
+        if "assigned_to_combined" not in request.GET:
+            q = request.GET.copy()
+            q["assigned_to_combined"] = "me"
+            return HttpResponseRedirect(f"{request.path}?{q.urlencode()}")
+        return super().changelist_view(request, extra_context)
 
     autocomplete_fields = (
         "employees",
@@ -130,7 +208,6 @@ class HelpTicketAdmin(FlexListAdmin):
     )
 
     def get_readonly_fields(self, request, obj=None):
-        print("get_readonly_fields")
         # superuser всегда может редактировать всё
         # if request.user.is_superuser:
         #     return super().get_readonly_fields(request, obj)
@@ -179,7 +256,19 @@ class HelpTicketAdmin(FlexListAdmin):
         "updated_at",
     )
 
-    list_filter = (AttachedToFilter, "status", "priority")
+    list_filter = (
+        AssignedCombinedFilter,
+        AttachedToFilter,
+        StatusCombinedFilter,
+        "status",
+        "priority",
+        # ("assigned_to", admin.RelatedOnlyFieldListFilter),
+        ("created_for", admin.RelatedOnlyFieldListFilter),
+        ("created_by", admin.RelatedOnlyFieldListFilter),
+        ("created_by_admin", admin.RelatedOnlyFieldListFilter),
+        # ("created_for", DALFRelatedFieldAjax),
+        # ("assigned_to", DALFRelatedFieldAjax),
+    )
     search_fields = ("title",)
 
     def get_attached_display(self, obj):
