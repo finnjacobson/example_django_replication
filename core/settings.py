@@ -117,6 +117,7 @@ INSTALLED_APPS = [
     "pwa_vehicle",
     "pwa_crwb",
     "import_export",
+    "treebeard",
 ]
 
 # if DEBUG and find_spec("django_extensions"):

@@ -62,6 +62,7 @@ from .CompanyAdmin import CompanyAdmin
 from .HelpTicketAdmin import HelpTicketAdmin
 from .PaychexCompanyWorkersAdmin import PaychexCompanyWorkersAdmin
 from .PaychexPaycheckAdmin import PaychexPaycheckAdmin
+from .TaskAdmin import TaskAdmin, CategoryAdmin
 
 
 class GlobalMediaMixin:

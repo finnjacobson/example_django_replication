@@ -239,6 +239,7 @@ class CustomIndexDashboard(Dashboard):
                 ]
             )
         )
+
         self.children.append(
             modules.Group(
                 title=_("Tickets"),

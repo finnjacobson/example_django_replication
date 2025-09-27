@@ -35,7 +35,7 @@ DATE_INPUT_FORMATS = [
     # "%m-%d-%Y %H:%M",
     # "%m-%d-%Y %H:%M:%S",
     "%m/%d/%Y %H:%M",
-    "%m/%d/%Y %H:%M:%S",
+    # "%m/%d/%Y %H:%M:%S",
 ]
 DATETIME_INPUT_FORMATS = [
     # "%m-%d-%Y",
@@ -43,11 +43,11 @@ DATETIME_INPUT_FORMATS = [
     # "%m-%d-%Y %H:%M",
     # "%m-%d-%Y %H:%M:%S",
     "%m/%d/%Y %H:%M",
-    "%m/%d/%Y %H:%M:%S",
+    # "%m/%d/%Y %H:%M:%S",
 ]
 TIME_INPUT_FORMATS = [
-    "%H:%M:%S",  # '14:30:59'
-    "%H:%M:%S.%f",  # '14:30:59.000200'
+    # "%H:%M:%S",  # '14:30:59'
+    # "%H:%M:%S.%f",  # '14:30:59.000200'
     "%H:%M",  # '14:30'
 ]
 
