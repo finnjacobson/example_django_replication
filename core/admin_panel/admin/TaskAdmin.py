@@ -11,14 +11,16 @@ from core.models import Task, Category
 class TaskInline(admin.TabularInline):
     model = Task
     autocomplete_fields = ("completed_by",)
-    raw_id_fields = ("completed_by",)
+    # raw_id_fields = ("completed_by",)
     fields = (
         "name",
+        "category",
         "quantity",
         "time",
         "completed_by",
         "status",
-        "created_at"
+        "file",
+        # "created_at"
     )
     readonly_fields = ("created_at",)
     extra = 0
@@ -71,17 +73,14 @@ class TaskStatusFilter(admin.SimpleListFilter):
     parameter_name = "task_status"
 
     def lookups(self, request, model_admin):
-        # prefer choices if field declared with choices
         try:
             choices = dict(Task._meta.get_field("status").choices)
             return [(k, v) for k, v in choices.items()]
         except Exception:
-            # fallback: distinct values from DB (may be slower)
             vals = Task.objects.order_by().values_list("status", flat=True).distinct()
             return [(v, v) for v in vals if v is not None]
 
     def queryset(self, request, queryset):
-        # фильтрация категорий по наличию тасков с этим статусом делаем в get_queryset админа
         return queryset
 
 
@@ -91,7 +90,7 @@ class TaskAdmin(admin.ModelAdmin):
     form = TaskForm
 
     autocomplete_fields = ("completed_by",)
-    raw_id_fields = ("completed_by",)
+    # raw_id_fields = ("completed_by",)
 
     list_display = (
         "name",
@@ -100,6 +99,7 @@ class TaskAdmin(admin.ModelAdmin):
         "time",
         "completed_by",
         "status",
+        "file",
         "created_at"
     )
     list_filter = (
@@ -123,37 +123,28 @@ class CategoryAdmin(TreeAdmin):
     inlines = [TaskInline]
     list_filter = (TaskStatusFilter,)
 
-    # class Media:
-    #     css = {"all": ("core/css/category_admin.css",)}
+    class Media:
+        css = {"all": ("admin/css/category_admin.css",)}
     #     js = ()
 
     def get_queryset(self, request):
-        """
-        Аннотируем queryset полем tasks_count — количество тасков, соответствующих
-        выбранному фильтру статуса. Считаем таски из поддерева (path startswith).
-        """
         qs = super().get_queryset(request).order_by("path")
         status = request.GET.get("task_status")
 
-        # базовый фильтр: таски, у которых category.path начинается с path текущей категории
-        subtree_condition = Q(tasks__category__path__startswith=F("path"))
+        # ЗАМЕНЕНО: считаем только таски, привязанные _непосредственно_ к этой категории
+        direct_condition = Q(tasks__category=F("pk"))
+        # subtree_condition = Q(tasks__category__path__startswith=F("path"))
 
         if status:
-            condition = subtree_condition & Q(tasks__status=status)
+            condition = direct_condition & Q(tasks__status=status)
         else:
-            condition = subtree_condition
+            condition = direct_condition
 
-        # distinct=True чтобы избежать дублирования при сложных join'ах
         qs = qs.annotate(tasks_count=Count("tasks", filter=condition, distinct=True))
         return qs
 
     def indented_name_with_count(self, obj):
-        """
-        Возвращаем имя (отступ через CSS) + количество тасков в скобках.
-        Количество берём из аннотации tasks_count.
-        """
         count = getattr(obj, "tasks_count", 0) or 0
-        # отображаем ноль как 0, не как None
         return format_html(
             '<span class="category-name depth-{}">{}</span> <span style="color:#666">({})</span>',
             max(obj.get_depth() - 1, 0),
