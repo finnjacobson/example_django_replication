@@ -24,10 +24,17 @@ STATUS_CHOICES = [
 ]
 
 PRIORITY_LEVEL = [
-    ("extreme", "Extreme"),
-    ("high", "High"),
-    ("mid", "Middle"),
-    ("low", "Low"),
+    ("10", "10 (High)"),
+    ("9", "9"),
+    ("8", "8"),
+    ("7", "7"),
+    ("6", "6"),
+    ("5", "5 (Middle)"),
+    ("4", "4"),
+    ("3", "3"),
+    ("2", "2"),
+    ("1", "1 (Low)"),
+    ("-", "-"),
 ]
 
 # Запросы примеры:
@@ -48,7 +55,7 @@ class HelpTicket(models.Model):
     body = models.TextField("Ticket", blank=True, null=True)
     note = models.TextField("Note", blank=True, null=True)
     status = models.CharField("Status", max_length=50, choices=STATUS_CHOICES, default="send")
-    priority = models.CharField("Priority level", max_length=50, choices=PRIORITY_LEVEL, default="mid")
+    priority = models.CharField("Priority level", max_length=50, choices=PRIORITY_LEVEL, default="-")
     document = models.FileField("Document", upload_to=model_directory_path, blank=True, null=True)
     date_opened = models.DateTimeField("Date opened", blank=True, null=True)
     date_completed = models.DateTimeField("Date completed", blank=True, null=True)

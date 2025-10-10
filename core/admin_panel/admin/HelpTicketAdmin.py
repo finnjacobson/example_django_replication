@@ -217,8 +217,9 @@ class HelpTicketAdmin(FlexListAdmin):
             return super().get_readonly_fields(request, obj)
 
         # если created_by_admin установлен и НЕ равен текущему юзеру — делаем почти всё readonly
-        creator = getattr(obj, "created_by_admin", None)
-        if creator and creator != request.user:
+        # creator = getattr(obj, "created_by_admin", None)
+        # if creator and creator != request.user:
+        if False:
             return (
                 "title",
                 "employees",
