@@ -151,19 +151,19 @@ class HelpTicketAdmin(FlexListAdmin):
     )
 
     # fallback for huge tables (если автокомплит не работает) — добавь raw_id_fields
-    raw_id_fields = (
-        "employees",
-        "firecrew",
-        "dispatch",
-        "equipment_group",
-        "saw",
-        "radio",
-        "phone",
-        "truck",
-        "created_by",
-        "created_for",
-        "assigned_to",
-    )
+    # raw_id_fields = (
+    #     "employees",
+    #     "firecrew",
+    #     "dispatch",
+    #     "equipment_group",
+    #     "saw",
+    #     "radio",
+    #     "phone",
+    #     "truck",
+    #     "created_by",
+    #     "created_for",
+    #     "assigned_to",
+    # )
 
     list_display = (
         "created_at",

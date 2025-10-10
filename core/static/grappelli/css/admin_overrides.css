@@ -1,0 +1,4 @@
+ul.grp-tools.grp-related-widget-tools > li > a.add-related,
+ul.grp-tools.grp-related-widget-tools > li > a.add-another {
+  display: none !important;
+}

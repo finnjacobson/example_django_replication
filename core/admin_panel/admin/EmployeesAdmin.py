@@ -667,6 +667,7 @@ class StudentInline(admin.TabularInline):
         "training_class",
         "test_score",
         "verified",
+        "certificate_confirmed",
         "document",
         "document_preview",
     )
@@ -680,8 +681,8 @@ class StudentInline(admin.TabularInline):
     show_change_link = True
     ordering = ("training_class__course__training_type__name", "-training_class__date")
 
-    def has_add_permission(self, request, obj=None):
-        return False
+    # def has_add_permission(self, request, obj=None):
+    #     return False
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related(
@@ -1093,7 +1094,7 @@ class EmployeesAdmin(FlexListAdmin):
 
     autocomplete_fields = ("fire_crew", "user",)
 
-    raw_id_fields = ("fire_crew", "user",)
+    # raw_id_fields = ("fire_crew", "user",)
 
     @admin.display(description="")
     def show_emp_info(self, obj):
@@ -1260,20 +1261,22 @@ class EmployeesAdmin(FlexListAdmin):
             "Rec(fd) CRWB Hotline Fires",
             "Rec(fd) CRWB(T) Fire Days",
             "Rec(fd) CRWB(T) Hotline Fires",
+            "Rec(fd) ENGB(T) Fire Days",
+            "Rec(fd) ENGB(T) Hotline Fires",
             "Rec(fd) F1 Fire Days",
             "Rec(fd) F1 Hotline Fires",
             "Rec(fd) F1(T) Fire Days",
             "Rec(fd) F1(T) Hotline Fires",
             "Rec(fd) F2 Fire Days",
             "Rec(fd) F2 Hotline Fires",
-            "Records CRWB(T) Fire Days",
-            "Records CRWB(T) Hotline Fires",
-            "Records F1 Fire Days",
-            "Records F1 Hotline Fires",
-            "Records F1(T) Fire Days",
-            "Records F1(T) Hotline Fires",
-            "Records F2 Fire Days",
-            "Records F2 Hotline Fires",
+            # "Records CRWB(T) Fire Days",
+            # "Records CRWB(T) Hotline Fires",
+            # "Records F1 Fire Days",
+            # "Records F1 Hotline Fires",
+            # "Records F1(T) Fire Days",
+            # "Records F1(T) Hotline Fires",
+            # "Records F2 Fire Days",
+            # "Records F2 Hotline Fires",
             "Sawyer",
             "Unvailable Date",
             "WFTG Profile",

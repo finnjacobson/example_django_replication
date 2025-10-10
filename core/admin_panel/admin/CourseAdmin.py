@@ -59,6 +59,7 @@ class CourseAdmin(FlexListAdmin):
     list_per_page = 50
     search_fields = ("governing_body",)
     list_display = (
+        # "name",
         "training_type",
         "inperson_required",
         "governing_body",
@@ -67,11 +68,13 @@ class CourseAdmin(FlexListAdmin):
         # "modified_by",
     )
     list_editable = (
+        # "name",
         # "training_type",
         "inperson_required",
         "governing_body",
     )
     fields = (
+        # "name",
         "training_type",
         "inperson_required",
         "governing_body",

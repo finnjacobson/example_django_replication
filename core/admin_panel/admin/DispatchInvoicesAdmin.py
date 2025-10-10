@@ -2,11 +2,13 @@ import os
 
 # from dalf.admin import DALFRelatedFieldAjax
 from django.contrib import admin
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Sum, OuterRef, Value, Subquery, DecimalField
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django_admin_flexlist import FlexListAdmin
 
+from company.models import DayOnFire
 from dispatch.models.Dispatch import DispatchInvoicesProxy
 from dispatch.models import Invoice
 
@@ -42,6 +44,7 @@ class DispatchInvoicesAdmin(FlexListAdmin):
         "payroll_run",
         "payroll_ready",
         "notes_finance",
+        "hours_day_on_fire",
     )
     list_editable = (
         "payroll_run",
@@ -74,8 +77,9 @@ class DispatchInvoicesAdmin(FlexListAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return (
-            qs.select_related("crew", "fire")  # keep: your __str__ touches crew/fire
+
+        qs = (
+            qs.select_related("crew", "fire")
               .prefetch_related(
                   Prefetch(
                       "invoices_entries",
@@ -86,6 +90,24 @@ class DispatchInvoicesAdmin(FlexListAdmin):
               )
               # .annotate(_inv_cnt=Count("invoices_entries", distinct=True))  # CHANGED: for count sorting/filtering
         )
+
+        zero_decimal = Value(0, output_field=DecimalField(max_digits=12, decimal_places=2))
+
+        sub = (
+            DayOnFire.objects
+            .filter(fire_run__crew__fire_id=OuterRef("fire_id"))
+            .values("fire_run__crew__fire_id")
+            .annotate(total=Coalesce(Sum("hours_per_day"), zero_decimal))
+            .values("total")[:1]
+        )
+
+        qs = qs.annotate(_hours_day_on_fire=Subquery(sub))
+        return qs
+
+
+    @admin.display(description="Hours (day on fire)", ordering="_hours_day_on_fire")
+    def hours_day_on_fire(self, obj):
+        return round(float(getattr(obj, "_hours_day_on_fire", 0) or 0), 2)
 
     @admin.display(
         description="Dispatch",

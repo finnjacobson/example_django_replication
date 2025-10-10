@@ -169,6 +169,7 @@ class JobTitle(Enum):
 
 class EmployeeType(Enum):
     CREW_BOSS = "Crew Boss"
+    ENGINE_BOSS = "Engine Boss"
     INSTRUCTOR = "Instructor"
     NORMAL = "Normal"
     SQUAD_BOSS = "Squad Boss"
@@ -1278,8 +1279,10 @@ class Course(models.Model):
     training_type = models.ForeignKey(
         TrainingType,
         on_delete=models.CASCADE,
-        related_name="training_type_entries"
+        related_name="training_type_entries",
+        unique=True
     )
+    # name = models.CharField(max_length=50, blank=False, null=False, unique=True)
     inperson_required = models.BooleanField(default=False)
     governing_body = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1402,6 +1405,7 @@ class Student(models.Model):
     )
     test_score = models.IntegerField("Test score", blank=True, null=True)
     verified = models.DateField("Verified", blank=True, null=True)
+    certificate_confirmed = models.DateField("Certificate confirmed", blank=True, null=True)
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
     document = models.FileField("Document", upload_to=model_directory_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)

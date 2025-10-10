@@ -118,3 +118,35 @@ fieldset.grp-module .grp-row.grp-cells.document_preview {
 #grp-content-title h1 {
     color: #264040;
 }
+
+
+/*training_class*/
+#student_entries-group .grp-td.training_class {
+    width: 440px !important;
+}
+
+#student_entries-group .grp-td.test_score {
+    width: 200px !important;
+}
+
+#student_entries-group .grp-td.verified {
+    width: 200px !important;
+}
+
+#student_entries-group .grp-td.document {
+    width: 500px !important;
+}
+
+#student_entries-group .grp-td {
+    border: none !important;
+    border-bottom: 1px solid #d4d4d4 !important;
+    vertical-align: middle;
+}
+
+#student_entries-group .grp-tr {
+    height: 45px;
+}
+
+#student_entries-group .grp-tr:first-child {
+    height: auto;
+}

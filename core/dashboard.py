@@ -258,6 +258,22 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(
             modules.Group(
+                title=_("Tasks"),
+                column=2,
+                collapsible=False,
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=(
+                            "core.models.Task.*",
+                        ),
+                    ),
+                ]
+            )
+        )
+
+        self.children.append(
+            modules.Group(
                 title=_("Training"),
                 column=2,
                 collapsible=False,

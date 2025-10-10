@@ -72,12 +72,14 @@ class GlobalMediaMixin:
                 "core/collapsible.css",
                 "core/custom_styles.css",
                 "grappelli/css/admin_breadcrumbs.css",
+                  "grappelli/css/admin_overrides.css",
                 "admin/css/helpticket_overlay.css",
                 "admin/css/fixed_admin_header.css",
             )
         }
         js = (
             "grappelli/js/admin_breadcrumbs.js",
+            "grappelli/js/grappelli_related_link.js",
             "core/collapsible.js",
             "admin/js/helpticket_overlay_ajax_no_template.js",
         )
