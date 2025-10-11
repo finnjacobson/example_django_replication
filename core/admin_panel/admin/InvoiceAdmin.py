@@ -20,7 +20,13 @@ class InvoiceAdmin(FlexListAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("invoice_number",)
+    search_fields = (
+        "invoice_number",
+        "dispatch__fire__incident_name",
+        "dispatch__fire__fire_number",
+        "dispatch__ec_number",
+        # "dispatch__company",
+    )
     autocomplete_fields = ("dispatch",)
     list_display_links = ("updated_at",)
     list_display = (
