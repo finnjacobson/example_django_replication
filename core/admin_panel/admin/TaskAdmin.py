@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django import forms
-from django.db.models import Q, F, Count
+from django.db.models import F, Count, OuterRef, Subquery, IntegerField, Value
+from django.db.models.functions import Coalesce
 from django.utils.html import format_html
 from treebeard.admin import TreeAdmin
 from treebeard.forms import movenodeform_factory
 
-from core.models import Task, Category
+from core.models import Task, Category, HelpTicket
 
 
 class TaskInline(admin.TabularInline):
@@ -26,6 +27,55 @@ class TaskInline(admin.TabularInline):
     extra = 0
     show_change_link = True
     ordering = ("-created_at",)
+
+
+class HelpTicketInline(admin.TabularInline):
+    model = HelpTicket
+
+    def get_attached_display(self, obj):
+        name, instance = obj.get_attached()
+        if not name:
+            return "—"
+        return name
+
+    get_attached_display.short_description = "Attached"
+
+    # autocomplete_fields = (
+    #     "created_by",
+    #     "created_for",
+    #     "assigned_to",
+    # )
+
+    fields = (
+        "title",
+        "created_for",
+        "assigned_to",
+        "get_attached_display",
+        "status",
+        "priority",
+        "document_preview",
+        "created_by",
+        "created_by_admin",
+    )
+    readonly_fields = (
+        "title",
+        "created_for",
+        "assigned_to",
+        "get_attached_display",
+        "status",
+        "priority",
+        "document_preview",
+        "created_by",
+        "created_by_admin",
+    )
+    
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    extra = 0
+    show_change_link = True
+    can_delete = False
+    ordering = ("priority", "-updated_at",)
 
 
 class CategoryTreeFilter(admin.SimpleListFilter):
@@ -120,37 +170,91 @@ class CategoryAdmin(TreeAdmin):
     form = movenodeform_factory(Category)
     list_display = ("indented_name_with_count",)
     search_fields = ("name",)
-    inlines = [TaskInline]
-    list_filter = (TaskStatusFilter,)
+    inlines = [
+        TaskInline,
+        HelpTicketInline
+    ]
+    list_filter = (
+        # TaskStatusFilter, не можем теперь использовать статус, потому что статусы есть и в Task и в Help-тикетах
+    )
 
     class Media:
         css = {"all": ("admin/css/category_admin.css",)}
-    #     js = ()
 
     def get_queryset(self, request):
+        # qs = super().get_queryset(request).order_by("path")
+        # # status = request.GET.get("task_status")
+        #
+        # # считаем только элементы, привязанные непосредственно к категории
+        # direct_task_condition = Q(tasks__category=F("pk"))
+        # direct_help_condition = Q(help_ticket__category=F("pk"))
+        #
+        # # if status:
+        # #     task_condition = direct_task_condition & Q(tasks__status=status)
+        # #     help_condition = direct_help_condition & Q(help_ticket__status=status)
+        # # else:
+        # #     task_condition = direct_task_condition
+        # #     help_condition = direct_help_condition
+        #
+        # # qs = qs.annotate(
+        # #     tasks_count=Count("tasks", filter=task_condition, distinct=True),
+        # #     help_count=Count("help_ticket", filter=help_condition, distinct=True),
+        # # )
+        #
+        # qs = qs.annotate(
+        #     tasks_count=Count("tasks", filter=direct_task_condition, distinct=True),
+        #     help_count=Count("help_ticket", filter=direct_help_condition, distinct=True),
+        # ).annotate(
+        #     total_count=F('tasks_count') + F('help_count')
+        # )
+        # return qs
+
         qs = super().get_queryset(request).order_by("path")
-        status = request.GET.get("task_status")
 
-        # ЗАМЕНЕНО: считаем только таски, привязанные _непосредственно_ к этой категории
-        direct_condition = Q(tasks__category=F("pk"))
-        # subtree_condition = Q(tasks__category__path__startswith=F("path"))
+        # Подзапросы, которые возвращают количество записей для категории
+        task_subq = (
+            Task.objects
+                .filter(category=OuterRef("pk"))
+                .order_by()
+                .values("category")
+                .annotate(c=Count("pk"))
+                .values("c")
+        )
+        help_subq = (
+            HelpTicket.objects
+                .filter(category=OuterRef("pk"))
+                .order_by()
+                .values("category")
+                .annotate(c=Count("pk"))
+                .values("c")
+        )
 
-        if status:
-            condition = direct_condition & Q(tasks__status=status)
-        else:
-            condition = direct_condition
+        qs = qs.annotate(
+            tasks_count=Coalesce(Subquery(task_subq, output_field=IntegerField()), Value(0)),
+            help_count=Coalesce(Subquery(help_subq, output_field=IntegerField()), Value(0)),
+        ).annotate(
+            total_count=F("tasks_count") + F("help_count")
+        )
 
-        qs = qs.annotate(tasks_count=Count("tasks", filter=condition, distinct=True))
         return qs
 
     def indented_name_with_count(self, obj):
-        count = getattr(obj, "tasks_count", 0) or 0
+        tasks_cnt = getattr(obj, "tasks_count", 0) or 0
+        help_cnt = getattr(obj, "help_count", 0) or 0
+        total_count = getattr(obj, "total_count", 0) or 0
         return format_html(
             '<span class="category-name depth-{}">{}</span> <span style="color:#666">({})</span>',
             max(obj.get_depth() - 1, 0),
             obj.name,
-            count,
+            total_count,
         )
+        # return format_html(
+        #     '<span class="category-name depth-{}">{}</span> <span style="color:#666">({} tasks, {} tickets)</span>',
+        #     max(obj.get_depth() - 1, 0),
+        #     obj.name,
+        #     tasks_cnt,
+        #     help_cnt,
+        # )
 
-    indented_name_with_count.short_description = "Category (tasks)"
-    indented_name_with_count.admin_order_field = "tasks_count"
+    indented_name_with_count.short_description = "Category (counts)"
+    indented_name_with_count.admin_order_field = "total_count"

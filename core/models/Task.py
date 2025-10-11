@@ -47,6 +47,11 @@ class Task(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["category"])
+        ]
+
     def __str__(self):
         c = self.category.name if self.category else "-"
         return f"{self.name} — {c}"

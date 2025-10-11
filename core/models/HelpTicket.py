@@ -52,6 +52,7 @@ PRIORITY_LEVEL = [
 class HelpTicket(models.Model):
     id = models.AutoField(primary_key=True)
     title = models.CharField("Title", max_length=255)
+    category = models.ForeignKey("core.Category", on_delete=models.SET_NULL, null=True, blank=True, related_name="help_ticket")
     body = models.TextField("Ticket", blank=True, null=True)
     note = models.TextField("Note", blank=True, null=True)
     status = models.CharField("Status", max_length=50, choices=STATUS_CHOICES, default="send")
@@ -91,6 +92,7 @@ class HelpTicket(models.Model):
             models.Index(fields=["phone"]),
             models.Index(fields=["truck"]),
             models.Index(fields=["status", "priority"]),
+            models.Index(fields=["category"])
         ]
 
     def __str__(self):

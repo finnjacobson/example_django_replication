@@ -1,9 +1,11 @@
+from django import forms
 from django.contrib import admin
 from django.http import HttpResponseRedirect
 from django_admin_flexlist import FlexListAdmin
 
 from company.models import Employees
-from core.models import HelpTicket
+from core.admin_panel.admin.TaskAdmin import CategoryTreeFilter
+from core.models import HelpTicket, Task, Category
 
 
 class AttachedToFilter(admin.SimpleListFilter):
@@ -125,8 +127,24 @@ class StatusCombinedFilter(admin.SimpleListFilter):
         return queryset.filter(status=val)
 
 
+# widget для ясного отображения дерева в выпадашке
+class CategoryChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f'{"— " * (obj.get_depth() - 1)}{obj.name}'
+
+class HelpTicketForm(forms.ModelForm):
+    category = CategoryChoiceField(
+        queryset=Category.objects.all().order_by("path"), required=False
+    )
+
+    class Meta:
+        model = HelpTicket
+        fields = "__all__"
+
+
 @admin.register(HelpTicket)
 class HelpTicketAdmin(FlexListAdmin):
+    form = HelpTicketForm
     list_per_page = 100
 
     def changelist_view(self, request, extra_context=None):
@@ -174,6 +192,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "status",
         "priority",
         "document_preview",
+        "category",
         "created_by",
         "created_by_admin",
     )
@@ -199,6 +218,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "body",
         "note",
         "document",
+        "category",
         "created_by",
         "created_by_admin",
         # "date_opened",
@@ -235,6 +255,7 @@ class HelpTicketAdmin(FlexListAdmin):
                 "assigned_to",
                 "body",
                 "document",
+                "category",
                 "created_by",
                 "created_by_admin",
                 "date_completed",
@@ -261,8 +282,8 @@ class HelpTicketAdmin(FlexListAdmin):
         AssignedCombinedFilter,
         AttachedToFilter,
         StatusCombinedFilter,
-        "status",
         "priority",
+        CategoryTreeFilter,
         # ("assigned_to", admin.RelatedOnlyFieldListFilter),
         ("created_for", admin.RelatedOnlyFieldListFilter),
         ("created_by", admin.RelatedOnlyFieldListFilter),
@@ -280,12 +301,6 @@ class HelpTicketAdmin(FlexListAdmin):
 
     get_attached_display.short_description = "Attached"
 
-    def document_preview(self, obj):
-        return obj.document_preview()
-
-    document_preview.short_description = "Preview"
-    document_preview.allow_tags = True
-
     def save_model(self, request, obj, form, change):
         if not change and request.user.is_authenticated:
             obj.created_by_admin = request.user
@@ -296,4 +311,6 @@ class HelpTicketAdmin(FlexListAdmin):
 
     class Media:
         js = ("admin/js/help_ticket_attach.js",)
-        css = {"all": ("admin/css/help_ticket_attach.css",)}
+        css = {"all": (
+            "admin/css/help_ticket_attach.css",
+        )}
