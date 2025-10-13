@@ -16,6 +16,8 @@ WORKDIR /app
 
 COPY requirements.txt /app/requirements.txt
 # RUN pip install --upgrade pip && pip install -r /app/requirements.txt
+RUN python -m pip install --upgrade pip setuptools wheel \
+ && python -m pip install -r /app/requirements.txt
 
 # единая, явная установка зависимостей и проверка
 RUN python -m pip install --upgrade pip \

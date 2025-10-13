@@ -71,6 +71,7 @@ def get_relations_params():
 
 # 2
 def get_cached_grouped_fields_for_relations():
+    return {}  # для отключения relations таблиц
     cache_key = "grouped_fields_for_relations"
     grouped = cache.get(cache_key)
 
@@ -102,6 +103,27 @@ def get_cached_grouped_fields_for_relations():
             "CrewTimeReport",
             "Evaluation",
             "DayOnFire",
+            # тут потихоньку буду отключать модели, которые для истории
+            "SyncDeliveryLogs",
+            "MSPA",
+            "CompanyManifest",
+            "DrugTest",
+            "DispatchingStatus",
+            "EmploymentPacket",
+            "IQCCard",
+            "Interaction",
+            "Availability",
+            "CurrentAssigned",
+            # это сильно скорости не прибавило:
+            "TaskBook",
+            "Employees_Pictures",
+            "NomexCheckIn",
+            "NomexCheckOut",
+            "Notes",
+            "RateOfPay",
+            "Draws",
+            "Draws",
+            "Contracts",
         }
 
         fields = get_all_filterable_fields_info(Employees, max_depth=5)
@@ -144,22 +166,23 @@ def get_cached_grouped_fields_for_relations():
             ("restriction", "str"),
         ]
 
-        for doc_type in IdentificationDocumentsType:
-            prefix = f"identification_documents_entries_{doc_type.name}"
-            for field_name, field_type in document_fields:
-                full = f"{prefix}__{field_name}"
-                grouped["IdentificationDocuments"].append({
-                    "prefix": prefix,
-                    "field": field_name,
-                    "field_trans": trans(field_name),
-                    "type": field_type,
-                    "full": full,
-                    "name": f"Identification Documents {doc_type.name}",
-                    "name_full": f"Identification Documents {doc_type.name} {field_name}",
-                    "name_full_trans": f"{trans('Identification Documents')} {trans(doc_type.name)} {trans(field_name)}",
-                    "model": "IdentificationDocuments",
-                    "app": "company",
-                })
+        # тут потихоньку буду отключать модели, которые для истории
+        # for doc_type in IdentificationDocumentsType:
+        #     prefix = f"identification_documents_entries_{doc_type.name}"
+        #     for field_name, field_type in document_fields:
+        #         full = f"{prefix}__{field_name}"
+        #         grouped["IdentificationDocuments"].append({
+        #             "prefix": prefix,
+        #             "field": field_name,
+        #             "field_trans": trans(field_name),
+        #             "type": field_type,
+        #             "full": full,
+        #             "name": f"Identification Documents {doc_type.name}",
+        #             "name_full": f"Identification Documents {doc_type.name} {field_name}",
+        #             "name_full_trans": f"{trans('Identification Documents')} {trans(doc_type.name)} {trans(field_name)}",
+        #             "model": "IdentificationDocuments",
+        #             "app": "company",
+        #         })
 
         # Custom handle TrainingType
         type_fields = [
@@ -188,20 +211,15 @@ def get_cached_grouped_fields_for_relations():
 
     return grouped
 
-#2
+
+# 2
 def get_cached_grouped_fields():
-    cache_key = "grouped_fields_employees"
-    grouped = cache.get(cache_key)
-
-    if grouped is None:
-        fields = get_all_filterable_fields_info(Employees, max_depth=5)
-        grouped_raw = group_rel_fields_by_prefix(fields)
-        grouped = {
-            key: sorted(value_list, key=lambda x: x["field_trans"])
-            for key, value_list in sorted(grouped_raw.items())
-        }
-        cache.set(cache_key, grouped, timeout=60 * 60 * 2)  # 2h
-
+    fields = get_all_filterable_fields_info(Employees, max_depth=5)
+    grouped_raw = group_rel_fields_by_prefix(fields)
+    grouped = {
+        key: sorted(value_list, key=lambda x: x["field_trans"])
+        for key, value_list in sorted(grouped_raw.items())
+    }
     return grouped
 
 
@@ -237,6 +255,7 @@ def group_rel_fields_by_prefix(rel_fields):
 def get_all_filterable_fields_info(root_model, max_depth=5):
     cache_key = "all_filterable_fields_info"
     fields = cache.get(cache_key)
+    # cache.delete("all_filterable_fields_info")
 
     if fields is None:
         excluded_substrings = [
@@ -260,6 +279,53 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
             "truck_entries",
             "phone_entries",
             "equipment_group",
+            "sync_delivery_logs_entries",
+            "sync_delivery_logs_employees",
+            "vehicle_checkout_entries",
+            # тут потихоньку буду отключать модели, которые для истории
+            "emergency_contact_entries",
+            "nomex_checkin_entries",
+            "nomex_checkout_entries",
+            "notes_entries",
+            "rate_of_pay_entries",
+            "draws_entries",
+            "employees_pictures_entries",
+            "mspa_entries",
+            # "MSPA",
+            "identification_documents_entries",
+            # "IdentificationDocuments",
+            "company_manifest_entries",
+            # "CompanyManifest",
+            "drug_test_entries",
+            # "DrugTest",
+            "dispatching_status_entries",
+            # "DispatchingStatus",
+            "employment_packet_entries",
+            # "EmploymentPacket",
+            "IQC_card_entries",
+            # "IQCCard",
+            "interaction_entries",
+            # "Interaction",
+            "availability_entries",
+            # "Availability",
+            "current_assigned_entries",
+            # "CurrentAssigned",
+            "crew_entries",
+            "fire_run_entries",
+            "task_book_entries",
+            "__contracts",
+            "contracts_as",
+            "contacts_prop__property_type",
+            "contacts_prop__param_mirror",
+            "contacts_prop__property_set_id",
+            "contacts_prop__datetime_format",
+            "contacts_prop__property_tag",
+            "contacts_prop__visibility",
+            "sync_updated_at",
+            "updated_at",
+            "test",
+            "created_in_exchange",
+            "employees__type",
         ]
 
         fields = []
@@ -444,64 +510,65 @@ def get_employees_all_prefetch_related():
             to_attr="parameters"
         )
     )
-    prefetches = []
-
-    grouped = get_cached_grouped_fields_for_relations()
-    added_prefixes = set()
-
-    for field_group in grouped.values():
-        for item in field_group:
-            prefix = item["prefix"]
-            model_name = item["model"]
-            app = item["app"]
-
-            if prefix in added_prefixes:
-                continue
-            added_prefixes.add(prefix)
-
-            if prefix.startswith("identification_documents_entries_"):
-                doc_type = prefix.split("identification_documents_entries_")[1]
-                queryset = IdentificationDocuments.objects.filter(type=doc_type).order_by("-updated_at")
-                prefetches.append(
-                    Prefetch(
-                        "identification_documents_entries",
-                        queryset=queryset,
-                        to_attr=f"{prefix}_rel"
-                    )
-                )
-            elif prefix.startswith("trainingtype_") and prefix.endswith("_entries"):
-                training_type_id = int(prefix.split("_")[1])
-                queryset = Student.objects.filter(
-                    training_class__course__training_type__id=training_type_id
-                ).order_by("-updated_at")
-                prefetches.append(
-                    Prefetch(
-                        "student_entries",
-                        queryset=queryset,
-                        to_attr=f"{prefix}_rel"
-                    )
-                )
-            else:
-                model_class = apps.get_model(app, model_name)
-                fields = [f.name for f in model_class._meta.get_fields()]
-                if "updated_at" in fields:
-                    queryset = model_class.objects.order_by("-updated_at")
-                else:
-                    print(f"[!] Model '{model_class.__name__}' has no 'updated_at' field. Loading without ordering.")
-                    queryset = model_class.objects.all()
-                prefetches.append(
-                    Prefetch(
-                        prefix,
-                        queryset=queryset,
-                        to_attr=f"{prefix}_rel"
-                    )
-                )
-
-    employees_qs = employees_qs.prefetch_related(*prefetches)
+    # prefetches = []
+    #
+    # grouped = get_cached_grouped_fields_for_relations()
+    # added_prefixes = set()
+    #
+    # for field_group in grouped.values():
+    #     for item in field_group:
+    #         prefix = item["prefix"]
+    #         model_name = item["model"]
+    #         app = item["app"]
+    #
+    #         if prefix in added_prefixes:
+    #             continue
+    #         added_prefixes.add(prefix)
+    #
+    #         if prefix.startswith("identification_documents_entries_"):
+    #             doc_type = prefix.split("identification_documents_entries_")[1]
+    #             queryset = IdentificationDocuments.objects.filter(type=doc_type).order_by("-updated_at")
+    #             prefetches.append(
+    #                 Prefetch(
+    #                     "identification_documents_entries",
+    #                     queryset=queryset,
+    #                     to_attr=f"{prefix}_rel"
+    #                 )
+    #             )
+    #         elif prefix.startswith("trainingtype_") and prefix.endswith("_entries"):
+    #             training_type_id = int(prefix.split("_")[1])
+    #             queryset = Student.objects.filter(
+    #                 training_class__course__training_type__id=training_type_id
+    #             ).order_by("-updated_at")
+    #             prefetches.append(
+    #                 Prefetch(
+    #                     "student_entries",
+    #                     queryset=queryset,
+    #                     to_attr=f"{prefix}_rel"
+    #                 )
+    #             )
+    #         else:
+    #             model_class = apps.get_model(app, model_name)
+    #             fields = [f.name for f in model_class._meta.get_fields()]
+    #             if "updated_at" in fields:
+    #                 queryset = model_class.objects.order_by("-updated_at")
+    #             else:
+    #                 print(f"[!] Model '{model_class.__name__}' has no 'updated_at' field. Loading without ordering.")
+    #                 queryset = model_class.objects.all()
+    #             prefetches.append(
+    #                 Prefetch(
+    #                     prefix,
+    #                     queryset=queryset,
+    #                     to_attr=f"{prefix}_rel"
+    #                 )
+    #             )
+    #
+    # employees_qs = employees_qs.prefetch_related(*prefetches)
     return employees_qs
 
 
 def get_relation_param_to_annotation():
+    return {}  # для отключения relations таблиц
     # annotation для запроса в бд
     relation_param_to_annotation = {}
 
@@ -573,7 +640,14 @@ class EmployeesTableView(View):
 
         all_params = []
         if f_name:
-            title = f"{title}, filter: {f_name}"
+            # mark_safe(
+            #     format_html("<li><a href=\"/admin/company/employees/\" onclick=\"document.getElementById('filter-panel').classList.remove('open'); localStorage.setItem('panelOpen', 'false');\" style=\"background-image: none;\">Employees</a></li>")
+            # )
+            title = format_html(
+                "<li><a href=\"/admin/company/employees/\" onclick=\"document.getElementById('filter-panel').classList.remove('open'); localStorage.setItem('panelOpen', 'false');\">Employees</a></li><li>{}</li>",
+                f_name)
+            # title = f", filter: {f_name}"
+
             saved_filter = Saved_Filter.objects.filter(name=f_name).first()
             if saved_filter:
                 all_params = saved_filter.columns_main
@@ -747,55 +821,55 @@ class EmployeesTableData(View):
                                     pass
 
                                 # если есть запятая или пробел — включаем склейку "Фамилия, Имя Отчество"
-                                if re.search(r"[,\s]", filter_value):
-                                    surname_sq = Employees_Parameters.objects.filter(
-                                        employee=OuterRef("pk"),
-                                        contacts_prop__property_name="surname",
-                                    ).values("value")[:1]
-                                    given_sq = Employees_Parameters.objects.filter(
-                                        employee=OuterRef("pk"),
-                                        contacts_prop__property_name="given_name",
-                                    ).values("value")[:1]
-                                    middle_sq = Employees_Parameters.objects.filter(
-                                        employee=OuterRef("pk"),
-                                        contacts_prop__property_name="middle_name",
-                                    ).values("value")[:1]
-
-                                    # аннотируем один раз и фильтруем по file_as_db
-                                    employees_qs = employees_qs.annotate(
-                                        surname_db=Subquery(surname_sq),
-                                        given_db=Subquery(given_sq),
-                                        middle_db=Subquery(middle_sq),
-                                    ).annotate(
-                                        file_as_db=Case(
-                                            When(
-                                                surname_db__isnull=False,
-                                                then=Concat(
-                                                    F("surname_db"), Value(", "),
-                                                    Coalesce(F("given_db"), Value("")),
-                                                    Value(" "),
-                                                    Coalesce(F("middle_db"), Value("")),
-                                                    output_field=CharField(),
-                                                )
-                                            ),
-                                            default=Concat(
-                                                Coalesce(F("given_db"), Value("")),
-                                                Value(" "),
-                                                Coalesce(F("middle_db"), Value("")),
-                                                output_field=CharField(),
-                                            ),
-                                            output_field=CharField(),
-                                        )
-                                    )
-
-                                    search_filters &= Q(file_as_db__icontains=filter_value)
-
-                                else:
-                                    # быстрый путь: один JOIN вместо трёх (через __in)
-                                    search_filters &= Q(
-                                        employees_parameters_entries__contacts_prop__property_name__in=["surname", "given_name", "middle_name"],
-                                        employees_parameters_entries__value__icontains=filter_value,
-                                    )
+                                # if re.search(r"[,\s]", filter_value):
+                                #     surname_sq = Employees_Parameters.objects.filter(
+                                #         employee=OuterRef("pk"),
+                                #         contacts_prop__property_name="surname",
+                                #     ).values("value")[:1]
+                                #     given_sq = Employees_Parameters.objects.filter(
+                                #         employee=OuterRef("pk"),
+                                #         contacts_prop__property_name="given_name",
+                                #     ).values("value")[:1]
+                                #     middle_sq = Employees_Parameters.objects.filter(
+                                #         employee=OuterRef("pk"),
+                                #         contacts_prop__property_name="middle_name",
+                                #     ).values("value")[:1]
+                                #
+                                #     # аннотируем один раз и фильтруем по file_as_db
+                                #     employees_qs = employees_qs.annotate(
+                                #         surname_db=Subquery(surname_sq),
+                                #         given_db=Subquery(given_sq),
+                                #         middle_db=Subquery(middle_sq),
+                                #     ).annotate(
+                                #         file_as_db=Case(
+                                #             When(
+                                #                 surname_db__isnull=False,
+                                #                 then=Concat(
+                                #                     F("surname_db"), Value(", "),
+                                #                     Coalesce(F("given_db"), Value("")),
+                                #                     Value(" "),
+                                #                     Coalesce(F("middle_db"), Value("")),
+                                #                     output_field=CharField(),
+                                #                 )
+                                #             ),
+                                #             default=Concat(
+                                #                 Coalesce(F("given_db"), Value("")),
+                                #                 Value(" "),
+                                #                 Coalesce(F("middle_db"), Value("")),
+                                #                 output_field=CharField(),
+                                #             ),
+                                #             output_field=CharField(),
+                                #         )
+                                #     )
+                                #
+                                #     search_filters &= Q(file_as_db__icontains=filter_value)
+                                #
+                                # else:
+                                #     # быстрый путь: один JOIN вместо трёх (через __in)
+                                #     search_filters &= Q(
+                                #         employees_parameters_entries__contacts_prop__property_name__in=["surname", "given_name", "middle_name"],
+                                #         employees_parameters_entries__value__icontains=filter_value,
+                                #     )
                             else:
                                 search_filters &= Q(**{f"{column_name}__icontains": filter_value})
 
@@ -838,31 +912,35 @@ class EmployeesTableData(View):
             for employee in employees_qs:
                 param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
 
-                surname = param_dict.get("surname")
-                given_name = param_dict.get("given_name")
-                middle_name = param_dict.get("middle_name")
-
-                if surname:
-                    rest = " ".join(part for part in [given_name, middle_name] if part)
-                    file_as = f"{surname}, {rest}" if rest else surname
-                else:
-                    file_as = " ".join(part for part in [given_name, middle_name] if part)
+                # surname = param_dict.get("surname")
+                # given_name = param_dict.get("given_name")
+                # middle_name = param_dict.get("middle_name")
+                #
+                # if surname:
+                #     rest = " ".join(part for part in [given_name, middle_name] if part)
+                #     file_as = f"{surname}, {rest}" if rest else surname
+                # else:
+                #     file_as = " ".join(part for part in [given_name, middle_name] if part)
                 url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
-                link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, file_as or "-")
+                link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, employee.get_file_as or "-")
                 row = {
                     "id": employee.id,
                     "File As": link_edit,
                 }
 
-                param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
                 for param in all_params:
                     row[param] = param_dict.get(param, "")
 
                 # relations_rows = get_relations_rows(employee)
                 # row.update(relations_rows)
-                relations_rows = get_relations_rows(employee, field=None)
-                filtered_relations = {k: v for k, v in relations_rows.items() if k in all_params}
-                row.update(filtered_relations)
+
+                # ___
+                # для отключения relations таблиц
+                # Ты можешь просто закомментировать или убрать это, чтобы не дёргало кучу getattr() по пустому FIELD_MAPPER.
+                # relations_rows = get_relations_rows(employee, field=None)
+                # filtered_relations = {k: v for k, v in relations_rows.items() if k in all_params}
+                # row.update(filtered_relations)
+                # ---
 
                 data.append(row)
 

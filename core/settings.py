@@ -32,6 +32,7 @@ EXTERNAL_API_TOKEN = env("EXTERNAL_API_TOKEN")
 
 # SECURITY WARNING: don"t run with debug turned on in production!
 DEBUG = env.bool("DEBUG", default=False)
+REDIS_URL = env("REDIS_URL", default="redis://localhost:6379")
 
 FILE_UPLOAD_MAX_MEMORY_SIZE = 524288000  # 500MB
 DATA_UPLOAD_MAX_NUMBER_FIELDS = None
@@ -254,12 +255,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": env("REDIS_URL", default="redis://localhost:6379/1"),
+        "LOCATION": f"{REDIS_URL}/1",
         "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
     },
     "axes": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": env("REDIS_URL", default="redis://localhost:6379/2"),
+        "LOCATION": f"{REDIS_URL}/2",
         "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
     },
 }
@@ -363,7 +364,7 @@ LOGGING = {
 # Хранилище результатов выполнения задач (опционально)
 # CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 # Сериализация задач и результатов
-CELERY_BROKER_URL = "redis://localhost:6379/0"
+CELERY_BROKER_URL = f"{REDIS_URL}/0"
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]

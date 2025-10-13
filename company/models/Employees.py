@@ -1286,7 +1286,6 @@ class Course(models.Model):
         TrainingType,
         on_delete=models.CASCADE,
         related_name="training_type_entries",
-        unique=True
     )
     # name = models.CharField(max_length=50, blank=False, null=False, unique=True)
     inperson_required = models.BooleanField(default=False)
