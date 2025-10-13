@@ -1276,7 +1276,13 @@ class TrainingType(models.Model):
 
 class Course(models.Model):
     id = models.AutoField(primary_key=True)
-    training_type = models.ForeignKey(
+    # training_type = models.ForeignKey(
+    #     TrainingType,
+    #     on_delete=models.CASCADE,
+    #     related_name="training_type_entries",
+    #     unique=True
+    # )
+    training_type = models.OneToOneField(
         TrainingType,
         on_delete=models.CASCADE,
         related_name="training_type_entries",

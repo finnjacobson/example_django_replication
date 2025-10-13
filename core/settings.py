@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/5.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
+from datetime import timedelta
 from importlib.util import find_spec
 
 import environ
@@ -50,7 +51,6 @@ FORMAT_MODULE_PATH = ["core.formats"]
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/login/"
 
-
 GRAPPELLI_INDEX_DASHBOARD = "core.dashboard.CustomIndexDashboard"
 GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
 # GRAPPELLI_AUTOCOMPLETE_LIMIT = 10
@@ -58,11 +58,9 @@ GRAPPELLI_ADMIN_TITLE = "Dust Busters Plus LLC"
 # GRAPPELLI_CLEAN_INPUT_TYPES = True
 
 
-
 PRIVSER_API2_URL = env("PRIVSER_API2_URL", default=None)
 PRIVSER_API2_KEY = env("PRIVSER_API2_KEY", default=None)
 PRIVSER_LOCATION_ID = env("PRIVSER_LOCATION_ID", default=None)
-
 
 PRIVSER_URL = env("PRIVSER_URL", default=None)
 PRIVSER_API_KEY = env("PRIVSER_API_KEY", default=None)
@@ -97,6 +95,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "axes",
     "more_admin_filters",
     "rangefilter",
     "django_extensions",
@@ -121,7 +120,7 @@ INSTALLED_APPS = [
 ]
 
 # if DEBUG and find_spec("django_extensions"):
-    # INSTALLED_APPS.append("django_extensions")
+# INSTALLED_APPS.append("django_extensions")
 
 THUMBNAIL_DEBUG = False  # отключает лишний мусор в логах
 THUMBNAIL_KVSTORE = 'sorl.thumbnail.kvstores.cached_db_kvstore.KVStore'
@@ -131,11 +130,17 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     # 'django.middleware.locale.LocaleMiddleware',
-    "django.middleware.csrf.CsrfViewMiddleware", #I ruled it out myself for Forbidden (CSRF cookie not set.)
+    "django.middleware.csrf.CsrfViewMiddleware",  # I ruled it out myself for Forbidden (CSRF cookie not set.)
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.CurrentUserMiddleware",
+    "axes.middleware.AxesMiddleware",
+]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
 ]
 
 INTERNAL_IPS = []
@@ -238,13 +243,39 @@ STATIC_ROOT = BASE_DIR / "static"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# CACHES = {
+#     'default': {
+#         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+#         'LOCATION': BASE_DIR / 'cache/thumbnails',
+#         'TIMEOUT': None,
+#     }
+# }
+
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-        'LOCATION': BASE_DIR / 'cache/thumbnails',
-        'TIMEOUT': None,
-    }
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": env("REDIS_URL", default="redis://localhost:6379/1"),
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    },
+    "axes": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": env("REDIS_URL", default="redis://localhost:6379/2"),
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    },
 }
+AXES_CACHE = "axes"
+
+AXES_ENABLED = True
+AXES_LOCKOUT_PARAMETERS = [["ip_address", "username"]]
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(hours=1)
+AXES_RESET_ON_SUCCESS = True
+AXES_HTTP_RESPONSE_CODE = 429
+AXES_IPWARE_META_PRECEDENCE_ORDER = [
+    "HTTP_X_FORWARDED_FOR",
+    "HTTP_X_REAL_IP",
+    "REMOTE_ADDR",
+]
 
 # CACHES = {
 #     'default': {
