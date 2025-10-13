@@ -2,12 +2,16 @@ import requests
 from django.conf import settings
 
 from company.models import Employee_Change_Queue
+from core.task_toggle import is_task_enabled
+
 url_sent_changed_parameters = settings.URL_SENT_CHANGED_PARAMETERS
 
 class ChangedParametersService:
 
     @staticmethod
     def send_grouped_changes():
+        if not is_task_enabled("change_queue_send_grouped_changes"):
+            return None
         unsent = Employee_Change_Queue.objects.select_related('employee', 'contacts_prop').filter(
             status=Employee_Change_Queue.StatusCode.NEW
         )
