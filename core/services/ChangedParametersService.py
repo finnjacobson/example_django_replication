@@ -10,8 +10,6 @@ class ChangedParametersService:
 
     @staticmethod
     def send_grouped_changes():
-        if not is_task_enabled("change_queue_send_grouped_changes"):
-            return None
         unsent = Employee_Change_Queue.objects.select_related('employee', 'contacts_prop').filter(
             status=Employee_Change_Queue.StatusCode.NEW
         )
@@ -36,6 +34,13 @@ class ChangedParametersService:
             # print("payload", payload)
 
             try:
+                if not is_task_enabled("change_queue_send_grouped_changes"):
+                    Employee_Change_Queue.objects.filter(id__in=[c.id for c in changes]).update(
+                        status=Employee_Change_Queue.StatusCode.CANCELED,
+                        error_message=None
+                    )
+                    return
+
                 response = requests.post(url_sent_changed_parameters, json=payload)
                 if response.ok:
                     Employee_Change_Queue.objects.filter(id__in=[c.id for c in changes]).update(
