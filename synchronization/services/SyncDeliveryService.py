@@ -1,12 +1,16 @@
+from django.db import transaction
+
 from company.models import Employees
 from django.conf import settings
 
+from company.services.EmployeesService import EmployeesService
 from core.exceptions import StopTask
 from core.services.SanitazerService import SanitazerService
 from core.task_toggle import is_task_enabled
+from exchange.models import Contacts_Prop
 from privser.models import Custom_Fields, Contacts
 from privser.services.PrivserAPI2Service import PrivserAPI2Service
-from synchronization.models.SyncDeliveryLogs import Sync_Delivery_Logs
+from synchronization.models import Sync_Delivery_Logs
 from core.tasks import update_exc_contact_by_email_with_data_task, update_privser_contact_task
 
 
@@ -169,3 +173,42 @@ class SyncDeliveryService:
                     custom_fields_list=sync_custom_fields_privser_dict,
                     log_id=log_i_id,
                 )
+
+    @staticmethod
+    def do_sync_parameters(employee: "Employees", contacts_prop_instance: "Contacts_Prop", value=None, modified_by=None):
+        from core.tasks import handle_sync_delivery_log_task
+        employees_service = EmployeesService()
+        employees_service.set_contact(employee_obj=employee)
+        employees_service.set_contact_parameters(contacts_prop_instance, value)
+
+        employees_service.do_update_or_create_contact_parameters(modified_by=modified_by)
+        changed_parameters = employees_service.get_all_changed_parameters_obj()
+        old_parameters = employees_service.get_old_parameters_obj()
+
+        sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+            employee=employee,
+            changed_parameters=changed_parameters,
+            old_parameters=old_parameters,
+            target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
+            modified_by=modified_by
+        )
+        for sync_delivery_log_id in sync_delivery_log_ids:
+            if settings.DEBUG:
+                handle_sync_delivery_log_task.run(sync_delivery_log_id)
+            else:
+                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
+
+        sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
+            employee=employee,
+            changed_parameters=changed_parameters,
+            old_parameters=old_parameters,
+            target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
+            modified_by=modified_by
+        )
+        for sync_delivery_log_id in sync_delivery_log_ids:
+            if settings.DEBUG:
+                handle_sync_delivery_log_task.run(sync_delivery_log_id)
+            else:
+                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                # handle_sync_delivery_log_task.delay(sync_delivery_log_id)

@@ -7,6 +7,12 @@ from company.models.Employees import *
 from company.services.EmployeesService import find_property_name_by_instance, EmployeesService, update_employee_parameters_raw
 from exchange.models import Contacts_Prop
 
+from typing import Optional
+from datetime import date
+from django.db.models import Max
+
+from synchronization.services.SyncDeliveryService import SyncDeliveryService
+
 
 # @receiver(post_save, sender=FireCrew)
 # @receiver(post_save, sender=FireCrewHistory)
@@ -43,7 +49,6 @@ def sync_emp_relations(sender, instance, **kwargs):
     if friendly_name:
         from core.tasks import handle_sync_delivery_log_task
         from synchronization.models import Sync_Delivery_Logs
-        from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
         contacts_prop_instance = Contacts_Prop.objects.get(property_name=friendly_name)
 
@@ -174,47 +179,117 @@ def delete_emp_relations(sender, instance, **kwargs):
 
 # @receiver(post_save, sender=Availability)
 # def handle_availability(sender, instance, **kwargs):
-    # logic for Availabilty Object
-    # we dont always sync every field into the object
-    # depending on the item selected we sync different fields
-    #
-    # for all items on list:
-    # date of change is always today
-    #
-    # if not currently available
-    # sync "Date of Expected Future Change Field" -> Available for Dispatch
-    # -sync "Current Location" -> Current State Dispatching From
-    # =sync:  date of change = today
-    # -sync Travel Time
-    #
-    # If changed to
-    # Available
-    # -Sync ready date = today in excange, djanga and privser -> Ready
-    # -sync "Current Location" -> Current State Dispatching From
-    # =sync:  date of change = today
-    # -sync Travel Time
-    #
-    # Injured
-    # -sync "Date of Expected Future Change Field" -> Available for Dispatch
-    # -sync "Current Location" -> Current State Dispatching From
-    # =sync:  date of change = today
-    # -sync Travel Time
-    #
-    # All other selection on list
-    # =sync:  date of change = today
+# logic for Availabilty Object
+# we dont always sync every field into the object
+# depending on the item selected we sync different fields
+#
+# for all items on list:
+# date of change is always today
+#
+# if not currently available
+# sync "Date of Expected Future Change Field" -> Available for Dispatch
+# -sync "Current Location" -> Current State Dispatching From
+# =sync:  date of change = today
+# -sync Travel Time
+#
+# If changed to
+# Available
+# -Sync ready date = today in excange, djanga and privser -> Ready
+# -sync "Current Location" -> Current State Dispatching From
+# =sync:  date of change = today
+# -sync Travel Time
+#
+# Injured
+# -sync "Date of Expected Future Change Field" -> Available for Dispatch
+# -sync "Current Location" -> Current State Dispatching From
+# =sync:  date of change = today
+# -sync Travel Time
+#
+# All other selection on list
+# =sync:  date of change = today
 
-    # TODO это зацикливает историю. Надо перенести на параметры.
-    # if instance.availability_status in ("Not Currently Available", "Injured"):
-    #     updated_data = {
-    #         Contacts_Prop.objects.get(property_name="Available for Dispatch"): instance.date_of_expected_future_change,
-    #         Contacts_Prop.objects.get(property_name="Ready"): None
-    #     }
-    #     update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
-    #     # print("Available for Dispatch::::::::::::::::", instance.date_of_expected_future_change)
-    # if instance.availability_status in ("Available",):
-    #     updated_data = {
-    #         Contacts_Prop.objects.get(property_name="Available for Dispatch"): None,
-    #         Contacts_Prop.objects.get(property_name="Ready"): instance.date_of_expected_future_change
-    #     }
-    #     update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
-    #     # print("Ready::::::::::::::::", instance.date_of_expected_future_change)
+# TODO это зацикливает историю. Надо перенести на параметры.
+# if instance.availability_status in ("Not Currently Available", "Injured"):
+#     updated_data = {
+#         Contacts_Prop.objects.get(property_name="Available for Dispatch"): instance.date_of_expected_future_change,
+#         Contacts_Prop.objects.get(property_name="Ready"): None
+#     }
+#     update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
+#     # print("Available for Dispatch::::::::::::::::", instance.date_of_expected_future_change)
+# if instance.availability_status in ("Available",):
+#     updated_data = {
+#         Contacts_Prop.objects.get(property_name="Available for Dispatch"): None,
+#         Contacts_Prop.objects.get(property_name="Ready"): instance.date_of_expected_future_change
+#     }
+#     update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
+#     # print("Ready::::::::::::::::", instance.date_of_expected_future_change)
+
+# Делаем небольшой хардкод для передачи параметра из обьекта Студента
+@receiver([post_save, post_delete], sender=Student)
+def sync_student_relations(sender, instance, **kwargs):
+    # print("sync_student_relations(), sender", sender)
+    # print("sync_student_relations(), instance", instance)
+    # print("sync_student_relations(), instance.training_class", instance.training_class)
+    # print("sync_student_relations(), instance.training_class.date", instance.training_class.date)
+    # print("sync_student_relations(), instance.training_class.course", instance.training_class.course)
+    # print("sync_student_relations(), instance.training_class.course.training_type", instance.training_class.course.training_type)
+    # print("sync_student_relations(), instance.training_class.course.training_type.name", instance.training_class.course.training_type.name)
+
+    try:
+        course_name = instance.training_class.course.training_type.name
+        # course_date = instance.training_class.date
+    except AttributeError:
+        # course_name = None
+        return
+        # course_date = None
+
+    course_date = get_latest_training_date_for_employee_and_course(instance.training_class.course, instance.employee)
+    # print("sync_student_relations(), course_date", course_date)
+    # print("sync_student_relations(), course_name", course_name)
+
+    dict_course = {
+        "RT-130": "Current Refresher Date",
+        "RT-130 Webinar": "RT-130 Webinar 2025",
+        "S-130": "S130",
+        "S-130 Online Component": "S130 Online Component",
+        "S-131": "S-131",
+        "S-190": "S190",
+        "S-190 Webinar": "S-190 Webinar",
+        "S-212": "S-212",
+        "S-230": "S-230",
+        "S-290": "S-290",
+        "L-180": "L180",
+        "L-180 Webinar": "L-180 Webinar",
+        "IS-100": "ICS100",
+        "IS-200": "IS-200.b",
+        "IS-700": "I700",
+        "M-410": "M-410",
+        "Pack Test": "Current Pack Test Date",
+        "Driver Training": "Driver Training",
+    }
+
+    property_name = dict_course.get(course_name, None)
+
+    # print("sync_student_relations(), property_name", property_name)
+    if property_name:
+        contacts_prop_instance = Contacts_Prop.objects.get(property_name=property_name)
+        SyncDeliveryService.do_sync_parameters(instance.employee, contacts_prop_instance, value=course_date, modified_by="sync_student_relations")
+
+
+# возвращает дату
+def get_latest_training_date_for_employee_and_course(course: "Course", employee: "Employees") -> Optional[date]:
+    result = Student.objects.filter(
+        employee=employee,
+        training_class__course=course,
+        training_class__date__isnull=False
+    ).aggregate(latest=Max("training_class__date"))
+    return result["latest"]
+
+
+# возвращает сам объект TrainingClass
+def get_latest_training_class_for_employee_and_course(course: "Course", employee: "Employees") -> Optional["TrainingClass"]:
+    return TrainingClass.objects.filter(
+        course=course,
+        student_entries__employee=employee,
+        date__isnull=False
+    ).order_by("-date").first()
