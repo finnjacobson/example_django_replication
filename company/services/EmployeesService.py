@@ -1513,6 +1513,18 @@ def get_employee_parameters(employee: Employees, parameters: list[dict]):
     return response
 
 
+def update_employee_tags(employee: Employees, modified_name=None):
+    parameters_dict = {}
+    param_name = "tags"
+    param_value = list(employee.tags.values_list("name", flat=True))
+
+    contacts_prop_obj = Contacts_Prop.objects.filter(property_name=param_name).first()
+    if contacts_prop_obj:
+        parameters_dict[contacts_prop_obj] = param_value
+
+    update_employee_parameters_raw(employee=employee, parameters=parameters_dict, modified_name=modified_name)
+
+
 def update_employee_parameters_raw(employee: Employees, parameters: dict, modified_name=None):
     from core.tasks import handle_sync_delivery_log_task
     from synchronization.models import Sync_Delivery_Logs

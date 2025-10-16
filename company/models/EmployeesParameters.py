@@ -27,6 +27,7 @@ class Employees_Parameters(models.Model):
     value_date = models.DateTimeField(blank=True, null=True)
     value_file = models.FileField(upload_to=model_directory_path_property, blank=True, null=True)
     value_bool = models.BooleanField(default=False)
+    value_array = models.JSONField(default=list)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
     sync_updated_at = models.DateTimeField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)

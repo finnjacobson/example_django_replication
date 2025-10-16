@@ -2,6 +2,7 @@ import re
 from datetime import date
 
 from django.contrib import admin
+from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 # from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget, AdminRadioSelect
 # from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Count, Prefetch, Case, When, IntegerField, Q
@@ -15,9 +16,13 @@ from django_admin_flexlist import FlexListAdmin
 
 from company.models import Employees_Parameters, Employees_Pictures
 from company.models.Employees import *
+from company.services import EmployeesService
 from core.resolve_param_behavior import resolve_param_behavior
 
 from exchange.models import Contacts_Prop
+
+from django import forms
+from dal import autocomplete
 
 
 # from django.db.models import Case, When
@@ -955,8 +960,99 @@ def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict
     return result
 
 
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    search_fields = ("name",)
+    list_display = ("name",)
+
+
+class EmployeesAdminForm(forms.ModelForm):
+    class Meta:
+        model = Employees
+        fields = "__all__"
+        widgets = {
+            "tags": autocomplete.ModelSelect2Multiple(url="tag-autocomplete")
+        }
+
+
+# class TagsThroughInline(admin.TabularInline):
+#     model = Employees.tags.through
+#     autocomplete_fields = ("tag",)  # можно оставить, но виджет обернём
+#     extra = 0
+#     can_delete = True
+#     show_change_link = False
+#
+#     def formfield_for_foreignkey(self, db_field, request, **kwargs):
+#         # дебаг — покажет, как зовутся поля through-модели
+#         # print("DEBUG through field:", db_field.name, getattr(db_field.remote_field, "model", None))
+#         formfield = super().formfield_for_foreignkey(db_field, request, **kwargs)
+#
+#         if db_field.name == "tag":
+#             # только если у юзера есть право создавать Tag — тогда + появится
+#             app_label = Tag._meta.app_label
+#             model_name = Tag._meta.model_name
+#             perm = f"{app_label}.add_{model_name}"
+#             if request.user.has_perm(perm):
+#                 formfield.widget = RelatedFieldWidgetWrapper(
+#                     formfield.widget, db_field.remote_field, self.admin_site
+#                 )
+#         return formfield
+
+
+class TagsThroughInline(admin.TabularInline):
+    model = Employees.tags.through
+    extra = 0
+    # показываем только вычисляемое поле
+    # fields = ("tag_label",)
+    # readonly_fields = ("tag_label",)
+
+    # def tag_label(self, obj):
+    #     # Предположение: через-модель имеет FK на Tag в поле "tag" (стандарт Django).
+    #     # Основание: default Django создаёт поле с именем связанной модели в единственном числе.
+    #     tag = getattr(obj, "tag", None)
+    #     if tag is None:
+    #         # попытки найти по другим именам (на всякий случай)
+    #         tag = getattr(obj, "tags", None) or getattr(obj, "tag_id", None)
+    #     if not tag:
+    #         return "-"
+    #     # если получили целый объект Tag — вернём его name, иначе str()
+    #     name = getattr(tag, "name", None)
+    #     return name if name else str(tag)
+    # tag_label.short_description = "Tag"
+
+    # если хочешь удобный выбор — используй raw_id_fields или autocomplete_fields
+    # raw_id_fields быстрее, если много тегов:
+    # raw_id_fields = ("tag",)
+    # или, если настроен TagAdmin.search_fields и хочешь автокомплит:
+    autocomplete_fields = ("tag",)
+    verbose_name = "Tag"
+    verbose_name_plural = "Tags"
+    can_delete = True
+    show_change_link = False
+
+    # # Запрет на добавление/удаление/изменение через inline
+    # def has_add_permission(self, request, obj=None):
+    #     return False
+    #
+    # def has_delete_permission(self, request, obj=None):
+    #     return False
+    #
+    # # Гарантируем, что readonly_fields реально применяются (на будущее)
+    # def get_readonly_fields(self, request, obj=None):
+    #     return self.readonly_fields
+
+
 @admin.register(Employees)
 class EmployeesAdmin(FlexListAdmin):
+    # autocomplete_fields = ("tags",)  # удобный многовалентный селектор в форме
+    # filter_horizontal = ("tags",)  # удобный многовалентный селектор в форме
+    form = EmployeesAdminForm
+
+    def tags_list(self, obj):
+        return ", ".join(t.name for t in obj.tags.all())
+
+    tags_list.short_description = "Tags"
+
     def has_add_permission(self, request):
         return False
 
@@ -996,7 +1092,8 @@ class EmployeesAdmin(FlexListAdmin):
         qs = super().get_queryset(request)
         # Предположение: у тебя связка называется employees_parameters_entries; делаем prefetch для скорости
         return qs.prefetch_related(
-            Prefetch("employees_parameters_entries__contacts_prop")
+            Prefetch("employees_parameters_entries__contacts_prop"),
+            Prefetch("tags", queryset=Tag.objects.all())
         )
 
     def get_search_results(self, request, queryset, search_term):
@@ -1087,10 +1184,11 @@ class EmployeesAdmin(FlexListAdmin):
         NotesInline,
         EmployeesPicturesInline,
         FireRunInline,
+        TagsThroughInline
     )
 
     list_per_page = 100
-    search_fields = ("email", "id")
+    search_fields = ("email", "id", "tags__name")
 
     autocomplete_fields = ("fire_crew", "user",)
 
@@ -1162,6 +1260,7 @@ class EmployeesAdmin(FlexListAdmin):
         "crew_list",
         "last_modified_name",
         "last_modified_time",
+        "tags_list",
         "updated_at",
         # "pull_link_exc",
         # "force_push_link_exc",
@@ -1175,6 +1274,7 @@ class EmployeesAdmin(FlexListAdmin):
             "crew_list",
             "last_modified_name",
             "last_modified_time",
+            "tags_list",
             "updated_at",
             # "pull_link_exc",
             # "force_push_link_exc",
@@ -1535,6 +1635,7 @@ class EmployeesAdmin(FlexListAdmin):
                     "user",
                     # "created_at",
                     "last_modified_name",
+                    # "tags",
                     "updated_at",
                     # "last_modified_time",
                     # "datetime_created",
@@ -1564,6 +1665,11 @@ class EmployeesAdmin(FlexListAdmin):
                 "description": self.employees_parameters_block_for_admin(obj, request)
             }
             ))
+            # fieldsets.append((
+            #     None, {
+            #     "fields": ("tags",),
+            # }
+            # ))
             fieldsets.append((
                 None, {
                 "fields": (),
@@ -1615,12 +1721,12 @@ class EmployeesAdmin(FlexListAdmin):
         return fields
 
     # list_filter = ("status_code", "email")
-    list_filter = (EmployeesStateFilter,)
+    list_filter = (EmployeesStateFilter, "tags")
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
 
-        obj = form.instance
+        employee_instance = form.instance
 
         # --- files ---
         for key, file in request.FILES.items():
@@ -1638,7 +1744,7 @@ class EmployeesAdmin(FlexListAdmin):
                 continue
 
             param, created = Employees_Parameters.objects.get_or_create(
-                employee=obj,
+                employee=employee_instance,
                 contacts_prop_id=param_id,
                 defaults={"value_file": file, "value": ""},
             )
@@ -1662,7 +1768,7 @@ class EmployeesAdmin(FlexListAdmin):
             except ValueError:
                 continue
 
-            param = Employees_Parameters.objects.filter(employee=obj, contacts_prop_id=param_id).first()
+            param = Employees_Parameters.objects.filter(employee=employee_instance, contacts_prop_id=param_id).first()
             if param and param.value_file:
                 try:
                     param.value_file.delete(save=False)
@@ -1674,9 +1780,11 @@ class EmployeesAdmin(FlexListAdmin):
         # trigger entities generation
         from core.tasks import generate_entities_from_contact_params_task
         if settings.DEBUG:
-            generate_entities_from_contact_params_task.run(employee_id=obj.id)
+            generate_entities_from_contact_params_task.run(employee_id=employee_instance.id)
         else:
-            generate_entities_from_contact_params_task.delay(employee_id=obj.id)
+            generate_entities_from_contact_params_task.delay(employee_id=employee_instance.id)
+
+        transaction.on_commit(lambda: EmployeesService.update_employee_tags(employee=employee_instance, modified_name=""))
 
     class Media:
         css = {

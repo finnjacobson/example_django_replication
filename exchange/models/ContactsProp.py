@@ -7,6 +7,7 @@ class Contacts_Prop(models.Model):
         DOUBLE = "Double", "Double"
         BOOL = "Bool", "Bool"
         DOCUMENT = "Document", "Document"
+        ARRAY = "Array", "Array"
 
     id = models.AutoField(primary_key=True)
     property_name = models.CharField(max_length=255, unique=True)

@@ -1,6 +1,7 @@
 from dal import autocomplete
 from django.db.models import Q
 
+from company.models import Tag
 from dispatch.models.Dispatch import *
 
 
@@ -126,3 +127,11 @@ class NomexAutocomplete(autocomplete.Select2QuerySetView):
             )
 
         return qs.distinct()
+
+
+class TagAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Tag.objects.all()
+        if self.q:
+            qs = qs.filter(name__icontains=self.q)
+        return qs

@@ -10,6 +10,7 @@ from django.dispatch import receiver
 from django.utils.text import get_valid_filename
 
 from company.models import Employees_Parameters, Employee_Change_Queue
+from company.services.TagEmployeesService import TagEmployeesService
 from core.services.ManifestService import ManifestService
 from core.tasks import check_possibility_firecrew_task
 from exchange.models import Contacts_Prop
@@ -53,16 +54,32 @@ def sync_employee_core_fields_from_param(instance: Employees_Parameters):
             #     param_value = get_unique_email(param_value, employee.contact_id, exclude_employee_id=employee.id)
 
             if param_value != current_value:
-                # Меняем емеил и для привсер таблицы:
-                from privser.models import Contacts
-                contact_privser_qs = Contacts.objects.filter(email=current_value).filter()
-                if contact_privser_qs.exists():
-                    contact_privser_obj = contact_privser_qs.first()
-                    contact_privser_obj.email = param_value
-                    contact_privser_obj.save(update_fields=["email"])
-
                 setattr(employee, model_field, param_value)
                 updated_fields.append(model_field)
+                # # Меняем емеил и для привсер таблицы:
+                # from privser.models import Contacts
+                # contact_privser_qs = Contacts.objects.filter(email=current_value).filter()
+                # if contact_privser_qs.exists():
+                #     contact_privser_obj = contact_privser_qs.first()
+                #     contact_privser_obj.email = param_value
+                #     contact_privser_obj.save(update_fields=["email"])
+                # Тут создаем или меняем Privser_Contact
+                # if prop_name == "Email":
+                #     from privser.models import Contacts
+                #     with transaction.atomic():
+                #         if current_value:
+                #             if not Contacts.objects.filter(email=param_value).exists():
+                #                 Contacts.objects.filter(email=current_value).update(email=param_value)
+                #             else:
+                #                 Contacts.objects.get_or_create(
+                #                     email=param_value,
+                #                     defaults={"contact_id": param_value},
+                #                 )
+                #         else:
+                #             Contacts.objects.get_or_create(
+                #                 email=param_value,
+                #                 defaults={"contact_id": param_value},
+                #             )
 
         if updated_fields:
             try:
@@ -99,6 +116,13 @@ def sync_employees_parameters_on_save(sender, instance, created, **kwargs):
             else:
                 transaction.on_commit(lambda employee_id=instance.employee_id: check_possibility_firecrew_task.delay(employee_id=employee_id))
 
+    if contacts_prop_property_name == "tags":
+        if instance.value_array:
+            try:
+                TagEmployeesService.replace_tags_for_employee(instance.employee, instance.value_array)
+            except Exception:
+                pass
+
     # if contacts_prop_property_type == Contacts_Prop.TypeChoices.DOCUMENT and instance.value:
 
     if created:
@@ -115,7 +139,7 @@ def sync_employees_parameters_on_delete(sender, instance, **kwargs):
 
 
 @receiver(pre_save, sender=Employees_Parameters)
-def process_value_date(sender, instance, **kwargs):
+def process_value_type(sender, instance, **kwargs):
     if instance.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME and instance.value:
         if isinstance(instance.value, datetime):
             instance.value_date = instance.value

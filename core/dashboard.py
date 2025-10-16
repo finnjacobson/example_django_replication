@@ -448,6 +448,11 @@ class CustomIndexDashboard(Dashboard):
                         'url': reverse('schema-diagram'),
                         'external': False,
                     },
+                    {
+                        "title": _("Tags"),
+                        "url": reverse("admin:company_tag_changelist"),
+                        "external": False,
+                    },
                 ]
             ))
 

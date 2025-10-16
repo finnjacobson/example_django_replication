@@ -243,6 +243,8 @@ class Employees(models.Model):
     created_in_exchange = models.SmallIntegerField(default=0)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="employee")
 
+    tags = models.ManyToManyField("Tag", blank=True, related_name="tags_employees")
+
     class Meta:
         verbose_name = "Employee"
         verbose_name_plural = "Employees"
@@ -380,6 +382,12 @@ class Employees(models.Model):
                     transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
                     # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
+            from core.tasks import check_possibility_firecrew_task
+            if settings.DEBUG:
+                check_possibility_firecrew_task.run(employee_id=self.id)
+            else:
+                transaction.on_commit(lambda employee_id=self.id: check_possibility_firecrew_task.delay(employee_id=employee_id))
+
         super().save(*args, **kwargs)
 
     def get_param_value(self, property_name: str, property_type=Contacts_Prop.TypeChoices.STRING):
@@ -421,6 +429,20 @@ class Employees(models.Model):
 #             return email
 #         email = f"{base_email}_duplicate_{suffix}"
 #         suffix += 1
+
+
+class Tag(models.Model):
+    name = models.CharField(max_length=255, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Tag"
+        verbose_name_plural = "Tags"
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class FireCrew(models.Model):
