@@ -46,7 +46,6 @@ class PrivserUpdatesService(PrivserService):
                 countdown=360  # timeout 6 min
             )
 
-            # PrivserUpdatesService.update_all_fields_from_contact_id(i.get('id'), ignore_diff_properties)
             # query = i.get("searchAfter")
             param1 = i.get("searchAfter")[0]
             param2 = i.get("searchAfter")[1]
@@ -108,6 +107,7 @@ class PrivserUpdatesService(PrivserService):
             if not contact_privser_instance:
                 ignore_diff_properties = False
 
+            # PrivserUpdatesService.update_all_fields_from_contact_id(contact_i.get('id'), ignore_diff_properties)
             if settings.DEBUG:
                 update_from_privser_task.run(**{
                     "contact_id": contact_i.get("id"),
@@ -203,6 +203,11 @@ class PrivserUpdatesService(PrivserService):
         email = fields_arr.get("email", None)
         fields_arr.pop("searchAfter", None)  # just delete as unnecessary
 
+        if not email:
+            from core.exceptions import StopTask
+            from synchronization.models import Sync_Delivery_Logs
+            raise StopTask("Column 'email' is null", status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
+
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
         last_activity = datetime.fromtimestamp(last_activity_seconds).astimezone()
         date_updated = fields_arr.pop("dateUpdated")
@@ -250,6 +255,7 @@ class PrivserUpdatesService(PrivserService):
                     contacts=contacts_obj,
                     defaults={"value": value}
                 )
+                changes[obj] = value  # это я буду всегда обновлять теперь!
             except Exception:
                 obj, created = Contacts_Parameters.objects.get_or_create(
                     name=key,
@@ -276,18 +282,28 @@ class PrivserUpdatesService(PrivserService):
                 try:
                     obj.value = value
                     obj.save(update_fields=["value", "updated_at"])
-                    changes[obj] = value
                 except Exception:
                     obj.value = "ERROR_TEXT"
                     obj.save(update_fields=["value", "updated_at"])
+                changes[obj] = value
 
         # print("changes: ", changes)
 
-        # print("email: ", email)
-        # return
-
-        employee = Employees.objects.filter(email=email).first()
         employees_service = EmployeesService()
+
+        employee = Employees.objects.filter(contact_id=contact_id).first()
+
+        if not employee:
+            employee = (
+                Employees.objects
+                .filter(email=email)
+                .filter(Q(contact_id__isnull=True) | Q(contact_id=email))
+                .first()
+            )
+            if employee:
+                employee.contact_id = contact_id
+                employee.save(update_fields=["contact_id", "updated_at"])
+
         if employee:
             employees_service.set_contact(employee_obj=employee)
         else:
@@ -298,6 +314,7 @@ class PrivserUpdatesService(PrivserService):
                 last_modified_time=last_activity,
                 datetime_created=date_updated,
             )
+
         for contacts_parameters_i, param_value in changes.items():
 
             custom_field = Custom_Fields.objects.filter(

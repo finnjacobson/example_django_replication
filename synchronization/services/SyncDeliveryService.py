@@ -139,6 +139,9 @@ class SyncDeliveryService:
             if not custom_fields:
                 raise StopTask("Custom fields no matches", status_code=Sync_Delivery_Logs.StatusCode.NO_DATA_LINKS.value)
 
+            if not privser_contact_id:
+                raise StopTask("privser_contact_id not resolved", status_code=Sync_Delivery_Logs.StatusCode.NO_CONTACT_LINK.value)
+
             log_instance.privser_custom_fields = custom_fields
             log_instance.privser_custom_fields_name = custom_fields.privser_name
             log_instance.save()

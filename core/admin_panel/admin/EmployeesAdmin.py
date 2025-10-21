@@ -672,7 +672,7 @@ class StudentInline(admin.TabularInline):
         "training_class",
         "test_score",
         "verified",
-        "certificate_confirmed",
+        # "certificate_confirmed",
         "document",
         "document_preview",
     )

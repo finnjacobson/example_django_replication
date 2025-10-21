@@ -20,7 +20,7 @@ class StudentAdmin(FlexListAdmin):
         "training_class",
         "test_score",
         "verified",
-        "certificate_confirmed",
+        # "certificate_confirmed",
         "document",
         # "document_preview",
         # "modified_by",
@@ -28,7 +28,7 @@ class StudentAdmin(FlexListAdmin):
     list_editable = (
         "test_score",
         "verified",
-        "certificate_confirmed",
+        # "certificate_confirmed",
         # "training_class",
         # "document",
     )
@@ -40,7 +40,7 @@ class StudentAdmin(FlexListAdmin):
         "training_class",
         "test_score",
         "verified",
-        "certificate_confirmed",
+        # "certificate_confirmed",
         "document",
         "document_preview",
         "updated_at",

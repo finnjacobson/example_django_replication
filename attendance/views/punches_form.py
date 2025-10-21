@@ -8,30 +8,24 @@ from django.db import transaction
 
 from attendance.models import Punch_Event
 from attendance.models.PunchEvent import EventType
+from company.models import Employees
+
+WAITING_TIME = 10
+# WAITING_TIME = 1
 
 
 class PunchForm(forms.Form):
     note = forms.CharField(max_length=200, required=False)
     # добавь поля, которые реально нужны
 
-@staff_member_required
+@staff_member_required(login_url="pwa_attendance_login")
 def punches_form_view(request):
-    # if request.method == "POST":
-    #     form = PunchForm(request.POST)
-    #     if form.is_valid():
-    #         # обработать form.cleaned_data (сохранить в модель и т.п.)
-    #         return redirect("pwa_punches_form")  # или на success page
-    # else:
-    #     form = PunchForm()
+    user = request.user
 
-
-
-    # employee = _get_employee_for_user(user)
+    employee = Employees.objects.filter(user=user).first()
     # if not employee:
     #     messages.error(request, "Employee не найден для текущего юзера. Проверь связь user→Employees.")
     #     return render(request, "timeclock/punches_form.html", {"employee": None})
-
-    user = request.user
 
     # последний эвент для этого юзера
     last_event = Punch_Event.objects.filter(user=user).order_by("-timestamp").first()
@@ -43,12 +37,22 @@ def punches_form_view(request):
             messages.error(request, "Invalid event type")
             return redirect(request.path)
 
-        now = timezone.now()
+        event_type = (event_type or "").strip()
 
-        # атомарно блокируем последнюю запись, чтобы избежать гонок
+        now = timezone.now()
+        last = Punch_Event.objects.filter(user=user).order_by("-timestamp").first()
+        delta = (now - last.timestamp).total_seconds() if last else None
+
+        if last and last.event_type == event_type and delta is not None and delta < WAITING_TIME:
+            messages.info(request, "Duplicate ignored")
+            return redirect(request.path)
+
+        if last and delta is not None and delta < WAITING_TIME:
+            messages.info(request, f"Wait {WAITING_TIME} seconds before retrying.")
+            return redirect(request.path)
+
         try:
             with transaction.atomic():
-                # попытка заблокировать строку для предотвращения race condition
                 last_locked = (
                     Punch_Event.objects.select_for_update()
                     .filter(user=user)
@@ -56,36 +60,45 @@ def punches_form_view(request):
                     .first()
                 )
 
-                # если последний статус такой же — не сохраняем
-                if last_locked and last_locked.event_type == event_type:
-                    messages.info(request, "User already in this status — запись не добавлена.")
+                locked_delta = (now - last_locked.timestamp).total_seconds() if last_locked else None
+                if last_locked and last_locked.event_type == event_type and locked_delta is not None and locked_delta < WAITING_TIME:
+                    messages.info(request, "Duplicate ignored")
                     return redirect(request.path)
 
-                # создаём запись
+                if last_locked and locked_delta is not None and locked_delta < WAITING_TIME:
+                    messages.info(request, f"Wait {WAITING_TIME} seconds before retrying.")
+                    return redirect(request.path)
+
                 Punch_Event.objects.create(
+                    employee=employee,
                     user=user,
                     event_type=event_type,
                     timestamp=now,
-                    source="admin"
+                    source="admin",
                 )
         except Exception:
-            # на случай БД без поддержки select_for_update или другой ошибки, fallback
+            # fallback same rules
             last_fallback = Punch_Event.objects.filter(user=user).order_by("-timestamp").first()
-            if last_fallback and last_fallback.event_type == event_type:
-                messages.info(request, "User already in this status — запись не добавлена.")
+            fallback_delta = (now - last_fallback.timestamp).total_seconds() if last_fallback else None
+
+            if last_fallback and last_fallback.event_type == event_type and fallback_delta is not None and fallback_delta < WAITING_TIME:
+                messages.info(request, "Duplicate ignored")
+                return redirect(request.path)
+            if last_fallback and fallback_delta is not None and fallback_delta < WAITING_TIME:
+                messages.info(request, "Quick status change is not supported.")
                 return redirect(request.path)
 
             Punch_Event.objects.create(
+                employee=employee,
                 user=user,
                 event_type=event_type,
                 timestamp=now,
-                source="admin"
+                source="admin",
             )
 
         messages.success(request, "Recorded")
         return redirect(request.path)
 
-    # GET
     return render(
         request,
         "attendance/punches/punches_form.html",

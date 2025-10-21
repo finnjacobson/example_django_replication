@@ -1,4 +1,9 @@
 ul.grp-tools.grp-related-widget-tools > li > a.add-related,
 ul.grp-tools.grp-related-widget-tools > li > a.add-another {
-  display: none !important;
+    display: none !important;
+}
+
+.grp-td.tag ul.grp-tools.grp-related-widget-tools > li > a.add-related,
+.grp-td.tag ul.grp-tools.grp-related-widget-tools > li > a.add-another {
+    display: inline-block !important;
 }

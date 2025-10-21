@@ -107,6 +107,7 @@ INSTALLED_APPS = [
     "core.admin_panel",
     "exchange",
     "company",
+    "attendance",
     "privser",
     "synchronization",
     "paychex",
