@@ -1,11 +1,44 @@
 from django import forms
 from django.contrib import admin
 from django.http import HttpResponseRedirect
+from django.urls import reverse
+from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
 
 from company.models import Employees
 from core.admin_panel.admin.TaskAdmin import CategoryTreeFilter
-from core.models import HelpTicket, Task, Category
+from core.models import HelpTicket, Category
+
+
+class HelpTicketChildrenInline(admin.TabularInline):
+    model = HelpTicket
+    fk_name = "parent"
+    extra = 0
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    autocomplete_fields = (
+        "assigned_to",
+        "parent",
+    )
+
+    readonly_fields = (
+        "title",
+        "status",
+        "priority",
+        "assigned_to",
+        "created_at"
+    )
+    fields = (
+        "title",
+        "status",
+        "priority",
+        "assigned_to",
+        "created_at"
+    )
+    show_change_link = True
+    # Reason: quick visibility of children without opening each one.  # added
 
 
 class AttachedToFilter(admin.SimpleListFilter):
@@ -147,6 +180,14 @@ class CategoryChoiceField(forms.ModelChoiceField):
 
 
 class HelpTicketForm(forms.ModelForm):
+    # NEW: select existing tickets to attach as children
+    children_select = forms.ModelMultipleChoiceField(
+        queryset=HelpTicket.objects.none(),
+        required=False,
+        label="Children (link existing)",
+        help_text="Select existing tickets to link as children."
+    )  # added
+
     category = CategoryChoiceField(
         queryset=Category.objects.all().order_by("path"), required=False
     )
@@ -154,6 +195,17 @@ class HelpTicketForm(forms.ModelForm):
     class Meta:
         model = HelpTicket
         fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)  # unchanged
+        instance = kwargs.get("instance", None)
+        if instance and instance.pk:
+            # exclude self; allow any existing ticket to re-parent via save_model
+            self.fields["children_select"].queryset = HelpTicket.objects.exclude(pk=instance.pk)
+            self.fields["children_select"].initial = instance.children.all()
+        else:
+            # hide on add form
+            self.fields.pop("children_select", None)  # added
 
 
 @admin.register(HelpTicket)
@@ -168,21 +220,19 @@ class HelpTicketAdmin(FlexListAdmin):
     #         return HttpResponseRedirect(f"{request.path}?{q.urlencode()}")
     #     return super().changelist_view(request, extra_context)
 
+    inlines = (HelpTicketChildrenInline,)
+
     def changelist_view(self, request, extra_context=None):
         q = request.GET.copy()
         changed = False
-
         if not q.get("assigned_to_combined"):
             q["assigned_to_combined"] = "me"
             changed = True
-
         if not q.get("status_combined"):
             q["status_combined"] = "unresolved"
             changed = True
-
         if changed:
             return HttpResponseRedirect(f"{request.path}?{q.urlencode()}")
-
         return super().changelist_view(request, extra_context)
 
     autocomplete_fields = (
@@ -197,6 +247,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "created_by",
         "created_for",
         "assigned_to",
+        "parent",
     )
 
     # fallback for huge tables (если автокомплит не работает) — добавь raw_id_fields
@@ -217,6 +268,8 @@ class HelpTicketAdmin(FlexListAdmin):
     list_display = (
         "created_at",
         "title",
+        # "parent",
+        "parent_link",
         "created_for",
         "assigned_to",
         "get_attached_display",
@@ -227,14 +280,41 @@ class HelpTicketAdmin(FlexListAdmin):
         "tools",
         "created_by",
         "created_by_admin",
+        "children_count_col",
     )
 
-    # list_editable = (
-    # )
+    _base_fields = (
+        "title",
+        "parent",
+        # "parent_link",
+        "employees",
+        "firecrew",
+        "dispatch",
+        "equipment_group",
+        "saw",
+        "radio",
+        "phone",
+        "truck",
+        "status",
+        "priority",
+        ("created_for", "assigned_to"),
+        "body",
+        "note",
+        "document",
+        "category",
+        "tools",
+        "created_by",
+        "created_by_admin",
+        "date_completed",
+        ("created_at", "updated_at"),
+    )
+
     ordering = ("priority", "-updated_at",)
 
     fields = (
         "title",
+        # "parent",
+        "parent_link",
         "employees",
         "firecrew",
         "dispatch",
@@ -260,6 +340,12 @@ class HelpTicketAdmin(FlexListAdmin):
          "updated_at"),
     )
 
+    def get_fields(self, request, obj=None):
+        # add children_select only on change form
+        if obj:
+            return self._base_fields + ("children_select",)  # added
+        return self._base_fields  # added
+
     def get_readonly_fields(self, request, obj=None):
         # superuser всегда может редактировать всё
         # if request.user.is_superuser:
@@ -268,6 +354,8 @@ class HelpTicketAdmin(FlexListAdmin):
         # если создаём новый объект — не делаем массовый readonly (пользователь создаёт)
         if obj is None:
             return super().get_readonly_fields(request, obj)
+        else:
+            return ("created_by", "created_by_admin", "created_at", "updated_at")
 
         # если created_by_admin установлен и НЕ равен текущему юзеру — делаем почти всё readonly
         # creator = getattr(obj, "created_by_admin", None)
@@ -332,8 +420,20 @@ class HelpTicketAdmin(FlexListAdmin):
         if not name:
             return "—"
         return name
-
     get_attached_display.short_description = "Attached"
+
+    def parent_link(self, obj):
+        if not obj.parent_id:
+            return "—"
+        url = reverse("admin:core_helpticket_change", args=[obj.parent_id])
+        return format_html('<a href="{}">{}</a>', url, obj.parent)  # link to parent
+    parent_link.short_description = "Parent"
+    parent_link.admin_order_field = "parent"
+
+    def children_count_col(self, obj):
+        return obj.children.count()
+
+    children_count_col.short_description = "Children"
 
     def save_model(self, request, obj, form, change):
         if not change and request.user.is_authenticated:
@@ -342,6 +442,22 @@ class HelpTicketAdmin(FlexListAdmin):
             if employee and not obj.created_by:
                 obj.created_by = employee
         super().save_model(request, obj, form, change)
+
+        # NEW: apply children_select to re-parent existing tickets
+        selected = form.cleaned_data.get("children_select")
+        if selected is not None:
+            prev = set(obj.children.all())
+            new = set(selected)
+
+            # attach newly selected (respect clean() to avoid cycles)
+            for child in (new - prev):
+                child.parent = obj
+                child.save()  # triggers full_clean
+
+            # detach unselected former children
+            for child in (prev - new):
+                child.parent = None
+                child.save()  # triggers full_clean
 
     class Media:
         js = ("admin/js/help_ticket_attach.js",)
