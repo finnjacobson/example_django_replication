@@ -65,7 +65,10 @@ class AssignedCombinedFilter(admin.SimpleListFilter):
     def lookups(self, request, model_admin):
         qs = model_admin.get_queryset(request)
         assigned_ids = list(
-            qs.order_by().values_list("assigned_to", flat=True).distinct()[: self.MAX_LOOKUPS]
+            qs.filter(assigned_to__isnull=False)
+            .order_by()
+            .values_list("assigned_to", flat=True)
+            .distinct()[: self.MAX_LOOKUPS]
         )
         assigned_ids = [i for i in assigned_ids if i]
         employees = Employees.objects.filter(pk__in=assigned_ids)
@@ -111,6 +114,7 @@ class StatusCombinedFilter(admin.SimpleListFilter):
 
     def lookups(self, request, model_admin):
         return [
+            ("all", "All"),
             ("send", "Send"),
             ("processing", "Processing"),
             ("completed", "Completed"),
@@ -126,11 +130,21 @@ class StatusCombinedFilter(admin.SimpleListFilter):
             return queryset.filter(status__in=["processing", "send"])
         return queryset.filter(status=val)
 
+    # переопределяем choices(), чтобы убрать дефолтный дублирующий "All"
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            yield {
+                "selected": self.value() == lookup,
+                "query_string": changelist.get_query_string({self.parameter_name: lookup}),
+                "display": title,
+            }
+
 
 # widget для ясного отображения дерева в выпадашке
 class CategoryChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, obj):
         return f'{"— " * (obj.get_depth() - 1)}{obj.name}'
+
 
 class HelpTicketForm(forms.ModelForm):
     category = CategoryChoiceField(
@@ -147,11 +161,28 @@ class HelpTicketAdmin(FlexListAdmin):
     form = HelpTicketForm
     list_per_page = 100
 
+    # def changelist_view(self, request, extra_context=None):
+    #     if "assigned_to_combined" not in request.GET:
+    #         q = request.GET.copy()
+    #         q["assigned_to_combined"] = "me"
+    #         return HttpResponseRedirect(f"{request.path}?{q.urlencode()}")
+    #     return super().changelist_view(request, extra_context)
+
     def changelist_view(self, request, extra_context=None):
-        if "assigned_to_combined" not in request.GET:
-            q = request.GET.copy()
+        q = request.GET.copy()
+        changed = False
+
+        if not q.get("assigned_to_combined"):
             q["assigned_to_combined"] = "me"
+            changed = True
+
+        if not q.get("status_combined"):
+            q["status_combined"] = "unresolved"
+            changed = True
+
+        if changed:
             return HttpResponseRedirect(f"{request.path}?{q.urlencode()}")
+
         return super().changelist_view(request, extra_context)
 
     autocomplete_fields = (
@@ -193,6 +224,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "priority",
         "document_preview",
         "category",
+        "tools",
         "created_by",
         "created_by_admin",
     )
@@ -219,6 +251,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "note",
         "document",
         "category",
+        "tools",
         "created_by",
         "created_by_admin",
         # "date_opened",
@@ -284,6 +317,7 @@ class HelpTicketAdmin(FlexListAdmin):
         StatusCombinedFilter,
         "priority",
         CategoryTreeFilter,
+        "tools",
         # ("assigned_to", admin.RelatedOnlyFieldListFilter),
         ("created_for", admin.RelatedOnlyFieldListFilter),
         ("created_by", admin.RelatedOnlyFieldListFilter),
