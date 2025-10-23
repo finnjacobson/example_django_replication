@@ -72,7 +72,7 @@ class GlobalMediaMixin:
                 "core/collapsible.css",
                 "core/custom_styles.css",
                 "grappelli/css/admin_breadcrumbs.css",
-                  "grappelli/css/admin_overrides.css",
+                "grappelli/css/admin_overrides.css",
                 "admin/css/helpticket_overlay.css",
                 "admin/css/fixed_admin_header.css",
             )

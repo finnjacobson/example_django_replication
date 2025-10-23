@@ -133,3 +133,7 @@ body .daf-edit-layout-dialog-content button {
     border: 1px solid lightgray;
 
 }
+
+table.grp-table td div.grp-related-widget-wrapper {
+    width: max-content;
+}
