@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils.html import format_html
+from django.contrib.auth.models import Group
 
 from core.utils import model_directory_path
 
@@ -80,7 +81,22 @@ class HelpTicket(models.Model):
     date_completed = models.DateTimeField("Date completed", blank=True, null=True)
 
     created_for = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="created_for_tickets", verbose_name="Created for")
-    assigned_to = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="assigned_to_tickets", verbose_name="Assigned to")
+    assigned_to = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_to_tickets",
+        verbose_name="Assigned to",
+    )
+    assigned_to_group = models.ForeignKey(
+        Group,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_group_tickets",
+        verbose_name="Assigned to group",
+    )
 
     # <-- four target FKs (nullable) -->
     employees = models.ForeignKey("company.Employees", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_employees")
@@ -101,7 +117,7 @@ class HelpTicket(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["parent"]),
+            models.Index(fields=["assigned_to_group"]),
             models.Index(fields=["employees"]),
             models.Index(fields=["firecrew"]),
             models.Index(fields=["dispatch"]),

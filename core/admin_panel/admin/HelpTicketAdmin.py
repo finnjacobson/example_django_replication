@@ -1,13 +1,16 @@
 from django import forms
 from django.contrib import admin
+from django.db.models import Q
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
+from more_admin_filters import MultiSelectDropdownFilter
 
 from company.models import Employees
 from core.admin_panel.admin.TaskAdmin import CategoryTreeFilter
 from core.models import HelpTicket, Category
+from django.contrib.auth.models import Group
 
 
 class HelpTicketChildrenInline(admin.TabularInline):
@@ -18,11 +21,7 @@ class HelpTicketChildrenInline(admin.TabularInline):
     def has_add_permission(self, request, obj=None):
         return False
 
-    autocomplete_fields = (
-        "assigned_to",
-        "parent",
-    )
-
+    # removed: autocomplete_fields (parent is implicit; assigned_to is readonly)
     readonly_fields = (
         "title",
         "status",
@@ -120,10 +119,22 @@ class AssignedCombinedFilter(admin.SimpleListFilter):
         if not val or val == "all":
             return queryset
         if val == "me":
+            # emp = getattr(request.user, "employee", None)
+            # if emp:
+            #     return queryset.filter(assigned_to=emp, status__in=["processing", "send"])
+            # return queryset.filter(assigned_to__user=request.user, status__in=["processing", "send"])
+            status_filter = Q(status__in=["processing", "send"])
+
             emp = getattr(request.user, "employee", None)
-            if emp:
-                return queryset.filter(assigned_to=emp, status__in=["processing", "send"])
-            return queryset.filter(assigned_to__user=request.user, status__in=["processing", "send"])
+            my_groups = request.user.groups.values_list("pk", flat=True)
+
+            # мне лично (через Employees и прямого user) ИЛИ на мои группы
+            mine = (
+                Q(assigned_to=emp) |
+                Q(assigned_to__user=request.user) |
+                Q(assigned_to_group_id__in=my_groups)
+            )
+            return queryset.filter(status_filter & mine).distinct()
         if val == "unassigned":
             return queryset.filter(assigned_to__isnull=True)
         try:
@@ -179,6 +190,43 @@ class CategoryChoiceField(forms.ModelChoiceField):
         return f'{"— " * (obj.get_depth() - 1)}{obj.name}'
 
 
+class AssignedGroupFilter(admin.SimpleListFilter):
+    title = "Assigned group"
+    parameter_name = "assigned_group"
+
+    def lookups(self, request, model_admin):
+        qs = model_admin.get_queryset(request)
+        group_ids = list(
+            qs.filter(assigned_to_group__isnull=False)
+            .order_by()
+            .values_list("assigned_to_group", flat=True)
+            .distinct()[:100]
+        )
+        if not group_ids:
+            return [
+                # ("all", "All"),
+                ("none", "No group")
+            ]
+
+        names = Group.objects.filter(pk__in=group_ids).values_list("pk", "name")
+        return [
+            # ("all", "All"),
+            ("none", "No group")
+        ] + [(str(pk), name) for pk, name in names
+             ]
+
+    def queryset(self, request, queryset):
+        val = self.value()
+        if not val or val == "all":
+            return queryset
+        if val == "none":
+            return queryset.filter(assigned_to_group__isnull=True)
+        try:
+            return queryset.filter(assigned_to_group_id=int(val))
+        except Exception:
+            return queryset
+
+
 class HelpTicketForm(forms.ModelForm):
     children_select = forms.ModelMultipleChoiceField(
         queryset=HelpTicket.objects.none(),
@@ -197,20 +245,18 @@ class HelpTicketForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        instance = kwargs.get("instance", None)
+        instance = self.instance
 
-        # only on change form
         if instance and instance.pk:
             qs = HelpTicket.objects.exclude(pk=instance.pk)
             if instance.category_id is None:
                 qs = qs.filter(category__isnull=True)
             else:
                 qs = qs.filter(category_id=instance.category_id)
-
             self.fields["children_select"].queryset = qs
             self.fields["children_select"].initial = instance.children.all()
         else:
-            self.fields.pop("children_select", None)  # hide on add
+            self.fields.pop("children_select", None)
 
     def clean(self):
         cleaned = super().clean()
@@ -224,7 +270,6 @@ class HelpTicketForm(forms.ModelForm):
                 if mismatch.exists():
                     raise forms.ValidationError("Children must be in the same Category as this ticket.")
         return cleaned
-
 
 
 @admin.register(HelpTicket)
@@ -267,6 +312,9 @@ class HelpTicketAdmin(FlexListAdmin):
         "created_for",
         "assigned_to",
         "parent",
+        # NOTE: Group autocomplete works only if GroupAdmin has search_fields.
+        # If not, use raw_id_fields fallback below.  # added
+        # "assigned_to_group",  # optional if GroupAdmin supports it  # added
     )
 
     # fallback for huge tables (если автокомплит не работает) — добавь raw_id_fields
@@ -282,6 +330,7 @@ class HelpTicketAdmin(FlexListAdmin):
     #     "created_by",
     #     "created_for",
     #     "assigned_to",
+    #     "assigned_to_group",
     # )
 
     list_display = (
@@ -291,6 +340,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "parent_link",
         "created_for",
         "assigned_to",
+        "assigned_to_group",
         "get_attached_display",
         "status",
         "priority",
@@ -316,7 +366,9 @@ class HelpTicketAdmin(FlexListAdmin):
         "truck",
         "status",
         "priority",
-        ("created_for", "assigned_to"),
+        "created_for",
+        ("assigned_to",
+         "assigned_to_group",),
         "body",
         "note",
         "document",
@@ -344,8 +396,9 @@ class HelpTicketAdmin(FlexListAdmin):
         "truck",
         "status",
         "priority",
-        ("created_for",
-         "assigned_to",),
+        "created_for",
+        ("assigned_to",
+         "assigned_to_group",),
         "body",
         "note",
         "document",
@@ -359,22 +412,27 @@ class HelpTicketAdmin(FlexListAdmin):
          "updated_at"),
     )
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related(
+            "parent",
+            "assigned_to",
+            "created_for",
+            "assigned_to_group",
+            "category",
+        )
+
     def get_fields(self, request, obj=None):
         # add children_select only on change form
         if obj:
-            return self._base_fields + ("children_select",)  # added
-        return self._base_fields  # added
+            return ("parent_link",) + self._base_fields + ("children_select",)
+        return self._base_fields
 
     def get_readonly_fields(self, request, obj=None):
-        # superuser всегда может редактировать всё
-        # if request.user.is_superuser:
-        #     return super().get_readonly_fields(request, obj)
-
-        # если создаём новый объект — не делаем массовый readonly (пользователь создаёт)
-        if obj is None:
-            return super().get_readonly_fields(request, obj)
-        else:
-            return ("created_by", "created_by_admin", "created_at", "updated_at")
+        ro = ("created_by", "created_by_admin", "created_at", "updated_at")
+        if obj:
+            return ro + ("parent_link",)
+        return ro
 
         # если created_by_admin установлен и НЕ равен текущему юзеру — делаем почти всё readonly
         # creator = getattr(obj, "created_by_admin", None)
@@ -420,11 +478,13 @@ class HelpTicketAdmin(FlexListAdmin):
 
     list_filter = (
         AssignedCombinedFilter,
+        AssignedGroupFilter,
         AttachedToFilter,
         StatusCombinedFilter,
         "priority",
         CategoryTreeFilter,
         "tools",
+        ("tools", MultiSelectDropdownFilter),
         # ("assigned_to", admin.RelatedOnlyFieldListFilter),
         ("created_for", admin.RelatedOnlyFieldListFilter),
         ("created_by", admin.RelatedOnlyFieldListFilter),
@@ -439,13 +499,15 @@ class HelpTicketAdmin(FlexListAdmin):
         if not name:
             return "—"
         return name
+
     get_attached_display.short_description = "Attached"
 
     def parent_link(self, obj):
         if not obj.parent_id:
             return "—"
         url = reverse("admin:core_helpticket_change", args=[obj.parent_id])
-        return format_html('<a href="{}">{}</a>', url, obj.parent)  # link to parent
+        return format_html('<a href="{}">{}</a>', url, obj.parent)
+
     parent_link.short_description = "Parent"
     parent_link.admin_order_field = "parent"
 
@@ -479,7 +541,10 @@ class HelpTicketAdmin(FlexListAdmin):
                 child.save()  # triggers full_clean
 
     class Media:
-        js = ("admin/js/help_ticket_attach.js",)
+        js = (
+            "admin/js/help_ticket_attach.js",
+            "admin/js/tools_labels.js",
+        )
         css = {"all": (
             "admin/css/help_ticket_attach.css",
         )}
