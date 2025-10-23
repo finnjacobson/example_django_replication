@@ -32,12 +32,15 @@ class DispatchDocsExtensionFormView(View):
         fourteenth_operational_period = dispatch_instance.fourteenth_operational_period.strftime("%m/%d/%Y") if dispatch_instance.fourteenth_operational_period else ""
 
         crew = dispatch_instance.crew
+        if not crew:
+            crew = dispatch_instance.crew_archived
+
         crew_name = crew.name if crew else ""
         crew_boss = crew.crew_boss if crew else ""
 
         context = {
             "contractor": contractor,
-            "crew_boss": crew_boss.get_file_as,
+            "crew_boss": crew_boss.get_file_as if crew_boss else "",
             "ec_num": ec_number,
             "incident_name": incident_name,
             "incident_num": incident_number,

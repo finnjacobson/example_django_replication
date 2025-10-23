@@ -88,12 +88,14 @@ class CategoryTreeFilter(admin.SimpleListFilter):
                 yield (str(n.pk), f"{prefix}{n.name}")
                 yield from walk(n.get_children().order_by("path"), prefix + "— ")
 
-        return list(walk(Category.get_root_nodes().order_by("path")))
+        return [("__none__", "---------")] + list(walk(Category.get_root_nodes().order_by("path")))
 
     def queryset(self, request, queryset):
         v = self.value()
         if not v:
             return queryset
+        if v == "__none__":
+            return queryset.filter(category__isnull=True)
         try:
             node = Category.objects.get(pk=v)
         except Category.DoesNotExist:

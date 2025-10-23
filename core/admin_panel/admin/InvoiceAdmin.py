@@ -1,5 +1,7 @@
+from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
 from django.contrib.admin.views.main import ChangeList
+from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models import Invoice
@@ -13,7 +15,7 @@ from dispatch.models.Invoice import Status
 PAID_STATUSES = (Status.PAID,)
 
 @admin.register(Invoice)
-class InvoiceAdmin(FlexListAdmin):
+class InvoiceAdmin(FlexListAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -25,6 +27,8 @@ class InvoiceAdmin(FlexListAdmin):
         "dispatch__fire__incident_name",
         "dispatch__fire__fire_number",
         "dispatch__ec_number",
+        "invoice_amount",
+        "check_amount",
         # "dispatch__company",
     )
     autocomplete_fields = ("dispatch",)
@@ -46,7 +50,7 @@ class InvoiceAdmin(FlexListAdmin):
         "dispatch__crew__crew_boss",
         "date_paid",
         "check_amount",
-        "change_in_payment",
+        "change_in_payment_calculation",
         "file",
         "notes",
     )
@@ -61,7 +65,7 @@ class InvoiceAdmin(FlexListAdmin):
         "invoice_amount",
         "date_paid",
         "check_amount",
-        "change_in_payment",
+        # "change_in_payment",
     )
     ordering = ("-updated_at",)
     fields = (
@@ -75,13 +79,51 @@ class InvoiceAdmin(FlexListAdmin):
         "invoice_amount",
         "date_paid",
         "check_amount",
-        "change_in_payment",
+        "change_in_payment_calculation",
         "file",
         "notes",
         ("created_at", "updated_at")
     )
-    readonly_fields = ("created_at", "updated_at",)
-    list_filter = ("status",)
+    readonly_fields = (
+        "change_in_payment_calculation",
+        "created_at",
+        "updated_at",
+    )
+    list_filter = (
+        ("dispatch", DALFRelatedFieldAjax),
+        "invoice_date",
+        "status",
+        "dispatch__company",
+        "dispatch__ec_number",
+        "start_date",
+        "finish_date",
+        "date_paid",
+    )
+
+    class Media:
+        css = {
+            "all": (
+                "core/DALFRelatedFieldAjax.css",
+                # "grappelli/css/admin_breadcrumbs.css",
+            )
+        }
+
+    @admin.display(description="Change in Payment")
+    def change_in_payment_calculation(self, obj):
+        # если каких-то сумм нет — ничего считать не будем
+        if obj.invoice_amount is None or obj.check_amount is None:
+            return "0.00"
+        try:
+            change = obj.check_amount - obj.invoice_amount
+        except Exception:
+            return "0.00"
+        text = f"{change:,.2f}"
+        if change > 0:
+            return format_html('<span style="color: green;">{}</span>', text)
+        elif change < 0:
+            return format_html('<span style="color: red;">{}</span>', text)
+        else:
+            return text
 
     # def changelist_view(self, request, extra_context=None):
     #     response = super().changelist_view(request, extra_context=extra_context)

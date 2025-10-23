@@ -2,7 +2,9 @@ import os
 
 # from dalf.admin import DALFRelatedFieldAjax
 from django.contrib import admin
-from django.db.models import Count, Prefetch, Sum, OuterRef, Value, Subquery, DecimalField
+from django.db.models import (
+    Count, Prefetch, Sum, Value, DecimalField, F, OuterRef, Subquery, Case, When, ExpressionWrapper
+)
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
@@ -45,6 +47,10 @@ class DispatchInvoicesAdmin(FlexListAdmin):
         "payroll_ready",
         "notes_finance",
         "hours_day_on_fire",
+        # "dof_hours",           # by crew_id
+        "invoice_total",
+        "estimated_hours",
+        "invoice_difference",
     )
     list_editable = (
         "payroll_run",
@@ -79,7 +85,7 @@ class DispatchInvoicesAdmin(FlexListAdmin):
         qs = super().get_queryset(request)
 
         qs = (
-            qs.select_related("crew", "fire")
+            qs.select_related("crew", "fire", "contract")  # NEW: added "contract"
               .prefetch_related(
                   Prefetch(
                       "invoices_entries",
@@ -93,7 +99,8 @@ class DispatchInvoicesAdmin(FlexListAdmin):
 
         zero_decimal = Value(0, output_field=DecimalField(max_digits=12, decimal_places=2))
 
-        sub = (
+        # old logic: sum by fire_id (kept as before)
+        sub_by_fire = (
             DayOnFire.objects
             .filter(fire_run__crew__fire_id=OuterRef("fire_id"))
             .values("fire_run__crew__fire_id")
@@ -101,7 +108,47 @@ class DispatchInvoicesAdmin(FlexListAdmin):
             .values("total")[:1]
         )
 
-        qs = qs.annotate(_hours_day_on_fire=Subquery(sub))
+        # NEW: sum by crew_id (will be 0 if your FireCrew != Crew mapping is different)
+        sub_by_crew = (
+            DayOnFire.objects
+            .filter(fire_run__crew__id=OuterRef("crew_id"))
+            .values("fire_run__crew__id")
+            .annotate(total=Coalesce(Sum("hours_per_day"), zero_decimal))
+            .values("total")[:1]
+        )
+
+        qs = qs.annotate(
+            _hours_day_on_fire=Subquery(sub_by_fire),
+            _dof_hours=Subquery(sub_by_crew),  # NEW
+            _invoice_total=Coalesce(Sum("invoices_entries__invoice_amount"), zero_decimal),  # NEW
+        )
+
+        # NEW: Estimated hours = Invoice total / contract.per_dof_hr
+        est_expr = ExpressionWrapper(
+            F("_invoice_total") / F("contract__per_dof_hr"),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+        qs = qs.annotate(
+            _estimated_hours=Case(
+                When(contract__per_dof_hr__gt=0, then=est_expr),
+                default=Value(None),
+                output_field=DecimalField(max_digits=12, decimal_places=2),
+            )
+        )
+
+        # NEW: Invoice difference = Estimated hours - DOF hours (by fire, keeps legacy comparable baseline)
+        diff_expr = ExpressionWrapper(
+            F("_estimated_hours") - F("_hours_day_on_fire"),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+        qs = qs.annotate(
+            _invoice_difference=Case(
+                When(_estimated_hours__isnull=False, then=diff_expr),
+                default=Value(None),
+                output_field=DecimalField(max_digits=12, decimal_places=2),
+            )
+        )
+
         return qs
 
 
@@ -109,10 +156,27 @@ class DispatchInvoicesAdmin(FlexListAdmin):
     def hours_day_on_fire(self, obj):
         return round(float(getattr(obj, "_hours_day_on_fire", 0) or 0), 2)
 
-    @admin.display(
-        description="Dispatch",
-        # ordering="-updated_at"
-    )
+    @admin.display(description="DOF hours (by crew)", ordering="_dof_hours")
+    def dof_hours(self, obj):  # NEW
+        v = getattr(obj, "_dof_hours", None)
+        return "" if v is None else round(float(v or 0), 2)
+
+    @admin.display(description="Invoice total", ordering="_invoice_total")
+    def invoice_total(self, obj):  # NEW
+        v = getattr(obj, "_invoice_total", None)
+        return "" if v is None else round(float(v or 0), 2)
+
+    @admin.display(description="Estimated hours", ordering="_estimated_hours")
+    def estimated_hours(self, obj):  # NEW
+        v = getattr(obj, "_estimated_hours", None)
+        return "" if v is None else round(float(v or 0), 2)
+
+    @admin.display(description="Invoice difference", ordering="_invoice_difference")
+    def invoice_difference(self, obj):  # NEW
+        v = getattr(obj, "_invoice_difference", None)
+        return "" if v is None else round(float(v or 0), 2)
+
+    @admin.display(description="Dispatch")
     def dispatch_title(self, obj):
         url = reverse("admin:dispatch_dispatch_change", args=[obj.pk])
         return format_html('<a href="{}">{}</a>', url, str(obj))

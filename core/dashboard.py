@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.test import RequestFactory
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -10,7 +11,7 @@ from grappelli.dashboard.modules import DashboardModule
 from core.models import Saved_Filter
 from core.views.metrics_charts import metrics_charts_dashboard
 
-
+SPECIAL_USERS_SET = {u.strip().lower() for u in settings.SPECIAL_USERS}
 # from grappelli.dashboard.utils import get_admin_site_name
 
 class ChartModule(DashboardModule):
@@ -345,6 +346,29 @@ class CustomIndexDashboard(Dashboard):
                 ]
             )
         )
+
+        if user.username in SPECIAL_USERS_SET:
+            self.children.append(
+                modules.Group(
+                    title=_("Paychex"),
+                    column=2,
+                    collapsible=False,
+                    children=[
+                        modules.ModelList(
+                            "",
+                            models=(
+                                "paychex.models.CompanyWorkers.CompanyWorkers",
+                            ),
+                        ),
+                        modules.ModelList(
+                            "",
+                            models=(
+                                "paychex.models.Paycheck.Paycheck",
+                            ),
+                        ),
+                    ]
+                )
+            )
 
         # self.children.append(modules.Group(
         #     _("Remote servers"),

@@ -180,13 +180,12 @@ class CategoryChoiceField(forms.ModelChoiceField):
 
 
 class HelpTicketForm(forms.ModelForm):
-    # NEW: select existing tickets to attach as children
     children_select = forms.ModelMultipleChoiceField(
         queryset=HelpTicket.objects.none(),
         required=False,
         label="Children (link existing)",
         help_text="Select existing tickets to link as children."
-    )  # added
+    )
 
     category = CategoryChoiceField(
         queryset=Category.objects.all().order_by("path"), required=False
@@ -197,15 +196,35 @@ class HelpTicketForm(forms.ModelForm):
         fields = "__all__"
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)  # unchanged
+        super().__init__(*args, **kwargs)
         instance = kwargs.get("instance", None)
+
+        # only on change form
         if instance and instance.pk:
-            # exclude self; allow any existing ticket to re-parent via save_model
-            self.fields["children_select"].queryset = HelpTicket.objects.exclude(pk=instance.pk)
+            qs = HelpTicket.objects.exclude(pk=instance.pk)
+            if instance.category_id is None:
+                qs = qs.filter(category__isnull=True)
+            else:
+                qs = qs.filter(category_id=instance.category_id)
+
+            self.fields["children_select"].queryset = qs
             self.fields["children_select"].initial = instance.children.all()
         else:
-            # hide on add form
-            self.fields.pop("children_select", None)  # added
+            self.fields.pop("children_select", None)  # hide on add
+
+    def clean(self):
+        cleaned = super().clean()
+        # enforce same category after user edits category in this form
+        if self.instance and self.instance.pk and "children_select" in self.fields:
+            current_cat = cleaned.get("category", self.instance.category)
+            selected = cleaned.get("children_select")
+            if selected is not None:
+                # any child not matching current_cat is invalid
+                mismatch = selected.exclude(category=current_cat)
+                if mismatch.exists():
+                    raise forms.ValidationError("Children must be in the same Category as this ticket.")
+        return cleaned
+
 
 
 @admin.register(HelpTicket)

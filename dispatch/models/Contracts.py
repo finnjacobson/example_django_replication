@@ -65,6 +65,9 @@ class Contracts(models.Model):
     region = models.PositiveSmallIntegerField(blank=True, null=True, verbose_name="Region")
     agency = models.CharField(max_length=100, blank=True, null=True, verbose_name="Agency")
     rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, verbose_name="Rate")
+    per_dof_hr = models.DecimalField(
+        max_digits=10, decimal_places=2, blank=True, null=True, verbose_name="$ per DOF HR"
+    )
     expiration_date = models.DateField(blank=True, null=True, verbose_name="Expiration date")
 
     award_sheet_file = models.FileField(upload_to=model_directory_path, blank=True, null=True, verbose_name="Award sheet file")

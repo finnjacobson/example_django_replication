@@ -25,17 +25,24 @@ STATUS_CHOICES = [
 
 PRIORITY_LEVEL = [
     ("10", "10 (High)"),
-    ("9", "9"),
-    ("8", "8"),
-    ("7", "7"),
-    ("6", "6"),
-    ("5", "5 (Middle)"),
-    ("4", "4"),
-    ("3", "3"),
-    ("2", "2"),
-    ("1", "1 (Low)"),
+    ("09", "9"),
+    ("08", "8"),
+    ("07", "7"),
+    ("06", "6"),
+    ("05", "5 (Middle)"),
+    ("04", "4"),
+    ("03", "3"),
+    ("02", "2"),
+    ("01", "1 (Low)"),
     ("-", "-"),
 ]
+
+class ToolsChoices(models.TextChoices):
+    SUPPLIES = "supplies", "Supplies needed"
+    TOOLS = "tools", "Tools needed"
+    BOTH = "both", "Supplies and tools needed"
+    UNKNOWN = "unknown", "Unknown"
+    NONE = "none", "No supplies or tools needed"
 
 # Запросы примеры:
 #
@@ -52,11 +59,22 @@ PRIORITY_LEVEL = [
 class HelpTicket(models.Model):
     id = models.AutoField(primary_key=True)
     title = models.CharField("Title", max_length=255)
+
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="children",
+        verbose_name="Parent ticket",
+    )
+
     category = models.ForeignKey("core.Category", on_delete=models.SET_NULL, null=True, blank=True, related_name="help_ticket")
     body = models.TextField("Ticket", blank=True, null=True)
     note = models.TextField("Note", blank=True, null=True)
     status = models.CharField("Status", max_length=50, choices=STATUS_CHOICES, default="send")
     priority = models.CharField("Priority level", max_length=50, choices=PRIORITY_LEVEL, default="-")
+    tools = models.CharField("Supplies/tools", max_length=32, choices=ToolsChoices.choices, blank=True, default="")
     document = models.FileField("Document", upload_to=model_directory_path, blank=True, null=True)
     date_opened = models.DateTimeField("Date opened", blank=True, null=True)
     date_completed = models.DateTimeField("Date completed", blank=True, null=True)
@@ -83,6 +101,7 @@ class HelpTicket(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [
+            models.Index(fields=["parent"]),
             models.Index(fields=["employees"]),
             models.Index(fields=["firecrew"]),
             models.Index(fields=["dispatch"]),
@@ -92,7 +111,7 @@ class HelpTicket(models.Model):
             models.Index(fields=["phone"]),
             models.Index(fields=["truck"]),
             models.Index(fields=["status", "priority"]),
-            models.Index(fields=["category"])
+            models.Index(fields=["category"]),
         ]
 
     def __str__(self):
@@ -110,12 +129,30 @@ class HelpTicket(models.Model):
                 return name, obj
         return None, None
 
+    def _has_cycle(self) -> bool:
+        """Detect parent cycle."""
+        seen = set()
+        node = self.parent
+        while node:
+            if node.pk == self.pk or node.pk in seen:
+                return True
+            seen.add(node.pk)
+            node = node.parent
+        return False
+
     def clean(self):
         targets = ALLOWED_ATTACHMENT_FIELDS
         set_targets = [t for t in targets if getattr(self, t) is not None]
         if len(set_targets) > 1:
             raise ValidationError("Ticket must be attached to at most one object. Found: " + ", ".join(set_targets))
 
+        if self.parent_id and self._has_cycle():
+            raise ValidationError("Parent relation creates a cycle.")
+
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+    @property
+    def children_count(self) -> int:
+        return self.children.count()

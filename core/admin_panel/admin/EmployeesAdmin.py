@@ -1208,13 +1208,13 @@ class EmployeesAdmin(FlexListAdmin):
             "CRWB Worked With",
         )
 
-    @admin.display(description="")
-    def pull_link_exc(self, obj):
-        url = reverse("update_contact_from_exchange_by_email", kwargs={"obj_id": obj.id})
-        return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="{}">PULL from Exchange</a>',
-            url
-        )
+    # @admin.display(description="")
+    # def pull_link_exc(self, obj):
+    #     url = reverse("update_contact_from_exchange_by_email", kwargs={"obj_id": obj.id})
+    #     return format_html(
+    #         '<a class="button" style="background: var(--button-bg);" href="{}">PULL from Exchange</a>',
+    #         url
+    #     )
 
     @admin.display(description="")
     def refresh_link_privser(self, obj):
@@ -1281,7 +1281,7 @@ class EmployeesAdmin(FlexListAdmin):
             # "force_push_link_privser",
         ]
         if request.user.username in ["admin", "dima", "csnortland", "operations"]:
-            fields.append("pull_link_exc")
+            # fields.append("pull_link_exc")
             fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")
@@ -1642,7 +1642,7 @@ class EmployeesAdmin(FlexListAdmin):
 
                     (
                         (
-                            "pull_link_exc",
+                            # "pull_link_exc",
                             "refresh_link_privser",
                             "force_push_link_exc",
                             "force_push_link_privser",
@@ -1713,7 +1713,7 @@ class EmployeesAdmin(FlexListAdmin):
             "is_manifested",
         ]
         if request.user.username in ["admin", "dima", "csnortland", "operations"]:
-            fields.append("pull_link_exc")
+            # fields.append("pull_link_exc")
             fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")
             fields.append("force_push_link_privser")
