@@ -1,6 +1,9 @@
 # https://highlevel.stoplight.io/docs/integrations
+# https://marketplace.gohighlevel.com/docs/
 import http.client
 import json
+import os
+import mimetypes
 
 from django.conf import settings
 
@@ -130,24 +133,20 @@ class PrivserAPI2Service:
 
     @staticmethod
     def check_uploaded_custom_field_with(custom_fields_list, response_privser, raise_on_mismatch=False):
-        sent = {f["id"]: f["field_value"] for f in custom_fields_list}
+        def _s(v):
+            return "" if v is None else str(v).strip()
 
-        received = {
-            f["id"]: f["value"]
-            for f in response_privser.get("contact", {}).get("customFields", [])
-        }
+        sent = {str(f["id"]): _s(f.get("field_value")) for f in custom_fields_list}
+        received = {str(f["id"]): _s(f.get("value")) for f in response_privser.get("contact", {}).get("customFields", [])}
 
         diff = {k: v for k, v in sent.items() if received.get(k) != v}
 
         if diff:
             if raise_on_mismatch:
-                from core.exceptions import StopTask
-                raise StopTask(f"Fields not updated correctly: {diff}", status_code=Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value)
+                raise StopTask(f"Fields not updated correctly: {diff}",
+                               status_code=Sync_Delivery_Logs.StatusCode.PROCESSING_ERROR.value)
             else:
                 print("❌ Не обновились поля:", diff)
-        # else:
-        #     print("✅ Все поля обновлены корректно")
-
         return diff
 
     def upload_custom_field_file(self, contact_id: str, field_id: str, file_field):
