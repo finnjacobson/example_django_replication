@@ -1477,7 +1477,7 @@ class EmployeesService:
 
         from company.views.EmployeesParametersAjaxView import get_relations_params
         relations_params, _ = get_relations_params()
-        columns = contacts_prop_columns_list + relations_params
+        columns = ["students"] + contacts_prop_columns_list + relations_params
         return sorted(columns, key=str.lower)
 
     @staticmethod

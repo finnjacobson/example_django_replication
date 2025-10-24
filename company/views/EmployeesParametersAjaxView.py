@@ -715,6 +715,8 @@ class EmployeesTableData(View):
 
                 # Для ордера по полям из таблицы параметров
                 if order_column_name not in relation_param_to_annotation:
+                    if order_column_name == "students":
+                        pass
                     if order_column_name == "File As":
                         order_column_name = "surname"
                     # Получаем тип параметра напрямую
@@ -929,7 +931,10 @@ class EmployeesTableData(View):
                 }
 
                 for param in all_params:
-                    row[param] = param_dict.get(param, "")
+                    if param == "students":
+                        row[param] = format_html("<a href='{}?inline=students' class='js-inline-modal' data-fragment='#student_entries-group'>edit</a>", reverse("admin:%s_%s_change" % (ContactsExchange._meta.app_label, ContactsExchange._meta.model_name), args=[employee.id]))
+                    else:
+                        row[param] = param_dict.get(param, "")
 
                 # relations_rows = get_relations_rows(employee)
                 # row.update(relations_rows)

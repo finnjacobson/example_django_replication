@@ -795,6 +795,127 @@
         });
     </script>
 
+    <script>
+        // для открытия модали "students"
+        document.addEventListener("DOMContentLoaded", function () {
+            // Глобальный слушатель: закрыть любую нашу модалку по postMessage
+            window.addEventListener("message", function (ev) {
+                if (ev && ev.data && ev.data.type === "inline-saved") {
+                    document.querySelectorAll('div[data-inline-modal="1"]').forEach(n => n.remove());
+                }
+            });
+
+            (function () {
+                function openModalWithIframe(url, fragmentSelector) {
+                    var overlay = document.createElement("div");
+                    overlay.setAttribute("data-inline-modal", "1");  // NEW
+                    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;";
+                    var modal = document.createElement("div");
+                    modal.style.cssText = "background:#fff;width:90vw;height:80vh;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4);";
+                    var close = document.createElement("button");
+                    close.textContent = "×";
+                    close.title = "Close";
+                    close.style.cssText = "position:absolute;right:12px;top:0;font-size:42px;line-height:1;background:transparent;border:0;cursor:pointer;color:gray;";
+                    var iframe = document.createElement("iframe");
+                    iframe.src = url;
+                    iframe.style.cssText = "width:100%;height:100%;border:0;";
+
+                    var pendingSave = false;
+
+                    function closeModal() {
+                        try {
+                            document.body.removeChild(overlay);
+                        } catch (e) {
+                        }
+                    }
+
+                    close.addEventListener("click", function () {
+                        closeModal();
+                    });
+                    modal.appendChild(close);
+                    modal.appendChild(iframe);
+                    overlay.appendChild(modal);
+                    document.body.appendChild(overlay);
+
+                    iframe.addEventListener("load", function () {
+                        var win, doc;
+                        try {
+                            win = iframe.contentWindow;
+                            doc = win.document;
+                        } catch (e) {
+                            return;
+                        }
+
+                        // CSS маска
+                        var style = doc.getElementById("modal-inline-style");
+                        if (!style) {
+                            style = doc.createElement("style");
+                            style.id = "modal-inline-style";
+                            style.textContent = `
+            body { scale: 1; }
+            body > *:not(#container) { display: none !important; }
+            #container > *:not(#grp-content) { display: none !important; }
+            #grp-content { padding: 20px 20px 10px; }
+            #grp-content-title { display: none !important; }
+            #grp-content-container > *:not(form) { display: none !important; }
+            #grp-content-container form > *:not(div) { display: none !important; }
+            #student_entries-group { display: block !important; }
+            footer.grp-submit-row { display: block !important; position: sticky; bottom: 0; }
+            footer.grp-submit-row input[name="_addanother"],
+            footer.grp-submit-row input[name="_continue"] { display: none !important; }
+            .grp-table { max-width: 100%; overflow:auto; }
+          `;
+                            doc.head.appendChild(style);
+                        }
+
+                        // NEW: добавляем скрытый флаг в форму, чтобы сервер знал, что это inline-модалка
+                        var form = doc.querySelector("form");
+                        if (form && !form.__inlineFlagged) {
+                            var hidden = doc.createElement("input");
+                            hidden.type = "hidden";
+                            hidden.name = "inline";
+                            hidden.value = "students";
+                            form.appendChild(hidden);
+                            form.addEventListener("submit", function () {
+                                pendingSave = true;
+                            }, true);
+                            form.__inlineFlagged = true;
+                        }
+
+                        // Если пытаешься закрывать по эвристикам без серверного postMessage:
+                        if (pendingSave) {
+                            var hasErrors =
+                                doc.querySelector(".errorlist, .errors, .grp-errors, .invalid, [aria-invalid='true']");
+                            var formStillHere = !!doc.querySelector("form");
+                            var hasSuccessMsg =
+                                doc.querySelector(".messagelist .success, .grp-messages .success, .success");
+
+                            if (!hasErrors && (!formStillHere || hasSuccessMsg)) {
+                                // оставлю на случай если серверный хук не подключён
+                                closeModal();
+                                return;
+                            } else {
+                                pendingSave = false;
+                            }
+                        }
+
+                        var target = doc.querySelector(fragmentSelector || "#student_entries-group");
+                        if (target && target.scrollIntoView) target.scrollIntoView({block: "start"});
+                    });
+                }
+
+                document.addEventListener("click", function (e) {
+                    var a = e.target.closest("a.js-inline-modal");
+                    if (!a) return;
+                    e.preventDefault();
+                    openModalWithIframe(a.href, a.getAttribute("data-fragment") || "#student_entries-group");
+                });
+            })();
+        });
+    </script>
+
+
+
     <!-- 🔹 Modal Window for Additional Settings -->
     <div id="advanced-settings-modal" class="modal">
         <div class="modal-content">
