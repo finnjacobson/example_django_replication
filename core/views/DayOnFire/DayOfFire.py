@@ -10,7 +10,6 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 
 from company.models import Employees, Fire, DayOnFire, Crew, FireRun, JobTitle
-from core.services.LastFireService import LastFireService
 from core.services.RecordsService import RecordsService
 from dispatch.models import Dispatch
 import re
@@ -299,7 +298,6 @@ class DayOnFireView(View):
 
         for i in range(len(employee_id_list)):
             RecordsService.set_operational_periods_for_all_employees(employee_id=employee_id_list[i])
-            LastFireService.set_employee_latest_fire_run_date(employee_id=employee_id_list[i])
 
         return JsonResponse({"status": "success"}, safe=False, status=200)  # или рендер ошибки
 

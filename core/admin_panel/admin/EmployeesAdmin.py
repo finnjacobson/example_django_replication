@@ -1327,7 +1327,6 @@ class EmployeesAdmin(FlexListAdmin):
             "Currency Exp. Date",
             "Current Refresher Date",
             "Current trainee",
-            "Date of Last Fire",
             "Dispatch Category",
             "Dispatch Center",
             "DOB",
@@ -1351,6 +1350,7 @@ class EmployeesAdmin(FlexListAdmin):
             "Identification Type",
             "Instructor 1",
             "Last Fire",
+            "Last day on fire",
             "Last Login LD",
             "Male (For Company Manifest)",
             "MSPA Conviction Question 1",
@@ -1593,7 +1593,8 @@ class EmployeesAdmin(FlexListAdmin):
     def employees_parameters_custom_block_for_admin_light(self, obj, request):
         FIELDS = {
             "additional": [
-                "I-9",
+                ("I-9 file", "I9",),
+                ("E-Verify file", "E-Verify",),
                 "Dispatch Call Status",
             ],
         }

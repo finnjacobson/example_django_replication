@@ -91,44 +91,44 @@ class PaychexAPI:
         url = f"{self.base_url}/companies"
         return self._request("GET", url)
 
-    def get_company(self, company_id = None):
+    def get_company(self, company_id=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}"
         return self._request("GET", url)
 
-    def get_company_calculationbases(self, company_id = None):
+    def get_company_calculationbases(self, company_id=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}/calculationbases"
         return self._request("GET", url)
 
-    def get_company_contacttypes(self, company_id = None):
+    def get_company_contacttypes(self, company_id=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}/contacttypes"
         return self._request("GET", url)
 
-    def get_company_customfields(self, company_id = None):
+    def get_company_customfields(self, company_id=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}/customfields"
         return self._request("GET", url)
 
-    def get_company_customfield(self, custom_field_id, company_id = None):
+    def get_company_customfield(self, custom_field_id, company_id=None):
         if not company_id:
             company_id = self.company_id
         # fixed stray space in original implementation
         url = f"{self.base_url}/companies/{company_id}/customfields/{custom_field_id}"
         return self._request("GET", url)
 
-    def get_company_organizations(self, company_id = None):
+    def get_company_organizations(self, company_id=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}/organizations"
         return self._request("GET", url)
 
-    def get_company_locations(self, company_id = None):
+    def get_company_locations(self, company_id=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}/locations"
@@ -136,7 +136,7 @@ class PaychexAPI:
 
     def get_company_workers(
             self,
-            company_id = None,
+            company_id=None,
             givenname=None,
             familyname=None,
             legallastfour=None,
@@ -186,7 +186,7 @@ class PaychexAPI:
         url = f"{self.base_url}/workers/{worker_id}/communications"
         return self._request("GET", url)
 
-    def get_worker_statuses(self, company_id = None):
+    def get_worker_statuses(self, company_id=None):
         """
         Получение списка статусов работников компании через Paychex API.
         :param company_id: ID компании (обязательный параметр).
@@ -197,13 +197,13 @@ class PaychexAPI:
         url = f"{self.base_url}/companies/{company_id}/workerstatuses"
         return self._request("GET", url)
 
-    def get_worker_status(self, status_id, company_id = None):
+    def get_worker_status(self, status_id, company_id=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}/workerstatuses/{status_id}"
         return self._request("GET", url)
 
-    def add_in_progress_worker(self, worker_data, company_id = None):
+    def add_in_progress_worker(self, worker_data, company_id=None):
         """
         Добавление работника в статусе "In Progress" через Paychex API.
         :param company_id: ID компании (обязательный параметр).
@@ -225,7 +225,7 @@ class PaychexAPI:
 
         return response.json()
 
-    def get_company_jobs(self, company_id = None, asof=None):
+    def get_company_jobs(self, company_id=None, asof=None):
         if not company_id:
             company_id = self.company_id
         url = f"{self.base_url}/companies/{company_id}/jobs"
@@ -234,7 +234,7 @@ class PaychexAPI:
             params["asof"] = asof
         return self._request("GET", url, params=params)
 
-    def get_companies_checks(self, pay_period_id, company_id = None, offset=0, limit=0, filter_by_user_id=False):
+    def get_companies_checks(self, pay_period_id, company_id=None, offset=0, limit=0, filter_by_user_id=False):
         """
         Получение списка чеков компании.
         :param company_id: ID компании (обязательный параметр).
@@ -255,7 +255,7 @@ class PaychexAPI:
         }
         return self._request("GET", url, params=params)
 
-    def add_company_check(self, check_data, company_id = None):
+    def add_company_check(self, check_data, company_id=None):
         """
         Добавление чека для работника через Paychex API.
         :param company_id: ID компании (обязательный параметр).
@@ -267,7 +267,7 @@ class PaychexAPI:
         url = f"{self.base_url}/companies/{company_id}/checks"
         return self._request("POST", url, json=check_data)
 
-    def get_company_pay_components(self, company_id = None, **params):
+    def get_company_pay_components(self, company_id=None, **params):
         """
         Получение списка компонентов оплаты компании через Paychex API.
         :param company_id: ID компании (обязательный параметр).
@@ -283,7 +283,7 @@ class PaychexAPI:
         url = f"{self.base_url}/companies/{company_id}/paycomponents"
         return self._request("GET", url, params=params)
 
-    def get_company_pay_component(self, paycomponent_id, company_id = None, **params):
+    def get_company_pay_component(self, paycomponent_id, company_id=None, **params):
         """
         Получение информации о компоненте оплаты компании через Paychex API.
         :param company_id: ID компании (обязательный параметр).
@@ -297,7 +297,7 @@ class PaychexAPI:
         url = f"{self.base_url}/companies/{company_id}/paycomponents/{paycomponent_id}"
         return self._request("GET", url, params=params)
 
-    def get_company_pay_periods(self, company_id = None, status=None, from_date=None, to_date=None):
+    def get_company_pay_periods(self, company_id=None, status=None, from_date=None, to_date=None):
         """
         Получить список периодов оплаты для компании.
 
@@ -319,7 +319,7 @@ class PaychexAPI:
             params["to"] = to_date
         return self._request("GET", url, params=params)
 
-    def get_company_pay_period(self, payperiod_id, company_id = None):
+    def get_company_pay_period(self, payperiod_id, company_id=None):
         """
         Получение информации о конкретном периоде оплаты компании через Paychex API.
         :param company_id: ID компании (обязательный параметр).
