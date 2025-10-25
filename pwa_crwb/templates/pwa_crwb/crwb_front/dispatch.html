@@ -325,6 +325,16 @@
                                     {% if not item.trucks and not item.saws and not item.radios and not item.phones %}
                                         <p><em>No equipment assigned.</em></p>
                                     {% endif %}
+
+                                    <hr>
+                                    <ul class="dispatch-documents-ul" style="padding-inline-start: 2px;">
+                                        <li><a href="{% url 'dispatch_docs_odf_crew_manifest_docx_get' %}?id={{ item.dispatch.id }}" style="margin-top: 5px;">ODF Hand Crew Manifest.docx</a></li>
+                                        <li><a href="{% url 'dispatch_docs_odf_eqp_manifest_pdf_get' %}?id={{ item.dispatch.id }}" style="margin-top: 5px;">ODF Eqp Manifest.pdf</a></li>
+                                        <li><a href="{% url 'dispatch_docs_odf_extension_form_docx_get' %}?id={{ item.dispatch.id }}" style="margin-top: 5px;">ODF Extension Form.docx</a></li>
+                                        <li><a href="{% url 'dispatch_docs_vipr_crew_manifest_docx_get' %}?id={{ item.dispatch.id }}" style="margin-top: 5px;">VIPR Crew Manifest.docx</a></li>
+                                        <li><a href="{% url 'dispatch_vipr_eqp_manifest_pdf_get' %}?id={{ item.dispatch.id }}" style="margin-top: 5px;">VIPR Eqp Manifest.pdf</a></li>
+                                        <li><a href="{% url 'dispatch_vipr_extension_form_pdf_get' %}?id={{ item.dispatch.id }}" style="margin-top: 5px;">VIPR Extension Form.pdf</a></li>
+                                    </ul>
                                 </div>
 
                             {% endfor %}
