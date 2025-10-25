@@ -304,6 +304,16 @@
                 const selectedPrefix = prefixSelect.value;
                 subfieldSelect.innerHTML = '<option value=""></option>';
 
+                if (selectedPrefix === "tags") {
+                    // single subfield for tags
+                    const option = document.createElement("option");
+                    option.value = "tags__name";
+                    option.textContent = "Tag name";
+                    option.dataset.type = "str";
+                    subfieldSelect.appendChild(option);
+                    return;
+                }
+
                 if (selectedPrefix && groupedFields[selectedPrefix]) {
                     groupedFields[selectedPrefix].forEach(function (field) {
                         const option = document.createElement("option");
@@ -327,6 +337,7 @@
                 {% for key, items in grouped_fields.items %}
                     <option value="{{ key }}">{{ items.0.prefix_trans }}</option>
                 {% endfor %}
+                <option value="tags">Tags</option>
             </select>
             <select class="subfield-select">
                 <option value=""></option>
@@ -345,7 +356,10 @@
                 const typeSelect = div.querySelector(".filter-type");
                 const filterOptions = div.querySelector(".filter-options");
 
-                const availableSuggestions = {{ value_suggestions|safe }};
+                const availableSuggestions = {{ value_suggestions|safe }} || {};
+                // ensure tags suggestions exist under predictable keys
+                availableSuggestions["tags__name"] = availableSuggestions["tags__name"] || availableSuggestions["tags"] || [];
+
 
                 subfieldSelect.addEventListener("change", () => {
                     const selectedOption = subfieldSelect.options[subfieldSelect.selectedIndex];
@@ -589,6 +603,23 @@
                                 subfieldSelect.value = option.value;
                                 fieldInput.value = option.value;
                                 typeSelect.value = option.dataset.type;
+                                typeSelect.dispatchEvent(new Event("change"));
+                            }
+                        }, 0);
+                    } else if (prefix === "tags") {
+                        prefixSelect.value = "tags";
+                        updateSubfields(prefixSelect, subfieldSelect, fieldInput, typeSelect);
+                        setTimeout(() => {
+                            const option = [...subfieldSelect.options].find(o => o.value === field);
+                            if (option) {
+                                subfieldSelect.value = option.value;
+                                fieldInput.value = option.value;
+                                typeSelect.value = option.dataset.type || "str";
+                                typeSelect.dispatchEvent(new Event("change"));
+                            } else {
+                                // fallback if value was "tags" without subfield
+                                fieldInput.value = "tags__name";
+                                typeSelect.value = "str";
                                 typeSelect.dispatchEvent(new Event("change"));
                             }
                         }, 0);

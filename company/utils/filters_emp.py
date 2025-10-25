@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 from collections import defaultdict
-from django.db.models import Q, F, FloatField, OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel, Exists
+from django.db.models import Q, F, FloatField, OuterRef, Subquery, ForeignKey, OneToOneField, ManyToOneRel, Exists, Count
 from company.models import Employees, Employees_Parameters, Student
 from django.db.models.functions import Cast
 
@@ -344,6 +344,48 @@ def apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map=No
             # для всего остального
             if prefix in rel_prefixes:
                 qs = annotate_with_filtered_latest_subquery(qs, filters, prefix, Employees)
+
+            # --- handle tags prefix specially ---
+            if prefix == "tags":
+                for f in filters:
+                    field = f.get("field")  # e.g. "tags__name" or "tags"
+                    operator = f.get("operator")
+                    value = f.get("value") or ""
+                    value_from = f.get("value_from")
+                    value_to = f.get("value_to")
+
+                    # normalize target (we expect tags__name)
+                    target = "tags__name" if "tags__" not in (field or "") else field
+
+                    if operator in ["icontains", "equals", "equals (case-insensitive)"]:
+                        if operator == "equals (case-insensitive)":
+                            qs = qs.filter(**{f"{target}__iexact": value})
+                        elif operator == "equals":
+                            # support comma-separated list -> IN
+                            vals = [v.strip() for v in value.split(",") if v.strip()]
+                            if len(vals) > 1:
+                                qs = qs.filter(tags__name__in=vals)
+                            else:
+                                qs = qs.filter(**{f"{target}": value})
+                        else:  # icontains
+                            qs = qs.filter(**{f"{target}__icontains": value})
+
+                        qs = qs.distinct()
+
+                    elif operator == "not_icontains":
+                        qs = qs.exclude(**{f"{target}__icontains": value}).distinct()
+
+                    elif operator == "is empty":
+                        # employees without any tags
+                        qs = qs.annotate(_tag_count=Count("tags")).filter(_tag_count=0)
+
+                    elif operator == "is not empty":
+                        qs = qs.annotate(_tag_count=Count("tags")).filter(_tag_count__gt=0)
+
+                    # range / numeric operators don't make sense for tags - ignore them
+                # finished tags handling -> skip main per-field loop for this prefix
+                continue
+            # --- end tags handling ---
 
             for f in filters:
                 field = f.get("field")

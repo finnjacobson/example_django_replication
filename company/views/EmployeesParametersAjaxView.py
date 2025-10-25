@@ -5,6 +5,8 @@ from urllib.parse import urlencode
 
 from django.apps import apps
 from django.conf import settings
+from django.utils.html import format_html
+from django.db import transaction
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.cache import cache
 from django.db.models.functions import Cast
@@ -43,6 +45,8 @@ def get_value_suggestions():
             "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
             "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter().values_list("property_name", flat=True).order_by("property_name")),
             "draws_entries__type": DRAWTYPE_CHOICES,
+            "tags": list(Tag.objects.values_list("name", flat=True)),
+            "tags__name": list(Tag.objects.values_list("name", flat=True)),
         }
         cache.set(cache_key, value_suggestions, timeout=60 * 60 * 2)  # 2h
     return value_suggestions
@@ -242,8 +246,8 @@ def group_rel_fields_by_prefix(rel_fields):
             "type": item["type"],
             "full": path,
             "name": item["name"],
-            "name_full": f"{item["name"]} {suffix}",
-            "name_full_trans": f"{trans(item["name"])} {trans(suffix)}",
+            "name_full": f"{item['name']} {suffix}",
+            "name_full_trans": f"{trans(item['name'])} {trans(suffix)}",
             "model": item["model"],
             "app": item["app"],
         })
@@ -326,6 +330,15 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
             "test",
             "created_in_exchange",
             "employees__type",
+            "assigned_to_tickets",
+            "company_workers_as_employees",
+            "created_for_tickets",
+            "created_tickets",
+            "punch_event_set",
+            "task_as_employees",
+            "tickets_as_employees",
+            "user",
+            "work_session_set",
         ]
 
         fields = []
@@ -648,9 +661,10 @@ class EmployeesTableView(View):
                 f_name)
             # title = f", filter: {f_name}"
 
-            saved_filter = Saved_Filter.objects.filter(name=f_name).first()
-            if saved_filter:
-                all_params = saved_filter.columns_main
+            # Тут отключил колонки для сохраненных фильтров
+            # saved_filter = Saved_Filter.objects.filter(name=f_name).first()
+            # if saved_filter:
+            #     all_params = saved_filter.columns_main
 
         if not all_params:
             all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
@@ -687,6 +701,7 @@ class EmployeesTableData(View):
             # search_value = request.POST.get("search[value]", "").strip()
             order_column_index = int(request.POST.get("order[0][column]", 0))
             order_dir = request.POST.get("order[0][dir]", None)
+            f_name = request.GET.get("f_name", None)
 
             # ___
             or_filter_groups, group_logic_map = parse_or_filter_groups(request.GET.items())
@@ -694,6 +709,11 @@ class EmployeesTableData(View):
             if not type_param:
                 type_param = Type.EMPLOYEES_AJAX.name
             all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+
+            # if f_name:
+            #     saved_filter = Saved_Filter.objects.filter(name=f_name).first()
+            #     if saved_filter:
+            #         all_params = all_params + saved_filter.columns_main
 
             relations_params, relations_params_trans = get_relations_params()
             if order_column_index is not None and order_dir is not None:
@@ -715,8 +735,6 @@ class EmployeesTableData(View):
 
                 # Для ордера по полям из таблицы параметров
                 if order_column_name not in relation_param_to_annotation:
-                    if order_column_name == "students":
-                        pass
                     if order_column_name == "File As":
                         order_column_name = "surname"
                     # Получаем тип параметра напрямую
@@ -882,6 +900,8 @@ class EmployeesTableData(View):
                                 employees_qs = employees_qs.annotate(**{alias: annotation})
                                 search_filters &= Q(**{f"{alias}__icontains": filter_value})
                         # Поиск по таблице с параметрами
+                        elif column_name in ("tags", "tags__name"):
+                            search_filters &= Q(tags__name__icontains=filter_value)
                         else:
                             search_filters &= Q(
                                 employees_parameters_entries__contacts_prop__property_name=column_name,
