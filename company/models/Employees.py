@@ -1903,10 +1903,37 @@ class DayOnFire(models.Model):
 
         return ", ".join(parts)
 
+    # def document_preview(self):
+    #     if self.document:
+    #         return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+    #     return ""
     def document_preview(self):
-        if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
-        return ""
+        if not self.document:
+            return ""
+        url = self.document.url
+        _, ext = os.path.splitext(url)
+        ext = ext.lower()
+
+        # Изображения — миниатюра с ссылкой на полный файл
+        if ext in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"):
+            return format_html(
+                '<a href="{}" target="_blank" rel="noopener noreferrer">'
+                '<img src="{}" style="max-width:100px; max-height:100px; object-fit:contain;"/></a>',
+                url, url
+            )
+
+        # PDF — встраиваем просмотр (браузер должен поддерживать)
+        if ext == ".pdf":
+            return format_html(
+                '<a href="{}" target="_blank" rel="noopener noreferrer">open PDF</a><br>'
+                '<iframe src="{}" style="width:160px; height:120px;" frameborder="0"></iframe>',
+                url, url
+            )
+
+        # Остальное — просто ссылка на скачивание/открытие
+        return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">open</a>', url)
+
+    document_preview.short_description = "Document preview"
 
 
 class Draws(models.Model):
