@@ -31,7 +31,9 @@ from core.views.crews_management.CrewsManagement import (
     RemoveEmployeeFromCrewView, AssignCrewBossView, firecrew_visible_disable, firecrew_status_change, FireRunForEmployeeView, employee_param_change,
 )
 from core.views.cropped.edit import CroppedEditView
+from core.views.csv.form_for_dayonfire import CsvDayonfireImportFormView
 from core.views.csv.status import CsvImportStatusView
+from core.views.csv.status_for_dayonfire import CsvForDayOnFireImportStatusView
 from core.views.documents.exhibit_docs import ExhibitDocsView
 from core.views.documents.students_docs import StudentsDocsView
 from core.views.employees.EmployeesAdd import EmployeesAdd
@@ -152,6 +154,8 @@ urlpatterns = [
     path("admin/external_pdf/", ExternalPdfView.as_view(), name="external_pdf"),
     path("admin/csv/import/", CsvImportFormView.as_view(), name="csv_import"),
     path("admin/csv/import/status/", CsvImportStatusView.as_view(), name="csv_import_status"),
+    path("admin/csv/dayonfire/import/", CsvDayonfireImportFormView.as_view(), name="csv_dayonfire_import"),
+    path("admin/csv/dayonfire/import/status/", CsvForDayOnFireImportStatusView.as_view(), name="csv_dayonfire_import_status"),
     path("admin/day-on-fire/service/", DayOnFireView.as_view(), name="day_on_fire_service"),
     path("admin/day-on-fire/service/employees-by-dispatch/<int:dispatch_id>/", get_crew_employees, name="employees_by_dispatch"),
     path("admin/day-on-fire/service/search-employees", search_employees, name="search_employees"),
