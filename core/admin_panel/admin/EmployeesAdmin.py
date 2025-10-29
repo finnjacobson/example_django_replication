@@ -748,26 +748,32 @@ class FireRunInline(admin.TabularInline):
     fk_name = "employee"
     extra = 0
     can_delete = False
-    show_change_link = False
+    show_change_link = True
     ordering = ("-start_date",)
 
-    @admin.display(description="Crew boss")
-    def filter_list_by_crew_name(self, instance):
-        crew_crew_name = self.crew_crew_name(instance)
-        if not crew_crew_name or crew_crew_name == "-":
-            return "-"
-        url = reverse("admin:company_crew_change", args=[instance.crew.id])
-        return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, crew_crew_name)
+    # @admin.display(description="Crew boss")
+    # def filter_list_by_crew_name(self, instance):
+    #     crew_crew_name = self.crew_crew_name(instance)
+    #     if not crew_crew_name or crew_crew_name == "-":
+    #         return "-"
+    #     url = reverse("admin:company_crew_change", args=[instance.crew.id])
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, crew_crew_name)
 
-    @admin.display(description="Crew boss")
-    def crwb_link_to_firerun(self, instance):
-        url = reverse("admin:company_firerun_change", args=[instance.id])
-        return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, instance.crwb or "-")
+    # @admin.display(description="Crew boss")
+    # def crwb_link_to_firerun(self, instance):
+    #     url = reverse("admin:company_firerun_change", args=[instance.id])
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, instance.crwb or "-")
+
+    # @admin.display(description="Incident date")
+    # def start_date_link_to_firerun(self, instance):
+    #     url = reverse("admin:company_firerun_change", args=[instance.id])
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, instance.start_date or "-")
 
     fields = (
+        # "start_date_link_to_firerun",
+        "start_date",
         "job_title",
         "crew_fire_activity_code",
-        "start_date",
         "crew_fire_agency",
         "crew_fire_state",
         "operational_periods",
@@ -777,7 +783,8 @@ class FireRunInline(admin.TabularInline):
         "crew_fire_incident_name",
         # "crew_crew_name",
         # "filter_list_by_crew_name",
-        "crwb_link_to_firerun",
+        "crwb",
+        # "crwb_link_to_firerun",
         "hotline_shifts",
         "eval_hotline",
         "hotline_in_remarks",
@@ -785,9 +792,10 @@ class FireRunInline(admin.TabularInline):
         "ranking",
     )
     readonly_fields = (
+        # "start_date_link_to_firerun",
+        "start_date",
         "job_title",
         "crew_fire_activity_code",
-        "start_date",
         "crew_fire_agency",
         "crew_fire_state",
         "operational_periods",
@@ -797,7 +805,8 @@ class FireRunInline(admin.TabularInline):
         "crew_fire_incident_name",
         # "crew_crew_name",
         # "filter_list_by_crew_name",
-        "crwb_link_to_firerun",
+        "crwb",
+        # "crwb_link_to_firerun",
         "hotline_shifts",
         "eval_hotline",
         "hotline_in_remarks",
@@ -918,46 +927,194 @@ def get_employee_params_dict(employee, params):
 
 
 def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict = None):
+    # Универсально: поддержка tuple/list как "ряд", плюс trim имён.
     from company.models import Employees_Parameters
     from exchange.models import Contacts_Prop
 
-    result = {}
+    def norm_name(x):
+        return x.strip() if isinstance(x, str) else x
 
-    # Кэш всех параметров с привязанными пропами
+    # кэш существующих значений по нормализованным именам
     all_params = {
-        p.contacts_prop.property_name: (p.contacts_prop, p)
+        norm_name(p.contacts_prop.property_name): (p.contacts_prop, p)
         for p in employee.employees_parameters_entries.select_related("contacts_prop")
     }
 
-    for group_name, property_names in field_groups.items():
-        group_fields = []
-
-        for prop_name in property_names:
-            if prop_name in all_params:
-                prop, instance = all_params[prop_name]
+    # собрать недостающие имена
+    needed = set()
+    for items in field_groups.values():
+        for it in items:
+            if isinstance(it, (list, tuple)):
+                for name in it:
+                    n = norm_name(name)
+                    if n not in all_params:
+                        needed.add(n)
             else:
-                try:
-                    prop = Contacts_Prop.objects.get(property_name=prop_name)
-                    instance = Employees_Parameters(
-                        employee=employee,
-                        contacts_prop=prop,
-                        value="",
-                        value_date=None,
-                        value_bool=False,
-                    )
-                except Contacts_Prop.DoesNotExist:
-                    continue  # игнорируем несуществующие поля
+                n = norm_name(it)
+                if n not in all_params:
+                    needed.add(n)
 
-            data = resolve_param_behavior(prop, instance)
-            group_fields.append(data)
+    # оптом подтянуть недостающие Contacts_Prop
+    props_by_name = {
+        norm_name(p.property_name): p
+        for p in Contacts_Prop.objects.filter(property_name__in=needed)
+    }
 
-        if group_fields:
+    def build_field(raw_name):
+        name = norm_name(raw_name)
+        pair = all_params.get(name)
+        if pair:
+            prop, instance = pair
+        else:
+            prop = props_by_name.get(name)
+            if not prop:
+                return None
+            instance = Employees_Parameters(
+                employee=employee,
+                contacts_prop=prop,
+                value="",
+                value_date=None,
+                value_bool=False,
+            )
+        return resolve_param_behavior(prop, instance)
+
+    result = {}
+    for group_name, items in field_groups.items():
+        rows = []  # список рядов: [[field, field], [field], ...]
+        fields = []  # плоский список для старых шаблонов
+
+        for it in items:
+            if isinstance(it, (list, tuple)):
+                row = []
+                for name in it:
+                    f = build_field(name)
+                    if f:
+                        row.append(f)
+                        fields.append(f)
+                if row:
+                    rows.append(row)
+            else:
+                f = build_field(it)
+                if f:
+                    rows.append([f])
+                    fields.append(f)
+
+        if rows or fields:
             result[group_name] = {
-                "fields": group_fields,
-                "html": extra_html_blocks.get(group_name) if extra_html_blocks else ""
+                "rows": rows,
+                "fields": fields,
+                "html": (extra_html_blocks or {}).get(group_name, ""),
             }
 
     return result
+
+
+# def get_grouped_parameters_v1(employee, field_groups: dict, extra_html_blocks: dict = None):
+#     from company.models import Employees_Parameters
+#     from exchange.models import Contacts_Prop
+#
+#     result = {}
+#
+#     # Кэш всех параметров с привязанными пропами
+#     all_params = {
+#         p.contacts_prop.property_name: (p.contacts_prop, p)
+#         for p in employee.employees_parameters_entries.select_related("contacts_prop")
+#     }
+#
+#     for group_name, property_names in field_groups.items():
+#         group_fields = []
+#
+#         for prop_name in property_names:
+#             if prop_name in all_params:
+#                 prop, instance = all_params[prop_name]
+#             else:
+#                 try:
+#                     prop = Contacts_Prop.objects.get(property_name=prop_name)
+#                     instance = Employees_Parameters(
+#                         employee=employee,
+#                         contacts_prop=prop,
+#                         value="",
+#                         value_date=None,
+#                         value_bool=False,
+#                     )
+#                 except Contacts_Prop.DoesNotExist:
+#                     continue  # игнорируем несуществующие поля
+#
+#             data = resolve_param_behavior(prop, instance)
+#             group_fields.append(data)
+#
+#         if group_fields:
+#             result[group_name] = {
+#                 "fields": group_fields,
+#                 "html": extra_html_blocks.get(group_name) if extra_html_blocks else ""
+#             }
+#
+#     return result
+#
+#
+# def get_grouped_parameters_v2(employee, field_groups: dict, extra_html_blocks: dict = None):
+#     # Changed: support tuples/lists in FIELDS as a single horizontal row
+#     from company.models import Employees_Parameters
+#     from exchange.models import Contacts_Prop
+#
+#     def build_field(prop_name):
+#         """Return normalized field dict for a single property_name or None if missing."""
+#         # unchanged logic, just wrapped
+#         pair = all_params.get(prop_name)
+#         if pair:
+#             prop, instance = pair
+#         else:
+#             try:
+#                 prop = props_by_name[prop_name]
+#             except KeyError:
+#                 return None
+#             instance = Employees_Parameters(
+#                 employee=employee,
+#                 contacts_prop=prop,
+#                 value="",
+#                 value_date=None,
+#                 value_bool=False,
+#             )
+#         return resolve_param_behavior(prop, instance)
+#
+#     result = {}
+#
+#     # prefetch everything to avoid N+1
+#     all_params = {
+#         p.contacts_prop.property_name: (p.contacts_prop, p)
+#         for p in employee.employees_parameters_entries.select_related("contacts_prop")
+#     }
+#     # bulk fetch Contacts_Prop that are missing
+#     needed_names = set()
+#     for group_items in field_groups.values():
+#         for item in group_items:
+#             if isinstance(item, (list, tuple)):
+#                 needed_names.update(name for name in item if name not in all_params)
+#             else:
+#                 if item not in all_params:
+#                     needed_names.add(item)
+#     props_by_name = {
+#         p.property_name: p
+#         for p in Contacts_Prop.objects.filter(property_name__in=needed_names)
+#     }
+#
+#     for group_name, property_items in field_groups.items():
+#         group_rows = []  # list[list[field_dict]]
+#         for item in property_items:
+#             if isinstance(item, (list, tuple)):
+#                 row = [f for name in item if (f := build_field(name)) is not None]
+#                 if row:
+#                     group_rows.append(row)
+#             else:
+#                 f = build_field(item)
+#                 if f:
+#                     group_rows.append([f])  # single field row
+#         if group_rows:
+#             result[group_name] = {
+#                 "rows": group_rows,
+#                 "html": extra_html_blocks.get(group_name) if extra_html_blocks else "",
+#             }
+#     return result
 
 
 @admin.register(Tag)
