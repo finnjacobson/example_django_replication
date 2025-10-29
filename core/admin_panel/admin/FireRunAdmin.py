@@ -199,7 +199,7 @@ class FireRunResource(resources.ModelResource):
 class DayOnFireInline(admin.TabularInline):
     model = DayOnFire
     fields = (
-        "updated_at_link",
+        # "updated_at_link",
         "date",
         "fire_run",
         "crew_time_report",
@@ -215,16 +215,17 @@ class DayOnFireInline(admin.TabularInline):
     )
     readonly_fields = (
         "document_preview",
-        "updated_at_link",
+        # "updated_at_link",
     )
     extra = 0
     can_delete = True
+    show_change_link = True
     ordering = ("date",)
 
-    @admin.display(description="Updated At")
-    def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+    # @admin.display(description="Updated At")
+    # def updated_at_link(self, instance):
+    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+    #     return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
 
 @admin.register(FireRun)
@@ -281,7 +282,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     #     return ""
 
     list_display = (
-        "updated_at",
+        "__str__",
         "employee",
         "job_title",
         # "firefighter_name",
@@ -305,7 +306,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         "sawyer_rating",
         # "month_year",
         "hotline_shifts",
-        "created_at",
+        # "created_at",
         # "modified_by",
     )
     list_editable = (

@@ -4,7 +4,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
 from core.services.CsvForDayOnFireService import CsvForDayOnFireService
-from core.tasks import import_handle_rows_task
+from core.tasks import import_handle_rows_dayonfire_task
 
 
 class CsvDayonfireImportFormView(View):
@@ -29,7 +29,7 @@ class CsvDayonfireImportFormView(View):
         if settings.DEBUG:
             importer.handle_data()
         else:
-            import_handle_rows_task.apply_async(
+            import_handle_rows_dayonfire_task.apply_async(
                 kwargs={},
                 queue="one_by_one"
             )

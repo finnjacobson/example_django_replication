@@ -341,6 +341,11 @@ class CustomIndexDashboard(Dashboard):
                                 'url': reverse('csv_import'),
                                 'external': True,
                             },
+                            {
+                                'title': _('csv_dayonfire_import'),
+                                'url': reverse('csv_dayonfire_import'),
+                                'external': True,
+                            },
                         ],
                     ),
                 ]

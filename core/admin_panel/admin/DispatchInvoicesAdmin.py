@@ -179,7 +179,7 @@ class DispatchInvoicesAdmin(FlexListAdmin):
     @admin.display(description="Dispatch")
     def dispatch_title(self, obj):
         url = reverse("admin:dispatch_dispatch_change", args=[obj.pk])
-        return format_html('<a href="{}">{}</a>', url, str(obj))
+        return format_html('<a href="{}">{}</a>', url, str(obj) or "-")
 
     @admin.display(
         description="Invoices",

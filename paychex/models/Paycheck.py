@@ -62,6 +62,9 @@ class PaycheckComponent(models.Model):
     organization_name = models.CharField(max_length=128, null=True, blank=True)
     raw_json = models.JSONField(null=True, blank=True)
 
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
     class Meta:
         indexes = [
             models.Index(fields=["component_id"]),

@@ -12,7 +12,7 @@ class FireRunInline(admin.TabularInline):
     model = FireRun
     autocomplete_fields = ("crew","employee","crwb",)
     fields = (
-        "updated_at_link",
+        # "updated_at_link",
         "employee",
         "job_title",
         "start_date",
@@ -31,15 +31,16 @@ class FireRunInline(admin.TabularInline):
         "professionalism_rating",
         "attitude_rating",
         "sawyer_rating",
-        "month_year",
+        # "month_year",
         "hotline_shifts",
     )
     readonly_fields = (
-        "updated_at_link",
+        # "updated_at_link",
     )
     extra = 0
+    show_change_link = True
     can_delete = True
-    ordering = ("-id",)
+    ordering = ("-start_date",)
 
     @admin.display(description="Updated At")
     def updated_at_link(self, instance):
@@ -123,13 +124,13 @@ class CrewAdmin(FlexListAdmin, DALFModelAdmin):
         return format_html('<a href="{}" rel="noreferrer noopener">filter</a>', full_url)
 
     list_display = (
-        "updated_at",
+        "__str__",
         "crew_name",
         # "crew_boss",
         "fire",
         "c_number",
         "contract",
-        "created_at",
+        # "created_at",
         # "modified_by",
     )
     list_editable = (

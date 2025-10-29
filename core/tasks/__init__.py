@@ -3,7 +3,7 @@ from .exchange_tasks import update_unprocessed_from_exchange_task
 from .privser_tasks import update_from_privser_task
 from .set_manifested_status_tasks import set_manifested_status_tasks
 from .sync_employees_task import sync_employees_task
-from .import_tasks import import_handle_rows_task
+from .import_tasks import import_handle_rows_task, import_handle_rows_dayonfire_task
 from .check_and_send_employee_to_paychex import check_and_send_employee_to_paychex
 from .push_employees_exc_tasks import update_exc_contact_by_email_with_data_task
 from .push_employees_privser_tasks import update_privser_contact_task

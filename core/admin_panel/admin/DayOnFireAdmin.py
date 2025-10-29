@@ -30,7 +30,7 @@ class DayOnFireAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
 
     autocomplete_fields = ("fire_run",)
 
-    list_per_page = 100
+    list_per_page = 50
     search_fields = (
         "fire_run__crew__c_number",
         "fire_run__crew__fire__fire_number",
@@ -41,7 +41,7 @@ class DayOnFireAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         ("fire_run", DALFRelatedFieldAjax),
     )
     list_display = (
-        "updated_at",
+        # "updated_at",
         "date",
         "fire_run",
         "crew_time_report",
@@ -58,7 +58,7 @@ class DayOnFireAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         # "job_title",
         # "hours_per_day",
     )
-    ordering = ("-updated_at",)
+    ordering = ("-date",)
 
     fields = (
         "fire_run",

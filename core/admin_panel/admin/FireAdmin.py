@@ -10,7 +10,7 @@ class CrewInline(admin.TabularInline):
     model = Crew
     autocomplete_fields = ("fire",)
     fields = (
-        "updated_at_link",
+        # "updated_at_link",
         "crew_name",
         # "crew_boss",
         "fire",
@@ -22,6 +22,7 @@ class CrewInline(admin.TabularInline):
     )
     extra = 0
     can_delete = True
+    show_change_link = True
     ordering = ("-id",)
 
     @admin.display(description="Updated At")
