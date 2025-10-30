@@ -24,6 +24,10 @@ from exchange.models import Contacts_Prop
 from django import forms
 from dal import autocomplete
 
+from paychex.models import CompanyWorkers, Paycheck
+
+SPECIAL_USERS_SET = {u.strip().lower() for u in settings.SPECIAL_USERS}
+
 
 # from django.db.models import Case, When
 
@@ -886,6 +890,24 @@ class DrawsInline(admin.TabularInline):
     )
 
 
+class PayInline(admin.TabularInline):
+    model = Draws
+    extra = 0
+    can_delete = True
+    show_change_link = True
+    ordering = ("-updated_at",)
+    readonly_fields = (
+    )
+
+    fields = (
+        "date",
+        "type",
+        "amount",
+        "signature",
+        "payer",
+    )
+
+
 class EmployeesStateFilter(admin.SimpleListFilter):
     title = "Type"
     parameter_name = "type"
@@ -1337,12 +1359,33 @@ class EmployeesAdmin(FlexListAdmin):
         RateOfPayInline,
         StudentInline,
         TaskBookInline,
-        DrawsInline,
+        # DrawsInline,
         NotesInline,
         EmployeesPicturesInline,
         FireRunInline,
         TagsThroughInline
     )
+
+    # Заготовка для инлайнов по SPECIAL_USERS
+    # def get_inline_instances(self, request, obj=None):
+    #     inline_instances = super().get_inline_instances(request, obj)
+    #     if obj is None:
+    #         return inline_instances  # не показываем в add-view
+    #
+    #     if request.user.username in SPECIAL_USERS_SET:
+    #         if any(isinstance(i, NewInline) for i in inline_instances):
+    #             return inline_instances
+    #
+    #         special = NewInline(self.model, self.admin_site)
+    #
+    #         for idx, inst in enumerate(inline_instances):
+    #             if isinstance(inst, TagsThroughInline):
+    #                 inline_instances.insert(idx, special)
+    #                 break
+    #         else:
+    #             inline_instances.append(special)
+    #
+    #     return inline_instances
 
     list_per_page = 100
     search_fields = ("email", "id", "tags__name")
@@ -1350,6 +1393,55 @@ class EmployeesAdmin(FlexListAdmin):
     autocomplete_fields = ("fire_crew", "user",)
 
     # raw_id_fields = ("fire_crew", "user",)
+
+    def paychecks_block_for_admin(self, obj, request, limit=20):
+        if not obj or not getattr(obj, "id", None):
+            return mark_safe('<div class="grp-group"><h2 class="grp-collapse-handler">No paychecks</h2></div>')
+            # return mark_safe("<p>No paychecks (object is new).</p>")
+
+        worker_ids = list(CompanyWorkers.objects.filter(employees=obj).values_list("worker_id", flat=True))
+        qs_all = Paycheck.objects.filter(Q(paychex_worker__employees=obj) | Q(worker_id__in=worker_ids))
+        qs = list(qs_all.order_by("-check_date")[:limit])
+
+        if not qs:
+            return mark_safe('<div class="grp-group"><h2 class="grp-collapse-handler">Paychecks not found</h2></div>')
+            # return mark_safe("<p>Paychecks not found.</p>")
+
+        header = format_html(
+            "<tr style='background-image: linear-gradient(#1e4452e3, #405e88e3);color:#eff0e8;'>"
+            "<th style='border:none;'>CHECK DATE</th><th style='border:none;'>TYPE</th><th style='border:none;'>NET</th><th style='border:none;'></th>"
+            "</tr>"
+        )
+
+        def rows():
+            for p in qs:
+                try:
+                    url = reverse(f"admin:{p._meta.app_label}_{p._meta.model_name}_change", args=(p.pk,))
+                except Exception:
+                    url = None
+
+                check_date = p.check_date.strftime("%m/%d/%Y") if p.check_date else ""
+                check_type = p.check_type or ""
+                net = f"{p.net:.2f}" if p.net is not None else ""
+
+                if url:
+                    open_link = format_html(
+                        '<ul class="grp-tools" style="top:-4px;"><li><a href="{}" class="grp-icon grp-edit-link" title="Change"></a></li></ul>',
+                        url
+                    )
+                else:
+                    open_link = "-"
+
+                yield (check_date, check_type, net, open_link)
+
+        body = format_html_join(
+            "",
+            "<tr><td>{}</td><td>{}</td><td>{}</td><td style='width:1%;'>{}</td></tr>",
+            rows()
+        )
+
+        table = format_html('<table class="grp-table" style="width:auto">{}</table>', format_html("{}{}", header, body))
+        return mark_safe(table)
 
     @admin.display(description="")
     def show_emp_info(self, obj):
@@ -1437,7 +1529,7 @@ class EmployeesAdmin(FlexListAdmin):
             # "force_push_link_exc",
             # "force_push_link_privser",
         ]
-        if request.user.username in ["admin", "dima", "csnortland", "operations"]:
+        if request.user.username in SPECIAL_USERS_SET:
             # fields.append("pull_link_exc")
             fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")
@@ -1807,7 +1899,7 @@ class EmployeesAdmin(FlexListAdmin):
                             "force_push_link_exc",
                             "force_push_link_privser",
                             "remove_link"
-                        ) if request.user.username in ["admin", "dima", "csnortland", "operations"] else ()),
+                        ) if request.user.username in SPECIAL_USERS_SET else ()),
                 ),
             }),
         ]
@@ -1834,6 +1926,12 @@ class EmployeesAdmin(FlexListAdmin):
                 None, {
                 "fields": (),
                 "description": self.employees_parameters_custom_block_for_admin(obj, request)
+            }
+            ))
+            fieldsets.append((
+                None, {
+                "fields": (),
+                "description": self.paychecks_block_for_admin(obj, request)
             }
             ))
         return fieldsets
@@ -1872,7 +1970,7 @@ class EmployeesAdmin(FlexListAdmin):
             "updated_at",
             "is_manifested",
         ]
-        if request.user.username in ["admin", "dima", "csnortland", "operations"]:
+        if request.user.username in SPECIAL_USERS_SET:
             # fields.append("pull_link_exc")
             fields.append("refresh_link_privser")
             fields.append("force_push_link_exc")

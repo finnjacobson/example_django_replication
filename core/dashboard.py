@@ -102,7 +102,7 @@ class CustomIndexDashboard(Dashboard):
                 "company.models.Employees.Availability",
                 "company.models.Employees.CurrentAssigned",
                 "company.models.Employees.RateOfPay",
-                "company.models.Employees.Draws",
+                # "company.models.Employees.Draws",
             )
         ))
 
