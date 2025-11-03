@@ -847,7 +847,7 @@ class EmployeesService:
                 "last_modified_name": last_modified_name,
                 "datetime_created": datetime_created,
                 "status_code": status_code,
-                "test": 51,
+                "test": 575,
             }
         )
 
@@ -857,6 +857,7 @@ class EmployeesService:
             employee_obj.last_modified_name = last_modified_name
             employee_obj.datetime_created = datetime_created
             employee_obj.status_code = status_code
+            employee_obj.test = 576
             employee_obj.save()
 
         self.set_contact(employee_obj=employee_obj)
@@ -899,16 +900,25 @@ class EmployeesService:
 
         existing_objs_dict = {obj.contacts_prop_id: obj for obj in existing_objs}
 
-        update_time = now()
-
         # with transaction.atomic():
         for contacts_prop_i, value in parameters_fields.items():
             if not contacts_prop_i:
                 continue
 
             obj = existing_objs_dict.get(contacts_prop_i.id)
+
+            if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.DOCUMENT:
+                value = None
+                if value:
+                    value = next(reversed(value.values()), None)
+                if not isinstance(value, dict) or not value:
+                    continue
+
             if obj:
-                old_value = obj.value
+                if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.ARRAY:
+                    old_value = obj.value_array
+                else:
+                    old_value = obj.value
                 # print("______________: ", self.employee_obj.id)
                 # print("self.employee_obj: ", self.employee_obj)
                 # print("old_value, value: ", old_value, value)
@@ -927,9 +937,11 @@ class EmployeesService:
                         )
                 elif str(old_value) != str(value):
                     try:
-                        obj.value = value
+                        if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.ARRAY:
+                            obj.value_array = value
+                        else:
+                            obj.value = value
                         obj.modified_by = modified_by
-                        obj.updated_at = update_time
                         obj.save()
                         existing_params_prop_to_val[contacts_prop_i] = value
                         old_params_prop_to_val[contacts_prop_i] = old_value
@@ -942,14 +954,14 @@ class EmployeesService:
                             f"Error           : {e}\n"
                         )
             else:
-                if value not in [None, "", []]:
-                    if contacts_prop_i.property_name not in ["text_body", "cropped_picture_for_red_card"]:
+                if value not in (None, "", []):
+                    if contacts_prop_i.property_name not in ("text_body", "cropped_picture_for_red_card"):
                         with transaction.atomic():
-                            if len(value) > 512:
+                            if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.ARRAY:
                                 new_obj = Employees_Parameters(
                                     contacts_prop=contacts_prop_i,
                                     employee=self.employee_obj,
-                                    value_long=value,
+                                    value_array=value,
                                     modified_by=modified_by,
                                 )
                             else:
@@ -959,17 +971,23 @@ class EmployeesService:
                                     value=value,
                                     modified_by=modified_by,
                                 )
+                            # if len(str(value)) < 512:
+                            #     new_obj = Employees_Parameters(
+                            #         contacts_prop=contacts_prop_i,
+                            #         employee=self.employee_obj,
+                            #         value=value,
+                            #         modified_by=modified_by,
+                            #     )
+                            # else:
+                            #     new_obj = Employees_Parameters(
+                            #         contacts_prop=contacts_prop_i,
+                            #         employee=self.employee_obj,
+                            #         value_long=value,
+                            #         modified_by=modified_by,
+                            #     )
                             new_obj.save()
                             old_params_prop_to_val[contacts_prop_i] = None
                             new_params_prop_to_val[contacts_prop_i] = value
-                        except Exception as e:
-                            logger.error(
-                                "\n================ CREATE do_update_or_create_contact_parameters_fields ================\n"
-                                f"employee_obj.id : {self.employee_obj.id}\n"
-                                f"contacts_prop_i : {contacts_prop_i.property_name}\n"
-                                f"value           : {value}\n"
-                                f"Error           : {e}\n"
-                            )
 
         self._old_params = old_params_prop_to_val
         self._new_params = new_params_prop_to_val
@@ -1422,10 +1440,6 @@ class EmployeesService:
                                 obj = model_class.objects.create(**{**lookup, **defaults})
                                 obj.modified_by = employee.last_modified_name
                                 obj.save(update_fields=["modified_by"])
-                            # model_class.objects.update_or_create(
-                            #     **lookup,
-                            #     defaults=defaults
-                            # )
                         except Exception as e:
                             print("EEERRRRRRRRRRRRRROOOOOOORRRRRRRRRRRRR")
                             print("model_class", model_class)
@@ -1471,7 +1485,7 @@ class EmployeesService:
     @lru_cache(maxsize=1)
     def get_all_fields_for_employee_table():
         contacts_prop_columns_list = list(
-            Contacts_Prop.objects.filter(visibility=True, param_mirror=False)
+            Contacts_Prop.objects.filter(visibility=True)
             .values_list("property_name", flat=True)
         )
 
