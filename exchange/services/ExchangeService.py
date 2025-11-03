@@ -48,10 +48,22 @@ class ExchangeService:
     def contact_register_and_get_all_properties(**kwargs):
         property_name_list = kwargs.get('property_name_list')
         if property_name_list:
-            contacts_prop_db = Contacts_Prop.objects.filter(property_name__in=property_name_list)
+            contacts_prop_db = Contacts_Prop.objects.filter(
+                property_name__in=property_name_list,
+                property_type__in=[
+                    Contacts_Prop.TypeChoices.SYSTEM_TIME,
+                    Contacts_Prop.TypeChoices.STRING,
+                    Contacts_Prop.TypeChoices.DOUBLE,
+                ]
+            )
         else:
-            contacts_prop_db = Contacts_Prop.objects.filter()
-
+            contacts_prop_db = Contacts_Prop.objects.filter(
+                property_type__in=[
+                    Contacts_Prop.TypeChoices.SYSTEM_TIME,
+                    Contacts_Prop.TypeChoices.STRING,
+                    Contacts_Prop.TypeChoices.DOUBLE,
+                ]
+            )
         contacts_prop_list = []
         for c_prop_i in contacts_prop_db:
             property_name_str = c_prop_i.property_name
@@ -155,14 +167,23 @@ class ExchangeService:
         if not folder:
             folder = ExchangeService.get_exchange_folder()
         try:
-            if contact_exc_email:
-                contact_exc = folder.get(email_addresses=contact_exc_email)
-            elif contact_exc_id:
-                contact_exc = folder.get(id=contact_exc_id)
-            status = True
+            return folder.get(email_addresses=EmailAddress(label="EmailAddress1", email=contact_exc_email))
+        except MultipleObjectsReturned:
+            # TO-DO: ОГРОМНЫЙ АЛЕРТ что дублей по email — это беда
+            print(f"[ALERT] Multiple contacts found for email: {contact_exc_email}")
+            raise
+        except DoesNotExist:
+            # TO-DO remove this
+            import logging
+            logger = logging.getLogger("my_info")
+            logger.error(
+                f"DoesNotExist           : {contact_exc_email}\n"
+            )
+            print(f"find_user_by_email: DoesNotExist - {contact_exc_email}")
+            raise
         except Exception as e:
-            status = False
-        return contact_exc, status
+            raise
+
 
     @staticmethod
     def create_contact_with_email(email_address: str):

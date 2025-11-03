@@ -59,15 +59,18 @@ class ExchangeUpdatesService(ExchangeService):
             # Отработало хорошо. С Retry
 
             if settings.DEBUG:
-                # For local
+                folder = ExchangeService.get_exchange_folder()
                 for page_number in range(total_pages):
                     print("page_number: ", page_number)
-                    # if page_number < 240:
-                    #     continue
-                    ExchangeUpdatesService.do_update_from_exchange_sub(
+                    contacts = ExchangeUpdatesService.get_last_modified_contacts_by_batch(
                         offset=page_number * batch_size,
                         batch_size=batch_size,
-                        ignore_diff_properties=ignore_diff_properties
+                        folder=folder
+                    )
+                    ExchangeUpdatesService.do_update_from_exchange(
+                        exc_contacts=contacts,
+                        ignore_diff_properties=ignore_diff_properties,
+                        folder=folder
                     )
             else:
                 group_tasks = group(
@@ -81,7 +84,42 @@ class ExchangeUpdatesService(ExchangeService):
                     for page_number in range(total_pages)
                 )
                 group_tasks.apply_async()
+                # logger = logging.getLogger("my_info")
+                # folder = ExchangeService.get_exchange_folder()
+                # for page_number in range(total_pages):
+                #     if page_number >14:
+                #         print("page_number:", page_number)
+                #         contacts = ExchangeUpdatesService.get_last_modified_contacts_by_batch(
+                #             offset=page_number * batch_size,
+                #             batch_size=batch_size,
+                #             folder=folder
+                #         )
+                #         ExchangeUpdatesService.do_update_from_exchange(
+                #             exc_contacts=contacts,
+                #             ignore_diff_properties=ignore_diff_properties,
+                #             folder=folder
+                #         )
+                #         time.sleep(1)
+                #         print("================ do_update_from_exchange_handle ================")
+                #         print("Done page№:", page_number)
+                #         logger.info(
+                #             "\n================ do_update_from_exchange_handle ================\n"
+                #             f"Done page№: {page_number}\n"
+                #         )
+                        
 
+
+                # for i, page_number in enumerate(range(total_pages)):
+                #     update_from_exchange_task.apply_async(
+                #         kwargs={
+                #             "offset": page_number * batch_size,
+                #             "batch_size": batch_size,
+                #             "ignore_diff_properties": ignore_diff_properties
+                #         },
+                #         countdown=i * 5  # 5 секунд между задачами
+                #     )
+                    
+                    
             # # не опробовал.Это для очередного выполнение задач
             # tasks = (
             #     update_from_exchange_task.s(offset=page_number * batch_size, batch_size=batch_size, ignore_diff_properties=ignore_diff_properties)
@@ -131,30 +169,26 @@ class ExchangeUpdatesService(ExchangeService):
         return ExchangeUpdatesService.do_update_from_exchange(exc_contacts=exc_contacts, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
-    def do_update_from_exchange_by_email(email: str, ignore_diff_properties: bool = False):
-
+    def do_update_from_exchange_by_email(email: str, ignore_diff_properties: bool = False, folder = None):
         contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
-        contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email)
-
+        contact_exc = ExchangeService.find_user_by_email(contact_exc_email=email, folder = folder)
+        res_email = None
         try:
-            ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
-        except:
-            error_text = traceback.format_exc()
+            res_email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(
+                contact=contact_exc,
+                ignore_diff_properties=ignore_diff_properties
+            )
+        except Exception:
             logger = logging.getLogger("my_log")
             logger.error(
                 "\n================ do_update_from_exchange_by_email ================\n"
-                f"Lost contact exc: {str(contact_exc)}\n{error_text}\n"
+                f"Lost contact exc: {contact_exc}\n{traceback.format_exc()}\n"
             )
-        for contacts_prop in contacts_prop_list:
-            ExchangeService.contact_deregister_properties([contacts_prop.property_name])
+            raise
+        finally:
+            ExchangeService.contact_deregister_properties([c.property_name for c in contacts_prop_list])
 
-    # @staticmethod
-    # def do_update_from_exchange_by_email(email_exc: str, ignore_diff_properties: bool = False):
-    #     contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
-    #     contact_exc, _ = ExchangeService.find_user_by_email(email=email)
-    #     ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact_exc, ignore_diff_properties=ignore_diff_properties)
-    #     for contacts_prop in contacts_prop_list:
-    #         ExchangeService.contact_deregister_properties([contacts_prop.property_name])
+        return res_email
 
     @staticmethod
     def do_update_from_exchange_sub(
@@ -175,16 +209,20 @@ class ExchangeUpdatesService(ExchangeService):
         return ExchangeUpdatesService.do_update_from_exchange(exc_contacts=last_modified_contacts, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
-    def do_update_from_exchange(exc_contacts, ignore_diff_properties: bool = False) -> list[str]:
+    def do_update_from_exchange(exc_contacts, ignore_diff_properties: bool = False, folder=None) -> list[str]:
         list_of_changed_emails = []
+        # if folder is None:
+        #     folder = ExchangeService.get_exchange_folder()
         if exc_contacts:
-            # property_name_arr, _ = ExchangeService.contact_register_all_properties()
-            contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
-
             for contact in exc_contacts:
+                contacts_prop_list = []
                 try:
-                    # костыль, для обновления контакта. А то заметил что do_update_from_exchange_by_id работает, а do_update_from_exchange несовсем.
-                    contact = ExchangeService.find_user_by_email_or_id(contact_exc_id=contact.id)[0]
+                    # Это!! НАДО! Но оно не сработало! ХЗ почему...
+                    # contact_email = next((email.email for email in contact.email_addresses if email.label == 'EmailAddress1'), None)
+                    # if not contact_email and contact.email_addresses:
+                    #     contact_email = contact.email_addresses[0].email
+                    # contact = ExchangeService.find_user_by_email(contact_exc_email=contact_email, folder=folder)
+                    contacts_prop_list = ExchangeService.contact_register_and_get_all_properties()
                     email = ExchangeUpdatesService.save_last_modified_contact_and_changed_properties(contact=contact, ignore_diff_properties=ignore_diff_properties)
                     list_of_changed_emails.append(email)
                 except:
@@ -194,10 +232,10 @@ class ExchangeUpdatesService(ExchangeService):
                         "\n================ do_update_from_exchange ================\n"
                         f"Lost contact exc: {contact.id}__{contact.file_as}\n{error_text}\n"
                     )
-
-            # ExchangeService.contact_deregister_properties(property_name_arr)
-            for contacts_prop in contacts_prop_list:
-                ExchangeService.contact_deregister_properties([contacts_prop.property_name])
+                finally:
+                    # ExchangeService.contact_deregister_properties(property_name_arr)
+                    for contacts_prop in contacts_prop_list:
+                        ExchangeService.contact_deregister_properties([contacts_prop.property_name])
             ExchangeUpdatesService.set_last_modified_date_from_contacts(exc_contacts)
         return list_of_changed_emails
 
@@ -214,11 +252,21 @@ class ExchangeUpdatesService(ExchangeService):
 
                 last_modified_time_datetime_plus_one_second = last_modified_time_datetime + timedelta(seconds=1)
 
-                EmployeesService.save_or_update_employee_last_updates(
-                    contact_id=latest_contact.id,
-                    type_api=ApiType.EXCHANGE,
-                    date_updated=last_modified_time_datetime_plus_one_second
-                )
+                # Берём email из contact
+                email = None
+                if latest_contact.email_addresses:
+                    email_obj = next((e for e in latest_contact.email_addresses if e.label == "EmailAddress1"), None)
+                    if email_obj:
+                        email = email_obj.email
+                    elif latest_contact.email_addresses[0].email:
+                        email = latest_contact.email_addresses[0].email
+
+                if email:
+                    EmployeesService.save_or_update_employee_last_updates(
+                        contact_id=email,
+                        type_api=ApiType.EXCHANGE,
+                        date_updated=last_modified_time_datetime_plus_one_second
+                    )
         except ValueError:
             return
 
@@ -290,10 +338,13 @@ class ExchangeUpdatesService(ExchangeService):
             return None
 
     @staticmethod
-    def get_last_modified_contacts_by_batch(offset, batch_size):
+    def get_last_modified_contacts_by_batch(offset, batch_size, folder=None):
+        # if folder is None:
+        #     folder = ExchangeService.get_exchange_folder()
         # test_emails = ["2dmytro.svietnoi@gmail.com", "2test10@automation.com", "2test11@automation.com"]  # Список email-адресов, которые тебе нужны
         # contacts = ExchangeService.get_exchange_folder().filter(email_addresses__in=test_emails).order_by("last_modified_time")[offset:offset + batch_size]
-        contacts = ExchangeService.get_exchange_folder().all().order_by("last_modified_time")[offset:offset + batch_size]
+        folder = ExchangeService.get_exchange_folder()
+        contacts = folder.all().order_by("last_modified_time")[offset:offset + batch_size]
         if contacts:
             return contacts
         else:
@@ -301,6 +352,9 @@ class ExchangeUpdatesService(ExchangeService):
 
     @staticmethod
     def save_last_modified_contact_and_changed_properties(contact, ignore_diff_properties: bool = False) -> str:
+        if not contact:
+            return "No contact provided"
+
         last_modified_time_datetime = SanitazerService.format_ewsdatetime_to_datetime(contact.last_modified_time)
         datetime_created_datetime = SanitazerService.format_ewsdatetime_to_datetime(contact.datetime_created)
 
@@ -309,7 +363,8 @@ class ExchangeUpdatesService(ExchangeService):
             if not contact_email and contact.email_addresses:
                 contact_email = contact.email_addresses[0].email
         except Exception:
-            contact_email = f"{contact.id}__{contact.file_as}"
+            contact_email = None
+
             # str(contact.email_addresses)
             # print("Cant get Email[0].email")
             # print(contact.email_addresses)
@@ -318,21 +373,10 @@ class ExchangeUpdatesService(ExchangeService):
             # return f"ERROR: Exchange c.id - {contact.id}"
 
         if not contact_email:
-            contact_email = f"{contact.id}__{contact.file_as}"
+            # TO-DO remove this
+            return f"No email for contact {contact.file_as}"
 
-        if not contact_email:
-            import random
-            number = random.randint(100000, 999999)
-            logger = logging.getLogger("my_log")
-            logger.error(
-                "\n================ save_last_modified_contact_and_changed_properties ================\n"
-                f"not contact_email: {number}\n"
-            )
-            logger.error(
-                f"{contact.web_client_read_form_query_string}_{contact.file_as_mapping}_{contact.display_name}_{contact.initials}_{str(contact.phone_numbers)}"
-            )
-            contact_email = f"ERROR____{number}"
-        print(contact_email)
+        print("contact_email", contact_email)
 
         employees_service = EmployeesService()
         employee_obj, _ = employees_service.update_or_create_contact(

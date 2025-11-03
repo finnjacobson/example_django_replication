@@ -16,6 +16,10 @@ class ExchangeApiService(ExchangeService):
         :param data:
         :return:
         """
+        # TO-DO Мы не будем обновлять пока данные в старой папке, а в новой надо создавать нового сотрудника
+        # from core.exceptions import StopTask
+        # from synchronization.models import Sync_Delivery_Logs
+        # raise StopTask("Update logic disabled", status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
         if not isinstance(data, dict):
             return
 
