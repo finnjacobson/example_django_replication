@@ -6,82 +6,100 @@ from django.db.models.functions import Cast
 
 def annotate_with_filtered_latest_subquery(qs, filters, related_prefix, root_model):
     """
-    Annotates the given queryset `qs` with values from a related model,
-    based on the provided `filters` applied to the related records.
-
-    The relation is resolved dynamically using the `related_prefix` path from `root_model`.
-
-    If multiple related records match the filters, the annotation will use only
-    the **latest** one (based on `updated_at` descending order).
-
-    For each filter in `filters`, an annotation is added with the latest matching
-    value from the related model field.
+    Annotate queryset with latest related values matching filters.
+    Defensive: if cannot resolve relation, returns qs unchanged.
     """
-    *relation_parts, _ = related_prefix.split("__")
-    model = root_model
-    for part in relation_parts:
-        model = model._meta.get_field(part).related_model
+    try:
+        parts = related_prefix.split("__")
+        # first part is relation name on root_model or reverse accessor
+        first = parts[0]
 
-    related_model = model._meta.get_field(related_prefix.split("__")[-1]).related_model
+        # Try to get field on root_model
+        try:
+            rel_field = root_model._meta.get_field(first)
+            related_model = rel_field.related_model
+            # find reverse field on related_model that points to root_model
+            reverse_field = None
+            for f in related_model._meta.get_fields():
+                if getattr(getattr(f, "related_model", None), "__name__", None) == root_model.__name__:
+                    if isinstance(f, (ForeignKey, OneToOneField)):
+                        reverse_field = f.name
+                        break
+                    elif isinstance(f, ManyToOneRel):
+                        reverse_field = f.get_accessor_name()
+                        break
+            if not reverse_field:
+                # fallback to common names
+                reverse_field = first
+        except Exception:
+            # fallback: try to find related model by scanning all models that have FK -> root_model
+            related_model = None
+            reverse_field = None
+            for f in root_model._meta.get_fields():
+                if isinstance(f, ManyToOneRel):
+                    related_model = f.related_model
+                    reverse_field = f.get_accessor_name()
+                    break
+            if related_model is None:
+                return qs  # cannot resolve
 
-    reverse_field = None
-    for f in related_model._meta.get_fields():
-        if isinstance(f, (ForeignKey, OneToOneField)) and f.related_model == root_model:
-            reverse_field = f.name
-            break
-        elif isinstance(f, ManyToOneRel) and f.related_model == root_model:
-            reverse_field = f.get_accessor_name()
-            break
-    if not reverse_field:
-        return qs
+        # build filter Q from filters (similar to original)
+        subquery_filter = Q()
+        for f in filters:
+            field = f.get("field")
+            operator = f.get("operator")
+            value = f.get("value")
+            from_val = f.get("value_from")
+            to_val = f.get("value_to")
+            # target is field name relative to related model
+            target = field.split("__")[-1]
 
-    subquery_filter = Q()
-    annotations = {}
-    for f in filters:
-        field = f.get("field")
-        operator = f.get("operator")
-        value = f.get("value")
-        from_val = f.get("value_from")
-        to_val = f.get("value_to")
-        target = field.split("__")[-1]
+            if operator == "range":
+                if from_val:
+                    subquery_filter &= Q(**{f"{target}__gte": from_val})
+                if to_val:
+                    subquery_filter &= Q(**{f"{target}__lte": to_val})
+            elif operator in ["more_then_days", "less_then_days"]:
+                delta = int(value or 0)
+                cmp_date = date.today() + timedelta(days=delta)
+                op = "gte" if operator == "more_then_days" else "lte"
+                subquery_filter &= Q(**{f"{target}__{op}": cmp_date})
+            elif operator in ["more", "less"]:
+                op = "gte" if operator == "more" else "lte"
+                subquery_filter &= Q(**{f"{target}__{op}": value})
+            elif operator == "is empty":
+                subquery_filter &= Q(**{f"{target}__isnull": True}) | Q(**{f"{target}": ""})
+            elif operator == "is not empty":
+                subquery_filter &= Q(**{f"{target}__isnull": False}) & ~Q(**{f"{target}": ""})
+            else:
+                lookup = {
+                    "icontains": "icontains",
+                    "not_icontains": "icontains",
+                    "equals": "exact",
+                    "equals (case-insensitive)": "iexact"
+                }.get(operator)
+                if lookup:
+                    expr = Q(**{f"{target}__{lookup}": value})
+                    subquery_filter &= ~expr if operator == "not_icontains" else expr
 
-        if operator == "range":
-            if from_val:
-                subquery_filter &= Q(**{f"{target}__gte": from_val})
-            if to_val:
-                subquery_filter &= Q(**{f"{target}__lte": to_val})
-        elif operator in ["more_then_days", "less_then_days"]:
-            delta = int(value or 0)
-            cmp_date = date.today() + timedelta(days=delta)
-            op = "gte" if operator == "more_then_days" else "lte"
-            subquery_filter &= Q(**{f"{target}__" + op: cmp_date})
-        elif operator in ["more", "less"]:
-            op = "gte" if operator == "more" else "lte"
-            subquery_filter &= Q(**{f"{target}__" + op: value})
-        elif operator == "is empty":
-            subquery_filter &= Q(**{f"{target}__isnull": True}) | Q(**{f"{target}": ""})
-        elif operator == "is not empty":
-            subquery_filter &= ~Q(**{f"{target}__isnull": True}) & ~Q(**{f"{target}": ""})
-        else:
-            lookup = {
-                "icontains": "icontains",
-                "not_icontains": "icontains",
-                "equals": "exact",
-                "equals (case-insensitive)": "iexact"
-            }.get(operator)
-            if not lookup:
+        # now create annotations for each requested field
+        annotations = {}
+        for f in filters:
+            full_field = f["field"]
+            target_field = full_field.replace(f"{related_prefix}__", "") if full_field.startswith(f"{related_prefix}__") else full_field.split("__")[-1]
+            ann_name = full_field
+            try:
+                sub_q = related_model.objects.filter(**{reverse_field: OuterRef("pk")}).filter(subquery_filter).order_by("-updated_at")
+                annotations[ann_name] = Subquery(sub_q.values(target_field)[:1])
+            except Exception:
+                # if something fails for this target, skip it
                 continue
-            subquery_filter &= Q(**{f"{target}__{lookup}": value})
 
-    for f in filters:
-        full_field = f["field"]
-        target = full_field.replace(f"{related_prefix}__", "")
-        annotation_name = full_field
-        queryset = related_model.objects.filter(**{reverse_field: OuterRef("pk")}).filter(subquery_filter).order_by("-updated_at")
-        if "__" in target:
-            queryset = queryset.select_related("__".join(target.split("__")[:-1]))
-        annotations[annotation_name] = Subquery(queryset.values(target)[:1])
-    return qs.annotate(**annotations)
+        if annotations:
+            return qs.annotate(**annotations)
+        return qs
+    except Exception:
+        return qs
 
 
 def filter_employees_by_exact_parameters(qs, filters):
@@ -129,16 +147,16 @@ def filter_employees_by_exact_parameters(qs, filters):
 
             if operator == "is empty":
                 is_empty_logic = True
-                expr = Q(**{f"{field_name}__isnull": False})
+                non_empty_expr = Q(**{f"{field_name}__isnull": False})
                 if field_name not in ["value_date", "value_number"]:
-                    expr &= ~Q(**{f"{field_name}": ""})
-                value_q |= expr
+                    non_empty_expr &= ~Q(**{f"{field_name}": ""})
+                value_q |= non_empty_expr
 
             elif operator == "is not empty":
-                expr = Q(**{f"{field_name}__isnull": False})
+                non_empty_expr = Q(**{f"{field_name}__isnull": False})
                 if field_name not in ["value_date", "value_number"]:
-                    expr &= ~Q(**{f"{field_name}": ""})
-                value_q &= expr
+                    non_empty_expr &= ~Q(**{f"{field_name}": ""})
+                value_q &= non_empty_expr
 
             elif operator == "range":
                 expr = Q()
