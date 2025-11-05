@@ -262,11 +262,19 @@ def filter_employees_fields(qs, filters):
 
 # только для student_entries__training_class
 def filter_employees_by_student_filters(qs, filters):
-    subquery = Student.objects.filter(employee=OuterRef("pk")).select_related("training_class__course__training_type")
+    """
+    Support both positive and negative student filters.
+    - Positive (e.g. operator == "equals") => keep employees that HAVE a matching Student (Exists).
+    - Negative (operator == "not_equals" / "not_equals (case-insensitive)") => keep employees that DO NOT have any matching Student (~Exists).
+    """
+    subquery = Student.objects.filter(employee=OuterRef("pk")).select_related(
+        "training_class__course__training_type"
+    )
     filters_for_subquery = Q()
+    negation = False
 
     for f in filters:
-        field = f["field"]
+        field = f.get("field")
         operator = f.get("operator")
         value = f.get("value")
         from_val = f.get("value_from")
@@ -275,7 +283,15 @@ def filter_employees_by_student_filters(qs, filters):
         if not field or not operator or not field.startswith("student_entries__"):
             continue
 
+        # target relative to Student model (e.g. "training_class__course__training_type__name")
         target = field.replace("student_entries__", "")
+
+        # handle explicit "not equals" as top-level negation
+        if operator in ("not_equals", "not_equals (case-insensitive)"):
+            negation = True
+            lookup = "iexact" if "case-insensitive" in operator else "exact"
+            filters_for_subquery &= Q(**{f"{target}__{lookup}": value})
+            continue
 
         if operator == "range":
             if from_val:
@@ -308,12 +324,17 @@ def filter_employees_by_student_filters(qs, filters):
                 "equals": "exact",
                 "equals (case-insensitive)": "iexact"
             }.get(operator)
-            if lookup:
-                expr = Q(**{f"{target}__{lookup}": value})
-                filters_for_subquery &= ~expr if operator == "not_icontains" else expr
+            if not lookup:
+                continue
+            expr = Q(**{f"{target}__{lookup}": value})
+            # keep existing behavior for not_icontains (invert inside the subquery)
+            filters_for_subquery &= ~expr if operator == "not_icontains" else expr
 
     if filters_for_subquery:
-        return qs.filter(Exists(subquery.filter(filters_for_subquery)))
+        # print("filters_for_subquery:", filters_for_subquery)
+        subq = subquery.filter(filters_for_subquery)
+        return qs.filter(~Exists(subq)) if negation else qs.filter(Exists(subq))
+
     return qs
 
 
