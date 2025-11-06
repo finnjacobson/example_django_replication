@@ -7,3 +7,4 @@
 8 */6 * * * cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py updateRecordsFromFireRunCommand >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1 &
 2 */12,*/24 * * * cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py checkPossibilityFirecrewCommand >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1 &
 0 */3 * * * cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py paychexAllPull >> /home/ubuntu/Project/app/logs/cron_logfile_$(date +\%Y_\%m_\%d).log 2>&1 &
+*/5 * * * * cd /home/ubuntu/Project/app && /home/ubuntu/Project/venv/bin/python manage.py getPunchesFromPaychexCommand >> /home/ubuntu/Project/app/logs/cron_getPunchesFromPaychexCommand_$(date +\%Y_\%m_\%d).log 2>&1 &

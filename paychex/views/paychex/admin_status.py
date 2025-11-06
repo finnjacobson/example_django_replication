@@ -1,5 +1,6 @@
 from itertools import groupby
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 from django.shortcuts import render
 
@@ -66,4 +67,29 @@ def employees_status_view(request):
 
     rows.sort(key=lambda r: r["name"] or r["emp_identifier"])
     title = f'Employees time status {today.strftime("%m/%d/%Y")}'
-    return render(request, "admin/paychex/employees_status.html", {"title": title, "rows": rows})
+
+    # build navigation URLs preserving other GET params but replacing delta
+    def _build_url(new_delta: int) -> str:
+        q = dict(request.GET.items())
+        q["delta"] = str(new_delta)
+        return f"{request.path}?{urlencode(q)}"
+
+    prev_url = _build_url(timedelta_days - 1)
+    # If delta >= 0 then there is no future data -> hide next arrow
+    # English comment: avoid exposing "next" when no future data exists
+    next_url = _build_url(timedelta_days + 1) if timedelta_days < 0 else None
+    today_url = _build_url(0)
+
+    return render(
+        request,
+        "admin/paychex/employees_status.html",
+        {
+            "title": title,
+            "rows": rows,
+            "delta": timedelta_days,
+            "prev_url": prev_url,
+            "next_url": next_url,
+            "today_url": today_url,
+            "display_date": today.strftime("%m/%d/%Y")
+        },
+    )

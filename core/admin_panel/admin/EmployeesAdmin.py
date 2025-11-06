@@ -1394,13 +1394,12 @@ class EmployeesAdmin(FlexListAdmin):
 
     # raw_id_fields = ("fire_crew", "user",)
 
-    def paychecks_block_for_admin(self, obj, request, limit=20):
+    def paychecks_block_for_admin(self, obj, request, limit=100):
         if not obj or not getattr(obj, "id", None):
             return mark_safe('<div class="grp-group"><h2 class="grp-collapse-handler">No paychecks</h2></div>')
             # return mark_safe("<p>No paychecks (object is new).</p>")
 
-        worker_ids = list(CompanyWorkers.objects.filter(employees=obj).values_list("worker_id", flat=True))
-        qs_all = Paycheck.objects.filter(Q(paychex_worker__employees=obj) | Q(worker_id__in=worker_ids))
+        qs_all = Paycheck.objects.filter(paychex_worker__employees=obj)
         qs = list(qs_all.order_by("-check_date")[:limit])
 
         if not qs:
@@ -1632,6 +1631,7 @@ class EmployeesAdmin(FlexListAdmin):
             "Unvailable Date",
             "WFTG Profile",
             "Not Eligible to Work (Button)",
+            "Employee Working Status",
         ]
 
         employee = Employees.objects.prefetch_related(

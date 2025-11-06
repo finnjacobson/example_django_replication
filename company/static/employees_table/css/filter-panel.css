@@ -88,6 +88,7 @@
     width: 18px;
     float: right;
     transition: color 0.3s ease-out;
+    display: none !important; /*чтото оно плохо удаляет и ломает логику. Не хочу разбираться и отключу эту удалялку*/
 }
 
 #filter-panel .remove-group:hover {

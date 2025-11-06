@@ -371,6 +371,16 @@ class CustomIndexDashboard(Dashboard):
                                 "paychex.models.Paycheck.Paycheck",
                             ),
                         ),
+                        modules.LinkList(
+                            "",
+                            children=[
+                                {
+                                    "title": _("Working status"),
+                                    "url": reverse("employees_status"),
+                                    "external": True,
+                                },
+                            ],
+                        ),
                     ]
                 )
             )

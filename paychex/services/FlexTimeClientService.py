@@ -10,7 +10,7 @@ from django.core.cache import cache
 class FlexTimeTWS:
     def __init__(self):
         self.base_url_v2 = str(settings.FLEXTIME_BASE_URL).rstrip("/")
-        # changed: строим v1 из v2
+        # build v1 from v2
         if self.base_url_v2.endswith("/2.0"):
             self.base_url_v1 = self.base_url_v2[:-4] + "/1.0"
         else:
@@ -22,7 +22,7 @@ class FlexTimeTWS:
         self.wspass = settings.FLEXTIME_WSPASS
         self.tz = ZoneInfo(str(settings.FLEXTIME_TZ)) if settings.FLEXTIME_TZ else timezone.utc
 
-        # changed: TTL строго int, иначе Redis падает "value is not an integer or out of range"
+        # TTL must be int to avoid redis errors
         try:
             self.cache_ttl = int(settings.FLEXTIME_TOKEN_TTL or 5400)
         except Exception:
@@ -71,13 +71,20 @@ class FlexTimeTWS:
             "UserPass": str(self.wspass),
         }
         data = self._post(url, payload)
-        if isinstance(data, dict) and "ErrorCode" in data:
-            raise RuntimeError(f"TWS CreateToken error: {data.get('ErrorCode')}: {data.get('Message')}")
-        if not isinstance(data, str) or not data:
-            raise RuntimeError(f"TWS CreateToken unexpected response: {data!r}")
 
-        self._token = data.strip('"')
-        cache.set(self.cache_key, self._token, timeout=self.cache_ttl)
+        # if error object returned
+        if isinstance(data, dict) and data.get("ErrorCode"):
+            raise RuntimeError(f"TWS CreateToken error: {data.get('ErrorCode')}: {data.get('Message')}")
+
+        # expected: token as raw JSON string (e.g. "TOKEN...") or plain string
+        if isinstance(data, str) and data:
+            token = data.strip('"')
+            self._token = token
+            cache.set(self.cache_key, self._token, timeout=self.cache_ttl)
+            return
+
+        # sometimes service returns {"status":..., "text": "...html..."}
+        raise RuntimeError(f"TWS CreateToken unexpected response: {data!r}")
 
     # --- punches
     def get_punches_by_emp_ids(self, emp_ids, start_dt: datetime, end_dt: datetime,
@@ -85,7 +92,7 @@ class FlexTimeTWS:
         if not self._token:
             self._create_token()
 
-        # нормализуем к UTC
+        # normalize to UTC
         s_utc = start_dt.astimezone(timezone.utc)
         e_utc = end_dt.astimezone(timezone.utc)
 
@@ -101,48 +108,36 @@ class FlexTimeTWS:
         return self._post(url, payload)
 
     def get_punches_for_local_day(self, emp_ids, local_dt: datetime):
+        # local_dt must be timezone-aware (or use self.tz)
+        if local_dt.tzinfo is None:
+            # assume service tz if caller passed naive
+            local_dt = local_dt.replace(tzinfo=self.tz)
         day_start = datetime(local_dt.year, local_dt.month, local_dt.day, 0, 0, 0, tzinfo=self.tz)
         day_end = day_start.replace(hour=23, minute=59, second=59, microsecond=999000)
         return self.get_punches_by_emp_ids(emp_ids, day_start, day_end)
 
-
-    @staticmethod
-    def _extract_rows_OLD(resp):
-        if isinstance(resp, list):
-            return resp
-        if isinstance(resp, dict):
-            for k in ("Punches", "Result", "Data", "content"):
-                v = resp.get(k)
-                if isinstance(v, list):
-                    return v
-        return []
-
-    @staticmethod
-    def _is_online_today_OLD(rows):
-        for r in rows:
-            out_time = (r.get("OutTime") or "").strip()
-            if not out_time:
-                return True
-        return False
-
-    # --- helpers ---
+    # --- response helpers ---
     @staticmethod
     def _extract_rows(resp):
-        # accept raw list
+        # Нормализует ответ в список записей или бросает понятную ошибку.
         if isinstance(resp, list):
             return resp
-        # common wrappers
+
         if isinstance(resp, dict):
+            # возможные обертки, которые видел в реальности
             for k in ("Punches", "Result", "Data", "content"):
                 v = resp.get(k)
                 if isinstance(v, list):
                     return v
-            # explicit error shapes from your experiments
-            if "ErrorCode" in resp or "status" in resp or "text" in resp:
+
+            # явные ошибки от сервиса — лучше поднять, чтобы caller видел причину
+            if any(k in resp for k in ("ErrorCode", "status", "text")):
                 raise RuntimeError(f"FlexTime error: {resp}")
+
+        # неожиданный формат — лучше знать об этом сразу
         raise RuntimeError(f"Unexpected response shape: {type(resp)}")
 
-    def _apply_to_date_is_today(row, tz: ZoneInfo):
+    def _apply_to_date_is_today(self, row, tz: ZoneInfo):
         s = row.get("ApplyToDate")  # "MM/DD/YYYY"
         if not s:
             return False
@@ -152,39 +147,15 @@ class FlexTimeTWS:
         except Exception:
             return False
 
-    def _parse_time_str(ts_str, tz: ZoneInfo):
-        # Возвращаем naive datetime в локальной зоне или None
-        if not ts_str:
-            return None
-        for fmt in ("%m/%d/%Y %I:%M %p", "%m/%d/%Y %H:%M"):
-            try:
-                dt = datetime.strptime(ts_str, fmt)
-                return dt.replace(tzinfo=tz)
-            except Exception:
-                continue
-        return None
-
-    def _find_last_punches_for_today(rows, tz: ZoneInfo):
-        # возвращает (last_in_row, last_out_row_or_None)
-        today_rows = [r for r in rows if _apply_to_date_is_today(r, tz)]
-        if not today_rows:
-            return (None, None)
-
-        # сортируем по InTimeSlicePreID или InTime (если есть)
-        def key(r):
-            k = r.get("InTimeSlicePreID") or 0
-            return int(k)
 
         today_rows.sort(key=key)
         last = today_rows[-1]
-        # если у последней строки пустой OutTime — сейчас в смене
-        return (last, last if last.get("OutTime") else None)
+        last_out = last if (last.get("OutTime") and str(last.get("OutTime")).strip()) else None
+        return (last, last_out)
 
-    @staticmethod
-    def _is_online_today(rows, tz: ZoneInfo):
-        # True если есть запись за сегодня у которой OutTime пустой
+    def _is_online_today(self, rows, tz: ZoneInfo):
         for r in rows:
-            if not _apply_to_date_is_today(r, tz):
+            if not self._apply_to_date_is_today(r, tz):
                 continue
             out = (r.get("OutTime") or "").strip()
             if out == "":

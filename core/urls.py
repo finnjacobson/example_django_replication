@@ -55,6 +55,7 @@ from dispatch.views.documents.get_vipr_eqp_pdf import DispatchPdfViprEqpView
 from dispatch.views.documents.get_vipr_extension_form_pdf import DispatchPdfExtensionFormView
 from exchange.views.Exchange.create_test_request import update_fields_from_privser
 from exchange.views.Exchange.request_to_exchange import update_contact_from_exchange_by_email
+from paychex.views.paychex.admin_status import employees_status_view
 from paychex.views.paychex.test import PaychexTestView
 from paychex.views.paychex.worker_transactions import worker_transactions, worker_transactions_json
 from privser.views.Privser.api import handle_requested_data
@@ -179,6 +180,7 @@ urlpatterns = [
     path("admin/paychex/workers/<int:pk>/transactions/", worker_transactions, name="paychex_worker_transactions"),
     path("admin/paychex/workers/<int:pk>/transactions/json/", worker_transactions_json, name="paychex_worker_transactions_json"),
                   # path("admin/logs/", logs_view, name="logs"),
+    path("admin/employees-status/", admin.site.admin_view(employees_status_view), name="employees_status"),
     path("admin/", admin.site.urls),
     path("", include("frontend.urls")),
     path("pwa/", include("pwa_vehicle.urls")),
