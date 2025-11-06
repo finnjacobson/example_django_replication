@@ -1,67 +1,54 @@
-from collections import defaultdict
+from itertools import groupby
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
-
 from django.shortcuts import render
 
+from core.views.Test.test_py import get_admins_companyworker_employee_ids
 from paychex.models import TimePunch, CompanyWorkers
+from paychex.services.punch_upsert import upsert_timepunch_rows_and_sync
 
 
 def employees_status_view(request):
+    timedelta_days = int(request.GET.get("delta", "0"))
+
+    ids = get_admins_companyworker_employee_ids()  # [2171, 2175]
+    res = upsert_timepunch_rows_and_sync(ids, sync=True, timedelta_days=timedelta_days)
+
+
+
     tz = ZoneInfo("America/Los_Angeles")
-    today = datetime.now(tz).date()
-    # today = (datetime.now(tz) - timedelta(days=1)).date()
+    if timedelta_days != 0:
+        today = datetime.now(tz) + timedelta(days=timedelta_days)
+    else:
+        today = datetime.now(tz).date()
 
-    # 1) все панчи только за сегодня (два порядка: по сотруднику, затем по времени)
-    punches_qs = TimePunch.objects.filter(apply_to_date=today).order_by("emp_identifier", "in_time")
+    punches = list(
+        TimePunch.objects
+        .filter(apply_to_date=today)
+        .order_by("emp_identifier", "in_time")
+        .values(
+            "emp_identifier", "first_name", "last_name",
+            "in_time", "out_time", "in_time_slice_preid", "out_time_slice_preid"
+        )
+    )
 
-    # 2) список employee_id, чтобы получить CompanyWorkers PK для ссылок (distinct)
-    emp_ids = list(punches_qs.values_list("emp_identifier", flat=True).distinct())
+    # get companyworker map
+    # emp_ids = {p["emp_identifier"] for p in punches}
+    # cw_map = {str(eid): pk for eid, pk in CompanyWorkers.objects.filter(employee_id__in=list(emp_ids)).values_list("employee_id", "pk")}
 
-    print("today:", today)
-    print("emp_ids:", emp_ids)
-
-    if not emp_ids:
-        return render(request, "admin/paychex/employees_status.html", {
-            "title": "Employees time status (today only)",
-            "rows": [],
-        })
-
-    # 3) map employee_id -> CompanyWorkers.pk (если есть)
-    cw_map = dict(CompanyWorkers.objects.filter(employee_id__in=emp_ids).values_list("employee_id", "pk"))
-
-    # 4) группируем панчи по сотруднику (в памяти, уже отфильтровано по today)
-    grouped = defaultdict(list)
-    for p in punches_qs:
-        grouped[p.emp_identifier].append(p)
-
-    # 5) собираем строки для шаблона (минимум полей)
     rows = []
-    for emp_id, items in grouped.items():
+    for emp_id, group in groupby(punches, key=lambda x: x["emp_identifier"]):
+        items = list(group)
         latest = items[-1]
-        is_online = latest.out_time is None
-        # краткий список панчей: in/out строками
-        punches_short = [
-            {"in": x.in_time, "out": x.out_time, "in_slice": x.in_time_slice_preid, "out_slice": x.out_time_slice_preid}
-            for x in items
-        ]
-        cw_pk = cw_map.get(emp_id)
-        cw_url = f"/admin/company/companyworkers/{cw_pk}/change/" if cw_pk else None
-
+        is_online = (latest["out_time"] is None)
         rows.append({
             "emp_identifier": emp_id,
-            "name": f"{latest.first_name or ''} {latest.last_name or ''}".strip(),
-            # "latest_in": latest.in_time,
-            # "latest_out": latest.out_time,
+            "name": f"{latest.get('first_name') or ''} {latest.get('last_name') or ''}".strip(),
             "is_online": is_online,
-            "punches": punches_short,
-            "companyworker_url": cw_url,
+            "punches": [{"in": x["in_time"].strftime("%H:%M"), "out": x["out_time"].strftime("%H:%M")} for x in items],
+            # "companyworker_url": f"/admin/company/companyworkers/{cw_map.get(str(emp_id))}/change/" if cw_map.get(str(emp_id)) else None,
         })
 
-    # сортировать по имени или emp_id — как хочешь
     rows.sort(key=lambda r: r["name"] or r["emp_identifier"])
-
-    return render(request, "admin/paychex/employees_status.html", {
-        "title": "Employees time status (today only)",
-        "rows": rows,
-    })
+    title = f"Employees time status {today.strftime("%m/%d/%Y")}"
+    return render(request, "admin/paychex/employees_status.html", {"title": title, "rows": rows})
