@@ -1,0 +1,58 @@
+{% extends "admin/base_site.html" %}
+
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+{#    <link rel="stylesheet" type="text/css" href="{% static 'admin/css/buttons.css' %}">#}
+    <link href="{% static 'grappelli/css/admin_breadcrumbs.css' %}" rel="stylesheet"/>
+    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>
+
+    <style>
+    .adminlist td{
+        padding: 10px;
+    }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <table class="adminlist">
+{#        <thead>#}
+{#        <tr>#}
+{#            <th>Emp</th>#}
+{#            <th>Name</th>#}
+{#            <th>Latest In</th>#}
+{#            <th>Latest Out</th>#}
+{#            <th>Status</th>#}
+{#            <th>Punches (today)</th>#}
+{#        </tr>#}
+{#        </thead>#}
+        <tbody>
+        {% for r in rows %}
+            <tr>
+{#                <td>#}
+                    {#        {{ r.emp_identifier }}#}
+{#                    {% if r.companyworker_url %}#}
+{#                        <a href="{{ r.companyworker_url }}">CompanyWorker</a>#}
+{#                    {% endif %}#}
+{#                </td>#}
+                <td>{{ r.name }}</td>
+{#                <td>{{ r.latest_in }}</td>#}
+{#                <td>{{ r.latest_out }}</td>#}
+                <td>{% if r.is_online %}<strong style="color:green">ONLINE</strong>{% else %}OFFLINE{% endif %}</td>
+                <td>
+                    <ul style="margin:0; padding-left:18px;">
+                        {% for p in r.punches %}
+                            <li>{{ p.in }} - {{ p.out|default:"(no out)" }} {% if p.in_slice %} {% comment %}(in_slice={{ p.in_slice }}){% endcomment %}{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No time punches for today</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
