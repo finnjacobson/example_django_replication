@@ -17,7 +17,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.db.models.expressions import Func
 
-from company.models import Employees_Parameters
+from company.models import Employees_Parameters, Crew
 from dispatch.models import Invoice
 
 from dispatch.models.Dispatch import *
@@ -87,6 +87,35 @@ class CustomDispatchChangeList(ChangeList):
     def get_ordering(self, request, queryset):
         ordering = super().get_ordering(request, queryset)
         return ("status_priority", *ordering)
+
+
+class CrewInline(admin.TabularInline):
+    model = Crew
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    autocomplete_fields = ("fire",)
+    fields = (
+        # "updated_at_link",
+        "crew_name",
+        # "crew_boss",
+        "fire",
+        "c_number",
+        "contract",
+    )
+    readonly_fields = (
+        "updated_at_link",
+    )
+    extra = 0
+    can_delete = True
+    show_change_link = True
+    ordering = ("-id",)
+
+    @admin.display(description="Updated At")
+    def updated_at_link(self, instance):
+        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
 
 @admin.register(Dispatch)
@@ -241,6 +270,10 @@ class DispatchAdmin(FlexListAdmin):
     )
     autocomplete_fields = ("crew", "crew_archived", "contract", "fire", "equipment_group")
     list_display_links = ("updated_at",)
+
+    inlines = (
+        CrewInline,
+    )
 
     # list_display_links = ("updated_at",)
 

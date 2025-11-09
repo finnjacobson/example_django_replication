@@ -10,7 +10,7 @@ from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
 
 class FireRunInline(admin.TabularInline):
     model = FireRun
-    autocomplete_fields = ("crew","employee","crwb",)
+    autocomplete_fields = ("crew", "employee", "crwb",)
     fields = (
         # "updated_at_link",
         "employee",
@@ -106,12 +106,13 @@ class CrewAdmin(FlexListAdmin, DALFModelAdmin):
     #     return False
 
     list_per_page = 100
-    search_fields = ("crew_name", "fire__incident_name", "c_number", "fire__fire_number")
+    search_fields = ("crew_name", "fire__incident_name", "c_number", "fire__fire_number", "dispatch__ec_number",)
     # list_filter = ("fire", "fire__incident_name", "c_number", "fire__fire_number")
     list_filter = (
         "crew_name",
         "c_number",
         ("fire", DALFRelatedFieldAjax),
+        ("dispatch", DALFRelatedFieldAjax),
     )
     list_select_related = ("fire",)
     autocomplete_fields = ("fire", "crew_boss")
@@ -128,6 +129,7 @@ class CrewAdmin(FlexListAdmin, DALFModelAdmin):
         "crew_name",
         # "crew_boss",
         "fire",
+        "dispatch",
         "c_number",
         "contract",
         # "created_at",
@@ -135,6 +137,7 @@ class CrewAdmin(FlexListAdmin, DALFModelAdmin):
     )
     list_editable = (
         # "fire",
+        # "dispatch",
         "crew_name",
         # "crew_boss",
         "c_number",
@@ -146,6 +149,7 @@ class CrewAdmin(FlexListAdmin, DALFModelAdmin):
         ("crew_name", "filter_list_by_crew_name"),
         # "crew_boss",
         "fire",
+        "dispatch",
         "c_number",
         "contract",
         ("updated_at",

@@ -231,7 +231,7 @@ class HelpTicketForm(forms.ModelForm):
     children_select = forms.ModelMultipleChoiceField(
         queryset=HelpTicket.objects.none(),
         required=False,
-        label="Children (link existing)",
+        label="Help tickets",
         help_text="Select existing tickets to link as children."
     )
 

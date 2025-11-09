@@ -8,7 +8,7 @@ class ContractType(models.TextChoices):
     CREW = "Crew", "Crew"
 
 
-# TODO больше не юзаем. Сделали в бд
+# TO-DO больше не юзаем. Сделали в бд
 class Company(models.TextChoices):
     DUST_BUSTERS_PLUS_LLC = "Dust Busters Plus LLC", "Dust Busters Plus LLC"
     IDAHO_LAND_SERVICES_LLC = "Idaho Land Services LLC", "Idaho Land Services LLC"

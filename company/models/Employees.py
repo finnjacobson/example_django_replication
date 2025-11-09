@@ -1596,10 +1596,11 @@ class Crew(models.Model):
     # )
     fire = models.ForeignKey(
         Fire,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name="crew_entries",
         blank=True, null=True
     )
+    dispatch = models.ForeignKey("dispatch.Dispatch", on_delete=models.SET_NULL, null=True, blank=True, related_name="crew_entries")
     c_number = models.CharField(max_length=100, null=False, blank=False)
     contract = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1613,8 +1614,8 @@ class Crew(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        verbose_name = "Crew Fire Run"
-        verbose_name_plural = "Crews Fire Run"
+        verbose_name = "Crew (history)"
+        verbose_name_plural = "Crews (history)"
         constraints = [
             models.UniqueConstraint(fields=["fire", "c_number"], name="unique_fire_c_number")
         ]
