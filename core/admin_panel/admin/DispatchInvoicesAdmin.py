@@ -187,7 +187,6 @@ class DispatchInvoicesAdmin(FlexListAdmin):
 
     @admin.display(description="Estimated hours by crew")
     def estimated_hours_by_crew(self, obj):
-        # compute per-crew DOF totals for this fire and allocate estimated hours proportionally
         zero_decimal = Value(0, output_field=DecimalField(max_digits=12, decimal_places=2))
 
         inv_total_raw = getattr(obj, "_invoice_total", None)
@@ -217,32 +216,56 @@ class DispatchInvoicesAdmin(FlexListAdmin):
             .order_by("fire_run__crew__c_number")
         )
 
-        dof_map = {}
+        # build list of (crew_code, hours) preserving available data
+        items = []
         for r in qs:
-            key = r.get("fire_run__crew__c_number") or f"crew-{r.get('fire_run__crew__id') or 'n/a'}"
+            crew_code = r.get("fire_run__crew__c_number") or f"crew-{r.get('fire_run__crew__id') or 'n/a'}"
             raw = r.get("total")
             try:
-                val = float(raw) if raw is not None else 0.0
+                hours_val = float(raw) if raw is not None else 0.0
             except Exception:
                 try:
-                    val = float(str(raw))
+                    hours_val = float(str(raw))
                 except Exception:
-                    val = 0.0
-            dof_map[key] = val
+                    hours_val = 0.0
+            items.append((str(crew_code), hours_val))
 
-        if not dof_map:
+        if not items:
             return "-"
 
-        sum_hours = sum(dof_map.values())
-        n_crews = len(dof_map)
+        # find primary (match by exact ec_number). Put it first, then others sorted by crew_code
+        primary_key = obj.ec_number if getattr(obj, "ec_number", None) is not None else None
+
+        # split into primary and others
+        primary_item = None
+        others = []
+        if primary_key:
+            for code, hrs in items:
+                if code == primary_key:
+                    primary_item = (code, hrs)
+                else:
+                    others.append((code, hrs))
+        else:
+            others = items[:]  # no ec_number provided
+
+        # sort others by crew_code
+        others.sort(key=lambda x: x[0] or "")
+
+        ordered = []
+        if primary_item:
+            ordered.append(primary_item)
+        ordered.extend(others)
+
+        # allocate estimated hours proportionally across all crews (based on DOF totals)
+        sum_hours = sum(h for _, h in items)
+        n_crews = len(items)
 
         rows = []
-        for crew_code, crew_hours in dof_map.items():
+        for crew_code, crew_hours in ordered:
             if sum_hours > 0:
                 est_i = total_est * (crew_hours / sum_hours)
             else:
                 est_i = total_est / n_crews if n_crews else 0.0
-
             diff_i = est_i - crew_hours
             est_s = f"{est_i:.2f}"
             diff_s = f"{diff_i:+.2f}"

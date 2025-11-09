@@ -7,6 +7,9 @@ from import_export.admin import ExportActionModelAdmin
 
 from company.models.Employees import DayOnFire
 
+from decimal import Decimal, ROUND_HALF_UP
+from django.utils import timezone
+
 
 @admin.register(DayOnFire)
 class DayOnFireAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
@@ -14,6 +17,26 @@ class DayOnFireAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     #     return False
     # def has_delete_permission(self, request, obj=None):
     #     return False
+
+    def save_model(self, request, obj, form, change):
+        def _aware(dt):
+            if dt is None:
+                return None
+            return dt if not timezone.is_naive(dt) else timezone.make_aware(dt, timezone.get_current_timezone())
+
+        total_seconds = 0
+        for tin, tout in ((obj.clockin1, obj.clockout1), (obj.clockin2, obj.clockout2)):
+            tin = _aware(tin)
+            tout = _aware(tout)
+            if tin and tout and tout > tin:
+                total_seconds += (tout - tin).total_seconds()
+
+        if total_seconds > 0:
+            obj.hours_per_day = Decimal(total_seconds / 3600).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        else:
+            obj.hours_per_day = None  # или Decimal("0.00"), если хочешь 0
+
+        super().save_model(request, obj, form, change)
 
     def changelist_view(self, request, extra_context=None):
         resp = super().changelist_view(request, extra_context=extra_context)
