@@ -107,6 +107,7 @@ urlpatterns = [
     path("admin/autocomplete/truck/", TruckAutocomplete.as_view(), name="truck-autocomplete"),
     path("admin/autocomplete/nomex/", NomexAutocomplete.as_view(), name="nomex-autocomplete"),
     path("admin/autocomplete/tag/", TagAutocomplete.as_view(), name="tag-autocomplete"),
+    path("admin/crew-autocomplete/", CrewAutocomplete.as_view(), name="crew-autocomplete"),
 
     path("admin/crews-management/", CrewsManagementView.as_view(), name="crews_management"),
     path("admin/crews-management/data/", CrewsManagementDataView.as_view(), name="crews_management_data"),

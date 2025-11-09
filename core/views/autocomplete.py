@@ -1,7 +1,7 @@
 from dal import autocomplete
 from django.db.models import Q
 
-from company.models import Tag
+from company.models import Tag, Crew
 from dispatch.models.Dispatch import *
 
 
@@ -135,3 +135,26 @@ class TagAutocomplete(autocomplete.Select2QuerySetView):
         if self.q:
             qs = qs.filter(name__icontains=self.q)
         return qs
+
+
+class CrewAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Crew.objects.none()
+
+        qs = Crew.objects.filter(dispatch__isnull=True)
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            qs = qs | Crew.objects.filter(dispatch_id=instance_id)
+
+        q = self.q
+        if q:
+            qs = qs.filter(
+                Q(crew_name__icontains=q) |
+                Q(fire__incident_name__icontains=q) |
+                Q(c_number__icontains=q) |
+                Q(fire__fire_number__icontains=q)
+            )
+
+        return qs.distinct().order_by("crew_name")

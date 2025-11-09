@@ -24,9 +24,33 @@ from dispatch.models.Dispatch import *
 
 
 class DispatchForm(forms.ModelForm):
+    crews = forms.ModelMultipleChoiceField(
+        queryset=Crew.objects.none(),
+        required=False,
+        widget=autocomplete.ModelSelect2Multiple(
+            url="crew-autocomplete",
+            forward=["instance_id"],
+        ),
+    )
+
     class Meta:
         model = Dispatch
         fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        instance = self.instance
+
+        if instance.pk and "instance_id" not in self.data:
+            self.data = self.data.copy()
+            self.data["instance_id"] = str(instance.pk)
+
+        if instance.pk:
+            selected_qs = Crew.objects.filter(dispatch=instance)  # если FK другое имя — замени
+            self.fields["crews"].queryset = Crew.objects.filter(dispatch__isnull=True) | selected_qs
+            self.fields["crews"].initial = selected_qs
+        else:
+            self.fields["crews"].queryset = Crew.objects.filter(dispatch__isnull=True)
 
     def clean_equipment_group(self):
         groups = self.cleaned_data.get("equipment_group")
@@ -52,6 +76,26 @@ class DispatchForm(forms.ModelForm):
             names = ", ".join(bad.values_list("name", flat=True))
             raise forms.ValidationError(f"Already 'On fire' and cannot be assigned: {names}")
         return groups
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if commit:
+            instance.save()
+
+        # sync crews: set dispatch for selected, clear for others
+        selected = list(self.cleaned_data.get("crews", []))
+        selected_ids = [c.pk for c in selected]
+
+        # detach crews previously linked but not selected now
+        Crew.objects.filter(dispatch=instance).exclude(pk__in=selected_ids).update(dispatch=None)
+
+        # attach selected crews
+        for c in selected:
+            if c.dispatch_id != instance.pk:
+                c.dispatch = instance
+                c.save()
+
+        return instance
 
 
 class StatusCustomFilter(SimpleListFilter):
@@ -147,56 +191,6 @@ class DispatchAdmin(FlexListAdmin):
             url = reverse("admin:company_fire_change", args=[fire.id])
             return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, fire.__str__())
         return "-"
-
-    # def get_readonly_fields(self, request, obj=None):
-    #     if obj and obj.status == Status.NOT_ON_FIRE:
-    #         # сюда ставишь свой список readonly для NOT_ON_FIRE
-    #         return (
-    #             "equipment_group",
-    #             "crew",
-    #             "fire",
-    #             "contract",
-    #             "contract_info",
-    #             "ec_number",
-    #             "manifest",
-    #             "manifest_preview",
-    #             "resource_order",
-    #             "resource_order_preview",
-    #             "equipment_groups_str",
-    #             "all_equipment_display",
-    #             "first_operational_period",
-    #             "fourteenth_operational_period",
-    #             # "status",
-    #             "camp_location",
-    #             "working_location",
-    #             "needs_maintenance",
-    #             "company",
-    #             "notes",
-    #             "set_global_status",
-    #             "day_on_fire_link",
-    #             "updated_at",
-    #             "modified_by",
-    #             "docx_link",
-    #             "pdf_link",
-    #         )
-    #     # обычный список readonly
-    #     return self.readonly_fields
-
-    # def get_changelist_formset(self, request, **kwargs):
-    #     FormSet = super().get_changelist_formset(request, **kwargs)
-    #
-    #     class PatchedFormSet(FormSet):
-    #         def _construct_form(self, i, **kw):
-    #             form = super()._construct_form(i, **kw)
-    #             obj = form.instance
-    #             if obj and obj.pk and obj.status == Status.NOT_ON_FIRE:
-    #                 # тут оставляем только status редактируемым
-    #                 for name, field in form.fields.items():
-    #                     if name != "status":
-    #                         field.disabled = True
-    #             return form
-    #
-    #     return PatchedFormSet
 
     def get_changelist(self, request, **kwargs):
         return CustomDispatchChangeList
@@ -465,6 +459,7 @@ class DispatchAdmin(FlexListAdmin):
         "day_on_fire_link",
         ("updated_at", "modified_by"),
         "all_links",
+        "crews",
     )
     readonly_fields = (
         "manifest_preview",
