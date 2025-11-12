@@ -492,7 +492,7 @@ class HelpTicketAdmin(FlexListAdmin):
         # ("created_for", DALFRelatedFieldAjax),
         # ("assigned_to", DALFRelatedFieldAjax),
     )
-    search_fields = ("title",)
+    search_fields = ("title", "truck__license_plate",)
 
     def get_attached_display(self, obj):
         name, instance = obj.get_attached()
