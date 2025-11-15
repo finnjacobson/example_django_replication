@@ -380,7 +380,7 @@ class HelpTicketAdmin(FlexListAdmin):
         ("created_at", "updated_at"),
     )
 
-    ordering = ("priority", "-updated_at",)
+    ordering = ("-priority", "-updated_at",)
 
     fields = (
         "title",
