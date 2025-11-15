@@ -48,6 +48,7 @@ class CsvService:
         #     cursor.execute(f"DELETE FROM {FireRun._meta.db_table};")
         #     cursor.execute(f"DELETE FROM {Crew._meta.db_table};")
         #     cursor.execute(f"DELETE FROM {Fire._meta.db_table};")
+        # exit()
 
         rows = []
         for row in reader:
