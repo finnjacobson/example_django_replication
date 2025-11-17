@@ -1,8 +1,9 @@
 import re
 from datetime import date
+from django.conf import settings
 
 from django.contrib import admin
-from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
+# from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 # from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget, AdminRadioSelect
 # from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Count, Prefetch, Case, When, IntegerField, Q
@@ -24,7 +25,7 @@ from exchange.models import Contacts_Prop
 from django import forms
 from dal import autocomplete
 
-from paychex.models import CompanyWorkers, Paycheck
+from paychex.models import Paycheck
 
 SPECIAL_USERS_SET = {u.strip().lower() for u in settings.SPECIAL_USERS}
 
@@ -1574,6 +1575,7 @@ class EmployeesAdmin(FlexListAdmin):
             "Available for Dispatch",
             "Currency Exp. Date",
             "Current Refresher Date",
+            "Current Pack Test Date",
             "Current trainee",
             "Dispatch Category",
             "Dispatch Center",
