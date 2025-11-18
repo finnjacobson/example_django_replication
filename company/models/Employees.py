@@ -217,7 +217,8 @@ class Employees(models.Model):
         blank=True,
         null=True
     )
-    contact_id = models.CharField(max_length=255, unique=False)  # Should be unique, but Exchange has non-unique IDs: unique=True
+    # Should be unique, but Exchange has non-unique IDs: unique=True
+    contact_id = models.CharField(max_length=255, unique=False)
     last_modified_name = models.CharField(max_length=255, blank=True, null=True)
     last_modified_time = models.DateTimeField()
     datetime_created = models.DateTimeField(blank=True, null=True)
@@ -241,7 +242,13 @@ class Employees(models.Model):
     document = models.ImageField(upload_to=model_directory_path_ava, blank=True, null=True, verbose_name="Photo")
     document_modified_time = models.DateTimeField(blank=True, null=True)
     created_in_exchange = models.SmallIntegerField(default=0)
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="employee")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="employee",
+    )
 
     tags = models.ManyToManyField("Tag", blank=True, related_name="tags_employees")
 
@@ -365,7 +372,11 @@ class Employees(models.Model):
                 if settings.DEBUG:
                     handle_sync_delivery_log_task.run(sync_delivery_log_id)
                 else:
-                    transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                    transaction.on_commit(
+                        lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                            sync_id 
+                        )
+                    )
                     # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
             sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
@@ -379,7 +390,11 @@ class Employees(models.Model):
                 if settings.DEBUG:
                     handle_sync_delivery_log_task.run(sync_delivery_log_id)
                 else:
-                    transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                    transaction.on_commit(
+                        lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                            sync_id
+                        )
+                    )
                     # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
             from core.tasks import check_possibility_firecrew_task
