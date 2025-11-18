@@ -123,7 +123,7 @@ class AssignedCombinedFilter(admin.SimpleListFilter):
             # if emp:
             #     return queryset.filter(assigned_to=emp, status__in=["processing", "send"])
             # return queryset.filter(assigned_to__user=request.user, status__in=["processing", "send"])
-            status_filter = Q(status__in=["processing", "send"])
+            status_filter = Q(status__in=["processing", "send", "unresolved"])
 
             emp = getattr(request.user, "employee", None)
             my_groups = request.user.groups.values_list("pk", flat=True)
@@ -164,6 +164,7 @@ class StatusCombinedFilter(admin.SimpleListFilter):
             ("completed", "Completed"),
             ("unresolved", "Unresolved"),
             ("processing_send", "Processing & Send"),
+            ("send_unresolved", "Send & Unresolved"),
         ]
 
     def queryset(self, request, queryset):
@@ -172,6 +173,8 @@ class StatusCombinedFilter(admin.SimpleListFilter):
             return queryset
         if val == "processing_send":
             return queryset.filter(status__in=["processing", "send"])
+        if val == "send_unresolved":
+            return queryset.filter(status__in=["send", "unresolved"])
         return queryset.filter(status=val)
 
     # переопределяем choices(), чтобы убрать дефолтный дублирующий "All"
@@ -293,7 +296,7 @@ class HelpTicketAdmin(FlexListAdmin):
             q["assigned_to_combined"] = "me"
             changed = True
         if not q.get("status_combined"):
-            q["status_combined"] = "unresolved"
+            q["status_combined"] = "send_unresolved"
             changed = True
         if changed:
             return HttpResponseRedirect(f"{request.path}?{q.urlencode()}")
