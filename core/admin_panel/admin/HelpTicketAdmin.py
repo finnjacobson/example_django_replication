@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib import admin
+from django.contrib.auth.models import Group
 from django.db.models import Q
 from django.http import HttpResponseRedirect
 from django.urls import reverse
@@ -9,8 +10,7 @@ from more_admin_filters import MultiSelectDropdownFilter
 
 from company.models import Employees
 from core.admin_panel.admin.TaskAdmin import CategoryTreeFilter
-from core.models import HelpTicket, Category
-from django.contrib.auth.models import Group
+from core.models import Category, HelpTicket
 
 
 class HelpTicketChildrenInline(admin.TabularInline):
@@ -22,20 +22,8 @@ class HelpTicketChildrenInline(admin.TabularInline):
         return False
 
     # removed: autocomplete_fields (parent is implicit; assigned_to is readonly)
-    readonly_fields = (
-        "title",
-        "status",
-        "priority",
-        "assigned_to",
-        "created_at"
-    )
-    fields = (
-        "title",
-        "status",
-        "priority",
-        "assigned_to",
-        "created_at"
-    )
+    readonly_fields = ("title", "status", "priority", "assigned_to", "created_at")
+    fields = ("title", "status", "priority", "assigned_to", "created_at")
     show_change_link = True
     # Reason: quick visibility of children without opening each one.  # added
 
@@ -123,18 +111,19 @@ class AssignedCombinedFilter(admin.SimpleListFilter):
             # if emp:
             #     return queryset.filter(assigned_to=emp, status__in=["processing", "send"])
             # return queryset.filter(assigned_to__user=request.user, status__in=["processing", "send"])
-            status_filter = Q(status__in=["processing", "send", "unresolved"])
+            # status_filter = Q(status__in=["processing", "send", "unresolved"])
 
             emp = getattr(request.user, "employee", None)
             my_groups = request.user.groups.values_list("pk", flat=True)
 
             # мне лично (через Employees и прямого user) ИЛИ на мои группы
             mine = (
-                Q(assigned_to=emp) |
-                Q(assigned_to__user=request.user) |
-                Q(assigned_to_group_id__in=my_groups)
+                Q(assigned_to=emp)
+                | Q(assigned_to__user=request.user)
+                | Q(assigned_to_group_id__in=my_groups)
             )
-            return queryset.filter(status_filter & mine).distinct()
+            return queryset.filter(mine).distinct()
+            # return queryset.filter(status_filter & mine).distinct()
         if val == "unassigned":
             return queryset.filter(assigned_to__isnull=True)
         try:
@@ -147,7 +136,9 @@ class AssignedCombinedFilter(admin.SimpleListFilter):
         for lookup, title in self.lookup_choices:
             yield {
                 "selected": self.value() == lookup,
-                "query_string": changelist.get_query_string({self.parameter_name: lookup}),
+                "query_string": changelist.get_query_string(
+                    {self.parameter_name: lookup}
+                ),
                 "display": title,
             }
 
@@ -182,7 +173,9 @@ class StatusCombinedFilter(admin.SimpleListFilter):
         for lookup, title in self.lookup_choices:
             yield {
                 "selected": self.value() == lookup,
-                "query_string": changelist.get_query_string({self.parameter_name: lookup}),
+                "query_string": changelist.get_query_string(
+                    {self.parameter_name: lookup}
+                ),
                 "display": title,
             }
 
@@ -215,8 +208,7 @@ class AssignedGroupFilter(admin.SimpleListFilter):
         return [
             # ("all", "All"),
             ("none", "No group")
-        ] + [(str(pk), name) for pk, name in names
-             ]
+        ] + [(str(pk), name) for pk, name in names]
 
     def queryset(self, request, queryset):
         val = self.value()
@@ -235,7 +227,7 @@ class HelpTicketForm(forms.ModelForm):
         queryset=HelpTicket.objects.none(),
         required=False,
         label="Help tickets",
-        help_text="Select existing tickets to link as children."
+        help_text="Select existing tickets to link as children.",
     )
 
     category = CategoryChoiceField(
@@ -271,7 +263,9 @@ class HelpTicketForm(forms.ModelForm):
                 # any child not matching current_cat is invalid
                 mismatch = selected.exclude(category=current_cat)
                 if mismatch.exists():
-                    raise forms.ValidationError("Children must be in the same Category as this ticket.")
+                    raise forms.ValidationError(
+                        "Children must be in the same Category as this ticket."
+                    )
         return cleaned
 
 
@@ -370,8 +364,10 @@ class HelpTicketAdmin(FlexListAdmin):
         "status",
         "priority",
         "created_for",
-        ("assigned_to",
-         "assigned_to_group",),
+        (
+            "assigned_to",
+            "assigned_to_group",
+        ),
         "body",
         "note",
         "document",
@@ -383,7 +379,10 @@ class HelpTicketAdmin(FlexListAdmin):
         ("created_at", "updated_at"),
     )
 
-    ordering = ("-priority", "-updated_at",)
+    ordering = (
+        "-priority",
+        "-updated_at",
+    )
 
     fields = (
         "title",
@@ -400,8 +399,10 @@ class HelpTicketAdmin(FlexListAdmin):
         "status",
         "priority",
         "created_for",
-        ("assigned_to",
-         "assigned_to_group",),
+        (
+            "assigned_to",
+            "assigned_to_group",
+        ),
         "body",
         "note",
         "document",
@@ -411,8 +412,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "created_by_admin",
         # "date_opened",
         "date_completed",
-        ("created_at",
-         "updated_at"),
+        ("created_at", "updated_at"),
     )
 
     def get_queryset(self, request):
@@ -495,7 +495,10 @@ class HelpTicketAdmin(FlexListAdmin):
         # ("created_for", DALFRelatedFieldAjax),
         # ("assigned_to", DALFRelatedFieldAjax),
     )
-    search_fields = ("title", "truck__license_plate",)
+    search_fields = (
+        "title",
+        "truck__license_plate",
+    )
 
     def get_attached_display(self, obj):
         name, instance = obj.get_attached()

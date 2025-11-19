@@ -1,13 +1,12 @@
 # https://dbdiagram.io/d/67463e5de9daa85acacf7d52
 import os
 from enum import Enum
-from django.conf import settings
 
+from django.conf import settings
+from django.db import models, transaction
 from django.db.models import UniqueConstraint, Value
 from django.db.models.functions import Coalesce
 from django.utils.html import format_html
-
-from django.db import models, transaction
 from sorl.thumbnail import get_thumbnail
 
 from core.middleware import get_current_user
@@ -105,7 +104,7 @@ INTERACTION_STATUS = [
 
 class TaskBookType(Enum):
     CRWB = "CRWB"
-    ENGG = "ENGG"
+    ENGB = "ENGB"
     FFT1 = "FFT1"
     ICT5 = "ICT5"
     SAWYER = "Sawyer"
