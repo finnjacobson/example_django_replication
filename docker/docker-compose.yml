@@ -24,6 +24,16 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
 
+  adminer:
+    image: adminer:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+
   web:
     build:
       context: ..

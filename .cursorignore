@@ -1,0 +1,17 @@
+# Исключаем папки миграций из проверок линтера
+**/migrations/
+**/__pycache__/
+**/node_modules/
+**/cache/
+**/.git/
+**/.idea/
+**/.pycharm_tmp/
+**/*.pyc/
+*/migrations/*
+*/__pycache__/*
+*/node_modules/*
+*/cache/*
+*/.git/*
+*/.idea/*
+*/.pycharm_tmp/*
+*/*.pyc/*
