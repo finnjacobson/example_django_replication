@@ -1,0 +1,21 @@
+# Project Coding Rules
+
+## Code Comments
+- All code comments, docstrings, and inline documentation MUST be written in English
+- This applies to:
+  - Function and class docstrings
+  - Inline comments
+  - TODO comments
+  - Code explanations
+  - Variable descriptions
+
+## Language Preference
+- Code: English
+- Comments: English
+- Documentation: English
+- Variable names: English
+- Function names: English
+
+## Exception
+- User-facing strings (UI messages, error messages shown to users) can be in any language as needed for the application
+
