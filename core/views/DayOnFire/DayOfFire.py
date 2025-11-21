@@ -10,7 +10,6 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 
 from company.models import Employees, Fire, DayOnFire, Crew, FireRun, JobTitle
-from core.services.RecordsService import RecordsService
 from dispatch.models import Dispatch
 import re
 from company.models import Employees_Parameters
@@ -21,8 +20,7 @@ from company.models import Employees_Parameters
 class DayOnFireView(View):
     def get(self, request):
         dispatches = (
-            Dispatch.objects
-            .filter(
+            Dispatch.objects.filter(
                 fire__isnull=False,
                 # crew__isnull=False,
                 # crew__visible=True
@@ -45,17 +43,18 @@ class DayOnFireView(View):
             #     parts.append(dispatch.first_operational_period.strftime("%m/%d/%Y"))
             # label = ", ".join(parts)
 
-            prepared_dispatches.append({
-                "id": dispatch.id,
-                "label": str(dispatch)
-            })
+            prepared_dispatches.append({"id": dispatch.id, "label": str(dispatch)})
 
-        return render(request, "admin/DayOnFire/day_on_fire_page.html", {
-            "title": "Day On fire Service Page",
-            "prepared_dispatches": prepared_dispatches,
-            "job_title_list": job_title_unum,
-            # "today": date.today().strftime("%Y-%m-%d")
-        })
+        return render(
+            request,
+            "admin/DayOnFire/day_on_fire_page.html",
+            {
+                "title": "Day On fire Service Page",
+                "prepared_dispatches": prepared_dispatches,
+                "job_title_list": job_title_unum,
+                # "today": date.today().strftime("%Y-%m-%d")
+            },
+        )
 
     def post(self, request):
         # exit()
@@ -95,10 +94,13 @@ class DayOnFireView(View):
 
         for idx, emp_id in enumerate(employee_id_list):
             if not emp_id or not emp_id.strip():
-                return JsonResponse({
-                    "status": "error",
-                    "message": f"Missing employee ID at row {idx + 1}"
-                }, status=400)
+                return JsonResponse(
+                    {
+                        "status": "error",
+                        "message": f"Missing employee ID at row {idx + 1}",
+                    },
+                    status=400,
+                )
 
         rows = []
         for i in range(len(employee_id_list)):
@@ -108,25 +110,30 @@ class DayOnFireView(View):
             clockin2 = join_date_time(date_obj, clock_in_2_list[i])
             clockout2 = join_date_time(date_obj, clock_out_2_list[i])
 
-            rows.append({
-                "date": date_obj,
-                "clockin1": clockin1,
-                "clockout1": clockout1,
-                "clockin2": clockin2,
-                "clockout2": clockout2,
-                "hours_per_day": Decimal(hours_per_day_list[i]) if hours_per_day_list[i] else None,
-                "employee_id": employee_id_list[i],
-                "employee_name": employee_name_list[i],
-                "job_title": job_title_list[i],
-            })
+            rows.append(
+                {
+                    "date": date_obj,
+                    "clockin1": clockin1,
+                    "clockout1": clockout1,
+                    "clockin2": clockin2,
+                    "clockout2": clockout2,
+                    "hours_per_day": (
+                        Decimal(hours_per_day_list[i])
+                        if hours_per_day_list[i]
+                        else None
+                    ),
+                    "employee_id": employee_id_list[i],
+                    "employee_name": employee_name_list[i],
+                    "job_title": job_title_list[i],
+                }
+            )
 
         try:
             dispatch = Dispatch.objects.get(id=dispatch_id)
-        except:
-            return JsonResponse({
-                "status": "error",
-                "message": f"Missing dispatch"
-            }, status=400)
+        except Dispatch.DoesNotExist:
+            return JsonResponse(
+                {"status": "error", "message": "Missing dispatch"}, status=400
+            )
 
         fire, create_fire = Fire.objects.get_or_create(
             incident_name=incident_name,
@@ -138,8 +145,8 @@ class DayOnFireView(View):
                 "activity_code": activity_code,
                 "fuel_type": fuel_type,
                 "fire_size": fire_size,
-                "modified_by": request_username
-            }
+                "modified_by": request_username,
+            },
         )
 
         if not create_fire:
@@ -215,8 +222,8 @@ class DayOnFireView(View):
                 "crew_name": crew_name,
                 "crew_boss": crew_boss,
                 "contract": dispatch.contract.number,
-                "modified_by": request_username
-            }
+                "modified_by": request_username,
+            },
         )
 
         print("rows: ", rows)
@@ -230,7 +237,6 @@ class DayOnFireView(View):
                 crew=crew,
                 employee=employee,
                 job_title=row["job_title"],
-
                 #     firefighter_name = models.CharField(max_length=255, blank=True, null=True)  # Логируем и заполняем из этого employee
                 #     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
                 #     rating = models.CharField("Rating", max_length=10, blank=True, null=True)
@@ -247,15 +253,14 @@ class DayOnFireView(View):
                 #     fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True) # move to Fire. Need to remove from here
                 #     eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
                 #     hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
-
                 defaults={
                     "hotline_shifts": 1 if hotline_in_remarks_form else 0,
                     "crwb": crew_boss,
                     "operational_periods": 1 if operational_periods_form else 0,
                     "firefighter_name": row["employee_name"],
                     "start_date": row["date"],
-                    "modified_by": request_username
-                }
+                    "modified_by": request_username,
+                },
             )
 
             # print("_____")
@@ -276,8 +281,8 @@ class DayOnFireView(View):
                     "operational_periods": operational_periods_form,
                     "job_title": row["job_title"],
                     "document": document,
-                    "modified_by": request_username
-                }
+                    "modified_by": request_username,
+                },
             )
 
             if not create_fire_run:
@@ -288,18 +293,21 @@ class DayOnFireView(View):
 
                 if operational_periods_form is True:
                     if day_created:
-                        fire_run.operational_periods = int(fire_run.operational_periods or 0) + 1
+                        fire_run.operational_periods = (
+                            int(fire_run.operational_periods or 0) + 1
+                        )
 
                 if row["date"] < fire_run.start_date:
-                    fire_run.start_date=row["date"]
+                    fire_run.start_date = row["date"]
 
                 fire_run.save()
 
+        # for i in range(len(employee_id_list)):
+        #     RecordsService.set_operational_periods_for_all_employees(employee_id=employee_id_list[i])
 
-        for i in range(len(employee_id_list)):
-            RecordsService.set_operational_periods_for_all_employees(employee_id=employee_id_list[i])
-
-        return JsonResponse({"status": "success"}, safe=False, status=200)  # или рендер ошибки
+        return JsonResponse(
+            {"status": "success"}, safe=False, status=200
+        )  # или рендер ошибки
 
 
 @csrf_exempt
@@ -316,11 +324,7 @@ def get_crew_employees(request, dispatch_id):
         if crew:
             employees = Employees.objects.filter(fire_crew=crew).distinct()
             emp_data = [
-                {
-                    "id": e.id,
-                    "name": e.get_file_as,
-                    "job_title": e.get_job_title or ""
-                }
+                {"id": e.id, "name": e.get_file_as, "job_title": e.get_job_title or ""}
                 for e in employees
             ]
 
@@ -329,7 +333,6 @@ def get_crew_employees(request, dispatch_id):
             "fire": str(fire),
             "incident_name": fire.incident_name,
             "fire_number": fire.fire_number,
-
             "dispatch_ec_number": dispatch.ec_number,
             "incident_type": fire.incident_type,
             "agency": fire.agency,
@@ -362,21 +365,24 @@ def search_employees(request):
 
     for token in tokens:
         sub = Employees_Parameters.objects.filter(
-            contacts_prop__property_name__in=props,
-            value__icontains=token
+            contacts_prop__property_name__in=props, value__icontains=token
         ).values_list("employee_id", flat=True)
 
         employees_qs = employees_qs.filter(Q(pk__in=sub) | Q(email__icontains=token))
 
     employees = employees_qs.distinct()[:25]
 
-    results = [{
-        "id": str(e.id),
-        "label": f"{e.get_file_as} - {e.get_email}",
-        "value": e.get_file_as
-    } for e in employees]
+    results = [
+        {
+            "id": str(e.id),
+            "label": f"{e.get_file_as} - {e.get_email}",
+            "value": e.get_file_as,
+        }
+        for e in employees
+    ]
 
     return JsonResponse(results, safe=False, status=200)
+
 
 # @csrf_exempt
 # @staff_member_required
@@ -406,17 +412,13 @@ def search_employees(request):
 #
 #     return JsonResponse(results, safe=False, status=200)
 
+
 @csrf_exempt
 @staff_member_required
 def get_dayonfire_table(request):
-    queryset = (
-        DayOnFire.objects
-        .select_related(
-            "fire_run__crew__fire",
-            "fire_run__employee"
-        )
-        .order_by("-id")[:500]
-    )
+    queryset = DayOnFire.objects.select_related(
+        "fire_run__crew__fire", "fire_run__employee"
+    ).order_by("-id")[:500]
 
     data = []
     for dof in queryset:
@@ -430,60 +432,70 @@ def get_dayonfire_table(request):
         # clockin2 = dof.clockin2.astimezone().strftime("%H:%M") if dof.clockin2 else ""
         # clockout2 = dof.clockout2.astimezone().strftime("%H:%M") if dof.clockout2 else ""
 
-        data.append({
-            "id": dof.id,
-            "date": dof.date.strftime("%m/%d/%Y") if dof.date else "",
-            "employee": employee.get_file_as if employee else "",
-            "job_title": dof.job_title or "",
-            # "clock": f"{clockin1}-{clockout1}, {clockin2}-{clockout2}",
-            "hours_per_day": dof.hours_per_day if dof.hours_per_day is not None else "",
-            "hotline_in_remarks": "✔" if dof.hotline_in_remarks else "",
-            "operational_periods": "✔" if dof.operational_periods else "",
+        data.append(
+            {
+                "id": dof.id,
+                "date": dof.date.strftime("%m/%d/%Y") if dof.date else "",
+                "employee": employee.get_file_as if employee else "",
+                "job_title": dof.job_title or "",
+                # "clock": f"{clockin1}-{clockout1}, {clockin2}-{clockout2}",
+                "hours_per_day": (
+                    dof.hours_per_day if dof.hours_per_day is not None else ""
+                ),
+                "hotline_in_remarks": "✔" if dof.hotline_in_remarks else "",
+                "operational_periods": "✔" if dof.operational_periods else "",
+                "crew": crew.crew_name if crew else "",
+                "fire": fire.incident_name if fire else "",
+                "fire_number": fire.fire_number if fire else "",
+                "incident_type": fire.incident_type if fire else "",
+                "agency": fire.agency if fire else "",
+                "state": fire.state if fire else "",
+                "activity_code": fire.activity_code if fire else "",
+                "fuel_type": fire.fuel_type if fire else "",
+                "fire_size": fire.fire_size if fire else "",
+            }
+        )
 
-            "crew": crew.crew_name if crew else "",
-            "fire": fire.incident_name if fire else "",
-            "fire_number": fire.fire_number if fire else "",
-            "incident_type": fire.incident_type if fire else "",
-            "agency": fire.agency if fire else "",
-            "state": fire.state if fire else "",
-            "activity_code": fire.activity_code if fire else "",
-            "fuel_type": fire.fuel_type if fire else "",
-            "fire_size": fire.fire_size if fire else "",
-        })
+    return JsonResponse(
+        {
+            "columns": [
+                # {"key": "id", "label": "ID"},
+                {"key": "date", "label": "Date"},
+                {"key": "employee", "label": "Employee"},
+                {"key": "job_title", "label": "Job Title"},
+                # {"key": "clock", "label": "Clock"},
+                {"key": "hours_per_day", "label": "Hours"},
+                {"key": "hotline_in_remarks", "label": "Hotline"},
+                {"key": "operational_periods", "label": "Op Periods"},
+                {"key": "crew", "label": "Crew"},
+                {"key": "fire", "label": "Fire"},
+                {"key": "fire_number", "label": "Fire #"},
+                {"key": "incident_type", "label": "Type"},
+                {"key": "agency", "label": "Agency"},
+                {"key": "state", "label": "State"},
+                {"key": "activity_code", "label": "Activity code"},
+                {"key": "fuel_type", "label": "Fuel type"},
+                {"key": "fire_size", "label": "Fire size"},
+            ],
+            "rows": data,
+        }
+    )
 
-    return JsonResponse({
-        "columns": [
-            # {"key": "id", "label": "ID"},
-            {"key": "date", "label": "Date"},
-            {"key": "employee", "label": "Employee"},
-            {"key": "job_title", "label": "Job Title"},
-            # {"key": "clock", "label": "Clock"},
-            {"key": "hours_per_day", "label": "Hours"},
-            {"key": "hotline_in_remarks", "label": "Hotline"},
-            {"key": "operational_periods", "label": "Op Periods"},
-            {"key": "crew", "label": "Crew"},
-            {"key": "fire", "label": "Fire"},
-            {"key": "fire_number", "label": "Fire #"},
-            {"key": "incident_type", "label": "Type"},
-            {"key": "agency", "label": "Agency"},
-            {"key": "state", "label": "State"},
-            {"key": "activity_code", "label": "Activity code"},
-            {"key": "fuel_type", "label": "Fuel type"},
-            {"key": "fire_size", "label": "Fire size"},
-        ],
-        "rows": data
-    })
 
 @csrf_exempt
 @staff_member_required
 def delete_dayonfire(request, obj_id):
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "Only POST allowed"}, status=405)
+        return JsonResponse(
+            {"status": "error", "message": "Only POST allowed"}, status=405
+        )
 
     try:
         obj = DayOnFire.objects.get(id=obj_id)
     except DayOnFire.DoesNotExist:
-        return JsonResponse({"status": "error", "message": "DayOnFire not found"}, status=404)
+        return JsonResponse(
+            {"status": "error", "message": "DayOnFire not found"}, status=404
+        )
 
     fire_run = obj.fire_run
 
