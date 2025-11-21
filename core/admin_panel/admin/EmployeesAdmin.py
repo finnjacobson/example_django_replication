@@ -1,30 +1,45 @@
 import re
 from datetime import date
-from django.conf import settings
 
+from dal import autocomplete
+from django import forms
+from django.conf import settings
 from django.contrib import admin
+
 # from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 # from django.contrib.admin.widgets import AdminDateWidget, AdminFileWidget, AdminRadioSelect
 # from django.core.files.uploadedfile import UploadedFile
-from django.db.models import Count, Prefetch, Case, When, IntegerField, Q
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, When
+from django.db import transaction
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils.html import format_html_join
+from django.utils.html import format_html, format_html_join
 from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 from django_admin_flexlist import FlexListAdmin
 
 from company.models import Employees_Parameters, Employees_Pictures
-from company.models.Employees import *
+from company.models.Employees import (
+    Availability,
+    Course,
+    DispatchingStatus,
+    Draws,
+    Employees,
+    EmergencyContact,
+    FireRun,
+    Interaction,
+    NomexCheckOut,
+    NomexCheckIn,
+    RateOfPay,
+    Student,
+    Tag,
+    TaskBook,
+    Notes,
+)
 from company.services import EmployeesService
 from core.resolve_param_behavior import resolve_param_behavior
-
 from exchange.models import Contacts_Prop
-
-from django import forms
-from dal import autocomplete
-
 from paychex.models import Paycheck
 
 SPECIAL_USERS_SET = {u.strip().lower() for u in settings.SPECIAL_USERS}
@@ -356,8 +371,14 @@ class EmployeesPicturesInline(admin.TabularInline):
 
     model = Employees_Pictures
     fields = (
-        ("photo_privser_picture_at_field_training_preview", "photo_privser_picture_at_field_training"),
-        ("photo_privser_cropped_picture_for_red_card_preview", "photo_privser_cropped_picture_for_red_card"),
+        (
+            "photo_privser_picture_at_field_training_preview",
+            "photo_privser_picture_at_field_training",
+        ),
+        (
+            "photo_privser_cropped_picture_for_red_card_preview",
+            "photo_privser_cropped_picture_for_red_card",
+        ),
         # ("photo_privser_passport_picture_preview", "photo_privser_passport_picture"),
     )
     readonly_fields = (
@@ -382,9 +403,7 @@ class EmergencyContactInline(admin.TabularInline):
         "is_primary",
         "relationship",
     )
-    readonly_fields = (
-        "relationship",
-    )
+    readonly_fields = ("relationship",)
     extra = 0
     can_delete = True
     show_change_link = True
@@ -494,8 +513,7 @@ class NomexCheckOutInline(admin.TabularInline):
         "pants_serial_number",
         "shirt_serial_number",
     )
-    readonly_fields = (
-    )
+    readonly_fields = ()
     extra = 0
     can_delete = True
     show_change_link = True
@@ -509,8 +527,7 @@ class NomexCheckInInline(admin.TabularInline):
         "pants_serial_number",
         "shirt_serial_number",
     )
-    readonly_fields = (
-    )
+    readonly_fields = ()
     extra = 0
     can_delete = True
     show_change_link = True
@@ -578,9 +595,7 @@ class TaskBookInline(admin.TabularInline):
         "document_preview",
         "document",
     )
-    readonly_fields = (
-        "document_preview",
-    )
+    readonly_fields = ("document_preview",)
     extra = 0
     can_delete = True
     show_change_link = True
@@ -589,11 +604,8 @@ class TaskBookInline(admin.TabularInline):
 
 class NotesInline(admin.TabularInline):
     model = Notes
-    fields = (
-        "body",
-    )
-    readonly_fields = (
-    )
+    fields = ("body",)
+    readonly_fields = ()
     extra = 0
     can_delete = True
     show_change_link = True
@@ -640,8 +652,7 @@ class CourseInline(admin.TabularInline):
         "inperson_required",
         "governing_body",
     )
-    readonly_fields = (
-    )
+    readonly_fields = ()
     extra = 0
     can_delete = True
     show_change_link = True
@@ -695,8 +706,10 @@ class StudentInline(admin.TabularInline):
     #     return False
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related(
-            "training_class__course__training_type"
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("training_class__course__training_type")
         )
 
     @admin.display(description="Course Type")
@@ -721,8 +734,7 @@ class RateOfPayInline(admin.TabularInline):
         "year",
         "date",
     )
-    readonly_fields = (
-    )
+    readonly_fields = ()
     extra = 0
     can_delete = True
     show_change_link = True
@@ -879,8 +891,7 @@ class DrawsInline(admin.TabularInline):
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
-    readonly_fields = (
-    )
+    readonly_fields = ()
 
     fields = (
         "date",
@@ -897,8 +908,7 @@ class PayInline(admin.TabularInline):
     can_delete = True
     show_change_link = True
     ordering = ("-updated_at",)
-    readonly_fields = (
-    )
+    readonly_fields = ()
 
     fields = (
         "date",
@@ -915,7 +925,13 @@ class EmployeesStateFilter(admin.SimpleListFilter):
 
     def lookups(self, request, model_admin):
         types = Employees.objects.values("type").annotate(count=Count("type"))
-        return [(employee_type["type"], f"{employee_type['type']} ({employee_type['count']})") for employee_type in types]
+        return [
+            (
+                employee_type["type"],
+                f"{employee_type['type']} ({employee_type['count']})",
+            )
+            for employee_type in types
+        ]
 
     def queryset(self, request, queryset):
         if self.value():
@@ -943,13 +959,17 @@ def get_employee_params_dict(employee, params):
         if p.contacts_prop.property_type == Contacts_Prop.TypeChoices.BOOL:
             param_dict[p.contacts_prop.id] = p.value_bool
         elif p.contacts_prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
-            param_dict[p.contacts_prop.id] = p.value_date.strftime("%m/%d/%Y") if p.value_date else None
+            param_dict[p.contacts_prop.id] = (
+                p.value_date.strftime("%m/%d/%Y") if p.value_date else None
+            )
         else:
             param_dict[p.contacts_prop.id] = p.value
     return {param: param_dict.get(param[0], "") for param in params}
 
 
-def get_grouped_parameters(employee, field_groups: dict, extra_html_blocks: dict = None):
+def get_grouped_parameters(
+    employee, field_groups: dict, extra_html_blocks: dict = None
+):
     # Универсально: поддержка tuple/list как "ряд", плюс trim имён.
     from company.models import Employees_Parameters
     from exchange.models import Contacts_Prop
@@ -1150,9 +1170,7 @@ class EmployeesAdminForm(forms.ModelForm):
     class Meta:
         model = Employees
         fields = "__all__"
-        widgets = {
-            "tags": autocomplete.ModelSelect2Multiple(url="tag-autocomplete")
-        }
+        widgets = {"tags": autocomplete.ModelSelect2Multiple(url="tag-autocomplete")}
 
 
 # class TagsThroughInline(admin.TabularInline):
@@ -1273,7 +1291,7 @@ class EmployeesAdmin(FlexListAdmin):
         # Предположение: у тебя связка называется employees_parameters_entries; делаем prefetch для скорости
         return qs.prefetch_related(
             Prefetch("employees_parameters_entries__contacts_prop"),
-            Prefetch("tags", queryset=Tag.objects.all())
+            Prefetch("tags", queryset=Tag.objects.all()),
         )
 
     def get_search_results(self, request, queryset, search_term):
@@ -1292,8 +1310,7 @@ class EmployeesAdmin(FlexListAdmin):
         overall_q = Q()
         for token in tokens[:4]:
             sub = Employees_Parameters.objects.filter(
-                contacts_prop__property_name__in=props,
-                value__icontains=token
+                contacts_prop__property_name__in=props, value__icontains=token
             ).values("employee_id")
             token_q = Q(pk__in=sub) | Q(email__icontains=token)
             overall_q &= token_q
@@ -1364,7 +1381,7 @@ class EmployeesAdmin(FlexListAdmin):
         NotesInline,
         EmployeesPicturesInline,
         FireRunInline,
-        TagsThroughInline
+        TagsThroughInline,
     )
 
     # Заготовка для инлайнов по SPECIAL_USERS
@@ -1391,32 +1408,45 @@ class EmployeesAdmin(FlexListAdmin):
     list_per_page = 100
     search_fields = ("email", "id", "tags__name")
 
-    autocomplete_fields = ("fire_crew", "user",)
+    autocomplete_fields = (
+        "fire_crew",
+        "user",
+    )
 
     # raw_id_fields = ("fire_crew", "user",)
 
     def paychecks_block_for_admin(self, obj, request, limit=100):
         if not obj or not getattr(obj, "id", None):
-            return mark_safe('<div class="grp-group"><h2 class="grp-collapse-handler">No paychecks</h2></div>')
+            return mark_safe(
+                '<div class="grp-group"><h2 class="grp-collapse-handler">No paychecks</h2></div>'
+            )
             # return mark_safe("<p>No paychecks (object is new).</p>")
 
         qs_all = Paycheck.objects.filter(paychex_worker__employees=obj)
         qs = list(qs_all.order_by("-check_date")[:limit])
 
         if not qs:
-            return mark_safe('<div class="grp-group"><h2 class="grp-collapse-handler">Paychecks not found</h2></div>')
+            return mark_safe(
+                '<div class="grp-group"><h2 class="grp-collapse-handler">Paychecks not found</h2></div>'
+            )
             # return mark_safe("<p>Paychecks not found.</p>")
 
         header = format_html(
             "<tr style='background-image: linear-gradient(#1e4452e3, #405e88e3);color:#eff0e8;'>"
-            "<th style='border:none;'>CHECK DATE</th><th style='border:none;'>TYPE</th><th style='border:none;'>NET</th><th style='border:none;'></th>"
+            "<th style='border:none;'>CHECK DATE</th>"
+            "<th style='border:none;'>TYPE</th>"
+            "<th style='border:none;'>NET</th>"
+            "<th style='border:none;'></th>"
             "</tr>"
         )
 
         def rows():
             for p in qs:
                 try:
-                    url = reverse(f"admin:{p._meta.app_label}_{p._meta.model_name}_change", args=(p.pk,))
+                    url = reverse(
+                        f"admin:{p._meta.app_label}_{p._meta.model_name}_change",
+                        args=(p.pk,),
+                    )
                 except Exception:
                     url = None
 
@@ -1427,7 +1457,7 @@ class EmployeesAdmin(FlexListAdmin):
                 if url:
                     open_link = format_html(
                         '<ul class="grp-tools" style="top:-4px;"><li><a href="{}" class="grp-icon grp-edit-link" title="Change"></a></li></ul>',
-                        url
+                        url,
                     )
                 else:
                     open_link = "-"
@@ -1437,10 +1467,13 @@ class EmployeesAdmin(FlexListAdmin):
         body = format_html_join(
             "",
             "<tr><td>{}</td><td>{}</td><td>{}</td><td style='width:1%;'>{}</td></tr>",
-            rows()
+            rows(),
         )
 
-        table = format_html('<table class="grp-table" style="width:auto">{}</table>', format_html("{}{}", header, body))
+        table = format_html(
+            '<table class="grp-table" style="width:auto">{}</table>',
+            format_html("{}{}", header, body),
+        )
         return mark_safe(table)
 
     @admin.display(description="")
@@ -1467,10 +1500,12 @@ class EmployeesAdmin(FlexListAdmin):
 
     @admin.display(description="")
     def refresh_link_privser(self, obj):
-        url = reverse("update_contact_from_privser_by_email", kwargs={"obj_email": obj.get_email})
+        url = reverse(
+            "update_contact_from_privser_by_email", kwargs={"obj_email": obj.get_email}
+        )
         return format_html(
             '<a class="button" style="background: var(--button-bg);" href="{}">PULL from Privser</a>',
-            url
+            url,
         )
 
     @admin.display(description="")
@@ -1478,7 +1513,7 @@ class EmployeesAdmin(FlexListAdmin):
         url = reverse("contact_forcepush_to_exchange", kwargs={"obj_id": obj.id})
         return format_html(
             '<a class="button" style="background: var(--button-bg);" href="{}">Force PUSH to Exchange</a>',
-            url
+            url,
         )
 
     @admin.display(description="")
@@ -1486,15 +1521,14 @@ class EmployeesAdmin(FlexListAdmin):
         url = reverse("contact_forcepush_to_privser", kwargs={"obj_id": obj.id})
         return format_html(
             '<a class="button" style="background: var(--button-bg);" href="{}">Force PUSH to Privser</a>',
-            url
+            url,
         )
 
     @admin.display(description="")
     def remove_link(self, obj):
         url = reverse("remove_from_system", kwargs={"obj_id": obj.id})
         return format_html(
-            '<a class="button" style="color: red" href="{}">Remove</a>',
-            url
+            '<a class="button" style="color: red" href="{}">Remove</a>', url
         )
 
     @admin.display(description="Email")
@@ -1537,9 +1571,7 @@ class EmployeesAdmin(FlexListAdmin):
             fields.append("remove_link")
         return fields
 
-    list_editable = (
-        "type",
-    )
+    list_editable = ("type",)
     ordering = ("-last_modified_time",)
 
     # fields = (
@@ -1640,7 +1672,7 @@ class EmployeesAdmin(FlexListAdmin):
             Prefetch(
                 "employees_parameters_entries",
                 queryset=Employees_Parameters.objects.select_related("contacts_prop"),
-                to_attr="parameters"
+                to_attr="parameters",
             )
         ).get(id=obj.id)
 
@@ -1650,8 +1682,7 @@ class EmployeesAdmin(FlexListAdmin):
         )
 
         all_params = list(
-            Contacts_Prop.objects
-            .filter(property_name__in=FIELDS)
+            Contacts_Prop.objects.filter(property_name__in=FIELDS)
             .annotate(_ord=order_case)
             .order_by("_ord")
             # .order_by("property_name")
@@ -1667,7 +1698,7 @@ class EmployeesAdmin(FlexListAdmin):
                 "employee_email": employee.get_email,
                 "data": data,
             },
-            request=request
+            request=request,
         )
 
         return mark_safe(html_content)
@@ -1802,33 +1833,97 @@ class EmployeesAdmin(FlexListAdmin):
 
         html_blocks = {
             "Availability": mark_safe(
-                availability_table +
-                format_html('<br><a style="margin: 5px 5px 0 10px;" target="_blank" href="/admin/company/availability/?q={}">History</a>', obj.get_email)
+                availability_table
+                + format_html(
+                    # Add rel="noreferrer noopener" for security, and break long line for linting
+                    (
+                        '<br><a style="margin: 5px 5px 0 10px;" target="_blank" '
+                        'rel="noreferrer noopener" '
+                        'href="/admin/company/availability/?q={}">History</a>'
+                    ),
+                    obj.get_email,
+                )
             ),
             "Dispatching statuses": mark_safe(
-                dispatchingstatus_table +
-                format_html('<br><a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/dispatchingstatus/?q={}">History</a>', obj.get_email)
+                dispatchingstatus_table
+                + format_html(
+                    # Add rel="noreferrer noopener" for security
+                    (
+                        '<br><a style="margin: 5px 5px 0 10px;" target="_blank" '
+                        'rel="noreferrer noopener" '
+                        'href="/admin/company/dispatchingstatus/?q={}">History</a>'
+                    ),
+                    obj.get_email,
+                )
             ),
             "Interactions": mark_safe(
-                interaction_table +
-                format_html('<br><a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/interaction/?q={}">History</a>', obj.get_email)
+                interaction_table
+                + format_html(
+                    '<br><a style="margin: 5px 5px 0 10px;" target="_blank" '
+                    'rel="noreferrer noopener" '
+                    'href="/admin/company/interaction/?q={}">History</a>',
+                    obj.get_email,
+                )
             ),
             "Driver's License": format_html(
-                '<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=DL">History</a>', obj.get_email),
-            "Passport": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=PASSPORT">History</a>',
-                                    obj.get_email),
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/identificationdocuments/?q={}&type__exact=DL">History</a>',
+                obj.get_email,
+            ),
+            "Passport": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/identificationdocuments/?q={}&type__exact=PASSPORT">History</a>',
+                obj.get_email,
+            ),
             "Social Security Number": format_html(
-                '<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=SSN">History</a>', obj.get_email),
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/identificationdocuments/?q={}&type__exact=SSN">History</a>',
+                obj.get_email,
+            ),
             "Medical Card": format_html(
-                '<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/identificationdocuments/?q={}&type__exact=MEDICAL_CARD">History</a>', obj.get_email),
-            "Drug test": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/drugtest/?q={}">History</a>', obj.get_email),
-            "Employment Packet": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/employmentpacket/?q={}">History</a>', obj.get_email),
-            "IQC Card": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/iqccard/?q={}">History</a>', obj.get_email),
-            "Manifest": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/companymanifest/?q={}">History</a>', obj.get_email),
-            "MSPA": format_html('<a style="margin: 5px 5px 0 10px;" target="_blank" rel="noreferrer noopener" href="/admin/company/mspa/?q={}">History</a>', obj.get_email),
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/identificationdocuments/?q={}&type__exact=MEDICAL_CARD">History</a>',
+                obj.get_email,
+            ),
+            "Drug test": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/drugtest/?q={}">History</a>',
+                obj.get_email,
+            ),
+            "Employment Packet": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/employmentpacket/?q={}">History</a>',
+                obj.get_email,
+            ),
+            "IQC Card": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/iqccard/?q={}">History</a>',
+                obj.get_email,
+            ),
+            "Manifest": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/companymanifest/?q={}">History</a>',
+                obj.get_email,
+            ),
+            "MSPA": format_html(
+                '<a style="margin: 5px 5px 0 10px;" target="_blank" '
+                'rel="noreferrer noopener" '
+                'href="/admin/company/mspa/?q={}">History</a>',
+                obj.get_email,
+            ),
         }
 
-        grouped_params = get_grouped_parameters(obj, FIELDS, extra_html_blocks=html_blocks)
+        grouped_params = get_grouped_parameters(
+            obj, FIELDS, extra_html_blocks=html_blocks
+        )
 
         html_content = render_to_string(
             "admin/edit_inline/custom_inline_params.html",
@@ -1836,7 +1931,7 @@ class EmployeesAdmin(FlexListAdmin):
                 "grouped_params": grouped_params,
                 "html_blocks": html_blocks,
             },
-            request=request
+            request=request,
         )
 
         return mark_safe(html_content)
@@ -1844,15 +1939,23 @@ class EmployeesAdmin(FlexListAdmin):
     def employees_parameters_custom_block_for_admin_light(self, obj, request):
         FIELDS = {
             "additional": [
-                ("I-9 file", "I9",),
-                ("E-Verify file", "E-Verify",),
+                (
+                    "I-9 file",
+                    "I9",
+                ),
+                (
+                    "E-Verify file",
+                    "E-Verify",
+                ),
                 "Dispatch Call Status",
             ],
         }
 
         html_blocks = {}
 
-        grouped_params = get_grouped_parameters(obj, FIELDS, extra_html_blocks=html_blocks)
+        grouped_params = get_grouped_parameters(
+            obj, FIELDS, extra_html_blocks=html_blocks
+        )
 
         html_content = render_to_string(
             "admin/edit_inline/custom_inline_params_light.html",
@@ -1860,7 +1963,7 @@ class EmployeesAdmin(FlexListAdmin):
                 "grouped_params": grouped_params,
                 "html_blocks": html_blocks,
             },
-            request=request
+            request=request,
         )
 
         return mark_safe(html_content)
@@ -1877,65 +1980,93 @@ class EmployeesAdmin(FlexListAdmin):
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
-            (None, {
-                "fields": (
-                    "show_emp_info",
-                    ("document_preview", "fire_crew", "type", "is_manifested",),
-                    # (
-                    # "document_preview",
-                    # "employees_info_block_for_admin"
-                    # ),
-                    "document",
-                    "user",
-                    # "created_at",
-                    "last_modified_name",
-                    # "tags",
-                    "updated_at",
-                    # "last_modified_time",
-                    # "datetime_created",
-
-                    (
+            (
+                None,
+                {
+                    "fields": (
+                        "show_emp_info",
                         (
-                            # "pull_link_exc",
-                            "refresh_link_privser",
-                            "force_push_link_exc",
-                            "force_push_link_privser",
-                            "remove_link"
-                        ) if request.user.username in SPECIAL_USERS_SET else ()),
-                ),
-            }),
+                            "document_preview",
+                            "fire_crew",
+                            "type",
+                            "is_manifested",
+                        ),
+                        # (
+                        # "document_preview",
+                        # "employees_info_block_for_admin"
+                        # ),
+                        "document",
+                        "user",
+                        # "created_at",
+                        "last_modified_name",
+                        # "tags",
+                        "updated_at",
+                        # "last_modified_time",
+                        # "datetime_created",
+                        (
+                            (
+                                # "pull_link_exc",
+                                "refresh_link_privser",
+                                "force_push_link_exc",
+                                "force_push_link_privser",
+                                "remove_link",
+                            )
+                            if request.user.username in SPECIAL_USERS_SET
+                            else ()
+                        ),
+                    ),
+                },
+            ),
         ]
 
         if obj:
-            fieldsets.append((
-                None, {
-                "fields": (),
-                "description": self.employees_parameters_custom_block_for_admin_light(obj, request)
-            }
-            ))
-            fieldsets.append((
-                None, {
-                "fields": (),
-                "description": self.employees_parameters_block_for_admin(obj, request)
-            }
-            ))
+            fieldsets.append(
+                (
+                    None,
+                    {
+                        "fields": (),
+                        "description": self.employees_parameters_custom_block_for_admin_light(
+                            obj, request
+                        ),
+                    },
+                )
+            )
+            fieldsets.append(
+                (
+                    None,
+                    {
+                        "fields": (),
+                        "description": self.employees_parameters_block_for_admin(
+                            obj, request
+                        ),
+                    },
+                )
+            )
             # fieldsets.append((
             #     None, {
             #     "fields": ("tags",),
             # }
             # ))
-            fieldsets.append((
-                None, {
-                "fields": (),
-                "description": self.employees_parameters_custom_block_for_admin(obj, request)
-            }
-            ))
-            fieldsets.append((
-                None, {
-                "fields": (),
-                "description": self.paychecks_block_for_admin(obj, request)
-            }
-            ))
+            fieldsets.append(
+                (
+                    None,
+                    {
+                        "fields": (),
+                        "description": self.employees_parameters_custom_block_for_admin(
+                            obj, request
+                        ),
+                    },
+                )
+            )
+            fieldsets.append(
+                (
+                    None,
+                    {
+                        "fields": (),
+                        "description": self.paychecks_block_for_admin(obj, request),
+                    },
+                )
+            )
         return fieldsets
 
     readonly_fields = [
@@ -1997,7 +2128,11 @@ class EmployeesAdmin(FlexListAdmin):
 
             # safety: accept files только для Document-свойств
             try:
-                prop_type = Contacts_Prop.objects.only("property_type").get(id=param_id).property_type
+                prop_type = (
+                    Contacts_Prop.objects.only("property_type")
+                    .get(id=param_id)
+                    .property_type
+                )
             except Contacts_Prop.DoesNotExist:
                 continue
             if prop_type != Contacts_Prop.TypeChoices.DOCUMENT:
@@ -2028,7 +2163,9 @@ class EmployeesAdmin(FlexListAdmin):
             except ValueError:
                 continue
 
-            param = Employees_Parameters.objects.filter(employee=employee_instance, contacts_prop_id=param_id).first()
+            param = Employees_Parameters.objects.filter(
+                employee=employee_instance, contacts_prop_id=param_id
+            ).first()
             if param and param.value_file:
                 try:
                     param.value_file.delete(save=False)
@@ -2039,12 +2176,21 @@ class EmployeesAdmin(FlexListAdmin):
 
         # trigger entities generation
         from core.tasks import generate_entities_from_contact_params_task
-        if settings.DEBUG:
-            generate_entities_from_contact_params_task.run(employee_id=employee_instance.id)
-        else:
-            generate_entities_from_contact_params_task.delay(employee_id=employee_instance.id)
 
-        transaction.on_commit(lambda: EmployeesService.update_employee_tags(employee=employee_instance, modified_name=""))
+        if settings.DEBUG:
+            generate_entities_from_contact_params_task.run(
+                employee_id=employee_instance.id
+            )
+        else:
+            generate_entities_from_contact_params_task.delay(
+                employee_id=employee_instance.id
+            )
+
+        transaction.on_commit(
+            lambda: EmployeesService.update_employee_tags(
+                employee=employee_instance, modified_name=""
+            )
+        )
 
     class Media:
         css = {
@@ -2086,7 +2232,11 @@ def render_table(employee, instance_obj, columns):
             return ""
         return str(val)
 
-    rows = instance_obj.objects.filter(employee=employee).order_by("-updated_at").values_list(*columns)[:10]
+    rows = (
+        instance_obj.objects.filter(employee=employee)
+        .order_by("-updated_at")
+        .values_list(*columns)[:10]
+    )
 
     header = ""
     # header = format_html(
@@ -2099,20 +2249,27 @@ def render_table(employee, instance_obj, columns):
     # )
 
     body = format_html_join(
-        "", "<tr>{}</tr>",
+        "",
+        "<tr>{}</tr>",
         (
             (
                 format_html_join(
                     "",
                     "<td style='min-width: 260px'>{}</td>",
-                    ((format_value(val, col_name),) for val, col_name in zip(row, columns))  # changed: pass col_name
+                    (
+                        (format_value(val, col_name),)
+                        for val, col_name in zip(row, columns)
+                    ),  # changed: pass col_name
                 ),
             )
             for row in rows
-        )
+        ),
     )
 
     # if not rows:
     #     return format_html("<p>No availability records found.</p>")
 
-    return format_html('<table style="width: auto" class="grp-table">{}</table>', format_html("{}{}", header, body))
+    return format_html(
+        '<table style="width: auto" class="grp-table">{}</table>',
+        format_html("{}{}", header, body),
+    )
