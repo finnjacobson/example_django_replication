@@ -339,10 +339,10 @@ class Employees(models.Model):
 
             #     новый метод отправки
             from company.services.EmployeesService import EmployeesService
-            from exchange.models import Contacts_Prop
-            from synchronization.services.SyncDeliveryService import SyncDeliveryService
-            from synchronization.models import Sync_Delivery_Logs
             from core.tasks import handle_sync_delivery_log_task
+            from exchange.models import Contacts_Prop
+            from synchronization.models import Sync_Delivery_Logs
+            from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
             param_value = self.fire_crew.name if self.fire_crew else None
             employees_service = EmployeesService()
@@ -400,7 +400,11 @@ class Employees(models.Model):
             if settings.DEBUG:
                 check_possibility_firecrew_task.run(employee_id=self.id)
             else:
-                transaction.on_commit(lambda employee_id=self.id: check_possibility_firecrew_task.delay(employee_id=employee_id))
+                transaction.on_commit(
+                    lambda employee_id=self.id: check_possibility_firecrew_task.delay(
+                        employee_id=employee_id
+                    )
+                )
 
         super().save(*args, **kwargs)
 
@@ -419,7 +423,7 @@ class Employees(models.Model):
                 return self.employees_parameters_entries.select_related("contacts_prop").get(
                     contacts_prop__property_name=property_name
                 ).value
-        except:
+        except Exception:
             return None
 
     @classmethod
@@ -720,13 +724,12 @@ class IdentificationDocuments(models.Model):
 class DispatchingStatus(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="dispatching_status_entries"
+        Employees, on_delete=models.CASCADE, related_name="dispatching_status_entries"
     )
     date = models.DateTimeField(blank=True, null=True)
-    time = models.CharField(max_length=50, blank=True,
-                            null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
+    time = models.CharField(
+        max_length=50, blank=True, null=True
+    )  # We take this from the names of the columns in the Exchange (Just some additional information)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, default="")
     positive_interaction = models.BooleanField(default=False)
@@ -735,7 +738,7 @@ class DispatchingStatus(models.Model):
         choices=[(status.name, status.label) for status in DispatchStatus],
         default=None,
         blank=True,
-        null=True
+        null=True,
     )
     dispatch_category = models.CharField(max_length=50, blank=True, default="")
     ETA = models.DateTimeField(blank=True, null=True)
@@ -803,7 +806,8 @@ class CompanyManifest(models.Model):
         on_delete=models.CASCADE,
         related_name="company_manifest_entries"
     )
-    # year = models.IntegerField(blank=True, null=True)  # We take this from the names of the columns in the Exchange (Just some additional information)
+    # We take this from the names of the columns in the Exchange (Just some additional information)
+    # year = models.IntegerField(blank=True, null=True)
     date = models.DateField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -1614,7 +1618,13 @@ class Crew(models.Model):
         related_name="crew_entries",
         blank=True, null=True
     )
-    dispatch = models.ForeignKey("dispatch.Dispatch", on_delete=models.SET_NULL, null=True, blank=True, related_name="crew_entries")
+    dispatch = models.ForeignKey(
+        "dispatch.Dispatch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="crew_entries",
+    )
     c_number = models.CharField(max_length=100, null=False, blank=False)
     contract = models.CharField(max_length=255, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1688,7 +1698,8 @@ class FireRun(models.Model):
         blank=True,
         null=True
     )
-    total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True)  # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
+    # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
+    total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True)
     operational_periods = models.IntegerField("Operational periods", blank=True, null=True)
     activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True)  # move to Fire. Need to remove from here
     fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)  # move to Fire. Need to remove from here
@@ -1874,7 +1885,8 @@ class DayOnFire(models.Model):
     clockout2 = models.DateTimeField(blank=True, null=True)
     hours_per_day = models.DecimalField(max_digits=4, decimal_places=2, blank=True, null=True)
     hotline_in_remarks = models.BooleanField("Hotline in remarks", default=False)
-    operational_periods = models.BooleanField("Operational periods", default=False)  # TODO we need to count operational periods and hotline shifts from the sum of the day on fire but we need those fields on day on fire for that.
+    # TODO we need to count operational periods and hotline shifts from the sum of the day on fire but we need those fields on day on fire for that.
+    operational_periods = models.BooleanField("Operational periods", default=False)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     # job_title = models.CharField(max_length=255, blank=True, null=True)
     # total_shift_tickets = models.IntegerField(blank=True, null=True)
