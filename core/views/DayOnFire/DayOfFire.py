@@ -237,7 +237,8 @@ class DayOnFireView(View):
                 crew=crew,
                 employee=employee,
                 job_title=row["job_title"],
-                #     firefighter_name = models.CharField(max_length=255, blank=True, null=True)  # Логируем и заполняем из этого employee
+                # Логируем и заполняем из этого employee
+                #     firefighter_name = models.CharField(max_length=255, blank=True, null=True)
                 #     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
                 #     rating = models.CharField("Rating", max_length=10, blank=True, null=True)
                 #     ranking = models.CharField("Ranking", max_length=10, blank=True, null=True)
@@ -246,11 +247,15 @@ class DayOnFireView(View):
                 #     sawyer_rating = models.CharField(max_length=10, blank=True, null=True)
                 #     hotline_shifts = models.CharField("Hotline shifts", max_length=255, blank=True, null=True)
                 #     start_date = models.DateField("Incident date", blank=True, null=True)
-                #     total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True) # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
+                # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
+                #     total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True)
                 #     operational_periods = models.IntegerField("Operational periods", blank=True, null=True)
-                #     activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
-                #     fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True) # move to Fire. Need to remove from here
-                #     fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True) # move to Fire. Need to remove from here
+                # move to Fire. Need to remove from here
+                #     activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True)
+                # move to Fire. Need to remove from here
+                #     fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)
+                # move to Fire. Need to remove from here
+                #     fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True)
                 #     eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
                 #     hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
                 defaults={
@@ -390,26 +395,38 @@ def search_employees(request):
 #     q = request.GET.get("q", "").strip()
 #     if not q:
 #         return JsonResponse([], safe=False, status=200)
-#
-#     employees = (
-#         Employees.objects
-#         .filter(
+
+#     employees = Employees.objects.filter(
+#         Q(
 #             Q(
-#                 Q(employees_parameters_entries__contacts_prop__property_name="surname", employees_parameters_entries__value__icontains=q) |
-#                 Q(employees_parameters_entries__contacts_prop__property_name="given_name", employees_parameters_entries__value__icontains=q) |
-#                 Q(employees_parameters_entries__contacts_prop__property_name="middle_name", employees_parameters_entries__value__icontains=q) |
-#                 Q(employees_parameters_entries__contacts_prop__property_name="email", employees_parameters_entries__value__icontains=q)
-#             ),
-#             is_manifested=True
-#         ).distinct()[:25]
-#     )
-#
-#     results = [{
-#         "id": str(e.id),
-#         "label": f"{e.get_file_as} - {e.get_email}",
-#         "value": e.get_file_as
-#     } for e in employees]
-#
+#                 employees_parameters_entries__contacts_prop__property_name="surname",
+#                 employees_parameters_entries__value__icontains=q,
+#             )
+#             | Q(
+#                 employees_parameters_entries__contacts_prop__property_name="given_name",
+#                 employees_parameters_entries__value__icontains=q,
+#             )
+#             | Q(
+#                 employees_parameters_entries__contacts_prop__property_name="middle_name",
+#                 employees_parameters_entries__value__icontains=q,
+#             )
+#             | Q(
+#                 employees_parameters_entries__contacts_prop__property_name="email",
+#                 employees_parameters_entries__value__icontains=q,
+#             )
+#         ),
+#         is_manifested=True,
+#     ).distinct()[:25]
+
+#     results = [
+#         {
+#             "id": str(e.id),
+#             "label": f"{e.get_file_as} - {e.get_email}",
+#             "value": e.get_file_as,
+#         }
+#         for e in employees
+#     ]
+
 #     return JsonResponse(results, safe=False, status=200)
 
 
