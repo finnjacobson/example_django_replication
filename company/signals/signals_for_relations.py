@@ -3,8 +3,11 @@ from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.conf import settings
 
-from company.models.Employees import *
-from company.services.EmployeesService import find_property_name_by_instance, EmployeesService, update_employee_parameters_raw
+from company.models.Employees import Student, Course, Employees, TrainingClass
+from company.services.EmployeesService import (
+    find_property_name_by_instance,
+    EmployeesService,
+)
 from exchange.models import Contacts_Prop
 
 from typing import Optional
@@ -56,7 +59,9 @@ def sync_emp_relations(sender, instance, **kwargs):
         employees_service.set_contact(employee_obj=instance.employee)
         employees_service.set_contact_parameters(contacts_prop_instance, instance_value)
 
-        employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
+        employees_service.do_update_or_create_contact_parameters(
+            modified_by="signals_for_relations"
+        )
         changed_parameters = employees_service.get_all_changed_parameters_obj()
         old_parameters = employees_service.get_old_parameters_obj()
 
@@ -65,13 +70,17 @@ def sync_emp_relations(sender, instance, **kwargs):
             changed_parameters=changed_parameters,
             old_parameters=old_parameters,
             target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
-            modified_by="signals_for_relations"
+            modified_by="signals_for_relations",
         )
         for sync_delivery_log_id in sync_delivery_log_ids:
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                transaction.on_commit(
+                    lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                        sync_id
+                    )
+                )
                 # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
@@ -79,18 +88,26 @@ def sync_emp_relations(sender, instance, **kwargs):
             changed_parameters=changed_parameters,
             old_parameters=old_parameters,
             target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
-            modified_by="signals_for_relations"
+            modified_by="signals_for_relations",
         )
         for sync_delivery_log_id in sync_delivery_log_ids:
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                transaction.on_commit(
+                    lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                        sync_id
+                    )
+                )
                 # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
-        # if sender == CompanyManifest:
-        #     from core.services.ManifestService import ManifestService
-        #     transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
+            # if sender == CompanyManifest:
+            #     from core.services.ManifestService import ManifestService
+            #     transaction.on_commit(
+            #         lambda: ManifestService.update_is_manifested_flags_from_all_dates(
+            #             employee_id=instance.employee.id
+            #         )
+            #     )
 
 
 # @receiver(post_delete, sender=FireCrew)
@@ -133,13 +150,16 @@ def delete_emp_relations(sender, instance, **kwargs):
     from core.tasks import handle_sync_delivery_log_task
     from synchronization.models import Sync_Delivery_Logs
     from synchronization.services.SyncDeliveryService import SyncDeliveryService
+
     contacts_prop_instance = Contacts_Prop.objects.get(property_name=friendly_name)
 
     employees_service = EmployeesService()
     employees_service.set_contact(employee_obj=instance.employee)
     employees_service.set_contact_parameters(contacts_prop_instance, None)
 
-    employees_service.do_update_or_create_contact_parameters(modified_by="signals_for_relations")
+    employees_service.do_update_or_create_contact_parameters(
+        modified_by="signals_for_relations"
+    )
     changed_parameters = employees_service.get_all_changed_parameters_obj()
     old_parameters = employees_service.get_old_parameters_obj()
 
@@ -148,13 +168,17 @@ def delete_emp_relations(sender, instance, **kwargs):
         changed_parameters=changed_parameters,
         old_parameters=old_parameters,
         target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
-        modified_by="signals_for_relations"
+        modified_by="signals_for_relations",
     )
     for sync_delivery_log_id in sync_delivery_log_ids:
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            transaction.on_commit(
+                lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                    sync_id
+                )
+            )
             # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
@@ -162,19 +186,28 @@ def delete_emp_relations(sender, instance, **kwargs):
         changed_parameters=changed_parameters,
         old_parameters=old_parameters,
         target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
-        modified_by="signals_for_relations"
+        modified_by="signals_for_relations",
     )
     for sync_delivery_log_id in sync_delivery_log_ids:
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            transaction.on_commit(
+                lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                    sync_id
+                )
+            )
             # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     # if sender == CompanyManifest:
     #     # перенес это на изменение параметров...
     #     from core.services.ManifestService import ManifestService
-    #     transaction.on_commit(lambda: ManifestService.update_is_manifested_flags_from_all_dates(employee_id=instance.employee.id))
+
+    #     transaction.on_commit(
+    #         lambda: ManifestService.update_is_manifested_flags_from_all_dates(
+    #             employee_id=instance.employee.id
+    #         )
+    #     )
 
 
 # @receiver(post_save, sender=Availability)
@@ -224,16 +257,29 @@ def delete_emp_relations(sender, instance, **kwargs):
 #     update_employee_parameters_raw(employee=instance.employee, parameters=updated_data)
 #     # print("Ready::::::::::::::::", instance.date_of_expected_future_change)
 
+
 # Делаем небольшой хардкод для передачи параметра из обьекта Студента
 @receiver([post_save, post_delete], sender=Student)
 def sync_student_relations(sender, instance, **kwargs):
     # print("sync_student_relations(), sender", sender)
     # print("sync_student_relations(), instance", instance)
     # print("sync_student_relations(), instance.training_class", instance.training_class)
-    # print("sync_student_relations(), instance.training_class.date", instance.training_class.date)
-    # print("sync_student_relations(), instance.training_class.course", instance.training_class.course)
-    # print("sync_student_relations(), instance.training_class.course.training_type", instance.training_class.course.training_type)
-    # print("sync_student_relations(), instance.training_class.course.training_type.name", instance.training_class.course.training_type.name)
+    # print(
+    #     "sync_student_relations(), instance.training_class.date",
+    #     instance.training_class.date,
+    # )
+    # print(
+    #     "sync_student_relations(), instance.training_class.course",
+    #     instance.training_class.course,
+    # )
+    # print(
+    #     "sync_student_relations(), instance.training_class.course.training_type",
+    #     instance.training_class.course.training_type,
+    # )
+    # print(
+    #     "sync_student_relations(), instance.training_class.course.training_type.name",
+    #     instance.training_class.course.training_type.name,
+    # )
 
     try:
         course_name = instance.training_class.course.training_type.name
@@ -243,7 +289,9 @@ def sync_student_relations(sender, instance, **kwargs):
         return
         # course_date = None
 
-    course_date = get_latest_training_date_for_employee_and_course(instance.training_class.course, instance.employee)
+    course_date = get_latest_training_date_for_employee_and_course(
+        instance.training_class.course, instance.employee
+    )
     # print("sync_student_relations(), course_date", course_date)
     # print("sync_student_relations(), course_name", course_name)
 
@@ -273,23 +321,34 @@ def sync_student_relations(sender, instance, **kwargs):
     # print("sync_student_relations(), property_name", property_name)
     if property_name:
         contacts_prop_instance = Contacts_Prop.objects.get(property_name=property_name)
-        SyncDeliveryService.do_sync_parameters(instance.employee, contacts_prop_instance, value=course_date, modified_by="sync_student_relations")
+        SyncDeliveryService.do_sync_parameters(
+            instance.employee,
+            contacts_prop_instance,
+            value=course_date,
+            modified_by="sync_student_relations",
+        )
 
 
 # возвращает дату
-def get_latest_training_date_for_employee_and_course(course: "Course", employee: "Employees") -> Optional[date]:
+def get_latest_training_date_for_employee_and_course(
+    course: Course, employee: Employees
+) -> Optional[date]:
     result = Student.objects.filter(
         employee=employee,
         training_class__course=course,
-        training_class__date__isnull=False
+        training_class__date__isnull=False,
     ).aggregate(latest=Max("training_class__date"))
     return result["latest"]
 
 
 # возвращает сам объект TrainingClass
-def get_latest_training_class_for_employee_and_course(course: "Course", employee: "Employees") -> Optional["TrainingClass"]:
-    return TrainingClass.objects.filter(
-        course=course,
-        student_entries__employee=employee,
-        date__isnull=False
-    ).order_by("-date").first()
+def get_latest_training_class_for_employee_and_course(
+    course: Course, employee: Employees
+) -> Optional[TrainingClass]:
+    return (
+        TrainingClass.objects.filter(
+            course=course, student_entries__employee=employee, date__isnull=False
+        )
+        .order_by("-date")
+        .first()
+    )
