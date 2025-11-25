@@ -1,10 +1,11 @@
-from django.db.models import Count, Q
+from django.db.models import Count, Q, OuterRef, Subquery, CharField
 from django.urls import reverse
 from django.views import View
 from django.shortcuts import render
 from django.http import HttpResponse
 from django.utils.decorators import method_decorator
 from django.contrib.admin.views.decorators import staff_member_required
+from urllib.parse import urlencode
 import zipfile
 from django.http import FileResponse
 from io import BytesIO
@@ -36,8 +37,8 @@ class ExternalPdfView(View):
         employees = []
         for e in employees_with_docs:
             employees.append({
-                "name": f"{e.get_param_value("surname")}, {e.get_param_value("given_name")}",
-                "admin_url": reverse("admin:company_employees_change", args=[e.id])
+                "name": e.get_file_as,
+                "admin_url": reverse("students_pdf_get") + "?" + urlencode({"id": str(e.id)})
             })
 
         context = {
@@ -52,7 +53,6 @@ class ExternalPdfView(View):
     def post(self, request, *args, **kwargs):
         action = request.POST.get("action")
         employee_filter_id = request.POST.get("employee_filter")
-
 
         if employee_filter_id == "employees_with_docs":
             employees = get_employees_with_docs()
@@ -88,7 +88,7 @@ class ExternalPdfView(View):
 
 
 def get_employees_with_docs():
-    from company.models import Employees
+    from company.models import Employees, Employees_Parameters
 
     # employees_with_docs = (
     #     Employees.objects
@@ -120,6 +120,13 @@ def get_employees_with_docs():
     #     ).filter(matched_courses=len(ExternalPdfView.required_courses))
     # )
 
+    order_column_name = "surname"
+
+    value_subquery = Employees_Parameters.objects.filter(
+        employee=OuterRef("pk"),
+        contacts_prop__property_name=order_column_name
+    ).values("value")[:1]
+
     employees_with_docs = (
         Employees.objects
         .annotate(
@@ -131,9 +138,11 @@ def get_employees_with_docs():
                     student_entries__training_class__course__training_type__name__in=ExternalPdfView.required_courses
                 ),
                 distinct=True
-            )
+            ),
+            sorted_surname=Subquery(value_subquery, output_field=CharField())
         )
-        .filter(matched_course_count=len(ExternalPdfView.required_courses)).order_by("last_name")
+        .filter(matched_course_count=len(ExternalPdfView.required_courses))
+        .order_by("sorted_surname")
     )
 
     return employees_with_docs
