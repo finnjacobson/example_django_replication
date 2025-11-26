@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/5.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
+
 from datetime import timedelta
 from importlib.util import find_spec
 
@@ -134,7 +135,7 @@ INSTALLED_APPS = [
 # INSTALLED_APPS.append("django_extensions")
 
 THUMBNAIL_DEBUG = False  # отключает лишний мусор в логах
-THUMBNAIL_KVSTORE = 'sorl.thumbnail.kvstores.cached_db_kvstore.KVStore'
+THUMBNAIL_KVSTORE = "sorl.thumbnail.kvstores.cached_db_kvstore.KVStore"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -342,7 +343,6 @@ LOGGING = {
             "delay": True,
         },
     },
-
     "loggers": {
         "django": {
             "handlers": ["console"],
@@ -379,17 +379,17 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_RESULT_BACKEND = "django-db"
-CELERY_RESULT_EXTENDED = True  # Расширяет сохранение данных, включая task_name и task_args
+CELERY_RESULT_EXTENDED = (
+    True  # Расширяет сохранение данных, включая task_name и task_args
+)
 CELERY_TASK_TRACK_STARTED = True  # Отслеживает статус задачи как STARTED
-CELERY_TASK_ACKS_LATE = True  # Задача будет помечена как выполненная только после завершения
+CELERY_TASK_ACKS_LATE = (
+    True  # Задача будет помечена как выполненная только после завершения
+)
 CELERY_TASK_REJECT_ON_WORKER_LOST = True  # Повтор задач, если воркер потерян
 CELERY_TASK_DEFAULT_RETRY_DELAY = 20  # Задержка перед ретраем
 CELERY_TASK_MAX_RETRIES = 50  # Максимальное количество ретраев
-CELERY_TASK_ANNOTATIONS = {
-    'push_update_exc_contact': {
-        'rate_limit': '10/s'
-    }
-}
+CELERY_TASK_ANNOTATIONS = {"push_update_exc_contact": {"rate_limit": "10/s"}}
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 # CELERY_TASK_TIME_LIMIT = 43200  # 12 часов
 # # Дополнительно можно установить "мягкое" ограничение времени выполнения

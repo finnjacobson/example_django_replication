@@ -4,7 +4,7 @@ from enum import Enum
 
 from django.conf import settings
 from django.db import models, transaction
-from django.db.models import UniqueConstraint, Value
+from django.db.models import Value
 from django.db.models.functions import Coalesce
 from django.utils.html import format_html
 from sorl.thumbnail import get_thumbnail
@@ -214,7 +214,7 @@ class Employees(models.Model):
         max_length=50,
         choices=[(type.name, type.value) for type in EmployeeType],
         blank=True,
-        null=True
+        null=True,
     )
     # Should be unique, but Exchange has non-unique IDs: unique=True
     contact_id = models.CharField(max_length=255, unique=False)
@@ -235,10 +235,12 @@ class Employees(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="employees"
+        related_name="employees",
     )
     is_manifested = models.BooleanField(default=False)
-    document = models.ImageField(upload_to=model_directory_path_ava, blank=True, null=True, verbose_name="Photo")
+    document = models.ImageField(
+        upload_to=model_directory_path_ava, blank=True, null=True, verbose_name="Photo"
+    )
     document_modified_time = models.DateTimeField(blank=True, null=True)
     created_in_exchange = models.SmallIntegerField(default=0)
     user = models.OneToOneField(
@@ -296,7 +298,9 @@ class Employees(models.Model):
 
     def document_preview(self):
         if self.document:
-            thumb = get_thumbnail(self.document, "200x200", crop=False, upscale=False, quality=60)
+            thumb = get_thumbnail(
+                self.document, "200x200", crop=False, upscale=False, quality=60
+            )
             return format_html('<img class="img-click" src="{}" />', thumb.url)
         return format_html('<div class="img-click">No Image</div>')
 
@@ -328,13 +332,13 @@ class Employees(models.Model):
                 FireCrewHistory.objects.create(
                     employee=self,
                     firecrew=self.fire_crew,
-                    action=FireCrewHistory.Action.ADDED
+                    action=FireCrewHistory.Action.ADDED,
                 )
             if old.fire_crew:
                 FireCrewHistory.objects.create(
                     employee=self,
                     firecrew=old.fire_crew,
-                    action=FireCrewHistory.Action.REMOVED
+                    action=FireCrewHistory.Action.REMOVED,
                 )
 
             #     новый метод отправки
@@ -356,7 +360,9 @@ class Employees(models.Model):
                 modified_by = str(modified_by)
             else:
                 modified_by = "automation"
-            employees_service.do_update_or_create_contact_parameters(modified_by=modified_by)
+            employees_service.do_update_or_create_contact_parameters(
+                modified_by=modified_by
+            )
             changed_parameters = employees_service.get_all_changed_parameters_obj()
             old_parameters = employees_service.get_old_parameters_obj()
 
@@ -365,7 +371,7 @@ class Employees(models.Model):
                 changed_parameters=changed_parameters,
                 old_parameters=old_parameters,
                 target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
-                modified_by=modified_by
+                modified_by=modified_by,
             )
             for sync_delivery_log_id in sync_delivery_log_ids:
                 if settings.DEBUG:
@@ -373,7 +379,7 @@ class Employees(models.Model):
                 else:
                     transaction.on_commit(
                         lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
-                            sync_id 
+                            sync_id
                         )
                     )
                     # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
@@ -383,7 +389,7 @@ class Employees(models.Model):
                 changed_parameters=changed_parameters,
                 old_parameters=old_parameters,
                 target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
-                modified_by=modified_by
+                modified_by=modified_by,
             )
             for sync_delivery_log_id in sync_delivery_log_ids:
                 if settings.DEBUG:
@@ -397,6 +403,7 @@ class Employees(models.Model):
                     # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
             from core.tasks import check_possibility_firecrew_task
+
             if settings.DEBUG:
                 check_possibility_firecrew_task.run(employee_id=self.id)
             else:
@@ -408,21 +415,29 @@ class Employees(models.Model):
 
         super().save(*args, **kwargs)
 
-    def get_param_value(self, property_name: str, property_type=Contacts_Prop.TypeChoices.STRING):
+    def get_param_value(
+        self, property_name: str, property_type=Contacts_Prop.TypeChoices.STRING
+    ):
         try:
             # Лень расширять это для всех типов.
             if property_type == Contacts_Prop.TypeChoices.DOCUMENT:
-                return self.employees_parameters_entries.select_related("contacts_prop").get(
-                    contacts_prop__property_name=property_name
-                ).value_file
+                return (
+                    self.employees_parameters_entries.select_related("contacts_prop")
+                    .get(contacts_prop__property_name=property_name)
+                    .value_file
+                )
             elif property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:
-                return self.employees_parameters_entries.select_related("contacts_prop").get(
-                    contacts_prop__property_name=property_name
-                ).value_date
+                return (
+                    self.employees_parameters_entries.select_related("contacts_prop")
+                    .get(contacts_prop__property_name=property_name)
+                    .value_date
+                )
             else:
-                return self.employees_parameters_entries.select_related("contacts_prop").get(
-                    contacts_prop__property_name=property_name
-                ).value
+                return (
+                    self.employees_parameters_entries.select_related("contacts_prop")
+                    .get(contacts_prop__property_name=property_name)
+                    .value
+                )
         except Exception:
             return None
 
@@ -432,7 +447,7 @@ class Employees(models.Model):
         # emps = Employees.filter_by_param("Location", "Oregon")
         return cls.objects.filter(
             employees_parameters_entries__contacts_prop__property_name=property_name,
-            employees_parameters_entries__value=value
+            employees_parameters_entries__value=value,
         ).distinct()
 
 
@@ -470,7 +485,8 @@ class FireCrew(models.Model):
         Employees,
         on_delete=models.SET_NULL,
         related_name="firecrew_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     visible = models.BooleanField(default=True)
     group = models.CharField(max_length=50, blank=True, null=True)
@@ -486,9 +502,7 @@ class FireCrew(models.Model):
     class Meta:
         verbose_name = "FireCrew"
         verbose_name_plural = "FireCrews"
-        indexes = [
-            models.Index(fields=["visible", "group"])
-        ]
+        indexes = [models.Index(fields=["visible", "group"])]
 
     def __str__(self):
         return self.name or "-"
@@ -510,18 +524,16 @@ class FireCrewHistory(models.Model):
         Employees,
         on_delete=models.SET_NULL,
         related_name="firecrew_history_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     firecrew = models.ForeignKey(
         FireCrew,
         on_delete=models.SET_NULL,
         null=True,
-        related_name="firecrew_history_entries"
+        related_name="firecrew_history_entries",
     )
-    action = models.CharField(
-        max_length=10,
-        choices=Action.choices
-    )
+    action = models.CharField(max_length=10, choices=Action.choices)
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -552,22 +564,21 @@ class ContactsExchange(Employees):
 class EmergencyContact(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="emergency_contact_entries"
+        Employees, on_delete=models.CASCADE, related_name="emergency_contact_entries"
     )
     relationship = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="emergency_contact_entries_as_relationship",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     type = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in EmergencyContactType],
         default=None,
         blank=True,
-        null=True
+        null=True,
     )
     relation_to_you = models.CharField(max_length=255, blank=True, null=True)
     is_primary = models.BooleanField(default=False)
@@ -585,9 +596,7 @@ class EmergencyContact(models.Model):
         verbose_name_plural = "Emergency Contacts"
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.relationship:
             parts.append(f"Relationship: {self.relationship}")
@@ -607,9 +616,7 @@ class EmergencyContact(models.Model):
 class MSPA(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="mspa_entries"
+        Employees, on_delete=models.CASCADE, related_name="mspa_entries"
     )
     issue_date = models.DateField(blank=True, null=True)
     expiration_date = models.DateField(blank=True, null=True)
@@ -634,9 +641,7 @@ class MSPA(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.issue_date:
             parts.append(f"Issue date: {self.issue_date}")
@@ -651,7 +656,9 @@ class MSPA(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
 
@@ -660,13 +667,13 @@ class IdentificationDocuments(models.Model):
     employee = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
-        related_name="identification_documents_entries"
+        related_name="identification_documents_entries",
     )
     type = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in IdentificationDocumentsType],
         blank=False,
-        null=False
+        null=False,
     )
     issue_date = models.DateField(blank=True, null=True)
     expiration_date = models.DateField(blank=True, null=True)
@@ -690,7 +697,7 @@ class IdentificationDocuments(models.Model):
             models.Index(fields=["employee", "updated_at"]),
         ]
         # constraints = [
-        #     UniqueConstraint(
+        #     models.UniqueConstraint(
         #         fields=["number", "employee"],
         #         condition=~Q(number__in=["", "X", "0", "None", "none"]) & Q(number__isnull=False),
         #         name="unique_number_per_employee"
@@ -698,9 +705,7 @@ class IdentificationDocuments(models.Model):
         # ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
         if self.type:
             parts.append(f"Type: {self.type}")
         if self.issue_date:
@@ -717,7 +722,9 @@ class IdentificationDocuments(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
 
@@ -765,9 +772,7 @@ class DispatchingStatus(models.Model):
     class Meta:
         verbose_name = "Dispatching status"
         verbose_name_plural = "Dispatching statuses"
-        indexes = [
-            models.Index(fields=["employee", "updated_at"])
-        ]
+        indexes = [models.Index(fields=["employee", "updated_at"])]
 
     def __str__(self):
         return f"{self.employee} - {self.dispatch_status}"
@@ -802,9 +807,7 @@ class DispatchingStatus(models.Model):
 class CompanyManifest(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="company_manifest_entries"
+        Employees, on_delete=models.CASCADE, related_name="company_manifest_entries"
     )
     # We take this from the names of the columns in the Exchange (Just some additional information)
     # year = models.IntegerField(blank=True, null=True)
@@ -826,9 +829,7 @@ class CompanyManifest(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.date:
             parts.append(f"Date: {self.date}")
@@ -839,9 +840,7 @@ class CompanyManifest(models.Model):
 class DrugTest(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="drug_test_entries"
+        Employees, on_delete=models.CASCADE, related_name="drug_test_entries"
     )
     date = models.DateField(blank=True, null=True)
     result = models.CharField(max_length=50, blank=True, null=True)
@@ -862,9 +861,7 @@ class DrugTest(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.date:
             parts.append(f"Date: {self.date}")
@@ -878,9 +875,7 @@ class DrugTest(models.Model):
 class NomexCheckOut(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="nomex_checkout_entries"
+        Employees, on_delete=models.CASCADE, related_name="nomex_checkout_entries"
     )
     date = models.DateField(blank=True, null=True)
     pants_serial_number = models.CharField(max_length=255, blank=True, null=True)
@@ -902,9 +897,7 @@ class NomexCheckOut(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.date:
             parts.append(f"Date: {self.date}")
@@ -921,9 +914,7 @@ class NomexCheckOut(models.Model):
 class NomexCheckIn(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="nomex_checkin_entries"
+        Employees, on_delete=models.CASCADE, related_name="nomex_checkin_entries"
     )
     date = models.DateField(blank=True, null=True)
     pants_serial_number = models.CharField(max_length=255, blank=True, null=True)
@@ -945,9 +936,7 @@ class NomexCheckIn(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.date:
             parts.append(f"Date: {self.date}")
@@ -964,9 +953,7 @@ class NomexCheckIn(models.Model):
 class EmploymentPacket(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="employment_packet_entries"
+        Employees, on_delete=models.CASCADE, related_name="employment_packet_entries"
     )
     packet_name = models.CharField(max_length=255, blank=True, null=True)
     date_sent = models.DateField(blank=True, null=True)
@@ -990,9 +977,7 @@ class EmploymentPacket(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.packet_name:
             parts.append(f"Packet name: {self.packet_name}")
@@ -1007,16 +992,16 @@ class EmploymentPacket(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
 
 class IQCCard(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="IQC_card_entries"
+        Employees, on_delete=models.CASCADE, related_name="IQC_card_entries"
     )
     position = models.CharField(max_length=255, blank=True, null=True)
     pack_test = models.CharField(max_length=255, blank=True, null=True)
@@ -1039,9 +1024,7 @@ class IQCCard(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.position:
             parts.append(f"Position: {self.position}")
@@ -1056,23 +1039,19 @@ class IQCCard(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
 
 class Interaction(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="interaction_entries"
+        Employees, on_delete=models.CASCADE, related_name="interaction_entries"
     )
     type_of_interaction = models.CharField(
-        max_length=50,
-        choices=INTERACTION_STATUS,
-        default=None,
-        blank=True,
-        null=True
+        max_length=50, choices=INTERACTION_STATUS, default=None, blank=True, null=True
     )
     date = models.DateTimeField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
@@ -1095,9 +1074,7 @@ class Interaction(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.type_of_interaction:
             parts.append(f"Type: {self.type_of_interaction}")
@@ -1114,16 +1091,14 @@ class Interaction(models.Model):
 class TaskBook(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="task_book_entries"
+        Employees, on_delete=models.CASCADE, related_name="task_book_entries"
     )
     type_of_taskbook = models.CharField(
         max_length=50,
         choices=[(type.name, type.value) for type in TaskBookType],
         default=None,
         blank=True,
-        null=True
+        null=True,
     )
     initiated_date = models.DateField(blank=True, null=True)
     completed_date = models.DateField(blank=True, null=True)
@@ -1148,9 +1123,7 @@ class TaskBook(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.type_of_taskbook:
             parts.append(f"Type: {self.type_of_taskbook}")
@@ -1171,31 +1144,33 @@ class TaskBook(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
 
 class Availability(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="availability_entries"
+        Employees, on_delete=models.CASCADE, related_name="availability_entries"
     )
     availability_status = models.CharField(
-        max_length=50,
-        choices=AVAILABILITY_STATUS,
-        default=None,
-        blank=True,
-        null=True
+        max_length=50, choices=AVAILABILITY_STATUS, default=None, blank=True, null=True
     )
     date_of_change = models.DateField(blank=True, null=True)
     date_of_expected_future_change = models.DateField(blank=True, null=True)
     # office_personnel = models.IntegerField(blank=True, null=True)
     notes = models.TextField(blank=True, default="")
-    travel_time = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    location_state = models.CharField("Current Location, State", max_length=255, blank=True, default="")
-    location_city = models.CharField("Current Location, City", max_length=255, blank=True, default="")
+    travel_time = models.DecimalField(
+        max_digits=10, decimal_places=2, blank=True, null=True
+    )
+    location_state = models.CharField(
+        "Current Location, State", max_length=255, blank=True, default=""
+    )
+    location_city = models.CharField(
+        "Current Location, City", max_length=255, blank=True, default=""
+    )
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1213,9 +1188,7 @@ class Availability(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.availability_status:
             parts.append(f"Status: {self.availability_status}")
@@ -1232,9 +1205,7 @@ class Availability(models.Model):
 class CurrentAssigned(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="current_assigned_entries"
+        Employees, on_delete=models.CASCADE, related_name="current_assigned_entries"
     )
     date = models.DateField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1254,9 +1225,7 @@ class CurrentAssigned(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.date:
             parts.append(f"Date: {self.date}")
@@ -1267,9 +1236,7 @@ class CurrentAssigned(models.Model):
 class Notes(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="notes_entries"
+        Employees, on_delete=models.CASCADE, related_name="notes_entries"
     )
     body = models.TextField()
     updated_at = models.DateTimeField(auto_now=True)
@@ -1371,13 +1338,15 @@ class TrainingClass(models.Model):
         Employees,
         on_delete=models.CASCADE,
         related_name="training_class_entries_as_instructor",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE,
         related_name="training_class_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     test_score = models.IntegerField(blank=True, null=True)
     date = models.DateField(blank=True, null=True)
@@ -1397,11 +1366,17 @@ class TrainingClass(models.Model):
         verbose_name = "Class"
         verbose_name_plural = "Classes"
         constraints = [
-            models.UniqueConstraint(fields=["course", "date"], name="unique_course_date")
+            models.UniqueConstraint(
+                fields=["course", "date"], name="unique_course_date"
+            )
         ]
 
     def __str__(self):
-        course_name = self.course.training_type.name if self.course and self.course.training_type else "No Type"
+        course_name = (
+            self.course.training_type.name
+            if self.course and self.course.training_type
+            else "No Type"
+        )
         date_str = self.date.strftime("%m/%d/%Y") if self.date else "No Date"
         return f"{course_name} - {date_str}"
         # return str(self.date.strftime("%m/%d/%Y")) if self.date is not None else ""
@@ -1429,30 +1404,36 @@ class TrainingClass(models.Model):
         if self.document:
             ext = os.path.splitext(self.document.name)[1].lower()
             if ext == ".pdf":
-                return format_html('<a href="{}" target="_blank">View PDF</a>', self.document.url)
+                return format_html(
+                    '<a href="{}" target="_blank">View PDF</a>', self.document.url
+                )
             else:
-                return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+                return format_html(
+                    '<a href="{}" target="_blank">document</a>', self.document.url
+                )
         return "No file"
 
 
 class Student(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="student_entries"
+        Employees, on_delete=models.CASCADE, related_name="student_entries"
     )
     training_class = models.ForeignKey(
         TrainingClass,
         on_delete=models.CASCADE,
         related_name="student_entries",
-        verbose_name="Class"
+        verbose_name="Class",
     )
     test_score = models.IntegerField("Test score", blank=True, null=True)
     verified = models.DateField("Verified", blank=True, null=True)
-    certificate_confirmed = models.DateField("Certificate confirmed", blank=True, null=True)
+    certificate_confirmed = models.DateField(
+        "Certificate confirmed", blank=True, null=True
+    )
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
-    document = models.FileField("Document", upload_to=model_directory_path, blank=True, null=True)
+    document = models.FileField(
+        "Document", upload_to=model_directory_path, blank=True, null=True
+    )
     updated_at = models.DateTimeField(auto_now=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
 
@@ -1474,10 +1455,7 @@ class Student(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}",
-            f"Training class: {self.training_class}"
-        ]
+        parts = [f"Employee: {self.employee}", f"Training class: {self.training_class}"]
 
         if self.test_score is not None:
             parts.append(f"Test score: {self.test_score}")
@@ -1488,22 +1466,30 @@ class Student(models.Model):
         if self.document:
             ext = os.path.splitext(self.document.name)[1].lower()
             if ext == ".pdf":
-                return format_html('<a href="{}" target="_blank">View PDF</a>', self.document.url)
+                return format_html(
+                    '<a href="{}" target="_blank">View PDF</a>', self.document.url
+                )
             else:
-                return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+                return format_html(
+                    '<a href="{}" target="_blank">document</a>', self.document.url
+                )
         return "No file"
 
 
 class RateOfPay(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="rate_of_pay_entries"
+        Employees, on_delete=models.CASCADE, related_name="rate_of_pay_entries"
     )
-    base_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    bonus_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    office_rate = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    base_rate = models.DecimalField(
+        max_digits=10, decimal_places=2, blank=True, null=True
+    )
+    bonus_rate = models.DecimalField(
+        max_digits=10, decimal_places=2, blank=True, null=True
+    )
+    office_rate = models.DecimalField(
+        max_digits=10, decimal_places=2, blank=True, null=True
+    )
     year = models.CharField(max_length=50, blank=True, null=True)
     date = models.DateField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1523,9 +1509,7 @@ class RateOfPay(models.Model):
         ]
 
     def __str__(self):
-        parts = [
-            f"Employee: {self.employee}"
-        ]
+        parts = [f"Employee: {self.employee}"]
 
         if self.base_rate is not None:
             parts.append(f"Base rate: {self.base_rate}")
@@ -1550,7 +1534,9 @@ class Fire(models.Model):
     agency = models.CharField(max_length=100, blank=True, null=True)
     state = models.CharField(max_length=25, blank=True, null=True)
     reliability_leaving = models.IntegerField(blank=True, null=True)
-    activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True)
+    activity_code = models.CharField(
+        "Activity code", max_length=25, blank=True, null=True
+    )
     fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)
     fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -1599,12 +1585,15 @@ class Fire(models.Model):
 
 class Crew(models.Model):
     id = models.AutoField(primary_key=True)
-    crew_name = models.CharField(max_length=255, blank=True, null=True)  # Логируем и заполняем из этого crew_boss
+    crew_name = models.CharField(
+        max_length=255, blank=True, null=True
+    )  # Логируем и заполняем из этого crew_boss
     crew_boss = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="crew_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     # crew_boss = models.ForeignKey(
     #     Employees,
@@ -1616,7 +1605,8 @@ class Crew(models.Model):
         Fire,
         on_delete=models.SET_NULL,
         related_name="crew_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     dispatch = models.ForeignKey(
         "dispatch.Dispatch",
@@ -1641,7 +1631,9 @@ class Crew(models.Model):
         verbose_name = "Crew (history)"
         verbose_name_plural = "Crews (history)"
         constraints = [
-            models.UniqueConstraint(fields=["fire", "c_number"], name="unique_fire_c_number")
+            models.UniqueConstraint(
+                fields=["fire", "c_number"], name="unique_fire_c_number"
+            )
         ]
 
     def __str__(self):
@@ -1668,20 +1660,22 @@ class FireRun(models.Model):
         Employees,
         on_delete=models.CASCADE,
         related_name="fire_run_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     crwb = models.ForeignKey(
         Employees,
         on_delete=models.CASCADE,
         related_name="fire_run_entries_as_crwb",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     crew = models.ForeignKey(
-        Crew,
-        on_delete=models.CASCADE,
-        related_name="fire_run_entries"
+        Crew, on_delete=models.CASCADE, related_name="fire_run_entries"
     )
-    firefighter_name = models.CharField(max_length=255, blank=True, null=True)  # Логируем и заполняем из этого employee
+    firefighter_name = models.CharField(
+        max_length=255, blank=True, null=True
+    )  # Логируем и заполняем из этого employee
     CRWB_potential = models.CharField(max_length=255, blank=True, null=True)
     rating = models.CharField("Rating", max_length=10, blank=True, null=True)
     ranking = models.CharField("Ranking", max_length=10, blank=True, null=True)
@@ -1696,16 +1690,30 @@ class FireRun(models.Model):
         choices=[(status.name, status.value) for status in JobTitle],
         default=None,
         blank=True,
-        null=True
+        null=True,
     )
     # Ли говорил, что нам не надо это поле. Но ХЗ, оставлю пока, потому что там есть инфо из импорта
-    total_shift_tickets = models.IntegerField("Total shift tickets", blank=True, null=True)
-    operational_periods = models.IntegerField("Operational periods", blank=True, null=True)
-    activity_code = models.CharField("Activity code", max_length=25, blank=True, null=True)  # move to Fire. Need to remove from here
-    fuel_type = models.CharField("Fuel type", max_length=25, blank=True, null=True)  # move to Fire. Need to remove from here
-    fire_size = models.CharField("Fire size", max_length=10, blank=True, null=True)  # move to Fire. Need to remove from here
-    eval_hotline = models.CharField("Eval hotline", max_length=10, blank=True, null=True)
-    hotline_in_remarks = models.BooleanField("Hotline in remarks", blank=True, null=True)
+    total_shift_tickets = models.IntegerField(
+        "Total shift tickets", blank=True, null=True
+    )
+    operational_periods = models.IntegerField(
+        "Operational periods", blank=True, null=True
+    )
+    activity_code = models.CharField(
+        "Activity code", max_length=25, blank=True, null=True
+    )  # move to Fire. Need to remove from here
+    fuel_type = models.CharField(
+        "Fuel type", max_length=25, blank=True, null=True
+    )  # move to Fire. Need to remove from here
+    fire_size = models.CharField(
+        "Fire size", max_length=10, blank=True, null=True
+    )  # move to Fire. Need to remove from here
+    eval_hotline = models.CharField(
+        "Eval hotline", max_length=10, blank=True, null=True
+    )
+    hotline_in_remarks = models.BooleanField(
+        "Hotline in remarks", blank=True, null=True
+    )
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
     modified_by = models.CharField(max_length=100, blank=True, null=True)
@@ -1723,13 +1731,15 @@ class FireRun(models.Model):
             models.Index(fields=["employee", "updated_at"]),
         ]
         constraints = [
-            models.UniqueConstraint(fields=["crew", "employee", "job_title"], name="unique_crew_employee_jt")
+            models.UniqueConstraint(
+                fields=["crew", "employee", "job_title"], name="unique_crew_employee_jt"
+            )
         ]
 
     def __str__(self):
         parts = [
             f"Employee: {self.employee}" if self.employee else "Employee: None",
-            f"Crew: {self.crew}"
+            f"Crew: {self.crew}",
         ]
 
         if self.crew.c_number:
@@ -1768,7 +1778,8 @@ class CrewTimeReport(models.Model):
         Crew,
         on_delete=models.CASCADE,
         related_name="crew_time_report_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
@@ -1787,9 +1798,7 @@ class CrewTimeReport(models.Model):
         verbose_name_plural = "Crew Time Reports"
 
     def __str__(self):
-        parts = [
-            f"Crew: {self.crew}" if self.crew else "Crew: None"
-        ]
+        parts = [f"Crew: {self.crew}" if self.crew else "Crew: None"]
 
         if self.hotline_in_remarks:
             parts.append("Hotline in remarks: Yes")
@@ -1798,7 +1807,9 @@ class CrewTimeReport(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
 
@@ -1808,7 +1819,8 @@ class Evaluation(models.Model):
         Crew,
         on_delete=models.CASCADE,
         related_name="evaluation_entries",
-        blank=True, null=True
+        blank=True,
+        null=True,
     )
     rated_by = models.CharField(max_length=100, blank=True, null=True)
     date = models.DateField(blank=True, null=True)
@@ -1817,7 +1829,7 @@ class Evaluation(models.Model):
         choices=[(type.name, type.value) for type in Hotline],
         default=None,
         blank=True,
-        null=True
+        null=True,
     )
     # link_to_document = models.URLField(max_length=255, blank=True, null=True)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
@@ -1835,9 +1847,7 @@ class Evaluation(models.Model):
         verbose_name_plural = "Evaluations"
 
     def __str__(self):
-        parts = [
-            f"Crew: {self.crew}" if self.crew else "Crew: None"
-        ]
+        parts = [f"Crew: {self.crew}" if self.crew else "Crew: None"]
 
         if self.rated_by:
             parts.append(f"Rated by: {self.rated_by}")
@@ -1852,16 +1862,16 @@ class Evaluation(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
 
 class DayOnFire(models.Model):
     id = models.AutoField(primary_key=True)
     fire_run = models.ForeignKey(
-        FireRun,
-        on_delete=models.CASCADE,
-        related_name="day_on_fire_entries"
+        FireRun, on_delete=models.CASCADE, related_name="day_on_fire_entries"
     )
     crew_time_report = models.ForeignKey(
         CrewTimeReport,
@@ -1869,23 +1879,26 @@ class DayOnFire(models.Model):
         related_name="day_on_fire_entries",
         default=None,
         blank=True,
-        null=True
+        null=True,
     )
     job_title = models.CharField(
         max_length=50,
         choices=[(status.name, status.value) for status in JobTitle],
         default=None,
         blank=True,
-        null=True
+        null=True,
     )
     date = models.DateField(blank=True, null=True)
     clockin1 = models.DateTimeField(blank=True, null=True)
     clockout1 = models.DateTimeField(blank=True, null=True)
     clockin2 = models.DateTimeField(blank=True, null=True)
     clockout2 = models.DateTimeField(blank=True, null=True)
-    hours_per_day = models.DecimalField(max_digits=4, decimal_places=2, blank=True, null=True)
+    hours_per_day = models.DecimalField(
+        max_digits=4, decimal_places=2, blank=True, null=True
+    )
     hotline_in_remarks = models.BooleanField("Hotline in remarks", default=False)
-    # TODO we need to count operational periods and hotline shifts from the sum of the day on fire but we need those fields on day on fire for that.
+    # TODO we need to count operational periods and hotline shifts from the sum of the day on fire but
+    # we need those fields on day on fire for that.
     operational_periods = models.BooleanField("Operational periods", default=False)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     # job_title = models.CharField(max_length=255, blank=True, null=True)
@@ -1905,10 +1918,7 @@ class DayOnFire(models.Model):
         verbose_name_plural = "Days On Fire"
 
     def __str__(self):
-        parts = [
-            f"FireRun: {self.fire_run}",
-            f"CTR: {self.crew_time_report}"
-        ]
+        parts = [f"FireRun: {self.fire_run}", f"CTR: {self.crew_time_report}"]
 
         if self.job_title:
             parts.append(f"job_title: {self.job_title}")
@@ -1946,7 +1956,8 @@ class DayOnFire(models.Model):
             return format_html(
                 '<a href="{}" target="_blank" rel="noopener noreferrer">'
                 '<img src="{}" style="max-width:100px; max-height:100px; object-fit:contain;"/></a>',
-                url, url
+                url,
+                url,
             )
 
         # PDF — встраиваем просмотр (браузер должен поддерживать)
@@ -1954,11 +1965,14 @@ class DayOnFire(models.Model):
             return format_html(
                 '<a href="{}" target="_blank" rel="noopener noreferrer">open PDF</a><br>'
                 '<iframe src="{}" style="width:160px; height:120px;" frameborder="0"></iframe>',
-                url, url
+                url,
+                url,
             )
 
         # Остальное — просто ссылка на скачивание/открытие
-        return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">open</a>', url)
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener noreferrer">open</a>', url
+        )
 
     document_preview.short_description = "Document preview"
 
@@ -1966,16 +1980,14 @@ class DayOnFire(models.Model):
 class Draws(models.Model):
     id = models.AutoField(primary_key=True)
     employee = models.ForeignKey(
-        Employees,
-        on_delete=models.CASCADE,
-        related_name="draws_entries"
+        Employees, on_delete=models.CASCADE, related_name="draws_entries"
     )
     date = models.DateTimeField(blank=True, null=True)
     type = models.CharField(
         max_length=50,
         choices=[(val, val) for val in DRAWTYPE_CHOICES],
         blank=True,
-        null=True
+        null=True,
     )
     amount = models.CharField(max_length=50, blank=True, null=True)
     signature = models.CharField(max_length=50, blank=True, null=True)

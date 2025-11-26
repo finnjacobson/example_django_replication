@@ -1,69 +1,74 @@
-from . import TaskResultAdmin
+from django.contrib import admin
+from . import TaskResultAdmin  # noqa: F401
 
-# from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin
-# from .EmployeesNewAdmin import EmployeesNewAdmin
-from .EmployeesAdmin import EmployeesAdmin
-# from .ChangesInContactsAdmin import ChangesInContactsAdmin
-from .ContactsPrivserAdmin import ContactsPrivserAdmin
-from .ContactsPropAdmin import ContactsPropAdmin
-# from .RequestToPrivserAdmin import RequestToPrivserAdmin
-from .CustomFieldsAdmin import CustomFieldsAdmin
-from .DocumentationPage import DocumentationPageAdmin
-# from .CronLogsAdmin import CronLogsAdmin
-# from .RequestToExchangeAdmin import RequestToExchangeAdmin
-# from .RequestFromPrivserAdmin import RequestFromPrivserAdmin
-# from .SyncAdmin import SyncAdmin
-from .SyncParametersLogsAdmin import SyncParametersLogsAdmin
-from .SyncDeliveryLogsAdmin import SyncDeliveryLogsAdmin
-from .EmployeeChangeQueueAdmin import EmployeeChangeQueueAdmin
+# from .ExchangeSentParametersLogsAdmin import ExchangeSentParametersLogsAdmin   # noqa: F401
+# from .EmployeesNewAdmin import EmployeesNewAdmin   # noqa: F401
+from .EmployeesAdmin import EmployeesAdmin  # noqa: F401
 
-from .FireCrewAdmin import FireCrewAdmin
-from .DispatchingStatusAdmin import DispatchingStatusAdmin
-from .EmergencyContactAdmin import EmergencyContactAdmin
-from .MSPAAdmin import MSPAAdmin
-from .IdentificationDocumentsAdmin import IdentificationDocumentsAdmin
-from .ManifestAdmin import ManifestAdmin
-from .DrugTestAdmin import DrugTestAdmin
-from .NomexCheckOutAdmin import NomexCheckOutAdmin
-from .NomexCheckInAdmin import NomexCheckInAdmin
-from .EmploymentPacketAdmin import EmploymentPacketAdmin
-from .IQCCardAdmin import IQCCardAdmin
-from .InteractionAdmin import InteractionAdmin
-from .TaskBookAdmin import TaskBookAdmin
-from .AvailabilityAdmin import AvailabilityAdmin
-from .CurrentAssignedAdmin import CurrentAssignedAdmin
-from .TrainingTypeAdmin import TrainingTypeAdmin
-from .CourseAdmin import CourseAdmin
-from .TrainingClassAdmin import TrainingClassAdmin
-from .StudentAdmin import StudentAdmin
-from .RateOfPayAdmin import RateOfPayAdmin
-from .FireAdmin import FireAdmin
-from .CrewAdmin import CrewAdmin
-from .FireRunAdmin import FireRunAdmin
-from .EvaluationAdmin import EvaluationAdmin
-from .DayOnFireAdmin import DayOnFireAdmin
-from .CrewTimeReportAdmin import CrewTimeReportAdmin
-from .SavedFilterAdmin import SavedFilterAdmin
-from .TaskToggleAdmin import TaskToggleAdmin
-from .NotesAdmin import NotesAdmin
-from .DispatchAdmin import *
-from .DispatchInvoicesAdmin import *
-from .ContractsAdmin import ContractsAdmin
-from .InvoiceAdmin import InvoiceAdmin
-from .NomexAdmin import NomexAdmin
-from .SawAdmin import SawAdmin
-from .RadioAdmin import RadioAdmin
-from .PhoneAdmin import PhoneAdmin
-from .TruckAdmin import TruckAdmin
-from .DrawsAdmin import DrawsAdmin
-from .MqttLogAdmin import MqttLogAdmin
-from .VehicleCheckoutAdmin import VehicleCheckoutAdmin
-from .CompanyAdmin import CompanyAdmin
-from .HelpTicketAdmin import HelpTicketAdmin
-from .PaychexCompanyWorkersAdmin import PaychexCompanyWorkersAdmin
-from .PaychexPaycheckAdmin import PaychexPaycheckAdmin
-from .TaskAdmin import TaskAdmin, CategoryAdmin
-from .EmployeesStudentsAdmin import EmployeesStudentsAdmin
+# from .ChangesInContactsAdmin import ChangesInContactsAdmin   # noqa: F401
+from .ContactsPrivserAdmin import ContactsPrivserAdmin  # noqa: F401
+from .ContactsPropAdmin import ContactsPropAdmin  # noqa: F401
+
+# from .RequestToPrivserAdmin import RequestToPrivserAdmin   # noqa: F401
+from .CustomFieldsAdmin import CustomFieldsAdmin  # noqa: F401
+from .DocumentationPage import DocumentationPageAdmin  # noqa: F401
+
+# from .CronLogsAdmin import CronLogsAdmin   # noqa: F401
+# from .RequestToExchangeAdmin import RequestToExchangeAdmin   # noqa: F401
+# from .RequestFromPrivserAdmin import RequestFromPrivserAdmin   # noqa: F401
+# from .SyncAdmin import SyncAdmin   # noqa: F401
+from .SyncParametersLogsAdmin import SyncParametersLogsAdmin  # noqa: F401
+from .SyncDeliveryLogsAdmin import SyncDeliveryLogsAdmin  # noqa: F401
+from .EmployeeChangeQueueAdmin import EmployeeChangeQueueAdmin  # noqa: F401
+
+from .FireCrewAdmin import FireCrewAdmin  # noqa: F401
+from .DispatchingStatusAdmin import DispatchingStatusAdmin  # noqa: F401
+from .EmergencyContactAdmin import EmergencyContactAdmin  # noqa: F401
+from .MSPAAdmin import MSPAAdmin  # noqa: F401
+from .IdentificationDocumentsAdmin import IdentificationDocumentsAdmin  # noqa: F401
+from .ManifestAdmin import ManifestAdmin  # noqa: F401
+from .DrugTestAdmin import DrugTestAdmin  # noqa: F401
+from .NomexCheckOutAdmin import NomexCheckOutAdmin  # noqa: F401
+from .NomexCheckInAdmin import NomexCheckInAdmin  # noqa: F401
+from .EmploymentPacketAdmin import EmploymentPacketAdmin  # noqa: F401
+from .IQCCardAdmin import IQCCardAdmin  # noqa: F401
+from .InteractionAdmin import InteractionAdmin  # noqa: F401
+from .TaskBookAdmin import TaskBookAdmin  # noqa: F401
+from .AvailabilityAdmin import AvailabilityAdmin  # noqa: F401
+from .CurrentAssignedAdmin import CurrentAssignedAdmin  # noqa: F401
+from .TrainingTypeAdmin import TrainingTypeAdmin  # noqa: F401
+from .CourseAdmin import CourseAdmin  # noqa: F401
+from .TrainingClassAdmin import TrainingClassAdmin  # noqa: F401
+from .StudentAdmin import StudentAdmin  # noqa: F401
+from .RateOfPayAdmin import RateOfPayAdmin  # noqa: F401
+from .FireAdmin import FireAdmin  # noqa: F401
+from .CrewAdmin import CrewAdmin  # noqa: F401
+from .FireRunAdmin import FireRunAdmin  # noqa: F401
+from .EvaluationAdmin import EvaluationAdmin  # noqa: F401
+from .DayOnFireAdmin import DayOnFireAdmin  # noqa: F401
+from .CrewTimeReportAdmin import CrewTimeReportAdmin  # noqa: F401
+from .SavedFilterAdmin import SavedFilterAdmin  # noqa: F401
+from .TaskToggleAdmin import TaskToggleAdmin  # noqa: F401
+from .NotesAdmin import NotesAdmin  # noqa: F401
+from .DispatchAdmin import *  # noqa: F401, F403
+from .DispatchInvoicesAdmin import *  # noqa: F401, F403
+from .ContractsAdmin import ContractsAdmin  # noqa: F401
+from .InvoiceAdmin import InvoiceAdmin  # noqa: F401
+from .NomexAdmin import NomexAdmin  # noqa: F401
+from .SawAdmin import SawAdmin  # noqa: F401
+from .RadioAdmin import RadioAdmin  # noqa: F401
+from .PhoneAdmin import PhoneAdmin  # noqa: F401
+from .TruckAdmin import TruckAdmin  # noqa: F401
+from .DrawsAdmin import DrawsAdmin  # noqa: F401
+from .MqttLogAdmin import MqttLogAdmin  # noqa: F401
+from .VehicleCheckoutAdmin import VehicleCheckoutAdmin  # noqa: F401
+from .CompanyAdmin import CompanyAdmin  # noqa: F401
+from .HelpTicketAdmin import HelpTicketAdmin  # noqa: F401
+from .PaychexCompanyWorkersAdmin import PaychexCompanyWorkersAdmin  # noqa: F401
+from .PaychexPaycheckAdmin import PaychexPaycheckAdmin  # noqa: F401
+from .TaskAdmin import TaskAdmin, CategoryAdmin  # noqa: F401
+from .EmployeesStudentsAdmin import EmployeesStudentsAdmin  # noqa: F401
+from .EquipmentAdmin import EquipmentAdmin  # noqa: F401
 
 
 class GlobalMediaMixin:
@@ -89,21 +94,25 @@ class GlobalMediaMixin:
 for model, model_admin in admin.site._registry.items():
     old_media = getattr(model_admin, "Media", None)
 
-    old_css = tuple(getattr(getattr(old_media, "__class__", None), "css", {}).get("all", [])) if old_media else ()
-    old_js = tuple(getattr(getattr(old_media, "__class__", None), "js", ())) if old_media else ()
+    old_css = (
+        tuple(getattr(getattr(old_media, "__class__", None), "css", {}).get("all", []))
+        if old_media
+        else ()
+    )
+    old_js = (
+        tuple(getattr(getattr(old_media, "__class__", None), "js", ()))
+        if old_media
+        else ()
+    )
 
     bases = (GlobalMediaMixin.Media,)
     if old_media:
         bases += (old_media.__class__,)
 
-
     class NewMedia(*bases):
         css = {"all": tuple(set(GlobalMediaMixin.Media.css["all"] + old_css))}
         js = tuple(set(GlobalMediaMixin.Media.js + old_js))
 
-
     model_admin.__class__ = type(
-        model_admin.__class__.__name__,
-        (model_admin.__class__,),
-        {"Media": NewMedia}
+        model_admin.__class__.__name__, (model_admin.__class__,), {"Media": NewMedia}
     )
