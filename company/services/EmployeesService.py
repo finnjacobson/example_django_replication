@@ -8,7 +8,7 @@ from typing import Dict, Any, Optional
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.db import transaction, IntegrityError
+from django.db import transaction
 
 from company.models.EmployeesParameters import Employees_Parameters
 from core.models import Employee_Last_Updates
@@ -16,7 +16,26 @@ from core.models.EmployeeLastUpdates import ApiType
 from core.models.FieldsSettings import Fields_Settings, Type
 from core.services.SanitazerService import SanitazerService
 from exchange.models import Contacts_Prop
-from company.models.Employees import *
+from company.models.Employees import (
+    MSPA,
+    Course,
+    Employees,
+    FireCrew,
+    IdentificationDocuments,
+    IdentificationDocumentsType,
+    DispatchingStatus,
+    CompanyManifest,
+    DrugTest,
+    EmploymentPacket,
+    IQCCard,
+    Interaction,
+    Availability,
+    Student,
+    Notes,
+    RateOfPay,
+    TrainingClass,
+    TrainingType,
+)
 from django.utils import timezone
 
 
@@ -58,7 +77,7 @@ class EmployeesService:
                 "Driver's License Endorsements": "endorsement",
                 "Driver's License Restrictions": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.DL.name}
+            "extra": {"type": IdentificationDocumentsType.DL.name},
         },
         {
             IdentificationDocuments: {
@@ -73,7 +92,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.MEDICAL_CARD.name}
+            "extra": {"type": IdentificationDocumentsType.MEDICAL_CARD.name},
         },
         {
             IdentificationDocuments: {
@@ -85,7 +104,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.PASSPORT.name}
+            "extra": {"type": IdentificationDocumentsType.PASSPORT.name},
         },
         {
             IdentificationDocuments: {
@@ -97,7 +116,7 @@ class EmployeesService:
                 # "??": "endorsement",
                 # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.SSN.name}
+            "extra": {"type": IdentificationDocumentsType.SSN.name},
         },
         {
             DispatchingStatus: {
@@ -192,27 +211,24 @@ class EmployeesService:
                 # "??": "date",
                 "Drug Test, 2025, Preseason": "result"
             },
-            "extra": {"date": "2025-01-01"}
+            "extra": {"date": "2025-01-01"},
         },
         {
             DrugTest: {
                 # "??": "date",
                 "Drug Test, 2024, Preseason": "result"
             },
-            "extra": {"date": "2024-01-01"}
+            "extra": {"date": "2024-01-01"},
         },
         {
             DrugTest: {
                 # "??": "date",
                 "Drug Test, 2023, Preseason": "result"
             },
-            "extra": {"date": "2023-01-01"}
+            "extra": {"date": "2023-01-01"},
         },
         {
-            DrugTest: {
-                "Drug Test date": "date",
-                "Drug Test preseason": "result"
-            },
+            DrugTest: {"Drug Test date": "date", "Drug Test preseason": "result"},
         },
         # {
         #     NomexCheckOut: {
@@ -235,7 +251,7 @@ class EmployeesService:
                 # "??": "date_signed",
                 # "??": "link_to_document",
             },
-            "extra": {"date_sent": "2025-01-01"}
+            "extra": {"date_sent": "2025-01-01"},
         },
         {
             EmploymentPacket: {
@@ -244,7 +260,7 @@ class EmployeesService:
                 # "??": "date_signed",
                 # "??": "link_to_document",
             },
-            "extra": {"date_sent": "2024-01-01"}
+            "extra": {"date_sent": "2024-01-01"},
         },
         {
             EmploymentPacket: {
@@ -829,14 +845,14 @@ class EmployeesService:
         return self.employee_obj
 
     def update_or_create_contact(
-            self,
-            contact_id,
-            email,
-            last_modified_time,
-            last_modified_name,
-            datetime_created,
-            status_code=Employees.StatusCode.NEW,
-            # contact_parameters=None
+        self,
+        contact_id,
+        email,
+        last_modified_time,
+        last_modified_name,
+        datetime_created,
+        status_code=Employees.StatusCode.NEW,
+        # contact_parameters=None
     ):
         employee_obj, created = Employees.objects.get_or_create(
             # contact_id=contact_id, Этот contact_id не хотим пользовать глючный он в эксчендж
@@ -848,7 +864,7 @@ class EmployeesService:
                 "datetime_created": datetime_created,
                 "status_code": status_code,
                 "test": 575,
-            }
+            },
         )
 
         if not created:
@@ -875,13 +891,19 @@ class EmployeesService:
         return
 
     def do_update_or_create_contact_parameters(self, modified_by=None):
-        self.do_update_or_create_contact_parameters_fields(parameters_fields=self.get_contact_parameters(), modified_by=modified_by)
+        self.do_update_or_create_contact_parameters_fields(
+            parameters_fields=self.get_contact_parameters(), modified_by=modified_by
+        )
         return
         # parameters_fields, relations_fields = self.extract_relations_and_parameters_fields()
         # self.do_update_or_create_contact_parameters_fields(parameters_fields=parameters_fields)
         # self.do_update_or_create_contact_relations_fields(relations_fields=relations_fields)
 
-    def do_update_or_create_contact_parameters_fields(self, parameters_fields: Dict[Contacts_Prop, Any], modified_by: Optional[str] = None):
+    def do_update_or_create_contact_parameters_fields(
+        self,
+        parameters_fields: Dict[Contacts_Prop, Any],
+        modified_by: Optional[str] = None,
+    ):
         if not self.employee_obj:
             return
         logger = logging_uniq_name.getLogger("my_log")
@@ -894,8 +916,7 @@ class EmployeesService:
         contacts_prop_ids = [prop.id for prop in parameters_fields.keys()]
 
         existing_objs = Employees_Parameters.objects.filter(
-            contacts_prop_id__in=contacts_prop_ids,
-            employee=self.employee_obj
+            contacts_prop_id__in=contacts_prop_ids, employee=self.employee_obj
         ).select_related("contacts_prop")
 
         existing_objs_dict = {obj.contacts_prop_id: obj for obj in existing_objs}
@@ -937,7 +958,10 @@ class EmployeesService:
                         )
                 elif str(old_value) != str(value):
                     try:
-                        if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.ARRAY:
+                        if (
+                            contacts_prop_i.property_type
+                            == Contacts_Prop.TypeChoices.ARRAY
+                        ):
                             obj.value_array = value
                         else:
                             obj.value = value
@@ -955,9 +979,15 @@ class EmployeesService:
                         )
             else:
                 if value not in (None, "", []):
-                    if contacts_prop_i.property_name not in ("text_body", "cropped_picture_for_red_card"):
+                    if contacts_prop_i.property_name not in (
+                        "text_body",
+                        "cropped_picture_for_red_card",
+                    ):
                         with transaction.atomic():
-                            if contacts_prop_i.property_type == Contacts_Prop.TypeChoices.ARRAY:
+                            if (
+                                contacts_prop_i.property_type
+                                == Contacts_Prop.TypeChoices.ARRAY
+                            ):
                                 new_obj = Employees_Parameters(
                                     contacts_prop=contacts_prop_i,
                                     employee=self.employee_obj,
@@ -995,11 +1025,16 @@ class EmployeesService:
         self._delete_params = to_delete_params_prop_to_val
 
         from core.tasks import generate_entities_from_contact_params_task
+
         # generate_entities_from_contact_params_task.run(employee_id=self.employee_obj.id)
         if settings.DEBUG:
-            generate_entities_from_contact_params_task.run(employee_id=self.employee_obj.id)
+            generate_entities_from_contact_params_task.run(
+                employee_id=self.employee_obj.id
+            )
         else:
-            generate_entities_from_contact_params_task.delay(employee_id=self.employee_obj.id)
+            generate_entities_from_contact_params_task.delay(
+                employee_id=self.employee_obj.id
+            )
 
     # @staticmethod
     # def get_defaults_from_incoming_values(keys_map: dict, incoming_values: dict) -> dict:
@@ -1010,7 +1045,8 @@ class EmployeesService:
     #             defaults[model_field] = value
     #         else:
     #             defaults[
-    #                 model_field] = None  # или вообще тут значения брать из таблицы Employees_Parameters Или другое значение по умолчанию, если необходимо
+    #                 model_field] = None  # или вообще тут значения брать из таблицы Employees_Parameters
+    #                                      # Или другое значение по умолчанию, если необходимо
     #
     #     return defaults
 
@@ -1093,12 +1129,19 @@ class EmployeesService:
 
     @staticmethod
     def sync_crew_from_contact_params(employee: Employees):
-        crew_value = Employees_Parameters.objects.filter(
-            employee=employee,
-            contacts_prop__property_name="Crew"
-        ).values_list("value", flat=True).first()
+        crew_value = (
+            Employees_Parameters.objects.filter(
+                employee=employee, contacts_prop__property_name="Crew"
+            )
+            .values_list("value", flat=True)
+            .first()
+        )
 
-        new_crew = FireCrew.objects.filter(name=crew_value).only("id").first() if crew_value else None
+        new_crew = (
+            FireCrew.objects.filter(name=crew_value).only("id").first()
+            if crew_value
+            else None
+        )
 
         current_crew_id = getattr(employee.fire_crew, "id", None)
         new_crew_id = getattr(new_crew, "id", None)
@@ -1126,12 +1169,11 @@ class EmployeesService:
                     # print("keys_list", keys_list)
                     # if isinstance(model_field, list):
                     employees_parameters = Employees_Parameters.objects.filter(
-                        employee=employee,
-                        contacts_prop__property_name__in=keys_list
-                    ).select_related('contacts_prop')
+                        employee=employee, contacts_prop__property_name__in=keys_list
+                    ).select_related("contacts_prop")
 
                     defaults = {}
-                    lookup = {'employee': employee}
+                    lookup = {"employee": employee}
 
                     for parameter in employees_parameters:
                         # print("parameter.contacts_prop.property_name:", parameter.contacts_prop.property_name)
@@ -1144,24 +1186,40 @@ class EmployeesService:
                             value = SanitazerService.normalize_from_str_by_property_type(
                                 value=value,
                                 property_type=parameter.contacts_prop.property_type,
-                                output_format=parameter.contacts_prop.datetime_format
+                                output_format=parameter.contacts_prop.datetime_format,
                             )
                         except Exception:
                             if not isinstance(value, datetime.date):
                                 value = SanitazerService.datetime_str_to_datetime(value)
 
                         # это можно удалить после импорта.
-                        if model_class.__name__ == RateOfPay.__name__ and model_class.__module__ == RateOfPay.__module__:
-                            if model_field in ["base_rate", "office_rate", "bonus_rate"]:
+                        if (
+                            model_class.__name__ == RateOfPay.__name__
+                            and model_class.__module__ == RateOfPay.__module__
+                        ):
+                            if model_field in [
+                                "base_rate",
+                                "office_rate",
+                                "bonus_rate",
+                            ]:
                                 try:
-                                    value = Decimal(value.replace("$", "")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                                    value = Decimal(value.replace("$", "")).quantize(
+                                        Decimal("0.01"), rounding=ROUND_HALF_UP
+                                    )
                                 except Exception:
                                     print("================ERROR================")
-                                    print("Decimal id NOT Decimal __ --------------------========")
-                                    print("User_email __ --------------------========", employee.email)
+                                    print(
+                                        "Decimal id NOT Decimal __ --------------------========"
+                                    )
+                                    print(
+                                        "User_email __ --------------------========",
+                                        employee.email,
+                                    )
                                     print("model_field: ", model_field)
                                     print("value", value)
-                                    value = Decimal(543.21).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                                    value = Decimal(543.21).quantize(
+                                        Decimal("0.01"), rounding=ROUND_HALF_UP
+                                    )
                                     logger = logging_uniq_name.getLogger("my_log")
                                     logger.error(
                                         "\n================ ERROR ================\n"
@@ -1171,13 +1229,21 @@ class EmployeesService:
                                         f"type          : {type(value)}\n"
                                     )
 
-                        if model_class.__name__ == DispatchingStatus.__name__ and model_class.__module__ == DispatchingStatus.__module__:
+                        if (
+                            model_class.__name__ == DispatchingStatus.__name__
+                            and model_class.__module__ == DispatchingStatus.__module__
+                        ):
                             if model_field == "dispatch_status":
                                 try:
-                                    value = DispatchingStatus.get_dispatch_status_key(value)
+                                    value = DispatchingStatus.get_dispatch_status_key(
+                                        value
+                                    )
                                 except Exception:
                                     print("================ERROR================")
-                                    print("User_email __ --------------------========", employee.email)
+                                    print(
+                                        "User_email __ --------------------========",
+                                        employee.email,
+                                    )
                                     print("model_field: ", model_field)
                                     print("value", value)
                                     print("type", type(value))
@@ -1191,14 +1257,99 @@ class EmployeesService:
                                         f"type          : {type(value)}\n"
                                     )
 
-                        if model_class.__name__ == MSPA.__name__ and model_class.__module__ == MSPA.__module__:
+                        # if model_class.__name__ == DispatchingStatus.__name__ 
+                        # and model_class.__module__ == DispatchingStatus.__module__:
+                        #     if model_field == "date":
+                        #         try:
+                        #             if not value:
+                        #                 value = now().date()
+                        #         except Exception:
+                        #             print("================ERROR================")
+                        #             print("User_email __ --------------------========", employee.email)
+                        #             print("model_field: ", model_field)
+                        #             print("value", value)
+                        #             print("type", type(value))
+                        #             value = None
+                        #             logger = logging_uniq_name.getLogger("my_log")
+                        #             logger.error(
+                        #                 "\n================ ERROR ================\n"
+                        #                 f"User_email    : {employee.email}\n"
+                        #                 f"model_field   : {model_field}\n"
+                        #                 f"value         : {value}\n"
+                        #                 f"type          : {type(value)}\n"
+                        #             )
+                        #
+                        # if model_class.__name__ == DispatchingStatus.__name__ 
+                        # and model_class.__module__ == DispatchingStatus.__module__:
+                        #     if model_field == "time":
+                        #         try:
+                        #             if not value:
+                        #                 value = now().time()
+                        #         except Exception:
+                        #             print("================ERROR================")
+                        #             print("User_email __ --------------------========", employee.email)
+                        #             print("model_field: ", model_field)
+                        #             print("value", value)
+                        #             print("type", type(value))
+                        #             value = None
+                        #             logger = logging_uniq_name.getLogger("my_log")
+                        #             logger.error(
+                        #                 "\n================ ERROR ================\n"
+                        #                 f"User_email    : {employee.email}\n"
+                        #                 f"model_field   : {model_field}\n"
+                        #                 f"value         : {value}\n"
+                        #                 f"type          : {type(value)}\n"
+                        #             )
+
+                        if (
+                            model_class.__name__ == DispatchingStatus.__name__
+                            and model_class.__module__ == DispatchingStatus.__module__
+                        ):
+                            if model_field == "ETA":
+                                try:
+                                    if not isinstance(value, datetime.date):
+                                        value = (
+                                            SanitazerService.datetime_str_to_datetime(
+                                                value
+                                            )
+                                        )
+                                except Exception:
+                                    print("================ERROR================")
+                                    print(
+                                        "User_email __ --------------------========",
+                                        employee.email,
+                                    )
+                                    print("model_field: ", model_field)
+                                    print("value", value)
+                                    print("type", type(value))
+                                    value = None
+                                    logger = logging_uniq_name.getLogger("my_log")
+                                    logger.error(
+                                        "\n================ ERROR ================\n"
+                                        f"User_email    : {employee.email}\n"
+                                        f"model_field   : {model_field}\n"
+                                        f"value         : {value}\n"
+                                        f"type          : {type(value)}\n"
+                                    )
+
+                        if (
+                            model_class.__name__ == MSPA.__name__
+                            and model_class.__module__ == MSPA.__module__
+                        ):
                             if model_field == "expiration_date":
                                 try:
                                     if not isinstance(value, datetime.date):
-                                        value = SanitazerService.datetime_str_to_datetime(value)
+                                        value = (
+                                            SanitazerService.datetime_str_to_datetime(
+                                                value
+                                            )
+                                        )
                                 except Exception:
                                     print("================ERROR================")
-                                    print("User_email __ --------------------========", employee.email)
+                                    print(
+                                        "User_email __ --------------------========",
+                                        employee.email,
+                                    )
                                     print("model_field: ", model_field)
                                     print("value", value)
                                     print("type", type(value))
@@ -1212,17 +1363,28 @@ class EmployeesService:
                                         f"type          : {type(value)}\n"
                                     )
 
-                        if model_class.__name__ == IdentificationDocuments.__name__ and model_class.__module__ == IdentificationDocuments.__module__:
+                        if (
+                            model_class.__name__ == IdentificationDocuments.__name__
+                            and model_class.__module__
+                            == IdentificationDocuments.__module__
+                        ):
                             if model_field in [
                                 "issue_date",
                                 "expiration_date",
                             ]:
                                 try:
                                     if not isinstance(value, datetime.date):
-                                        value = SanitazerService.datetime_str_to_datetime(value)
+                                        value = (
+                                            SanitazerService.datetime_str_to_datetime(
+                                                value
+                                            )
+                                        )
                                 except Exception:
                                     print("================ERROR================")
-                                    print("User_email __ --------------------========", employee.email)
+                                    print(
+                                        "User_email __ --------------------========",
+                                        employee.email,
+                                    )
                                     print("model_field: ", model_field)
                                     print("value", value)
                                     print("type", type(value))
@@ -1236,16 +1398,26 @@ class EmployeesService:
                                         f"type          : {type(value)}\n"
                                     )
 
-                        if model_class.__name__ == Interaction.__name__ and model_class.__module__ == Interaction.__module__:
+                        if (
+                            model_class.__name__ == Interaction.__name__
+                            and model_class.__module__ == Interaction.__module__
+                        ):
                             if model_field in [
                                 "date",
                             ]:
                                 try:
                                     if not isinstance(value, datetime.date):
-                                        value = SanitazerService.datetime_str_to_datetime(value)
+                                        value = (
+                                            SanitazerService.datetime_str_to_datetime(
+                                                value
+                                            )
+                                        )
                                 except Exception:
                                     print("================ERROR================")
-                                    print("User_email __ --------------------========", employee.email)
+                                    print(
+                                        "User_email __ --------------------========",
+                                        employee.email,
+                                    )
                                     print("model_field: ", model_field)
                                     print("value", value)
                                     print("type", type(value))
@@ -1259,10 +1431,14 @@ class EmployeesService:
                                         f"type          : {type(value)}\n"
                                     )
 
-                        # if model_class.__name__ == Availability.__name__ and model_class.__module__ == Availability.__module__:
+                        # if model_class.__name__ == Availability.__name__ 
+                        # and model_class.__module__ == Availability.__module__:
                         # Перенес в сигналы
 
-                        if model_class.__name__ == Student.__name__ and model_class.__module__ == Student.__module__:
+                        if (
+                            model_class.__name__ == Student.__name__
+                            and model_class.__module__ == Student.__module__
+                        ):
                             if parameter.contacts_prop.property_name in [
                                 "Refresher 2024",
                                 "Refresher 2025",
@@ -1277,7 +1453,9 @@ class EmployeesService:
                                 "RT-130 Webinar 2024",
                                 "RT-130 Webinar 2025",
                             ]:
-                                training_type = TrainingType.objects.get(name="RT-130 Webinar")
+                                training_type = TrainingType.objects.get(
+                                    name="RT-130 Webinar"
+                                )
 
                             if parameter.contacts_prop.property_name in [
                                 "S130",
@@ -1287,13 +1465,17 @@ class EmployeesService:
                             if parameter.contacts_prop.property_name in [
                                 "S130 Online Component",
                             ]:
-                                training_type = TrainingType.objects.get(name="S-130 Online Component")
+                                training_type = TrainingType.objects.get(
+                                    name="S-130 Online Component"
+                                )
 
                             if parameter.contacts_prop.property_name in [
                                 "S-131",
                             ]:
                                 if not isinstance(value, datetime.date):
-                                    value = SanitazerService.datetime_str_to_datetime(value)
+                                    value = SanitazerService.datetime_str_to_datetime(
+                                        value
+                                    )
                                 training_type = TrainingType.objects.get(name="S-131")
 
                             if parameter.contacts_prop.property_name in [
@@ -1304,13 +1486,17 @@ class EmployeesService:
                             if parameter.contacts_prop.property_name in [
                                 "S-190 Webinar",
                             ]:
-                                training_type = TrainingType.objects.get(name="S-190 Webinar")
+                                training_type = TrainingType.objects.get(
+                                    name="S-190 Webinar"
+                                )
 
                             if parameter.contacts_prop.property_name in [
                                 "S-212",
                             ]:
                                 if not isinstance(value, datetime.date):
-                                    value = SanitazerService.datetime_str_to_datetime(value)
+                                    value = SanitazerService.datetime_str_to_datetime(
+                                        value
+                                    )
                                 training_type = TrainingType.objects.get(name="S-212")
 
                             if parameter.contacts_prop.property_name in [
@@ -1331,7 +1517,9 @@ class EmployeesService:
                             if parameter.contacts_prop.property_name in [
                                 "L-180 Webinar",
                             ]:
-                                training_type = TrainingType.objects.get(name="L-180 Webinar")
+                                training_type = TrainingType.objects.get(
+                                    name="L-180 Webinar"
+                                )
 
                             if parameter.contacts_prop.property_name in [
                                 "ICS100",
@@ -1347,7 +1535,9 @@ class EmployeesService:
                                 "I700",
                             ]:
                                 if not isinstance(value, datetime.date):
-                                    value = SanitazerService.datetime_str_to_datetime(value)
+                                    value = SanitazerService.datetime_str_to_datetime(
+                                        value
+                                    )
                                 training_type = TrainingType.objects.get(name="IS-700")
 
                             if parameter.contacts_prop.property_name in [
@@ -1371,13 +1561,17 @@ class EmployeesService:
                                     value = value.strftime("%Y-%m-%d")
                                 elif isinstance(value, str):
                                     value = value.split(" ")[0]
-                                training_type = TrainingType.objects.get(name="Pack Test")
+                                training_type = TrainingType.objects.get(
+                                    name="Pack Test"
+                                )
 
                             if parameter.contacts_prop.property_name in [
                                 "Pack Test Date",
                             ]:
                                 value = value.strftime("%Y-%m-%d")
-                                training_type = TrainingType.objects.get(name="Pack Test")
+                                training_type = TrainingType.objects.get(
+                                    name="Pack Test"
+                                )
 
                             if parameter.contacts_prop.property_name in [
                                 "Current Refresher Date",
@@ -1388,25 +1582,35 @@ class EmployeesService:
                             if parameter.contacts_prop.property_name in [
                                 "Driver Training",
                             ]:
-                                training_type = TrainingType.objects.get(name="Driver Training")
+                                training_type = TrainingType.objects.get(
+                                    name="Driver Training"
+                                )
 
                             if training_type:
                                 course_obj, created = Course.objects.get_or_create(
                                     training_type=training_type,
-                                    defaults={"training_type": training_type}
+                                    defaults={"training_type": training_type},
                                 )
                                 try:
-                                    training_class_obj, created = TrainingClass.objects.get_or_create(
-                                        course=course_obj,
-                                        date=value,
-                                        defaults={"course": course_obj, "date": value}
+                                    training_class_obj, created = (
+                                        TrainingClass.objects.get_or_create(
+                                            course=course_obj,
+                                            date=value,
+                                            defaults={
+                                                "course": course_obj,
+                                                "date": value,
+                                            },
+                                        )
                                     )
                                     model_field = "training_class"
                                     value = training_class_obj
                                 except Exception:
                                     print("___")
                                     print("EEERRRRRRRRRRRRRROOOOOOORRRRRRRRRRRRR")
-                                    print("property_name", parameter.contacts_prop.property_name)
+                                    print(
+                                        "property_name",
+                                        parameter.contacts_prop.property_name,
+                                    )
                                     print("value", value)
                                     print("type(val)", type(value))
                                     logger = logging_uniq_name.getLogger("my_log")
@@ -1428,16 +1632,34 @@ class EmployeesService:
                                 defaults[key] = value
                                 lookup[key] = value
                         try:
-                            # obj, created = model_class.objects.get_or_create(**lookup, defaults=defaults)
-                            # if created:
-                            #     obj.modified_by = employee.last_modified_name
-                            #     obj.save(update_fields=["modified_by"])
                             # print("model_class: ", model_class)
                             # print("defaults: ", defaults)
                             # print("lookup: ", lookup)
-                            obj = model_class.objects.filter(**lookup).first()
+
+                            if (
+                                model_class.__name__ == Student.__name__
+                                and model_class.__module__ == Student.__module__
+                            ):
+                                obj = model_class.objects.filter(**lookup).first()
+                            else:
+                                last_id = (
+                                    model_class.objects.filter(employee=employee)
+                                    .order_by("-id")
+                                    .values_list("id", flat=True)
+                                    .first()
+                                )
+
+                                if last_id:
+                                    obj = model_class.objects.filter(
+                                        id=last_id, **lookup
+                                    ).first()
+                                else:
+                                    obj = None
+
                             if obj is None:
-                                obj = model_class.objects.create(**{**lookup, **defaults})
+                                obj = model_class.objects.create(
+                                    **{**lookup, **defaults}
+                                )
                                 obj.modified_by = employee.last_modified_name
                                 obj.save(update_fields=["modified_by"])
                         except Exception as e:
@@ -1445,7 +1667,6 @@ class EmployeesService:
                             print("model_class", model_class)
                             print("lookup", lookup)
                             print("defaults", defaults)
-                            error_message = str(e)
                             logger = logging_uniq_name.getLogger("my_log")
                             logger.error(
                                 "\n================ ERROR ================\n"
@@ -1460,10 +1681,10 @@ class EmployeesService:
 
     @staticmethod
     def save_or_update_employee_last_updates(
-            contact_id: str,
-            type_api: ApiType,
-            date_updated=None,
-            date_updated_str: str = None
+        contact_id: str,
+        type_api: ApiType,
+        date_updated=None,
+        date_updated_str: str = None,
     ):
         # with transaction.atomic():
         obj, created = Employee_Last_Updates.objects.update_or_create(
@@ -1473,7 +1694,7 @@ class EmployeesService:
                 "date_updated": date_updated,
                 "date_updated_str": str(date_updated_str),
                 "updated_at": timezone.now(),
-            }
+            },
         )
         return obj
 
@@ -1485,11 +1706,13 @@ class EmployeesService:
     @lru_cache(maxsize=1)
     def get_all_fields_for_employee_table():
         contacts_prop_columns_list = list(
-            Contacts_Prop.objects.filter(visibility=True)
-            .values_list("property_name", flat=True)
+            Contacts_Prop.objects.filter(visibility=True).values_list(
+                "property_name", flat=True
+            )
         )
 
         from company.views.EmployeesParametersAjaxView import get_relations_params
+
         relations_params, _ = get_relations_params()
         columns = ["students"] + contacts_prop_columns_list + relations_params
         return sorted(columns, key=str.lower)
@@ -1499,7 +1722,11 @@ class EmployeesService:
         user = User.objects.get(id=1)
         if type_param not in Type.__members__:
             raise
-        columns = Fields_Settings.objects.filter(user=user, type=type_param).values_list("fields", flat=True).first()
+        columns = (
+            Fields_Settings.objects.filter(user=user, type=type_param)
+            .values_list("fields", flat=True)
+            .first()
+        )
         if columns:
             return columns
 
@@ -1512,17 +1739,22 @@ def get_employee_parameters(employee: Employees, parameters: list[dict]):
         param_name = param.get("name")
         employees_parameters_list = list(
             Employees_Parameters.objects.filter(
-                employee=employee,
-                contacts_prop__property_name=param_name
+                employee=employee, contacts_prop__property_name=param_name
             )
         )
 
         if len(employees_parameters_list) > 1:
-            raise Exception(f"Multiple entries found for employee_id={employee.id} and parameter_name={param_name}")
+            raise Exception(
+                f"Multiple entries found for employee_id={employee.id} and parameter_name={param_name}"
+            )
 
-        employees_parameters_obj = employees_parameters_list[0] if employees_parameters_list else None
+        employees_parameters_obj = (
+            employees_parameters_list[0] if employees_parameters_list else None
+        )
         if employees_parameters_obj:
-            response[employees_parameters_obj.contacts_prop.property_name] = employees_parameters_obj.value
+            response[employees_parameters_obj.contacts_prop.property_name] = (
+                employees_parameters_obj.value
+            )
 
     return response
 
@@ -1536,13 +1768,18 @@ def update_employee_tags(employee: Employees, modified_name=None):
     if contacts_prop_obj:
         parameters_dict[contacts_prop_obj] = param_value
 
-    update_employee_parameters_raw(employee=employee, parameters=parameters_dict, modified_name=modified_name)
+    update_employee_parameters_raw(
+        employee=employee, parameters=parameters_dict, modified_name=modified_name
+    )
 
 
-def update_employee_parameters_raw(employee: Employees, parameters: dict, modified_name=None):
+def update_employee_parameters_raw(
+    employee: Employees, parameters: dict, modified_name=None
+):
     from core.tasks import handle_sync_delivery_log_task
     from synchronization.models import Sync_Delivery_Logs
     from synchronization.services.SyncDeliveryService import SyncDeliveryService
+
     if modified_name:
         # employee.last_modified_time = datetime.now().astimezone()
         employee.last_modified_name = modified_name
@@ -1563,13 +1800,17 @@ def update_employee_parameters_raw(employee: Employees, parameters: dict, modifi
         changed_parameters=changed_parameters,
         old_parameters=old_parameters,
         target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
-        modified_by=modified_name
+        modified_by=modified_name,
     )
     for sync_delivery_log_id in sync_delivery_log_ids:
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            transaction.on_commit(
+                lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                    sync_id
+                )
+            )
             # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
     sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
@@ -1577,13 +1818,17 @@ def update_employee_parameters_raw(employee: Employees, parameters: dict, modifi
         changed_parameters=changed_parameters,
         old_parameters=old_parameters,
         target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
-        modified_by=modified_name
+        modified_by=modified_name,
     )
     for sync_delivery_log_id in sync_delivery_log_ids:
         if settings.DEBUG:
             handle_sync_delivery_log_task.run(sync_delivery_log_id)
         else:
-            transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+            transaction.on_commit(
+                lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                    sync_id
+                )
+            )
             # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
 
@@ -1626,7 +1871,7 @@ def get_employees_by_filter(filter_id: int):
         get_relation_param_to_annotation,
         get_employees_all_prefetch_related,
         parse_or_filter_groups,
-        apply_all_filters_with_or
+        apply_all_filters_with_or,
     )
     from core.models import Saved_Filter
 
@@ -1644,6 +1889,8 @@ def get_employees_by_filter(filter_id: int):
             employees_qs = employees_qs.annotate(**{alias: annotation})
 
     or_filter_groups, group_logic_map = parse_or_filter_groups(params.items())
-    employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
+    employees_qs = apply_all_filters_with_or(
+        employees_qs, or_filter_groups, group_logic_map
+    )
 
     return employees_qs
