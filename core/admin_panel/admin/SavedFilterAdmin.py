@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.utils.html import format_html
+# from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
 
 from core.models import Saved_Filter
@@ -15,16 +15,16 @@ class SavedFilterAdmin(FlexListAdmin):
     list_per_page = 50
     search_fields = ("name", "params", "columns")
 
-    @admin.display(description="columns")
-    def clickable_columns(self, obj):
-        return format_html(
-            '<a href="#" class="open-advanced-settings" data-id="{}">{}</a>',
-            obj.pk, obj.columns,
-        )
+    # @admin.display(description="columns")
+    # def clickable_columns(self, obj):
+    #     return format_html(
+    #         '<a href="#" class="open-advanced-settings" data-id="{}">{}</a>',
+    #         obj.pk, obj.columns,
+    #     )
 
     list_display = (
         "name",
-        "clickable_columns",
+        # "clickable_columns",
         "order",
         # "columns",
         "dashboard",
@@ -39,7 +39,7 @@ class SavedFilterAdmin(FlexListAdmin):
     fields = (
         "name",
         "order",
-        "columns",
+        # "columns",
         "dashboard",
     )
     readonly_fields = ()
