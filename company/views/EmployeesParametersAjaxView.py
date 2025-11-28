@@ -16,16 +16,44 @@ from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Prefetch, OuterRef, Subquery, Q, Case, When, FloatField, CharField, TextField, DateField, DateTimeField, IntegerField, BooleanField, DecimalField, FileField, F
+from django.db.models import (
+    Prefetch,
+    OuterRef,
+    Subquery,
+    Q,
+    Case,
+    When,
+    FloatField,
+    CharField,
+    TextField,
+    DateField,
+    DateTimeField,
+    IntegerField,
+    BooleanField,
+    DecimalField,
+    FileField,
+)
 
-from company.models import *
+from company.models import (
+    Employees,
+    EmergencyContactType,
+    DispatchStatus,
+    TaskBookType,
+    EmployeeType,
+    IdentificationDocumentsType,
+    TrainingType,
+    Contacts_Prop,
+    Tag,
+    ContactsExchange,
+    DRAWTYPE_CHOICES,
+    AVAILABILITY_STATUS,
+    INTERACTION_STATUS,
+)
+from company.models.EmployeesParameters import Employees_Parameters
 from company.services.EmployeesService import EmployeesService
 from company.utils.filters_emp import apply_all_filters_with_or
 from company.utils.trans import trans
-from core.models import Saved_Filter
 from core.models.FieldsSettings import Type
-from exchange.models import Contacts_Prop
-
 from django.db.models import ForeignKey, OneToOneField, ManyToOneRel
 
 
@@ -35,15 +63,29 @@ def get_value_suggestions():
 
     if value_suggestions is None:
         value_suggestions = {
-            "dispatching_status_entries__dispatch_status": [status.name for status in DispatchStatus],
-            "emergency_contact_entries__type": [status.name for status in EmergencyContactType],
+            "dispatching_status_entries__dispatch_status": [
+                status.name for status in DispatchStatus
+            ],
+            "emergency_contact_entries__type": [
+                status.name for status in EmergencyContactType
+            ],
             "interaction_entries__type_of_interaction": INTERACTION_STATUS,
-            "task_book_entries__type_of_taskbook": [status.name for status in TaskBookType],
+            "task_book_entries__type_of_taskbook": [
+                status.name for status in TaskBookType
+            ],
             "availability_entries__availability_status": AVAILABILITY_STATUS,
             "employees__type": [status.name for status in EmployeeType],
-            "identification_documents_entries__type": [status.name for status in IdentificationDocumentsType],
-            "student_entries__training_class__course__training_type__name": list(TrainingType.objects.values_list("name", flat=True)),
-            "employees_parameters_entries__contacts_prop__property_name": list(Contacts_Prop.objects.filter().values_list("property_name", flat=True).order_by("property_name")),
+            "identification_documents_entries__type": [
+                status.name for status in IdentificationDocumentsType
+            ],
+            "student_entries__training_class__course__training_type__name": list(
+                TrainingType.objects.values_list("name", flat=True)
+            ),
+            "employees_parameters_entries__contacts_prop__property_name": list(
+                Contacts_Prop.objects.filter()
+                .values_list("property_name", flat=True)
+                .order_by("property_name")
+            ),
             "draws_entries__type": DRAWTYPE_CHOICES,
             "tags": list(Tag.objects.values_list("name", flat=True)),
             "tags__name": list(Tag.objects.values_list("name", flat=True)),
@@ -64,11 +106,15 @@ def get_relations_params():
         "Updated",
     ]
     grouped = get_cached_grouped_fields_for_relations()
-    relations_params = [item["name_full"] for group in grouped.values() for item in group]
+    relations_params = [
+        item["name_full"] for group in grouped.values() for item in group
+    ]
     relations_params += add
 
     add_trans = [trans(x) for x in add]
-    relations_params_trans = [item["name_full_trans"] for group in grouped.values() for item in group]
+    relations_params_trans = [
+        item["name_full_trans"] for group in grouped.values() for item in group
+    ]
     relations_params_trans += add_trans
     return relations_params, relations_params_trans
 
@@ -137,7 +183,9 @@ def get_cached_grouped_fields_for_relations():
         for item in fields:
             model = item["model"]
             path = item["path"]
-            if model in EXCLUDED_MODEL or path.startswith("identification_documents_entries__"):
+            if model in EXCLUDED_MODEL or path.startswith(
+                "identification_documents_entries__"
+            ):
                 continue
 
             prefix = path.split("__")[0]
@@ -146,29 +194,30 @@ def get_cached_grouped_fields_for_relations():
             if suffix == "updated_at":
                 continue
 
-            grouped[model].append({
-                "prefix": prefix,
-                "field": suffix,
-                "field_trans": trans(suffix),
-                "type": item["type"],
-                "full": path,
-                "name": item["name"],
-                "name_full": f"{item['name']} {suffix}",
-                "name_full_trans": f"{trans(item['name'])} {trans(suffix)}",
-                "model": model,
-                "app": item["app"],
-            })
+            grouped[model].append(
+                {
+                    "prefix": prefix,
+                    "field": suffix,
+                    "field_trans": trans(suffix),
+                    "type": item["type"],
+                    "full": path,
+                    "name": item["name"],
+                    "name_full": f"{item['name']} {suffix}",
+                    "name_full_trans": f"{trans(item['name'])} {trans(suffix)}",
+                    "model": model,
+                    "app": item["app"],
+                }
+            )
 
         # Custom handle IdentificationDocuments
-        from company.models import IdentificationDocumentsType
         # Динамическая генерация по типам документов
-        document_fields = [
-            ("issue_date", "date"),
-            ("expiration_date", "date"),
-            ("number", "str"),
-            ("endorsement", "str"),
-            ("restriction", "str"),
-        ]
+        # document_fields = [
+        #     ("issue_date", "date"),
+        #     ("expiration_date", "date"),
+        #     ("number", "str"),
+        #     ("endorsement", "str"),
+        #     ("restriction", "str"),
+        # ]
 
         # тут потихоньку буду отключать модели, которые для истории
         # for doc_type in IdentificationDocumentsType:
@@ -183,7 +232,8 @@ def get_cached_grouped_fields_for_relations():
         #             "full": full,
         #             "name": f"Identification Documents {doc_type.name}",
         #             "name_full": f"Identification Documents {doc_type.name} {field_name}",
-        #             "name_full_trans": f"{trans('Identification Documents')} {trans(doc_type.name)} {trans(field_name)}",
+        #             "name_full_trans": f"{trans('Identification Documents')} 
+        # {trans(doc_type.name)} {trans(field_name)}",
         #             "model": "IdentificationDocuments",
         #             "app": "company",
         #         })
@@ -198,18 +248,20 @@ def get_cached_grouped_fields_for_relations():
             prefix = f"trainingtype_{trainingtype.id}_entries"
             for field_name, field_type in type_fields:
                 full = f"{prefix}__{field_name}"
-                grouped["Student"].append({
-                    "prefix": prefix,
-                    "field": field_name,
-                    "field_trans": trans(field_name),
-                    "type": field_type,
-                    "full": full,
-                    "name": f"Course {trainingtype.name}",
-                    "name_full": f"Course {trainingtype.name} {field_name}",
-                    "name_full_trans": f"{trans('Course')}{trans(trainingtype.name)} {trans(field_name)}",
-                    "model": "Student",
-                    "app": "company",
-                })
+                grouped["Student"].append(
+                    {
+                        "prefix": prefix,
+                        "field": field_name,
+                        "field_trans": trans(field_name),
+                        "type": field_type,
+                        "full": full,
+                        "name": f"Course {trainingtype.name}",
+                        "name_full": f"Course {trainingtype.name} {field_name}",
+                        "name_full_trans": f"{trans('Course')}{trans(trainingtype.name)} {trans(field_name)}",
+                        "model": "Student",
+                        "app": "company",
+                    }
+                )
 
         cache.set(cache_key, grouped, timeout=60 * 60 * 2)
 
@@ -238,19 +290,21 @@ def group_rel_fields_by_prefix(rel_fields):
             continue
         prefix = parts[0]
         suffix = "__".join(parts[1:])
-        grouped[prefix].append({
-            "prefix": prefix,
-            "prefix_trans": trans(prefix),
-            "field": suffix,
-            "field_trans": trans(suffix),
-            "type": item["type"],
-            "full": path,
-            "name": item["name"],
-            "name_full": f"{item['name']} {suffix}",
-            "name_full_trans": f"{trans(item['name'])} {trans(suffix)}",
-            "model": item["model"],
-            "app": item["app"],
-        })
+        grouped[prefix].append(
+            {
+                "prefix": prefix,
+                "prefix_trans": trans(prefix),
+                "field": suffix,
+                "field_trans": trans(suffix),
+                "type": item["type"],
+                "full": path,
+                "name": item["name"],
+                "name_full": f"{item['name']} {suffix}",
+                "name_full_trans": f"{trans(item['name'])} {trans(suffix)}",
+                "model": item["model"],
+                "app": item["app"],
+            }
+        )
 
     return dict(grouped)
 
@@ -274,7 +328,7 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
             "entries_as_instructor",
             "emergency_contact_entries_as_relationship",
             "__modified_by",
-            "__id",
+            # "__id",
             "change_queue_entries",
             "dispatch_entries",
             "nomex_entries",
@@ -374,25 +428,29 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
                     if any(exclude in full_path for exclude in excluded_substrings):
                         continue
                     if depth == 0:
-                        fields.append({
-                            "path": f"employees__{full_path}",
-                            "type": field_type,
-                            "name": model._meta.verbose_name,
-                            # "one_to_many": False,
-                            # "depth": depth
-                            "model": model.__name__,
-                            "app": model._meta.app_label,
-                        })
+                        fields.append(
+                            {
+                                "path": f"employees__{full_path}",
+                                "type": field_type,
+                                "name": model._meta.verbose_name,
+                                # "one_to_many": False,
+                                # "depth": depth
+                                "model": model.__name__,
+                                "app": model._meta.app_label,
+                            }
+                        )
                     else:
-                        fields.append({
-                            "path": full_path,
-                            "type": field_type,
-                            "name": model._meta.verbose_name,
-                            # "one_to_many": False,
-                            # "depth": depth
-                            "model": model.__name__,
-                            "app": model._meta.app_label,
-                        })
+                        fields.append(
+                            {
+                                "path": full_path,
+                                "type": field_type,
+                                "name": model._meta.verbose_name,
+                                # "one_to_many": False,
+                                # "depth": depth
+                                "model": model.__name__,
+                                "app": model._meta.app_label,
+                            }
+                        )
 
                 # Прямые связи (ForeignKey, OneToOne)
                 elif isinstance(field, (ForeignKey, OneToOneField)):
@@ -427,20 +485,24 @@ def parse_or_filter_groups(request_items):
         match = re.match(r"^f__(\d+)_(\d+)__(.+)$", key)
         if match:
             g_index, r_index, field_key = match.groups()
-            grouped.setdefault(int(g_index), {}).setdefault(int(r_index), {})[field_key] = value
+            grouped.setdefault(int(g_index), {}).setdefault(int(r_index), {})[
+                field_key
+            ] = value
 
     result = []
     for g_index in sorted(grouped):
         group_rows = grouped[g_index]
         group = []
         for row_data in group_rows.values():
-            group.append({
-                "field": row_data.get("field"),
-                "operator": row_data.get("operator"),
-                "value": row_data.get("value", ""),
-                "value_from": row_data.get("value_from", ""),
-                "value_to": row_data.get("value_to", ""),
-            })
+            group.append(
+                {
+                    "field": row_data.get("field"),
+                    "operator": row_data.get("operator"),
+                    "value": row_data.get("value", ""),
+                    "value_from": row_data.get("value_from", ""),
+                    "value_to": row_data.get("value_to", ""),
+                }
+            )
         result.append(group)
 
     return result, group_logic_map
@@ -450,6 +512,7 @@ def parse_or_filter_groups(request_items):
 def get_relations_rows(employee, field=None):
     # вывод для внешнего вида в таблицу
     from zoneinfo import ZoneInfo
+
     tz_la = ZoneInfo("America/Los_Angeles")
 
     FIELD_MAPPER = {}
@@ -466,10 +529,26 @@ def get_relations_rows(employee, field=None):
     DIRECT_FIELDS = {
         "Fire Crew": lambda e: e.fire_crew.name if e.fire_crew else "",
         "Last modified name": lambda e: e.last_modified_name,
-        "Modified time in exc": lambda e: e.last_modified_time.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.last_modified_time else "",
-        "Created in exc": lambda e: e.datetime_created.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.datetime_created else "",
-        "Created": lambda e: e.created_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.created_at else "",
-        "Updated": lambda e: e.updated_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M") if e.updated_at else "",
+        "Modified time in exc": lambda e: (
+            e.last_modified_time.astimezone(tz_la).strftime("%m/%d/%Y %H:%M")
+            if e.last_modified_time
+            else ""
+        ),
+        "Created in exc": lambda e: (
+            e.datetime_created.astimezone(tz_la).strftime("%m/%d/%Y %H:%M")
+            if e.datetime_created
+            else ""
+        ),
+        "Created": lambda e: (
+            e.created_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M")
+            if e.created_at
+            else ""
+        ),
+        "Updated": lambda e: (
+            e.updated_at.astimezone(tz_la).strftime("%m/%d/%Y %H:%M")
+            if e.updated_at
+            else ""
+        ),
     }
 
     if isinstance(field, list):
@@ -520,7 +599,7 @@ def get_employees_all_prefetch_related():
         Prefetch(
             "employees_parameters_entries",
             queryset=Employees_Parameters.objects.select_related("contacts_prop"),
-            to_attr="parameters"
+            to_attr="parameters",
         )
     )
     # prefetches = []
@@ -598,7 +677,9 @@ def get_relation_param_to_annotation():
                 doc_type = item["prefix"].split("identification_documents_entries_")[1]
                 filters &= Q(type=doc_type)
 
-            if item["prefix"].startswith("trainingtype_") and item["prefix"].endswith("_entries"):
+            if item["prefix"].startswith("trainingtype_") and item["prefix"].endswith(
+                "_entries"
+            ):
                 training_type_id = int(item["prefix"].split("_")[1])
                 filters &= Q(training_class__course__training_type__id=training_type_id)
 
@@ -607,11 +688,14 @@ def get_relation_param_to_annotation():
                 .order_by("-updated_at")
                 .values(item["field"])[:1],
                 output_field=(
-                    DateField() if field_type == "date" else
-                    DateTimeField() if field_type == "datetime" else
-                    FloatField() if field_type == "float" else
-                    CharField()
-                )
+                    DateField()
+                    if field_type == "date"
+                    else (
+                        DateTimeField()
+                        if field_type == "datetime"
+                        else FloatField() if field_type == "float" else CharField()
+                    )
+                ),
             )
             relation_param_to_annotation[item["name_full"]] = (alias, subquery)
 
@@ -639,7 +723,9 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
         alias, _ = relation_map[order_column_name]
         return employees_qs.order_by(f"-{alias}" if order_dir == "desc" else alias)
 
-    return employees_qs.order_by("-sorted_param" if order_dir == "desc" else "sorted_param")
+    return employees_qs.order_by(
+        "-sorted_param" if order_dir == "desc" else "sorted_param"
+    )
 
 
 @method_decorator(staff_member_required, name="dispatch")
@@ -654,11 +740,19 @@ class EmployeesTableView(View):
         all_params = []
         if f_name:
             # mark_safe(
-            #     format_html("<li><a href=\"/admin/company/employees/\" onclick=\"document.getElementById('filter-panel').classList.remove('open'); localStorage.setItem('panelOpen', 'false');\" style=\"background-image: none;\">Employees</a></li>")
-            # )
+            #     format_html("<li>
+            # <a href=\"/admin/company/employees/\"
+            # onclick=\"document.getElementById('filter-panel').classList.remove('open');
+            # localStorage.setItem('panelOpen', 'false');\"
+            # style=\"background-image: none;\">Employees</a></li>")
+            # Construct a breadcrumb navigation with filter name if filter is applied
             title = format_html(
-                "<li><a href=\"/admin/company/employees/\" onclick=\"document.getElementById('filter-panel').classList.remove('open'); localStorage.setItem('panelOpen', 'false');\">Employees</a></li><li>{}</li>",
-                f_name)
+                '<li><a href="/admin/company/employees/" '
+                "onclick=\"document.getElementById('filter-panel').classList.remove('open'); "
+                "localStorage.setItem('panelOpen', 'false');\">Employees</a></li>"
+                "<li>{}</li>",
+                f_name,
+            )
             # title = f", filter: {f_name}"
 
             # Тут отключил колонки для сохраненных фильтров
@@ -667,7 +761,9 @@ class EmployeesTableView(View):
             #     all_params = saved_filter.columns_main
 
         if not all_params:
-            all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+            all_params = EmployeesService.get_fields_for_employee_table(
+                user=request.user, type_param=type_param
+            )
 
         all_columns = ["File As"] + all_params
 
@@ -685,7 +781,7 @@ class EmployeesTableView(View):
                 "value_suggestions": get_value_suggestions(),
                 # "not_editable_fields": get_not_editable_fields(),
                 "editable_fields": get_editable_fields(),
-            }
+            },
         )
 
 
@@ -701,14 +797,18 @@ class EmployeesTableData(View):
             # search_value = request.POST.get("search[value]", "").strip()
             order_column_index = int(request.POST.get("order[0][column]", 0))
             order_dir = request.POST.get("order[0][dir]", None)
-            f_name = request.GET.get("f_name", None)
+            # f_name = request.GET.get("f_name", None)
 
             # ___
-            or_filter_groups, group_logic_map = parse_or_filter_groups(request.GET.items())
+            or_filter_groups, group_logic_map = parse_or_filter_groups(
+                request.GET.items()
+            )
 
             if not type_param:
                 type_param = Type.EMPLOYEES_AJAX.name
-            all_params = EmployeesService.get_fields_for_employee_table(user=request.user, type_param=type_param)
+            all_params = EmployeesService.get_fields_for_employee_table(
+                user=request.user, type_param=type_param
+            )
 
             # if f_name:
             #     saved_filter = Saved_Filter.objects.filter(name=f_name).first()
@@ -718,6 +818,7 @@ class EmployeesTableData(View):
             relations_params, relations_params_trans = get_relations_params()
             if order_column_index is not None and order_dir is not None:
                 from company.models import Employees_Parameters
+
                 all_columns = ["File As"] + all_params + relations_params
                 order_column_name = all_columns[order_column_index]
                 # print("order_column_index", order_column_index)
@@ -729,7 +830,10 @@ class EmployeesTableData(View):
                 employees_qs = get_employees_all_prefetch_related()
 
                 # Для привязки анотаций связанных таблиц, по которым мы хотим сделать ордер
-                if order_column_name in relation_param_to_annotation and relation_param_to_annotation[order_column_name]:
+                if (
+                    order_column_name in relation_param_to_annotation
+                    and relation_param_to_annotation[order_column_name]
+                ):
                     alias, annotation = relation_param_to_annotation[order_column_name]
                     employees_qs = employees_qs.annotate(**{alias: annotation})
 
@@ -745,26 +849,31 @@ class EmployeesTableData(View):
                     # Подзапрос для получения значения
                     value_subquery = Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
-                        contacts_prop__property_name=order_column_name
+                        contacts_prop__property_name=order_column_name,
                     ).values("value")[:1]
 
                     # Подзапрос для получения даты
                     value_date_subquery = Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
-                        contacts_prop__property_name=order_column_name
+                        contacts_prop__property_name=order_column_name,
                     ).values("value_date")[:1]
 
                     # Выбираем, по чему сортировать — по строке или по дате
                     employees_qs = employees_qs.annotate(
                         param_type=Subquery(param_type_subquery),
                         sorted_param=Case(
-                            When(param_type="SystemTime", then=Subquery(value_date_subquery)),
+                            When(
+                                param_type="SystemTime",
+                                then=Subquery(value_date_subquery),
+                            ),
                             default=Subquery(value_subquery),
-                            output_field=DateField()  # для строк, можно заменить на DateField для дат, если надо
-                        )
+                            output_field=DateField(),  # для строк, можно заменить на DateField для дат, если надо
+                        ),
                     )
 
-                employees_qs = get_order_employees_related(employees_qs, order_column_name, order_dir)
+                employees_qs = get_order_employees_related(
+                    employees_qs, order_column_name, order_dir
+                )
 
             else:
                 print("order_by", "-updated_at")
@@ -772,10 +881,15 @@ class EmployeesTableData(View):
                 employees_qs = employees_qs.order_by("-updated_at")
 
             column_filters = {}
-            for i in range(len(request.POST)):
-                column_name_key = f"columns[{i}][search][value]"
-                if column_name_key in request.POST and request.POST[column_name_key].strip():
-                    column_filters[i] = request.POST[column_name_key].strip()
+            i = 0
+            while True:
+                key = f"columns[{i}][search][value]"
+                if key not in request.POST:
+                    break
+                val = (request.POST.get(key, "") or "").strip()
+                if val:
+                    column_filters[i] = val
+                i += 1
 
             relations_params, relations_params_trans = get_relations_params()
             if column_filters:
@@ -798,29 +912,65 @@ class EmployeesTableData(View):
                             "Last modified name",
                             "Modified time in exc",
                             "Created in exc",
-                            "Updated"
+                            "Updated",
                         ]:
                             if column_name == "Updated":
-                                employees_qs = employees_qs.annotate(updated_at_str=Cast("updated_at", output_field=CharField()))
-                                search_filters &= Q(updated_at_str__icontains=filter_value)
+                                employees_qs = employees_qs.annotate(
+                                    updated_at_str=Cast(
+                                        "updated_at", output_field=CharField()
+                                    )
+                                )
+                                search_filters &= Q(
+                                    updated_at_str__icontains=filter_value
+                                )
                             elif column_name == "Created":
-                                employees_qs = employees_qs.annotate(created_at_str=Cast("created_at", output_field=CharField()))
-                                search_filters &= Q(created_at_str__icontains=filter_value)
+                                employees_qs = employees_qs.annotate(
+                                    created_at_str=Cast(
+                                        "created_at", output_field=CharField()
+                                    )
+                                )
+                                search_filters &= Q(
+                                    created_at_str__icontains=filter_value
+                                )
                             elif column_name == "Last modified name":
-                                search_filters &= Q(last_modified_name__icontains=filter_value)
+                                search_filters &= Q(
+                                    last_modified_name__icontains=filter_value
+                                )
                             elif column_name == "Modified time in exc":
-                                employees_qs = employees_qs.annotate(last_modified_time_str=Cast("created_at", output_field=CharField()))
-                                search_filters &= Q(last_modified_time_str__icontains=filter_value)
+                                employees_qs = employees_qs.annotate(
+                                    last_modified_time_str=Cast(
+                                        "created_at", output_field=CharField()
+                                    )
+                                )
+                                search_filters &= Q(
+                                    last_modified_time_str__icontains=filter_value
+                                )
                             elif column_name == "Created in exc":
-                                employees_qs = employees_qs.annotate(datetime_created_str=Cast("datetime_created", output_field=CharField()))
-                                search_filters &= Q(datetime_created_str__icontains=filter_value)
+                                employees_qs = employees_qs.annotate(
+                                    datetime_created_str=Cast(
+                                        "datetime_created", output_field=CharField()
+                                    )
+                                )
+                                search_filters &= Q(
+                                    datetime_created_str__icontains=filter_value
+                                )
                             elif column_name == "Fire Crew":
-                                employees_qs = employees_qs.annotate(fire_crew_str=Cast("fire_crew__name", output_field=CharField()))
-                                search_filters &= Q(fire_crew_str__icontains=filter_value)
+                                employees_qs = employees_qs.annotate(
+                                    fire_crew_str=Cast(
+                                        "fire_crew__name", output_field=CharField()
+                                    )
+                                )
+                                search_filters &= Q(
+                                    fire_crew_str__icontains=filter_value
+                                )
                             elif column_name == "File As":
 
                                 # filter_value — строка поиска, employees_qs — твой queryset
-                                tokens = [t.strip() for t in re.split(r"[,\s]+", filter_value) if t.strip()]
+                                tokens = [
+                                    t.strip()
+                                    for t in re.split(r"[,\s]+", filter_value)
+                                    if t.strip()
+                                ]
                                 # опционально фильтруем слишком короткие токены
                                 tokens = [t for t in tokens if len(t) >= 2]
 
@@ -829,11 +979,12 @@ class EmployeesTableData(View):
 
                                     props = ["surname", "given_name", "middle_name"]
 
-                                    # для каждого токена: либо сотрудник найден в таблице параметров, либо совпадение по email
+                                    # для каждого токена: либо сотрудник найден в таблице параметров,
+                                    # либо совпадение по email
                                     for token in tokens:
                                         sub = Employees_Parameters.objects.filter(
                                             contacts_prop__property_name__in=props,
-                                            value__icontains=token
+                                            value__icontains=token,
                                         ).values("employee_id")
                                         search_filters &= Q(pk__in=sub)
                                 else:
@@ -887,64 +1038,97 @@ class EmployeesTableData(View):
                                 # else:
                                 #     # быстрый путь: один JOIN вместо трёх (через __in)
                                 #     search_filters &= Q(
-                                #         employees_parameters_entries__contacts_prop__property_name__in=["surname", "given_name", "middle_name"],
+                                #         employees_parameters_entries__contacts_prop__property_name__in=
+                                # ["surname", "given_name", "middle_name"],
                                 #         employees_parameters_entries__value__icontains=filter_value,
                                 #     )
                             else:
-                                search_filters &= Q(**{f"{column_name}__icontains": filter_value})
+                                search_filters &= Q(
+                                    **{f"{column_name}__icontains": filter_value}
+                                )
 
                         # Поиск по связанным таблицам
                         elif column_name in relation_map:
                             alias, annotation = relation_map[column_name]
                             if alias and annotation:
-                                employees_qs = employees_qs.annotate(**{alias: annotation})
-                                search_filters &= Q(**{f"{alias}__icontains": filter_value})
+                                employees_qs = employees_qs.annotate(
+                                    **{alias: annotation}
+                                )
+                                search_filters &= Q(
+                                    **{f"{alias}__icontains": filter_value}
+                                )
                         # Поиск по таблице с параметрами
                         elif column_name in ("tags", "tags__name"):
                             search_filters &= Q(tags__name__icontains=filter_value)
                         else:
                             search_filters &= Q(
                                 employees_parameters_entries__contacts_prop__property_name=column_name,
-                                employees_parameters_entries__value__icontains=filter_value
+                                employees_parameters_entries__value__icontains=filter_value,
                             )
 
                 employees_qs = employees_qs.filter(search_filters)
 
             # Custom filters
             # Фильтрация по указанному полю
-            employees_qs = apply_all_filters_with_or(employees_qs, or_filter_groups, group_logic_map)
+            employees_qs = apply_all_filters_with_or(
+                employees_qs, or_filter_groups, group_logic_map
+            )
 
             if request.GET.get("get_sql_query"):
-                from django.db import connection, reset_queries
-                # print(str(employees_qs.query))
                 # reset_queries()
                 # list(employees_qs)
                 # sql = connection.queries[-1]["sql"]
-                # print(sql)
-
                 sql = str(employees_qs.query)
                 from django.http import HttpResponse
+
                 return HttpResponse(sql, content_type="text/plain")
 
             total_records = Employees.objects.count()
             filtered_records = employees_qs.count()
-            employees_qs = employees_qs[start:start + length]
+            employees_qs = employees_qs[start: start + length]
 
             data = []
             for employee in employees_qs:
-                param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
+                # заменяем это, чтобы видеть value_file в таблице
+                # param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
+                param_dict = {}
+                for p in employee.parameters:
+                    name = p.contacts_prop.property_name
+                    ptype = getattr(p.contacts_prop, "property_type", "") or ""
 
-                # surname = param_dict.get("surname")
-                # given_name = param_dict.get("given_name")
-                # middle_name = param_dict.get("middle_name")
-                #
-                # if surname:
-                #     rest = " ".join(part for part in [given_name, middle_name] if part)
-                #     file_as = f"{surname}, {rest}" if rest else surname
-                # else:
-                #     file_as = " ".join(part for part in [given_name, middle_name] if part)
-                url_edit = reverse("admin:%s_%s_change" % (Employees._meta.app_label, Employees._meta.model_name), args=[employee.id])
-                link_edit = format_html("<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>", url_edit, employee.get_file_as or "-")
+                    # If Contacts_Prop is Document — show the file (link with filename) from value_file
+                    if ptype == Contacts_Prop.TypeChoices.DOCUMENT:
+                        if p.value_file:
+                            # safe attempt to get URL and filename
+                            url = getattr(p.value_file, "url", "") or ""
+                            filename = (
+                                getattr(p.value_file, "name", "").split("/")[-1]
+                                or "file"
+                            )
+                            param_dict[name] = (
+                                format_html(
+                                    "<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>",
+                                    url,
+                                    filename,
+                                )
+                                if url
+                                else filename
+                            )
+                        else:
+                            param_dict[name] = ""
+                    else:
+                        param_dict[name] = p.value or ""
+
+                url_edit = reverse(
+                    "admin:%s_%s_change"
+                    % (Employees._meta.app_label, Employees._meta.model_name),
+                    args=[employee.id],
+                )
+                link_edit = format_html(
+                    "<a href='{}' target='_blank' rel='noreferrer noopener'>{}</a>",
+                    url_edit,
+                    employee.get_file_as or "-",
+                )
                 row = {
                     "id": employee.id,
                     "File As": link_edit,
@@ -952,7 +1136,18 @@ class EmployeesTableData(View):
 
                 for param in all_params:
                     if param == "students":
-                        row[param] = format_html("<a href='{}?inline=students' class='js-inline-modal' data-fragment='#student_entries-group'>edit</a>", reverse("admin:%s_%s_change" % (ContactsExchange._meta.app_label, ContactsExchange._meta.model_name), args=[employee.id]))
+                        row[param] = format_html(
+                            "<a href='{}?inline=students' \
+                                class='js-inline-modal' data-fragment='#student_entries-group'>edit</a>",
+                            reverse(
+                                "admin:%s_%s_change"
+                                % (
+                                    ContactsExchange._meta.app_label,
+                                    ContactsExchange._meta.model_name,
+                                ),
+                                args=[employee.id],
+                            ),
+                        )
                     else:
                         row[param] = param_dict.get(param, "")
 
@@ -961,7 +1156,8 @@ class EmployeesTableData(View):
 
                 # ___
                 # для отключения relations таблиц
-                # Ты можешь просто закомментировать или убрать это, чтобы не дёргало кучу getattr() по пустому FIELD_MAPPER.
+                # Ты можешь просто закомментировать или убрать это, чтобы не дёргало кучу getattr()
+                # по пустому FIELD_MAPPER.
                 # relations_rows = get_relations_rows(employee, field=None)
                 # filtered_relations = {k: v for k, v in relations_rows.items() if k in all_params}
                 # row.update(filtered_relations)
@@ -975,13 +1171,12 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "File As"] + relations_params
+                "not_editable_fields": ["id", "File As"] + relations_params,
             }
 
             return JsonResponse(response)
 
         except Exception as e:
-            # print(str(e))
             print(traceback.format_exc())
             return JsonResponse({"error": str(e)}, status=500)
 
@@ -999,7 +1194,7 @@ def get_not_editable_fields():
         grouped_fields = get_cached_grouped_fields()
         for fields_group in grouped_fields.values():
             for item in fields_group:
-                full_path = item.get("full", "")
+                # full_path = item.get("full", "")
                 # Любое поле из связки делаем not editable
                 not_editable.append(item["name_full"])
 
@@ -1026,7 +1221,9 @@ def get_editable_fields():
 @csrf_exempt  # Отключает CSRF для тестов (можно передавать CSRF-токен в `POST`)
 def update_employee_parameter(request):
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
+        return JsonResponse(
+            {"status": "error", "message": "Method not allowed"}, status=405
+        )
 
     from core.tasks import handle_sync_delivery_log_task
     from exchange.models import Contacts_Prop
@@ -1063,13 +1260,17 @@ def update_employee_parameter(request):
             changed_parameters=changed_parameters,
             old_parameters=old_parameters,
             target_system=Sync_Delivery_Logs.TargetSystemChoices.PRIVSER,
-            modified_by=username
+            modified_by=username,
         )
         for sync_delivery_log_id in sync_delivery_log_ids:
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                transaction.on_commit(
+                    lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                        sync_id
+                    )
+                )
                 # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         sync_delivery_log_ids = SyncDeliveryService.add_sync_delivery_log(
@@ -1077,13 +1278,17 @@ def update_employee_parameter(request):
             changed_parameters=changed_parameters,
             old_parameters=old_parameters,
             target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
-            modified_by=username
+            modified_by=username,
         )
         for sync_delivery_log_id in sync_delivery_log_ids:
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                transaction.on_commit(
+                    lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                        sync_id
+                    )
+                )
                 # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         return JsonResponse({"status": "success"})
