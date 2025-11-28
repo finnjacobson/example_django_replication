@@ -12,15 +12,24 @@ from django.utils.safestring import mark_safe
 from django_admin_flexlist import FlexListAdmin
 
 from django.db.models import (
-    Case, When, Value, IntegerField, CharField, OuterRef, Subquery, F
+    Case, When, Value, IntegerField, CharField, OuterRef, Subquery, F, Count
 )
 from django.db.models.functions import Coalesce
 from django.db.models.expressions import Func
 
 from company.models import Employees_Parameters, Crew
 from dispatch.models import Invoice
-
-from dispatch.models.Dispatch import *
+from dispatch.models.Dispatch import (
+    Dispatch,
+    Status,
+    Equipment_group,
+    Truck,
+    Saw,
+    Phone,
+    Radio,
+    Nomex,
+)
+from dispatch.models.Equipment import Equipment
 
 
 class DispatchForm(forms.ModelForm):
@@ -159,7 +168,11 @@ class CrewInline(admin.TabularInline):
     @admin.display(description="Updated At")
     def updated_at_link(self, instance):
         url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        return format_html(
+            '<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>',
+            url,
+            instance.updated_at.strftime("%m/%d/%Y %H:%M"),
+        )
 
 
 @admin.register(Dispatch)
@@ -241,6 +254,7 @@ class DispatchAdmin(FlexListAdmin):
             "equipment_group__phone_entries",
             "equipment_group__radio_entries",
             "equipment_group__nomex_entries",
+            "equipment_group__equipment_entries",
         )
 
     # def has_add_permission(self, request):
@@ -296,9 +310,16 @@ class DispatchAdmin(FlexListAdmin):
     @admin.display(description="Global status")
     def set_global_status(self, obj):
         return format_html(
-            '<a class="button set_global_status on_fire" href="{}">Set "On Fire"</a><a class="button set_global_status not_on_fire" href="{}">Set "Not On Fire"</a>',
-            reverse("dispatch_set_global_status", kwargs={"obj_id": obj.id, "status": Status.ON_FIRE}),
-            reverse("dispatch_set_global_status", kwargs={"obj_id": obj.id, "status": Status.NOT_ON_FIRE}),
+            '<a class="button set_global_status on_fire" href="{}">Set "On Fire"</a>'
+            '<a class="button set_global_status not_on_fire" href="{}">Set "Not On Fire"</a>',
+            reverse(
+                "dispatch_set_global_status",
+                kwargs={"obj_id": obj.id, "status": Status.ON_FIRE},
+            ),
+            reverse(
+                "dispatch_set_global_status",
+                kwargs={"obj_id": obj.id, "status": Status.NOT_ON_FIRE},
+            ),
         )
 
     @admin.display(description="DOF")
@@ -524,12 +545,18 @@ class DispatchAdmin(FlexListAdmin):
                 render_items("Phone:", eg.phone_entries.all()),
                 render_items("Radio:", eg.radio_entries.all()),
                 render_items("Nomex:", eg.nomex_entries.all()),
+                render_items("Equipment:", eg.equipment_entries.all()),
             ]
             if any(section_parts):
                 chunks.append(
                     format_html(
-                        '<div style="margin-bottom:8px;"><div><strong>Group: <a href="{}" target="_blank" style="color:#000">{}</a></strong></div>{}</div>',
-                        reverse(f"admin:{eg._meta.app_label}_{eg._meta.model_name}_change", args=[eg.pk]),
+                        '<div style="margin-bottom:8px;">'
+                        '<div><strong>Group: <a href="{}" target="_blank" style="color:#000">{}</a></strong></div>{}'
+                        '</div>',
+                        reverse(
+                            f"admin:{eg._meta.app_label}_{eg._meta.model_name}_change",
+                            args=[eg.pk],
+                        ),
                         eg.name,
                         mark_safe("".join(section_parts)),
                     )
@@ -625,6 +652,14 @@ class EquipmentGroupForm(forms.ModelForm):
             forward=["instance_id"]
         )
     )
+    equipment = forms.ModelMultipleChoiceField(
+        queryset=Equipment.objects.none(),
+        required=False,
+        widget=autocomplete.ModelSelect2Multiple(
+            url="equipment-autocomplete",
+            forward=["instance_id"]
+        )
+    )
 
     class Meta:
         model = Equipment_group
@@ -645,9 +680,16 @@ class EquipmentGroupForm(forms.ModelForm):
                 ("phone", "phone_entries", Phone),
                 ("radio", "radio_entries", Radio),
                 ("nomex", "nomex_entries", Nomex),
+                ("equipment", "equipment_entries", Equipment),
             ]:
                 selected = getattr(instance, related_name).all()
-                self.fields[field_name].queryset = model.objects.filter(equipment_group__isnull=True) | selected
+                if model == Equipment:
+                    # Equipment uses ManyToMany, so filter differently
+                    # Get Equipment that doesn't have this instance OR already selected
+                    unassigned = Equipment.objects.exclude(equipment_group=instance)
+                    self.fields[field_name].queryset = (unassigned | selected).distinct()
+                else:
+                    self.fields[field_name].queryset = model.objects.filter(equipment_group__isnull=True) | selected
                 self.fields[field_name].initial = selected
         else:
             self.fields["truck"].queryset = Truck.objects.filter(equipment_group__isnull=True)
@@ -655,6 +697,10 @@ class EquipmentGroupForm(forms.ModelForm):
             self.fields["phone"].queryset = Phone.objects.filter(equipment_group__isnull=True)
             self.fields["radio"].queryset = Radio.objects.filter(equipment_group__isnull=True)
             self.fields["nomex"].queryset = Nomex.objects.filter(equipment_group__isnull=True)
+            # Equipment uses ManyToMany, so filter for items with no equipment_group
+            self.fields["equipment"].queryset = Equipment.objects.annotate(
+                eg_count=Count('equipment_group')
+            ).filter(eg_count=0)
 
         # Расширяем queryset выбранными из POST
         # for field_name, model in [
@@ -683,12 +729,19 @@ class EquipmentGroupForm(forms.ModelForm):
                 ("phone", Phone, "phone_entries"),
                 ("radio", Radio, "radio_entries"),
                 ("nomex", Nomex, "nomex_entries"),
+                ("equipment", Equipment, "equipment_entries"),
             ]:
-                getattr(instance, related_name).exclude(pk__in=[obj.pk for obj in self.cleaned_data.get(field_name, [])]).update(equipment_group=None)
-                for obj in self.cleaned_data.get(field_name, []):
-                    if obj.equipment_group_id != instance.pk:
-                        obj.equipment_group = instance
-                        obj.save()
+                if model == Equipment:
+                    # Equipment uses ManyToMany, so use set() instead
+                    getattr(instance, related_name).set(self.cleaned_data.get(field_name, []))
+                else:
+                    getattr(instance, related_name).exclude(
+                        pk__in=[obj.pk for obj in self.cleaned_data.get(field_name, [])]
+                    ).update(equipment_group=None)
+                    for obj in self.cleaned_data.get(field_name, []):
+                        if obj.equipment_group_id != instance.pk:
+                            obj.equipment_group = instance
+                            obj.save()
 
         # if instance.pk:
         #     instance.phone_entries.update(equipment_group=None)
@@ -763,6 +816,7 @@ class EquipmentGroupAdmin(FlexListAdmin):
         "phone",
         "radio",
         "nomex",
+        "equipment",
         "status",
         "needs_maintenance",
         "notes",
@@ -807,6 +861,7 @@ class EquipmentGroupAdmin(FlexListAdmin):
             render_items("Phone:", eg.phone_entries.all()),
             render_items("Radio:", eg.radio_entries.all()),
             render_items("Nomex:", eg.nomex_entries.all()),
+            render_items("Equipment:", eg.equipment_entries.all()),
         ]
         return mark_safe("".join(section_parts)) if any(section_parts) else "-"
     # inlines = (
