@@ -1,7 +1,8 @@
 from django.db.models import Sum, Case, When, Q, Value, IntegerField
 
-from company.models import Employees, FireRun, Employees_Parameters
+from company.models import Employees, FireRun
 from exchange.models import Contacts_Prop
+from synchronization.services.SyncDeliveryService import SyncDeliveryService
 
 
 class RecordsService:
@@ -13,6 +14,10 @@ class RecordsService:
             employee_id = employee.id
 
         job_title_mapping = {
+            "ENGBT": {
+                "fire_days": "Rec(fd) ENGB(T) Fire Days",
+                "hotline_fires": "Rec(fd) ENGB(T) Hotline Fires"
+            },
             "CRWB": {
                 "fire_days": "Rec(fd) CRWB Fire Days",
                 "hotline_fires": "Rec(fd) CRWB Hotline Fires"
@@ -53,22 +58,43 @@ class RecordsService:
                 continue
 
             emp_id = op.get("employee_id")
+            employee_instance = Employees.objects.filter(id=emp_id).first()
+
+            if not employee_instance:
+                continue
+
             fire_days_prop = props_cache.get(mapping["fire_days"])
             hotline_prop = props_cache.get(mapping["hotline_fires"])
 
             if fire_days_prop:
-                Employees_Parameters.objects.update_or_create(
-                    contacts_prop=fire_days_prop,
-                    employee_id=emp_id,
-                    defaults={"value": op.get("total_operational_periods")}
+                SyncDeliveryService.do_sync_parameters(
+                    employee_instance,
+                    fire_days_prop,
+                    value=op.get("total_operational_periods"),
+                    modified_by="RecordsService",
+                    privser=True,
+                    exchange=False,
                 )
+                # Employees_Parameters.objects.update_or_create(
+                #     contacts_prop=fire_days_prop,
+                #     employee_id=emp_id,
+                #     defaults={"value": op.get("total_operational_periods")}
+                # )
 
             if hotline_prop:
-                Employees_Parameters.objects.update_or_create(
-                    contacts_prop=hotline_prop,
-                    employee_id=emp_id,
-                    defaults={"value": op.get("total_hotline_fires")}
+                SyncDeliveryService.do_sync_parameters(
+                    employee_instance,
+                    hotline_prop,
+                    value=op.get("total_hotline_fires"),
+                    modified_by="RecordsService",
+                    privser=True,
+                    exchange=False,
                 )
+                # Employees_Parameters.objects.update_or_create(
+                #     contacts_prop=hotline_prop,
+                #     employee_id=emp_id,
+                #     defaults={"value": op.get("total_hotline_fires")}
+                # )
 
         return operational_periods
 

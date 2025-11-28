@@ -50,19 +50,41 @@ class PrivserAPI2Service:
         #     ('Server', 'cloudflare'),
         #     ('CF-RAY', '91216734fac68e62-PDX')
         # ]
-        headers = dict(res.getheaders())
-        daily_remaining = headers.get("x-ratelimit-daily-remaining", 0)
-        # print("x-ratelimit-daily-remaining:", daily_remaining)
-        daily_remaining_int = int(daily_remaining)
-        if daily_remaining_int <= 0:
+        status = res.status
+        headers = {k.lower(): v for k, v in res.getheaders()}  # CHANGED: case-insensitive
+        raw = res.read()
+        txt = raw.decode("utf-8", errors="replace") if isinstance(raw, (bytes, bytearray)) else str(raw or "")
+        try:
+            data = json.loads(txt) if txt else {}
+        except json.JSONDecodeError:
+            data = {"raw": txt}  # CHANGED: preserve non-JSON payload
+
+        # CHANGED: handle 429 explicitly
+        if status == 429:
+            retry_after = headers.get("retry-after")
+            daily_remaining = headers.get("x-ratelimit-daily-remaining")
+            interval_remaining = headers.get("x-ratelimit-remaining")
             raise Exception(
-                f"daily_remaining = {daily_remaining}\n"
-                f"headers = {headers}\n"
+                f"Rate limit (429). retry_after={retry_after}, "
+                f"daily_remaining={daily_remaining}, interval_remaining={interval_remaining}, "
+                f"headers={dict(res.getheaders())}, data={data}"
             )
 
-        data = res.read()
-        data = data.decode("utf-8")
-        return json.loads(data)
+        daily_remaining = headers.get("x-ratelimit-daily-remaining")
+        if daily_remaining is not None:
+            try:
+                if int(daily_remaining) <= 0:
+                    raise Exception(
+                        f"Rate limit daily_remaining=0. headers={dict(res.getheaders())}, data={data}"
+                    )
+            except ValueError:
+                pass  # CHANGED: ignore malformed value
+
+        # CHANGED: bubble up non-2xx/204 errors with context
+        # if not (200 <= status < 300 or status == 204):
+        #     raise Exception(f"HTTP {status}: {data}")
+
+        return data
 
     def get_contacts_by_id(self, contact_id):
         conn = self._get_conn()
@@ -121,6 +143,11 @@ class PrivserAPI2Service:
         return self._get_data_from_res(conn.getresponse())
 
     def update_contacts_fields(self, contact_id, main_fields=None, custom_fields_list=None):
+        # # TO-DO Мы не будем обновлять пока данные
+        # from core.exceptions import StopTask
+        # from synchronization.models import Sync_Delivery_Logs
+        # raise StopTask("Update logic disabled", status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
+
         conn = self._get_conn()
         payload = main_fields
         data = {
@@ -129,6 +156,20 @@ class PrivserAPI2Service:
         payload.update(data)
 
         conn.request("PUT", f"/contacts/{contact_id}", json.dumps(payload), headers=self._get_headers())
+        res = self._get_data_from_res(conn.getresponse())
+        return res
+
+    def create_contact(self, email, main_fields=None, custom_fields_list=None):
+        conn = self._get_conn()
+        payload = {
+                      "email": email,
+                      "locationId": self.location_id,
+                  } | (main_fields or {})
+        data = {
+            "customFields": custom_fields_list
+        }
+        payload.update(data)
+        conn.request("POST", "/contacts/", body=json.dumps(payload), headers=self._get_headers())
         return self._get_data_from_res(conn.getresponse())
 
     @staticmethod
@@ -205,16 +246,24 @@ class PrivserAPI2Service:
         }
         data = self.search_contacts(query)
 
-        # Check the number of contacts in the received data
-        if "contacts" in data and len(data["contacts"]) == 1 and data["total"] == 1:
-            # If exactly one contact is found, return its ID
-            return data["contacts"][0]
-        elif "contacts" not in data or len(data["contacts"]) == 0 and data["total"] == 0:
-            # If no contacts are found, throw an exception
-            raise StopTask("No contact found with this email.", status_code=Sync_Delivery_Logs.StatusCode.NO_CONTACT_LINK.value)
-        else:
-            # If more than one contact is found, throw an exception
-            raise StopTask("More than one contact found with this email.", status_code=Sync_Delivery_Logs.StatusCode.MULTIPLE_CONTACT_LINK.value)
+        contacts = data.get("contacts", [])
+        total = data.get("total", 0)
+
+        if total == 1 and len(contacts) == 1:
+            return {
+                "status": "one",
+                "contact": contacts
+            }
+        elif total == 0:
+            return {
+                "status": "none",
+                "contact": None
+            }
+        else:  # total > 1
+            return {
+                "status": "multiple",
+                "contacts": contacts
+            }
 
     def get_all_notes(self, contact_id):
         conn = self._get_conn()
