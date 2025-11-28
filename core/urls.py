@@ -46,6 +46,8 @@ from core.views.autocomplete import (
     SawAutocomplete,
     TruckAutocomplete,
     NomexAutocomplete,
+    EquipmentAutocomplete,
+    EquipmentGroupAutocomplete,
     TagAutocomplete,
     CrewAutocomplete,
 )
@@ -85,6 +87,7 @@ from core.views.needs_maintenance.NeedsMaintenance import NeedsMaintenanceView
 from core.views.scans.scans import ScansView
 from core.views.schema.schema_view import schema_diagram_view
 from core.views.tickets import admin_tickets_json
+from core.views.equipment import get_equipment_type_schema
 from dispatch.views.Dispatch.dispatch_set_global_status import (
     dispatch_set_global_status,
 )
@@ -199,6 +202,11 @@ urlpatterns = [
         name="update_employee_parameter",
     ),
     path(
+        "admin/equipment/type/<int:equipment_type_id>/schema/",
+        admin.site.admin_view(get_equipment_type_schema),
+        name="get_equipment_type_schema",
+    ),
+    path(
         "admin/autocomplete/phone/",
         PhoneAutocomplete.as_view(),
         name="phone-autocomplete",
@@ -218,6 +226,16 @@ urlpatterns = [
         "admin/autocomplete/nomex/",
         NomexAutocomplete.as_view(),
         name="nomex-autocomplete",
+    ),
+    path(
+        "admin/autocomplete/equipment/",
+        EquipmentAutocomplete.as_view(),
+        name="equipment-autocomplete",
+    ),
+    path(
+        "admin/autocomplete/equipment-group/",
+        EquipmentGroupAutocomplete.as_view(),
+        name="equipment-group-autocomplete",
     ),
     path("admin/autocomplete/tag/", TagAutocomplete.as_view(), name="tag-autocomplete"),
     path(

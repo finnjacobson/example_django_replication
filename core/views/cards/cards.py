@@ -4,7 +4,14 @@ from django.views import View
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
-from company.models import Employees, Employees_Pictures, Student, Employees_Parameters, FireCrew, Company
+from company.models import (
+    Employees,
+    Employees_Pictures,
+    Student,
+    Employees_Parameters,
+    FireCrew,
+    Company,
+)
 from core.services.DotDeterminantService import DotDeterminantService
 from dispatch.models import Dispatch
 
@@ -16,12 +23,7 @@ class CrewCardsView(View):
         if not crew_id:
             return HttpResponse("Missing crew_id", status=400)
 
-        crew = (
-            FireCrew.objects
-            .only("id", "name")
-            .filter(id=crew_id)
-            .first()
-        )
+        crew = FireCrew.objects.only("id", "name").filter(id=crew_id).first()
 
         if not crew:
             return HttpResponse("Crew not found", status=404)
@@ -37,8 +39,9 @@ class CrewCardsView(View):
             context={
                 "title": title,
                 "ids": employees_ids,
-            }
+            },
         )
+
 
 class CardsView(View):
     def get(self, request: HttpRequest) -> HttpResponse:
@@ -71,27 +74,39 @@ class CardsView(View):
         if user_id:
             employee_instance = Employees.objects.filter(id=user_id).first()
 
-
         if not employee_instance:
             return HttpResponse("Employee not found", status=403)
 
-        employee_url = reverse("admin:%s_%s_change" % (employee_instance._meta.app_label, employee_instance._meta.model_name), args=[employee_instance.pk])
+        employee_url = reverse(
+            "admin:%s_%s_change"
+            % (employee_instance._meta.app_label, employee_instance._meta.model_name),
+            args=[employee_instance.pk],
+        )
 
         rows = []
         q_rows = []
         photo = None
-        employees_pictures = Employees_Pictures.objects.filter(employee=employee_instance).first()
-        if employees_pictures and employees_pictures.photo_privser_cropped_picture_for_red_card:
+        employees_pictures = Employees_Pictures.objects.filter(
+            employee=employee_instance
+        ).first()
+        if (
+            employees_pictures
+            and employees_pictures.photo_privser_cropped_picture_for_red_card
+        ):
             photo = employees_pictures.photo_privser_cropped_picture_for_red_card
-        elif employees_pictures and employees_pictures.photo_privser_picture_at_field_training:
+        elif (
+            employees_pictures
+            and employees_pictures.photo_privser_picture_at_field_training
+        ):
             photo = employees_pictures.photo_privser_picture_at_field_training
         elif employee_instance.document:
             photo = employee_instance.document
         # title = f"{employee_instance.name} [{employee_instance.email}]"
         title = employee_instance.get_file_as
 
-
-        ica_number = Employees_Parameters.objects.filter(employee=employee_instance, contacts_prop__property_name="ICA Number").first()
+        ica_number = Employees_Parameters.objects.filter(
+            employee=employee_instance, contacts_prop__property_name="ICA Number"
+        ).first()
         ica_number_value = "-"
         if ica_number:
             ica_number_value = ica_number.value
@@ -101,14 +116,19 @@ class CardsView(View):
             pack_test_date=Subquery(
                 Student.objects.filter(
                     employee=OuterRef("pk"),
-                    training_class__course__training_type__name="Pack Test"
-                ).order_by("-training_class__date").values("training_class__date")[:1]
+                    training_class__course__training_type__name="Pack Test",
+                )
+                .order_by("-training_class__date")
+                .values("training_class__date")[:1]
             )
         ).get(pk=employee_instance.pk)
         if employees_qs.pack_test_date:
             rows.append(["WCFT:", employees_qs.pack_test_date.strftime("%m/%d/%Y")])
 
-        iqs = Employees_Parameters.objects.filter(employee=employee_instance, contacts_prop__property_name="ICS Certification Date").first()
+        iqs = Employees_Parameters.objects.filter(
+            employee=employee_instance,
+            contacts_prop__property_name="ICS Certification Date",
+        ).first()
         iqs_value = "-"
         if iqs and iqs.value_date:
             iqs_value = iqs.value_date.strftime("%m/%d/%Y")
@@ -117,8 +137,10 @@ class CardsView(View):
             last_rt130_date=Subquery(
                 Student.objects.filter(
                     employee=OuterRef("pk"),
-                    training_class__course__training_type__name="RT-130"
-                ).order_by("-training_class__date").values("training_class__date")[:1]
+                    training_class__course__training_type__name="RT-130",
+                )
+                .order_by("-training_class__date")
+                .values("training_class__date")[:1]
             )
         ).get(pk=employee_instance.pk)
         if employees_qs.last_rt130_date:
@@ -126,7 +148,7 @@ class CardsView(View):
         else:
             rows.append(["ICS:", iqs_value])
 
-        dot_season = DotDeterminantService.get_dot_season(employee = employees_qs)
+        dot_season = DotDeterminantService.get_dot_season(employee=employees_qs)
 
         rows.append(["English:", "Yes"])
         rows.append(["Seasons:", dot_season.periods_count])
@@ -141,19 +163,32 @@ class CardsView(View):
             sawyer_date=Subquery(
                 Student.objects.filter(
                     employee=OuterRef("pk"),
-                    training_class__course__training_type__name="S-212"
-                ).order_by("-training_class__date").values("training_class__date")[:1]
+                    training_class__course__training_type__name="S-212",
+                )
+                .order_by("-training_class__date")
+                .values("training_class__date")[:1]
             )
         ).get(pk=employee_instance.pk)
         if employees_qs.sawyer_date:
             q_rows.append(["Sawyer", employees_qs.sawyer_date.strftime("%m/%d/%Y")])
 
-        first_aid_cpr = Employees_Parameters.objects.filter(employee=employee_instance, contacts_prop__property_name="First Aid/CPR").first()
+        first_aid_cpr = Employees_Parameters.objects.filter(
+            employee=employee_instance, contacts_prop__property_name="First Aid/CPR"
+        ).first()
         if first_aid_cpr and first_aid_cpr.value_date:
-            q_rows.append(["First Aid/CPR", f"Exp.{first_aid_cpr.value_date.strftime('%m/%d/%Y')}"])
+            q_rows.append(
+                [
+                    "First Aid/CPR",
+                    f"Exp.{first_aid_cpr.value_date.strftime('%m/%d/%Y')}",
+                ]
+            )
 
         selected_company = None
-        dispatch = Dispatch.objects.filter(crew=employee_instance.fire_crew).order_by("-updated_at").first()
+        dispatch = (
+            Dispatch.objects.filter(crew=employee_instance.fire_crew)
+            .order_by("-updated_at")
+            .first()
+        )
         if dispatch and dispatch.company_rel:
             selected_company = dispatch.company_rel
 
@@ -167,14 +202,16 @@ class CardsView(View):
                 "employee_name": employee_instance.get_file_as,
                 "employee_email": employee_instance.get_email,
                 "employee_phone": employee_instance.get_phone,
-                "employee_status": employee_instance.get_param_value("Availability status"),
+                "employee_status": employee_instance.get_param_value(
+                    "Availability status"
+                ),
                 "rows": rows,
                 "q_rows": q_rows,
                 "color": dot_season.color,
                 "company_names": list(Company.objects.values_list("name", flat=True)),
                 "selected_company": selected_company,
                 "pictures": photo,
-            }
+            },
         )
 
     # def post(self, request: HttpRequest) -> HttpResponse:

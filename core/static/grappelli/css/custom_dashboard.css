@@ -16,3 +16,7 @@ a[href$="/admin/employees-table/"] {
     font-size: 12px;
     text-decoration: underline;
 }
+.equipment-type-list a.grp-link-internal {
+    padding-left: 0;
+    background-image: none;
+}

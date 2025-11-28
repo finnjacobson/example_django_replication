@@ -1,8 +1,9 @@
 from dal import autocomplete
-from django.db.models import Q
+from django.db.models import Q, Count
 
 from company.models import Tag, Crew
 from dispatch.models.Dispatch import *
+from dispatch.models.Equipment import Equipment
 
 
 class PhoneAutocomplete(autocomplete.Select2QuerySetView):
@@ -158,3 +159,64 @@ class CrewAutocomplete(autocomplete.Select2QuerySetView):
             )
 
         return qs.distinct().order_by("crew_name")
+
+
+class EquipmentAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Equipment.objects.none()
+
+        # Equipment uses ManyToMany, so filter for items with no equipment_group
+        qs = Equipment.objects.annotate(
+            eg_count=Count('equipment_group')
+        ).filter(eg_count=0)
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            # Include Equipment that already belongs to this instance
+            from dispatch.models.Dispatch import Equipment_group
+            try:
+                instance = Equipment_group.objects.get(pk=instance_id)
+                qs = qs | instance.equipment_entries.all()
+            except Equipment_group.DoesNotExist:
+                pass
+
+        if self.q:
+            qs = qs.filter(
+                Q(name__icontains=self.q) |
+                Q(serial_number__icontains=self.q) |
+                Q(equipment_type__name__icontains=self.q) |
+                Q(make__icontains=self.q) |
+                Q(model__icontains=self.q) |
+                Q(license_plate__icontains=self.q) |
+                Q(vin_number__icontains=self.q) |
+                Q(condition__icontains=self.q) |
+                Q(status__icontains=self.q)
+            )
+
+        return qs.distinct()
+
+
+class EquipmentGroupAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Equipment_group.objects.none()
+
+        qs = Equipment_group.objects.all()
+
+        instance_id = self.forwarded.get("instance_id")
+        if instance_id:
+            # Include the current instance if editing
+            try:
+                current_instance = Equipment_group.objects.get(pk=instance_id)
+                # Already included in all()
+            except Equipment_group.DoesNotExist:
+                pass
+
+        if self.q:
+            qs = qs.filter(
+                Q(name__icontains=self.q) |
+                Q(status__icontains=self.q)
+            )
+
+        return qs.distinct().order_by("name")

@@ -328,51 +328,27 @@
 
 .print-area .circle {
     border-radius: 50%;
-    border: 2px solid black;
-    height: 40px;
     width: 40px;
+    height: 40px;
     left: 272px;
     top: 236px;
     cursor: pointer;
+    background-color: transparent;
+    border: 2px solid black;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 
-.print-area .circle.red::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 20px solid #ff2b00;
-    box-sizing: border-box;
-    z-index: 1;
+.print-area .circle.red {
+    background-color: #ff2b00;
 }
 
-.print-area .circle.yellow::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 20px solid #eaff00;
-    box-sizing: border-box;
-    z-index: 1;
+.print-area .circle.yellow {
+    background-color: #eaff00;
 }
 
-.print-area .circle.blue::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 100%;
-    border: 20px solid #1b00ff;
-    box-sizing: border-box;
-    z-index: 1;
+.print-area .circle.blue {
+    background-color: #1b00ff;
 }
 
 .print-area .qrcode {

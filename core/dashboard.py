@@ -3,6 +3,8 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.test import RequestFactory
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
 from grappelli.dashboard import modules, Dashboard
@@ -10,9 +12,11 @@ from grappelli.dashboard.modules import DashboardModule
 
 from core.models import Saved_Filter
 from core.views.metrics_charts import metrics_charts_dashboard
+from dispatch.models.Equipment import EquipmentType
 
 SPECIAL_USERS_SET = {u.strip().lower() for u in settings.SPECIAL_USERS}
 # from grappelli.dashboard.utils import get_admin_site_name
+
 
 class ChartModule(DashboardModule):
     template = "admin/charts/chart_dashboard.html"
@@ -25,11 +29,39 @@ class ChartModule(DashboardModule):
 
         if request:
             response = metrics_charts_dashboard(request)
-            context["chart_content"] = response.content.decode("utf-8") if hasattr(response, "content") else ""
+            context["chart_content"] = (
+                response.content.decode("utf-8") if hasattr(response, "content") else ""
+            )
         else:
             fake_request = RequestFactory().get(reverse("metrics_charts_dashboard"))
             response = metrics_charts_dashboard(fake_request)
-            context["chart_content"] = response.content.decode("utf-8") if hasattr(response, "content") else ""
+            context["chart_content"] = (
+                response.content.decode("utf-8") if hasattr(response, "content") else ""
+            )
+
+
+class EquipmentTypeListModule(modules.LinkList):
+    """Custom module to display list of EquipmentType objects"""
+
+    def __init__(self, *args, **kwargs):
+        # Устанавливаем CSS класс для wrapper'а модуля
+        kwargs.setdefault("css_classes", [])
+        if "equipment-type-list" not in kwargs["css_classes"]:
+            kwargs["css_classes"].append("equipment-type-list")
+        super().__init__(*args, **kwargs)
+
+    def init_with_context(self, context):
+        equipment_types = EquipmentType.objects.all().order_by("name")
+        self.children = [
+            {
+                "title": str(et),
+                "url": reverse("admin:dispatch_equipment_changelist")
+                + f"?equipment_type__id__exact={et.pk}",
+                "external": False,
+            }
+            for et in equipment_types
+        ]
+        super().init_with_context(context)
 
 
 class CustomIndexDashboard(Dashboard):
@@ -37,9 +69,7 @@ class CustomIndexDashboard(Dashboard):
 
     class Media:
         # js = ("npm/chart.js")
-        css = {
-            "all": ("grappelli/css/custom_dashboard.css",)
-        }
+        css = {"all": ("grappelli/css/custom_dashboard.css",)}
 
     def init_with_context(self, context):
         user = context["request"].user
@@ -59,13 +89,13 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(
             modules.LinkList(
-                _('Employees'),
+                _("Employees"),
                 column=1,
                 children=[
                     {
-                        'title': 'Employees',
-                        'url': reverse('employees_table'),
-                        'external': False,
+                        "title": "Employees",
+                        "url": reverse("employees_table"),
+                        "external": False,
                     },
                     *filter_links,
                 ],
@@ -81,30 +111,32 @@ class CustomIndexDashboard(Dashboard):
         #     )
         # ))
 
-        self.children.append(modules.ModelList(
-            _("History"),
-            column=1,
-            collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-12",),
-            models=(
-                "company.models.Employees.DispatchingStatus",
-                "company.models.Employees.EmergencyContact",
-                "company.models.Employees.MSPA",
-                "company.models.Employees.IdentificationDocuments",
-                "company.models.Employees.CompanyManifest",
-                "company.models.Employees.DrugTest",
-                "company.models.Employees.NomexCheckOut",
-                "company.models.Employees.NomexCheckIn",
-                "company.models.Employees.EmploymentPacket",
-                "company.models.Employees.IQCCard",
-                "company.models.Employees.Interaction",
-                "company.models.Employees.TaskBook",
-                "company.models.Employees.Availability",
-                "company.models.Employees.CurrentAssigned",
-                "company.models.Employees.RateOfPay",
-                # "company.models.Employees.Draws",
+        self.children.append(
+            modules.ModelList(
+                _("History"),
+                column=1,
+                collapsible=True,
+                css_classes=("collapse closed grp-closed g-d-12",),
+                models=(
+                    "company.models.Employees.DispatchingStatus",
+                    "company.models.Employees.EmergencyContact",
+                    "company.models.Employees.MSPA",
+                    "company.models.Employees.IdentificationDocuments",
+                    "company.models.Employees.CompanyManifest",
+                    "company.models.Employees.DrugTest",
+                    "company.models.Employees.NomexCheckOut",
+                    "company.models.Employees.NomexCheckIn",
+                    "company.models.Employees.EmploymentPacket",
+                    "company.models.Employees.IQCCard",
+                    "company.models.Employees.Interaction",
+                    "company.models.Employees.TaskBook",
+                    "company.models.Employees.Availability",
+                    "company.models.Employees.CurrentAssigned",
+                    "company.models.Employees.RateOfPay",
+                    # "company.models.Employees.Draws",
+                ),
             )
-        ))
+        )
 
         self.children.append(
             modules.LinkList(
@@ -180,7 +212,7 @@ class CustomIndexDashboard(Dashboard):
                             },
                         ],
                     ),
-                ]
+                ],
             )
         )
 
@@ -206,7 +238,13 @@ class CustomIndexDashboard(Dashboard):
         # ))
         self.children.append(
             modules.Group(
-                title=_("Equipmen"),
+                title=mark_safe(
+                    format_html(
+                        '{} <a href="{}" style="font-size: 0.9em; color: #999; float: right;"> _new</a>',
+                        _("Equipment"),
+                        reverse("admin:dispatch_equipmenttype_changelist"),
+                    )
+                ),
                 column=2,
                 collapsible=False,
                 children=[
@@ -223,13 +261,38 @@ class CustomIndexDashboard(Dashboard):
                             "dispatch.models.Dispatch.Radio",
                             "dispatch.models.Dispatch.Saw",
                             "dispatch.models.Dispatch.Nomex",
-                            "dispatch.models.VehicleCheckout.VehicleCheckout",
-                            # "dispatch.models.*",
+                            # "dispatch.models.VehicleCheckout.VehicleCheckout",
+                            "dispatch.models.Equipment.Factory",
+                            # "dispatch.models.Equipment.Equipment",
+                            # "dispatch.models.Equipment.EquipmentType",
                         ),
                     ),
+                    EquipmentTypeListModule(
+                        _(""),
+                        css_classes=["equipment-type-list"],
+                    ),
+                    # modules.ModelList(
+                    #     "",
+                    #     models=(
+                    #         "dispatch.models.VehicleCheckout.VehicleCheckout",
+                    #         "dispatch.models.Equipment.Factory",
+                    #     ),
+                    # ),
                     modules.LinkList(
                         "",
                         children=[
+                            # {
+                            #     "title": _("Equipment Type"),
+                            #     "url": reverse("admin:dispatch_equipmenttype_changelist"),
+                            #     "external": False,
+                            # },
+                            {
+                                "title": _("Vehicle Checkouts"),
+                                "url": reverse(
+                                    "admin:dispatch_vehiclecheckout_changelist"
+                                ),
+                                "external": True,
+                            },
                             {
                                 "title": _("Needs maintenance"),
                                 "url": reverse("needs_maintenance"),
@@ -237,7 +300,7 @@ class CustomIndexDashboard(Dashboard):
                             },
                         ],
                     ),
-                ]
+                ],
             )
         )
 
@@ -249,11 +312,9 @@ class CustomIndexDashboard(Dashboard):
                 children=[
                     modules.ModelList(
                         "",
-                        models=(
-                            "core.models.HelpTicket.HelpTicket",
-                        ),
+                        models=("core.models.HelpTicket.HelpTicket",),
                     ),
-                ]
+                ],
             )
         )
 
@@ -265,11 +326,9 @@ class CustomIndexDashboard(Dashboard):
                 children=[
                     modules.ModelList(
                         "",
-                        models=(
-                            "core.models.Task.*",
-                        ),
+                        models=("core.models.Task.*",),
                     ),
-                ]
+                ],
             )
         )
 
@@ -288,7 +347,7 @@ class CustomIndexDashboard(Dashboard):
                             "company.models.Employees.Student",
                         ),
                     ),
-                ]
+                ],
             )
         )
 
@@ -307,7 +366,7 @@ class CustomIndexDashboard(Dashboard):
                             "company.models.Company.Company",
                         ),
                     ),
-                ]
+                ],
             )
         )
 
@@ -337,18 +396,18 @@ class CustomIndexDashboard(Dashboard):
                                 "external": True,
                             },
                             {
-                                'title': _('csv_import'),
-                                'url': reverse('csv_import'),
-                                'external': True,
+                                "title": _("csv_import"),
+                                "url": reverse("csv_import"),
+                                "external": True,
                             },
                             {
-                                'title': _('csv_dayonfire_import'),
-                                'url': reverse('csv_dayonfire_import'),
-                                'external': True,
+                                "title": _("csv_dayonfire_import"),
+                                "url": reverse("csv_dayonfire_import"),
+                                "external": True,
                             },
                         ],
                     ),
-                ]
+                ],
             )
         )
 
@@ -361,15 +420,11 @@ class CustomIndexDashboard(Dashboard):
                     children=[
                         modules.ModelList(
                             "",
-                            models=(
-                                "paychex.models.CompanyWorkers.CompanyWorkers",
-                            ),
+                            models=("paychex.models.CompanyWorkers.CompanyWorkers",),
                         ),
                         modules.ModelList(
                             "",
-                            models=(
-                                "paychex.models.Paycheck.Paycheck",
-                            ),
+                            models=("paychex.models.Paycheck.Paycheck",),
                         ),
                         modules.LinkList(
                             "",
@@ -381,7 +436,7 @@ class CustomIndexDashboard(Dashboard):
                                 },
                             ],
                         ),
-                    ]
+                    ],
                 )
             )
 
@@ -416,92 +471,102 @@ class CustomIndexDashboard(Dashboard):
         #     exclude=("django.contrib.*",),
         # ))
 
-        self.children.append(modules.RecentActions(
-            _("Recent actions"),
-            limit=5,
-            collapsible=False,
-            column=3,
-            # include_list=("django_celery_results.TaskResult",),
-            exclude_list=(
-                "django_celery_results.TaskResult",
-                "django_celery_results.GroupResult",
-                "synchronization.sync_parameters_logs",
-                "core.task_toggle",
-                "core.mqtt_log",
-            ),
-            css_classes=["g-d-12"]
-        ))
-        self.children.append(modules.ModelList(
-            _("Celery"),
-            column=3,
-            collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-12",),
-            models=("django_celery_results.*",),
-        ))
-        self.children.append(modules.ModelList(
-            _("Administration"),
-            column=3,
-            collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-12",),
-            models=("django.*",),
-        ))
+        self.children.append(
+            modules.RecentActions(
+                _("Recent actions"),
+                limit=5,
+                collapsible=False,
+                column=3,
+                # include_list=("django_celery_results.TaskResult",),
+                exclude_list=(
+                    "django_celery_results.TaskResult",
+                    "django_celery_results.GroupResult",
+                    "synchronization.sync_parameters_logs",
+                    "core.task_toggle",
+                    "core.mqtt_log",
+                ),
+                css_classes=["g-d-12"],
+            )
+        )
+        self.children.append(
+            modules.ModelList(
+                _("Celery"),
+                column=3,
+                collapsible=True,
+                css_classes=("collapse closed grp-closed g-d-12",),
+                models=("django_celery_results.*",),
+            )
+        )
+        self.children.append(
+            modules.ModelList(
+                _("Administration"),
+                column=3,
+                collapsible=True,
+                css_classes=("collapse closed grp-closed g-d-12",),
+                models=("django.*",),
+            )
+        )
 
         if user.is_superuser:
-            self.children.append(modules.LinkList(
-                _('Additional..'),
-                column=3,
-                css_classes=["collapse closed grp-closed g-d-12"],
-                children=[
-                    {
-                        'title': _('Update fields from Privser'),
-                        'url': reverse('update_fields_from_privser'),
-                        'external': False,
-                    },
-                    {
-                        'title': _('Background tasks'),
-                        'url': reverse('admin:core_task_toggle_changelist'),
-                        'external': False,
-                    },
-                    {
-                        'title': _('External Sync'),
-                        'url': reverse('external_sync'),
-                        'external': False,
-                    },
-                    {
-                        'title': _('External PDF'),
-                        'url': reverse('external_pdf'),
-                        'external': False,
-                    },
-                    {
-                        "title": _("Filters settings"),
-                        "url": reverse("admin:core_saved_filter_changelist"),
-                        "external": False,
-                    },
-                    {
-                        'title': _('Metrics and charts'),
-                        'url': reverse('metrics_charts'),
-                        'external': False,
-                    },
-                    {
-                        'title': _('schema diagram'),
-                        'url': reverse('schema-diagram'),
-                        'external': False,
-                    },
-                    {
-                        "title": _("Tags"),
-                        "url": reverse("admin:company_tag_changelist"),
-                        "external": False,
-                    },
-                ]
-            ))
+            self.children.append(
+                modules.LinkList(
+                    _("Additional.."),
+                    column=3,
+                    css_classes=["collapse closed grp-closed g-d-12"],
+                    children=[
+                        {
+                            "title": _("Update fields from Privser"),
+                            "url": reverse("update_fields_from_privser"),
+                            "external": False,
+                        },
+                        {
+                            "title": _("Background tasks"),
+                            "url": reverse("admin:core_task_toggle_changelist"),
+                            "external": False,
+                        },
+                        {
+                            "title": _("External Sync"),
+                            "url": reverse("external_sync"),
+                            "external": False,
+                        },
+                        {
+                            "title": _("External PDF"),
+                            "url": reverse("external_pdf"),
+                            "external": False,
+                        },
+                        {
+                            "title": _("Filters settings"),
+                            "url": reverse("admin:core_saved_filter_changelist"),
+                            "external": False,
+                        },
+                        {
+                            "title": _("Metrics and charts"),
+                            "url": reverse("metrics_charts"),
+                            "external": False,
+                        },
+                        {
+                            "title": _("schema diagram"),
+                            "url": reverse("schema-diagram"),
+                            "external": False,
+                        },
+                        {
+                            "title": _("Tags"),
+                            "url": reverse("admin:company_tag_changelist"),
+                            "external": False,
+                        },
+                    ],
+                )
+            )
 
-        self.children.append(modules.ModelList(
-            _("Documentation"),
-            column=3,
-            collapsible=True,
-            css_classes=("collapse closed grp-closed g-d-12",),
-            models=("core.models.DocumentationPage.Documentation_Page",),
-        ))
+        self.children.append(
+            modules.ModelList(
+                _("Documentation"),
+                column=3,
+                collapsible=True,
+                css_classes=("collapse closed grp-closed g-d-12",),
+                models=("core.models.DocumentationPage.Documentation_Page",),
+            )
+        )
 
         self.children.append(ChartModule())
 
