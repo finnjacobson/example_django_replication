@@ -1,7 +1,11 @@
 # https://developer.paychex.com/documentation
 from django.conf import settings
 from django.core.cache import cache
+from http.client import RemoteDisconnected
 import requests
+import hashlib
+import json
+
 
 class PaychexAPI:
     company_id = None
@@ -69,22 +73,51 @@ class PaychexAPI:
         self.headers["Authorization"] = f"Bearer {self.access_token}"
         self.headers["Content-Type"] = "application/json"
 
+    def _cache_request_key(self, method, url, params=None, json_body=None):
+        """
+        Create a deterministic cache key for requests.
+        """
+        key_src = {
+            "method": method.upper(),
+            "url": url,
+            "params": params or {},
+            "json": json_body or {},
+        }
+        j = json.dumps(key_src, sort_keys=True, default=str)
+        return "paychex_resp:" + hashlib.sha256(j.encode()).hexdigest()
+
     def _request(self, method, url, **kwargs):
-        """
-        Minimal wrapper: ensure token exists, perform request, return response.json()
-        Behavior intentionally minimal: no retries, no automatic raise_for_status, surface API errors.
-        """
-        # Only authenticate if we truly have no token
         if not self.access_token:
             self.authenticate()
 
-        # merge headers
         req_headers = kwargs.pop("headers", {})
-        merged = {**self.headers, **req_headers}
+        merged = {**self.headers, **req_headers, "Connection": "close"}
 
-        resp = self.session.request(method, url, headers=merged, timeout=self.request_timeout, **kwargs)
-        # Per your preference: do not auto-check status; return parsed JSON (or raise if non-JSON)
-        return resp.json()
+        resp = None
+        try:
+            resp = self.session.request(method, url, headers=merged, timeout=self.request_timeout, **kwargs)
+            data = resp.json()
+        except (requests.exceptions.ConnectionError, RemoteDisconnected) as e:
+            # single recovery attempt
+            try:
+                self.session.close()
+            except Exception:
+                pass
+            self.session = requests.Session()
+            # force fresh token (in case server dropped session due to auth)
+            try:
+                self.authenticate(force=True)
+            except Exception:
+                raise
+            resp = self.session.request(method, url, headers={**self.headers, "Connection": "close"}, timeout=self.request_timeout, **kwargs)
+            data = resp.json()
+        finally:
+            if resp is not None:
+                try:
+                    resp.close()
+                except Exception:
+                    pass
+        return data
 
     # --- API methods (unchanged signatures) ---
     def get_companies(self):
@@ -414,14 +447,6 @@ class PaychexAPI:
         """
         url = f"{self.base_url}/checks/{check_id}/checkcomponents/{check_component_id}"
         return self._request("PATCH", url, json=component_data)
-
-
-
-
-
-
-
-
 
 
 """
