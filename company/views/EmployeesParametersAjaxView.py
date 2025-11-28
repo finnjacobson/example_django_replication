@@ -232,7 +232,7 @@ def get_cached_grouped_fields_for_relations():
         #             "full": full,
         #             "name": f"Identification Documents {doc_type.name}",
         #             "name_full": f"Identification Documents {doc_type.name} {field_name}",
-        #             "name_full_trans": f"{trans('Identification Documents')} 
+        #             "name_full_trans": f"{trans('Identification Documents')}
         # {trans(doc_type.name)} {trans(field_name)}",
         #             "model": "IdentificationDocuments",
         #             "app": "company",

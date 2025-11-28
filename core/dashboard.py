@@ -1,6 +1,7 @@
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.db.models import Q
 from django.test import RequestFactory
 from django.urls import reverse
 from django.utils.html import format_html
@@ -11,6 +12,7 @@ from grappelli.dashboard import modules, Dashboard
 from grappelli.dashboard.modules import DashboardModule
 
 from core.models import Saved_Filter
+from core.models.HelpTicket import HelpTicket
 from core.views.metrics_charts import metrics_charts_dashboard
 from dispatch.models.Equipment import EquipmentType
 
@@ -60,6 +62,46 @@ class EquipmentTypeListModule(modules.LinkList):
                 "external": False,
             }
             for et in equipment_types
+        ]
+        super().init_with_context(context)
+
+
+class MyHelpTicketsModule(modules.LinkList):
+    """Custom module to display Help Tickets assigned to current user"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def init_with_context(self, context):
+        request = context.get("request")
+        if not request:
+            self.children = []
+            super().init_with_context(context)
+            return
+
+        user = request.user
+        emp = getattr(user, "employee", None)
+        my_groups = user.groups.values_list("pk", flat=True)
+
+        # Filter Help Tickets assigned to me (same logic as AssignedCombinedFilter)
+        mine = (
+            Q(assigned_to=emp)
+            | Q(assigned_to__user=user)
+            | Q(assigned_to_group_id__in=my_groups)
+        )
+        tickets = (
+            HelpTicket.objects.filter(mine)
+            .distinct()
+            .order_by("-updated_at")[:25]
+        )
+
+        self.children = [
+            {
+                "title": str(ticket),
+                "url": reverse("admin:core_helpticket_change", args=[ticket.pk]),
+                "external": False,
+            }
+            for ticket in tickets
         ]
         super().init_with_context(context)
 
@@ -470,6 +512,15 @@ class CustomIndexDashboard(Dashboard):
         #     css_classes=("collapse closed",),
         #     exclude=("django.contrib.*",),
         # ))
+
+        self.children.append(
+            MyHelpTicketsModule(
+                _("My Help Tickets"),
+                collapsible=False,
+                column=3,
+                css_classes=["g-d-12 collapse my-help-tickets-list"],
+            )
+        )
 
         self.children.append(
             modules.RecentActions(

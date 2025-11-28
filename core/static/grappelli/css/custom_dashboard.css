@@ -20,3 +20,8 @@ a[href$="/admin/employees-table/"] {
     padding-left: 0;
     background-image: none;
 }
+.my-help-tickets-list a.grp-link-internal {
+    color: #cc6b6b;
+    background-image: none;
+    padding-left: 0;
+}
