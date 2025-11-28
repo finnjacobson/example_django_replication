@@ -18,6 +18,8 @@ class CsvService:
         self.rows_processed = 0
         self.rows_skipped = 0
         self.errors = []
+        self.file_as_index = {}
+        self.param_map = {}
 
     def set_file(self, uploaded_file: Union[UploadedFile, TextIOWrapper]):
         self.file = uploaded_file
@@ -45,9 +47,10 @@ class CsvService:
         # рабочая штука. Просто закометрирую чистку таблиц про импорте.!
         with connection.cursor() as cursor:
             cursor.execute(f"TRUNCATE TABLE {Import_Row._meta.db_table};")
-        #     cursor.execute(f"DELETE FROM {FireRun._meta.db_table};")
-        #     cursor.execute(f"DELETE FROM {Crew._meta.db_table};")
-        #     cursor.execute(f"DELETE FROM {Fire._meta.db_table};")
+            # cursor.execute(f"DELETE FROM {DayOnFire._meta.db_table};")
+            # cursor.execute(f"DELETE FROM {FireRun._meta.db_table};")
+            # cursor.execute(f"DELETE FROM {Crew._meta.db_table};")
+            # cursor.execute(f"DELETE FROM {Fire._meta.db_table};")
         # exit()
 
         rows = []
@@ -64,13 +67,57 @@ class CsvService:
         }
 
     def handle_data(self):
+        self.file_as_index, self.param_map = build_employee_param_index()
         rows = Import_Row.objects.filter(status=Status.PENDING.name)
         for row in rows:
             print("row", row.raw_data)
             try:
-                fire_instance, _ = self._process_Fire(row.raw_data)  # 🔥Fire
-                crew_instance, _ = self._process_Crew(row.raw_data, fire_instance=fire_instance)  # 👥Crew
-                fire_run_instance = self._process_FireRun(row.raw_data, crew_instance=crew_instance)  # 🚒FireRun
+                # 🔥Fire
+                fire_number = (row.raw_data.get("Fire Number") or "").strip()
+                incident_type = (row.raw_data.get("Incident Type") or "").strip()
+                incident_name = (row.raw_data.get("Incident Name") or "").strip()
+                agency = (row.raw_data.get("Agency") or "").strip()
+                state = (row.raw_data.get("State") or "").strip()
+                activity_code = (row.raw_data.get("Activity Code (WF)") or "").strip()
+                fuel_type = (row.raw_data.get("Fuel Type 1-4") or "").strip()
+                fire_size = (row.raw_data.get("Fire Size A, B, C, D, E, F, G") or "").strip()
+                fire_instance, _ = self._process_Fire(
+                    fire_number,
+                    incident_type,
+                    incident_name,
+                    agency,
+                    state,
+                    activity_code,
+                    fuel_type,
+                    fire_size,
+                )
+
+                # 👥Crew
+                crew_name = (row.raw_data.get("Crew Boss") or "").strip()
+                c_number = (row.raw_data.get("Crew Number") or "").strip()
+                contract = (row.raw_data.get("Contract Number") or "").strip()
+                crew_instance, _ = self._process_Crew(
+                    crew_name=crew_name,
+                    c_number=c_number,
+                    contract=contract,
+                    fire_instance=fire_instance
+                )
+
+                # 🚒FireRun
+                firefighter_name = (row.raw_data.get("Firefighter Name") or "").strip()
+                crwb_potential = ""  # not used
+                rating = (row.raw_data.get("Rating") or "").strip()
+                ranking = (row.raw_data.get("Ranking") or "").strip()
+                professionalism_rating = ""  # not used
+                attitude_rating = ""  # not used
+                sawyer_rating = ""  # not used
+                month_year = (row.raw_data.get("Month/Year") or "").strip()
+                hotline_shifts = (row.raw_data.get("Hotline Shifts") or "").strip()
+                start_date = (row.raw_data.get("Start Date") or "").strip()  # TODO из строки в дату "8/29/2023"
+                job_code = (row.raw_data.get("Job Code") or "").strip()
+                operational_periods = (row.raw_data.get("Operational Periods") or "").strip()
+                total_shift_tickets = (row.raw_data.get("Total Shift Tickets") or "").strip()
+                eval_hotline = (row.raw_data.get("Eval Hotline? (B/LC/HL/NA)") or "").strip()
                 hotline_in_remarks_row = (row.raw_data.get("Hotline in Remarks? (Y/N)") or "").strip().upper()
                 if hotline_in_remarks_row == "Y":
                     hotline_in_remarks_bool = True
@@ -78,6 +125,27 @@ class CsvService:
                     hotline_in_remarks_bool = False
                 else:
                     hotline_in_remarks_bool = None
+                fire_run_instance, _ = self._process_FireRun(
+                    firefighter_name=firefighter_name,
+                    crwb_potential=crwb_potential,
+                    rating=rating,
+                    ranking=ranking,
+                    professionalism_rating=professionalism_rating,
+                    attitude_rating=attitude_rating,
+                    sawyer_rating=sawyer_rating,
+                    month_year=month_year,
+                    hotline_shifts=hotline_shifts,
+                    start_date=start_date,
+                    job_code=job_code,
+                    operational_periods=operational_periods,
+                    total_shift_tickets=total_shift_tickets,
+                    activity_code=activity_code,
+                    fuel_type=fuel_type,
+                    fire_size=fire_size,
+                    eval_hotline=eval_hotline,
+                    hotline_in_remarks=hotline_in_remarks_bool,
+                    crew_instance=crew_instance
+                )
                 # 📅DayOnFire
                 # 📝Evaluation
                 row.status = Status.OK.name
@@ -114,124 +182,99 @@ class CsvService:
         return self.file
 
     # 🔥Fire
-    def _process_Fire(self, row: dict):
-        fire_number = (row.get("Fire Number") or "").strip()
-        incident_type = (row.get("Incident Type") or "").strip()
-        incident_name = (row.get("Incident Name") or "").strip()
-        agency = (row.get("Agency") or "").strip()
-        state = (row.get("State") or "").strip()
-
+    def _process_Fire(self, fire_number, incident_type, incident_name, agency, state, activity_code, fuel_type, fire_size):
         return Fire.objects.get_or_create(
             fire_number=fire_number,
-            incident_type=incident_type,
             incident_name=incident_name,
-            agency=agency,
-            state=state,
-            # reliability_leaving=None
+            defaults={
+                "incident_type": incident_type,
+                "agency": agency,
+                "state": state,
+                "activity_code": activity_code,
+                "fuel_type": fuel_type,
+                "fire_size": fire_size,
+                # "reliability_leaving": None,
+            }
         )
 
     # 👥Crew
-    def _process_Crew(self, row: dict, fire_instance: Fire):
-        crew_name = (row.get("Crew Boss") or "").strip()
-        c_number = (row.get("Crew Number") or "").strip()
-        contract = (row.get("Contract Number") or "").strip()
-
+    def _process_Crew(self, crew_name, c_number, contract, fire_instance: Fire):
         firefighter_name = crew_name
         # В функцию не выношу, просто это раскопирую везде -=
-        employee_qs = get_employee_by_file_as(firefighter_name)
-        count = employee_qs.count()
+        employee_qs = get_employee_by_file_as_from_index(firefighter_name, self.file_as_index, self.param_map)
 
-        if count == 0 or count > 1:
+        employee = None
+        if len(employee_qs) == 1:
+            employee = employee_qs[0]
+        else:
             last_first = firefighter_name.split(",", 1)
             last_name = last_first[0].strip()
             if " " in last_name:
                 firefighter_name_modified = firefighter_name.replace(last_name, last_name.replace(" ", "'"))
-                employee_qs = get_employee_by_file_as(firefighter_name_modified)
-                count = employee_qs.count()
-                if count == 1:
-                    logger = logging.getLogger("my_import_csv")
-                    emp_first = employee_qs.first().first_name
-                    emp_last = employee_qs.first().last_name
-                    emp_middle = employee_qs.first().middle_name
-                    logger.debug(
-                        f"crew_boss:\n"
-                        f"{firefighter_name} => {emp_last}, {emp_first} {emp_middle}\n"
-                    )
+                employee_qs = get_employee_by_file_as_from_index(firefighter_name_modified, self.file_as_index, self.param_map)
+                if len(employee_qs) == 1:
+                    employee = employee_qs[0]
 
-        employee = None
-        if count == 1:
-            employee = employee_qs.first()
-        # elif count == 0:
-            # raise Exception(f"No crew_boss found for: {firefighter_name}") # Решили, что это не обязательно поле теперь!
-        # elif count > 1:
-            # raise Exception(f"Multiple crew_boss found for: {firefighter_name}") # Решили, что это не обязательно поле теперь!
-
+        if not employee:
+            logger = logging.getLogger("my_import_csv")
+            logger.debug(
+                f"NO crew_boss: {crew_name}\n"
+            )
         # В функцию не выношу, просто это раскопирую везде =-
 
         crew = Crew.objects.get_or_create(
             fire=fire_instance,
             c_number=c_number,
-            crew_name=crew_name,
-            crew_boss=employee,
-            contract=contract,
-            # defaults={
-            #     "crew_name": crew_name,
-            #     "contract": contract,
-            # }
+            defaults={
+                "crew_name": crew_name,
+                "crew_boss": employee,
+                "contract": contract,
+            }
         )
         return crew
 
     # 🚒FireRun
-    def _process_FireRun(self, row: dict, crew_instance: Crew):
-        firefighter_name = (row.get("Firefighter Name") or "").strip()
-
+    def _process_FireRun(
+            self,
+            firefighter_name,
+            crwb_potential,
+            rating,
+            ranking,
+            professionalism_rating,
+            attitude_rating,
+            sawyer_rating,
+            month_year,
+            hotline_shifts,
+            start_date,
+            job_code,
+            operational_periods,
+            total_shift_tickets,
+            activity_code,
+            fuel_type,
+            fire_size,
+            eval_hotline,
+            hotline_in_remarks,
+            crew_instance: Crew
+    ):
         # В функцию не выношу, просто это раскопирую везде -=
-        employee_qs = get_employee_by_file_as(firefighter_name)
-        count = employee_qs.count()
+        employee_qs = get_employee_by_file_as_from_index(firefighter_name, self.file_as_index, self.param_map)
 
-        if count == 0 or count > 1:
+        employee = None
+        if len(employee_qs) == 1:
+            employee = employee_qs[0]
+        else:
             last_first = firefighter_name.split(",", 1)
             last_name = last_first[0].strip()
             if " " in last_name:
                 firefighter_name_modified = firefighter_name.replace(last_name, last_name.replace(" ", "'"))
-                employee_qs = get_employee_by_file_as(firefighter_name_modified)
-                count = employee_qs.count()
-                if count == 1:
-                    logger = logging.getLogger("my_import_csv")
-                    emp_first = employee_qs.first().first_name
-                    emp_last = employee_qs.first().last_name
-                    emp_middle = employee_qs.first().middle_name
-                    logger.debug(
-                        f"firefighter_name:\n"
-                        f"{firefighter_name} => {emp_last}, {emp_first} {emp_middle}\n"
-                    )
-
-        if count == 0:
-            raise Exception(f"No employee found for: {firefighter_name}")
-        elif count > 1:
-            raise Exception(f"Multiple employees found for: {firefighter_name}")
-
-        employee = employee_qs.first()
+                employee_qs = get_employee_by_file_as_from_index(firefighter_name_modified, self.file_as_index, self.param_map)
+                if len(employee_qs) == 1:
+                    employee = employee_qs[0]
+                elif len(employee_qs) == 0:
+                    raise Exception(f"No employee found for: {firefighter_name}")
+                elif len(employee_qs) > 1:
+                    raise Exception(f"Multiple employees found for: {firefighter_name}")
         # В функцию не выношу, просто это раскопирую везде =-
-
-        crwb_potential = ""  # not used
-        rating = (row.get("Rating") or "").strip()
-        ranking = (row.get("Ranking") or "").strip()
-        professionalism_rating = ""  # not used
-        attitude_rating = ""  # not used
-        sawyer_rating = ""  # not used
-        month_year = (row.get("Month/Year") or "").strip()
-        hotline_shifts = (row.get("Hotline Shifts") or "").strip()
-        start_date = (row.get("Start Date") or "").strip() #TODO из строки в дату "8/29/2023"
-        job_code = (row.get("Job Code") or "").strip()
-        operational_periods = (row.get("Operational Periods") or "").strip()
-        total_shift_tickets = (row.get("Total Shift Tickets") or "").strip()
-        activity_code = (row.get("Activity Code (WF)") or "").strip()
-        fuel_type = (row.get("Fuel Type 1-4") or "").strip()
-        fire_size = (row.get("Fire Size A, B, C, D, E, F, G") or "").strip()
-        eval_hotline = (row.get("Eval Hotline? (B/LC/HL/NA)") or "").strip()
-        hotline_in_remarks = (row.get("Hotline in Remarks? (Y/N)") or "").strip()
-
 
         operational_periods = int(operational_periods.strip()) if operational_periods and operational_periods.strip().isdigit() else 0
         total_shift_tickets = int(total_shift_tickets.strip()) if total_shift_tickets and total_shift_tickets.strip().isdigit() else 0
@@ -240,26 +283,28 @@ class CsvService:
         start_date = make_aware(parsed_datetime)
 
         return FireRun.objects.get_or_create(
-            employee=employee,
-            firefighter_name=firefighter_name,
             crew=crew_instance,
-            CRWB_potential=crwb_potential,
-            rating=rating,
-            ranking=ranking,
-            professionalism_rating=professionalism_rating,
-            attitude_rating=attitude_rating,
-            sawyer_rating=sawyer_rating,
-            month_year=month_year,
-            start_date=start_date,
-            hotline_shifts=hotline_shifts,
+            employee=employee,
             job_title=job_code,
-            activity_code=activity_code,
-            fuel_type=fuel_type,
-            fire_size=fire_size,
-            eval_hotline=eval_hotline,
-            hotline_in_remarks=hotline_in_remarks,
-            operational_periods=operational_periods,
-            total_shift_tickets=total_shift_tickets,
+            defaults={
+                "firefighter_name": firefighter_name,
+                "CRWB_potential": crwb_potential,
+                "rating": rating,
+                "ranking": ranking,
+                "professionalism_rating": professionalism_rating,
+                "attitude_rating": attitude_rating,
+                "sawyer_rating": sawyer_rating,
+                "month_year": month_year,
+                "start_date": start_date,
+                "hotline_shifts": hotline_shifts,
+                "activity_code": activity_code,
+                "fuel_type": fuel_type,
+                "fire_size": fire_size,
+                "eval_hotline": eval_hotline,
+                "hotline_in_remarks": hotline_in_remarks,
+                "operational_periods": operational_periods,
+                "total_shift_tickets": total_shift_tickets,
+            }
         )
 
     # 📅DayOnFire
@@ -279,231 +324,93 @@ class CsvService:
             # operational_periods =
         )
 
-def get_employee_by_file_as(file_as: str):
-    logger = logging.getLogger("my_import_csv")
+
+from collections import defaultdict
+
+
+def build_employee_param_index():
+    employee_params = (
+        Employees_Parameters.objects
+        .select_related("contacts_prop", "employee")
+        .filter(contacts_prop__property_name__in=[
+            "file_as", "surname", "given_name", "middle_name"
+        ])
+    )
+
+    file_as_index = defaultdict(list)  # file_as → [Employees]
+    param_map = defaultdict(lambda: defaultdict(str))  # emp_id → {param_name: value}
+
+    for param in employee_params:
+        emp = param.employee
+        param_name = param.contacts_prop.property_name
+        param_value = (param.value or "").strip()
+
+        param_map[emp.id][param_name] = param_value
+
+        if param_name == "file_as":
+            file_as_index[param_value].append(emp)
+
+    return file_as_index, param_map
+
+
+def get_employee_by_file_as_from_index(file_as: str, file_as_index: dict, param_map: dict):
+    # logger = logging.getLogger("my_import_csv")
     file_as = file_as.strip()
+    employees = file_as_index.get(file_as, [])
 
-    # 1. Жестко по contacts_prop_id=157
-    employee_ids = Employees_Parameters.objects.filter(
-        contacts_prop_id=157,
-        value__iexact=file_as
-    ).values_list("employee_id", flat=True)
-
-    employees = Employees.objects.filter(id__in=employee_ids)
-    count = employees.count()
-
-    if count == 1:
-        # logger.debug(f"[file_as:prop_id=157] '{file_as}' → {employees.first().id}")
+    if len(employees) == 1:
+        # logger.debug(f"[file_as match] '{file_as}' → {employees[0].id}")
         return employees
 
-    logger.debug(f"[file_as fallback] '{file_as}' → {count} matches, fallback to fuzzy search")
-    return find_employee_by_file_as_fuzzy(file_as)
+    # logger.debug(f"[file_as fuzzy fallback] '{file_as}' → {len(employees)} matches, using fuzzy")
+    return find_employee_by_file_as_fuzzy_from_index(file_as, param_map)
 
 
-def find_employee_by_file_as_fuzzy(file_as: str):
-    logger = logging.getLogger("my_import_csv")
+def find_employee_by_file_as_fuzzy_from_index(file_as: str, param_map: dict):
+    # logger = logging.getLogger("my_import_csv")
     file_as = file_as.strip()
     if "," not in file_as:
-        logger.debug(f"[fuzzy fail] '{file_as}' — no comma, cannot parse")
-        return Employees.objects.none()
+        # logger.debug(f"[fuzzy fail] '{file_as}' — no comma, cannot parse")
+        return []
 
-    last_name, rest = [part.strip() for part in file_as.split(",", 1)]
-    rest_parts = rest.split()
+    last_name, rest = [p.strip() for p in file_as.split(",", 1)]
+    parts = rest.split()
 
-    from django.db.models import Q, OuterRef, Subquery
-
-    if len(rest_parts) == 2:
-        first_name, middle_name = rest_parts
+    if len(parts) == 2:
         variants = [
-            {"first": first_name, "middle": middle_name},
-            {"first": middle_name, "middle": first_name},
+            {"first": parts[0], "middle": parts[1]},
+            {"first": parts[1], "middle": parts[0]},
         ]
-    elif len(rest_parts) == 1:
-        variants = [{"first": rest_parts[0], "middle": None}]
+    elif len(parts) == 1:
+        variants = [{"first": parts[0], "middle": None}]
     else:
-        logger.debug(f"[fuzzy fail] '{file_as}' — too many parts after comma")
-        return Employees.objects.none()
+        # logger.debug(f"[fuzzy fail] '{file_as}' — too many name parts")
+        return []
 
-    matched_ids = set()
+    matched_ids = []
 
-    for v in variants:
-        first_qs = Employees_Parameters.objects.filter(
-            employee=OuterRef("pk"),
-            contacts_prop__property_name="given_name",
-            value__iexact=v["first"]
-        )
+    for emp_id, param_dict in param_map.items():
+        for v in variants:
+            if (
+                    param_dict.get("surname", "").lower() == last_name.lower()
+                    and param_dict.get("given_name", "").lower() == v["first"].lower()
+            ):
+                middle_match = True
+                if v["middle"] is not None:
+                    middle_match = (
+                            param_dict.get("middle_name", "").lower() == v["middle"].lower()
+                    )
+                else:
+                    middle_match = (
+                            "middle_name" not in param_dict or not param_dict["middle_name"]
+                    )
 
-        last_qs = Employees_Parameters.objects.filter(
-            employee=OuterRef("pk"),
-            contacts_prop__property_name="surname",
-            value__iexact=last_name
-        )
-
-        if v["middle"]:
-            middle_qs = Employees_Parameters.objects.filter(
-                employee=OuterRef("pk"),
-                contacts_prop__property_name="middle_name",
-                value__iexact=v["middle"]
-            )
-            middle_q = Q(
-                id__in=Employees.objects.annotate(
-                    has_middle=Subquery(middle_qs.values("value")[:1])
-                ).values_list("id", flat=True)
-            )
-        else:
-            middle_q = Q(
-                id__in=Employees.objects.exclude(
-                    employees_parameters_entries__contacts_prop__property_name="middle_name"
-                )
-            )
-
-        query = Employees.objects.annotate(
-            has_first=Subquery(first_qs.values("value")[:1]),
-            has_last=Subquery(last_qs.values("value")[:1]),
-        ).filter(has_first__isnull=False, has_last__isnull=False).filter(middle_q)
-
-        count = query.count()
-        if count == 1:
-            # logger.debug(f"[fuzzy exact] '{file_as}' → {v['first']} {v.get('middle', '')} {last_name}")
-            return query
-        elif count > 1:
-            logger.debug(f"[fuzzy multi] '{file_as}' → {count} matches for variant: {v}")
-
-        matched_ids.update(query.values_list("id", flat=True))
+                if middle_match:
+                    matched_ids.append(emp_id)
 
     if matched_ids:
-        logger.debug(f"[fuzzy loose] '{file_as}' → {len(matched_ids)} possible matches (loose)")
-        return Employees.objects.filter(id__in=matched_ids)
+        # logger.debug(f"[fuzzy match] '{file_as}' → {matched_ids}")
+        return list(Employees.objects.filter(id__in=matched_ids))
 
-    logger.debug(f"[fuzzy none] '{file_as}' → no matches")
-    return Employees.objects.none()
-
-
-def get_employee_by_file_as_OLD(file_as):
-    employee_qs = Employees.objects.filter(
-        id__in=Employees_Parameters.objects.filter(
-            contacts_prop_id=157,
-            value=file_as
-        ).values_list("employee_id", flat=True)
-    )
-    count = employee_qs.count()
-
-    if count == 0 or count > 1:
-        employee_qs = get_employee_by_full_name(file_as)
-        count = employee_qs.count()
-
-    if count == 0 or count > 1:
-        employee_qs = get_employee_by_full_name_1(file_as)
-        count = employee_qs.count()
-
-    if count == 0 or count > 1:
-        employee_qs = find_employee_by_name(file_as)
-        count = employee_qs.count()
-        if count == 1:
-            get_file_as = employee_qs.first().get_file_as
-            logger = logging.getLogger("my_import_csv")
-            logger.debug(
-                f"{file_as} => {get_file_as}\n"
-            )
-
-    return employee_qs
-
-
-def get_employee_by_full_name(full_name: str):
-    last_first = full_name.split(",", 1)
-    if len(last_first) != 2:
-        return Employees.objects.none()
-
-    from django.db.models import Q
-
-    last_name = last_first[0].strip()
-    first_middle = last_first[1].strip().split(" ", 1)
-    first_name = first_middle[0]
-    middle_name = first_middle[1] if len(first_middle) > 1 else None
-
-    query = Employees.objects.filter(
-        last_name__iexact=last_name,
-        first_name__iexact=first_name,
-    )
-
-    if middle_name:
-        query = query.filter(middle_name__iexact=middle_name)
-    else:
-        # query = query.filter(middle_name__isnull=True)
-        query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
-
-    return query
-
-
-def get_employee_by_full_name_1(full_name: str):
-    last_first = full_name.split(",", 1)
-    if len(last_first) != 2:
-        return Employees.objects.none()
-
-    last_name = last_first[0].strip()
-    first_middle = last_first[1].strip().split(" ", 1)
-    first_name = first_middle[0]
-
-    query = Employees.objects.filter(
-        last_name__iexact=last_name,
-        first_name__icontains=first_name,
-    )
-
-    return query
-
-
-def find_employee_by_name(firefighter_name: str):
-    firefighter_name = firefighter_name.strip()
-
-    name_parts = []
-    last_name = ""
-    rest = []
-
-    if "," in firefighter_name:
-        last_first = firefighter_name.split(",", 1)
-        last_name = last_first[0].strip()
-        rest = last_first[1].strip().split(" ")
-    else:
-        parts = firefighter_name.strip().split(" ")
-        if len(parts) < 2:
-            return Employees.objects.none()
-        last_name = parts[-1]
-        rest = parts[:-1]
-
-    if len(rest) == 2:
-        variants = [
-            {"first_name": rest[0], "middle_name": rest[1]},  # Имя Отчество
-            {"first_name": rest[1], "middle_name": rest[0]},  # Отчество Имя
-        ]
-    elif len(rest) == 1:
-        variants = [{"first_name": rest[0], "middle_name": None}]
-    else:
-        return Employees.objects.none()
-
-    # 2. Пробуем все комбинации
-    for var in variants:
-        from django.db.models import Q
-        query = Employees.objects.filter(
-            last_name__iexact=last_name,
-            first_name__iexact=var["first_name"]
-        )
-        if var["middle_name"]:
-            query = query.filter(Q(middle_name__iexact=var["middle_name"]))
-        else:
-            query = query.filter(Q(middle_name__isnull=True) | Q(middle_name=""))
-
-        if query.count() == 1:
-            print(f"[match-combo] '{firefighter_name}' → {var['first_name']} {var.get('middle_name', '')} {last_name}")
-            return query
-
-    # 3. Последняя попытка: first_name по contains
-    for var in variants:
-        query = Employees.objects.filter(
-            last_name__iexact=last_name,
-            first_name__icontains=var["first_name"]
-        )
-        if query.count() == 1:
-            print(f"[match-loose] '{firefighter_name}' → {var['first_name']}~ {last_name}")
-            return query
-
-    return Employees.objects.none()
+    # logger.debug(f"[fuzzy miss] '{file_as}' → no match found")
+    return []

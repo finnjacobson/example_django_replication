@@ -80,7 +80,8 @@ SPECIAL_USERS_SET = {u.strip().lower() for u in settings.SPECIAL_USERS}
 #                     required=False,
 #                     label=prop.property_name,
 #                 )
-#             elif prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME or prop.property_name in self.correcting_errors_in_exchange_to_date_type:
+#             elif prop.property_type == Contacts_Prop.TypeChoices.SYSTEM_TIME
+#             or prop.property_name in self.correcting_errors_in_exchange_to_date_type:
 #                 fmt = prop.datetime_format or "%m/%d/%Y"
 #                 if "value" in self.fields:
 #                     self.fields["value"].widget = AdminDateWidget(format=fmt)
@@ -774,17 +775,20 @@ class FireRunInline(admin.TabularInline):
     #     if not crew_crew_name or crew_crew_name == "-":
     #         return "-"
     #     url = reverse("admin:company_crew_change", args=[instance.crew.id])
-    #     return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, crew_crew_name)
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;" 
+    # rel="noreferrer noopener">{}</a>', url, crew_crew_name)
 
     # @admin.display(description="Crew boss")
     # def crwb_link_to_firerun(self, instance):
     #     url = reverse("admin:company_firerun_change", args=[instance.id])
-    #     return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, instance.crwb or "-")
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;" 
+    # rel="noreferrer noopener">{}</a>', url, instance.crwb or "-")
 
     # @admin.display(description="Incident date")
     # def start_date_link_to_firerun(self, instance):
     #     url = reverse("admin:company_firerun_change", args=[instance.id])
-    #     return format_html('<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>', url, instance.start_date or "-")
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;" 
+    # rel="noreferrer noopener">{}</a>', url, instance.start_date or "-")
 
     fields = (
         # "start_date_link_to_firerun",
@@ -1456,7 +1460,9 @@ class EmployeesAdmin(FlexListAdmin):
 
                 if url:
                     open_link = format_html(
-                        '<ul class="grp-tools" style="top:-4px;"><li><a href="{}" class="grp-icon grp-edit-link" title="Change"></a></li></ul>',
+                        '<ul class="grp-tools" style="top:-4px;">'
+                        '<li><a href="{}" class="grp-icon grp-edit-link" title="Change"></a></li>'
+                        '</ul>',
                         url,
                     )
                 else:
@@ -1904,8 +1910,13 @@ class EmployeesAdmin(FlexListAdmin):
             "IQC Card": format_html(
                 '<a style="margin: 5px 5px 0 10px;" target="_blank" '
                 'rel="noreferrer noopener" '
-                'href="/admin/company/iqccard/?q={}">History</a>',
+                'href="/admin/company/iqccard/?q={}">History</a>'
+                '<a style="margin: 5px 5px 0 10px; cursor: pointer;" '
+                'onclick="window.open(\'{}\', \'pdfDownload\', '
+                '\'width=500,height=600,left=\' + (screen.width - 100) + \',top=\' + (screen.height - 100) + '
+                '\',resizable=no,scrollbars=no,menubar=no,toolbar=no,status=no\'); return false;">RedCard_(pdf)</a>',
                 obj.get_email,
+                reverse("cards_create") + "?" + urlencode({"id": obj.id, "pdf": "True"}),
             ),
             "Manifest": format_html(
                 '<a style="margin: 5px 5px 0 10px;" target="_blank" '

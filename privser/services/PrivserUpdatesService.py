@@ -31,7 +31,8 @@ class PrivserUpdatesService(PrivserService):
         #     len(response.get("contacts"))
         # except Exception as e:
         #     print("except len(contacts), REPEAT")
-        #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
+        #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(
+        # param1=param1, param2=param2, ignore_diff_properties=ignore_diff_properties)
 
         if len(response.get("contacts")) == 0:
             print("len(contacts)=0")
@@ -56,12 +57,13 @@ class PrivserUpdatesService(PrivserService):
             param1=param1,
             param2=param2,
             query=query,
-            ignore_diff_properties=ignore_diff_properties
+            ignore_diff_properties=ignore_diff_properties,
         )
         return
 
         # contact_response = result.get("contacts", [])[0]
-        # PrivserUpdatesService.update_all_fields_from_contact(contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
+        # PrivserUpdatesService.update_all_fields_from_contact(
+        # contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
 
         # group(
         #     update_from_privser_task.si(contact=contact, ignore_diff_properties=ignore_diff_properties)
@@ -69,7 +71,8 @@ class PrivserUpdatesService(PrivserService):
         # )().get(timeout=43200)
 
         # group_tasks = group(
-        #     update_from_privser_task.si(contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
+        #     update_from_privser_task.si(
+        # contact_response=contact_response, ignore_diff_properties=ignore_diff_properties)
         #     for contact_response in result.get("contacts", [])
         # )
         # group_tasks.apply_async()
@@ -86,22 +89,32 @@ class PrivserUpdatesService(PrivserService):
         #     parsed_url = urlparse(next_page_url)
         #     query = parsed_url.query
         #     print("query: ", query)
-        #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(query=query, ignore_diff_properties=ignore_diff_properties)
+        #     PrivserUpdatesService.get_and_update_all_fields_for_all_contacts(
+        # query=query, ignore_diff_properties=ignore_diff_properties)
 
     @staticmethod
-    def do_update_from_privser_by_last_modified_time(task=True, ignore_diff_properties: bool = False) -> list[str]:
+    def do_update_from_privser_by_last_modified_time(
+        task=True, ignore_diff_properties: bool = False
+    ) -> list[str]:
 
         # task = False
 
         list_of_changed_emails = []
-        date_updated_str = EmployeesService.get_employee_last_updates(type_api=ApiType.PRIVSER).date_updated_str
+        date_updated_str = EmployeesService.get_employee_last_updates(
+            type_api=ApiType.PRIVSER
+        ).date_updated_str
 
-        last_modified_contacts = PrivserUpdatesService.get_last_modified_contacts_by_time(
-            datetime_str_after=date_updated_str
+        last_modified_contacts = (
+            PrivserUpdatesService.get_last_modified_contacts_by_time(
+                datetime_str_after=date_updated_str
+            )
         )
         from privser.models import Contacts as ContactsPrivser
+
         for contact_i in last_modified_contacts:
-            contact_privser_instance = ContactsPrivser.objects.filter(contact_id=contact_i["id"]).first()
+            contact_privser_instance = ContactsPrivser.objects.filter(
+                contact_id=contact_i["id"]
+            ).first()
 
             # Если не нашли, то применяем все diff_properties
             if not contact_privser_instance:
@@ -109,10 +122,12 @@ class PrivserUpdatesService(PrivserService):
 
             # PrivserUpdatesService.update_all_fields_from_contact_id(contact_i.get('id'), ignore_diff_properties)
             if settings.DEBUG:
-                update_from_privser_task.run(**{
-                    "contact_id": contact_i.get("id"),
-                    "ignore_diff_properties": ignore_diff_properties
-                })
+                update_from_privser_task.run(
+                    **{
+                        "contact_id": contact_i.get("id"),
+                        "ignore_diff_properties": ignore_diff_properties,
+                    }
+                )
             else:
                 update_from_privser_task.apply_async(
                     kwargs={
@@ -120,10 +135,10 @@ class PrivserUpdatesService(PrivserService):
                         "ignore_diff_properties": ignore_diff_properties,
                     }
                 )
-                # email = PrivserUpdatesService.update_all_fields_from_contact_id(contact_i.get('id'), ignore_diff_properties)
-                # list_of_changed_emails.append(email)
 
-        PrivserUpdatesService.set_last_modified_date_from_contacts(last_modified_contacts)
+        PrivserUpdatesService.set_last_modified_date_from_contacts(
+            last_modified_contacts
+        )
         return list_of_changed_emails
 
     # @staticmethod
@@ -131,7 +146,9 @@ class PrivserUpdatesService(PrivserService):
     #     return Contacts.objects.latest("date_updated").date_updated
 
     @staticmethod
-    def get_last_modified_contacts_by_time(datetime_str_after, datetime_before_str=None):
+    def get_last_modified_contacts_by_time(
+        datetime_str_after, datetime_before_str=None
+    ):
         privser_api2_service = PrivserAPI2Service()
         query = {
             "filters": [
@@ -141,7 +158,7 @@ class PrivserUpdatesService(PrivserService):
                     "value": {
                         "gt": datetime_str_after,
                         # "lt": "2025-02-21T00:00:00.000Z"
-                    }
+                    },
                 }
             ]
         }
@@ -154,35 +171,49 @@ class PrivserUpdatesService(PrivserService):
     def set_last_modified_date_from_contacts(contacts):
         if not contacts:
             return
-        latest_contact = max(contacts, key=lambda x: datetime.fromisoformat(x["dateUpdated"].rstrip("Z")))
+        latest_contact = max(
+            contacts, key=lambda x: datetime.fromisoformat(x["dateUpdated"].rstrip("Z"))
+        )
         EmployeesService.save_or_update_employee_last_updates(
             contact_id=latest_contact["id"],
             type_api=ApiType.PRIVSER,
-            date_updated_str=latest_contact['dateUpdated']
+            date_updated_str=latest_contact["dateUpdated"],
         )
 
     @staticmethod
-    def update_all_fields_from_contact(contact_response, ignore_diff_properties: bool = False):
-        fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
-        PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+    def update_all_fields_from_contact(
+        contact_response, ignore_diff_properties: bool = False
+    ):
+        fields_arr = PrivserService.get_all_fields_from_contact_response(
+            contact_response
+        )
+        PrivserUpdatesService.save_or_update_contacts_from_arr(
+            fields_arr, ignore_diff_properties
+        )
         PrivserUpdatesService.save_or_update_contacts_photos_from_arr(fields_arr, False)
 
     @staticmethod
-    def update_all_fields_from_contact_id(contact_id, ignore_diff_properties: bool = False):
+    def update_all_fields_from_contact_id(
+        contact_id, ignore_diff_properties: bool = False
+    ):
         if contact_id is None:
             raise ValueError("Contact_ID cannot be None")
         # privser_service = PrivserService()
         privser_api2_service = PrivserAPI2Service()
 
         contact_response = privser_api2_service.get_contacts_by_id(contact_id)
-        fields_arr = PrivserService.get_all_fields_from_contact_response(contact_response)
+        fields_arr = PrivserService.get_all_fields_from_contact_response(
+            contact_response
+        )
         # response = privser_api2_service.get_all_notes(contact_id)
         # # note_text = privser_service.all_notes_to_str_from_res(response)
         # # fields_arr["Notes"] = note_text
         # note_list = privser_service.all_notes_to_list_from_res(response)
         # fields_arr["Notes"] = note_list
         # Это для апдейта картинок
-        res = PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
+        res = PrivserUpdatesService.save_or_update_contacts_from_arr(
+            fields_arr, ignore_diff_properties
+        )
         PrivserUpdatesService.save_or_update_contacts_photos_from_arr(fields_arr, False)
         return res
 
@@ -198,7 +229,9 @@ class PrivserUpdatesService(PrivserService):
     #     return PrivserUpdatesService.save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties)
 
     @staticmethod
-    def save_or_update_contacts_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
+    def save_or_update_contacts_from_arr(
+        fields_arr, ignore_diff_properties: bool = False
+    ) -> str:
         contact_id = fields_arr.pop("id")
         email = fields_arr.get("email", None)
         fields_arr.pop("searchAfter", None)  # just delete as unnecessary
@@ -206,7 +239,11 @@ class PrivserUpdatesService(PrivserService):
         if not email:
             from core.exceptions import StopTask
             from synchronization.models import Sync_Delivery_Logs
-            raise StopTask("Column 'email' is null", status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value)
+
+            raise StopTask(
+                "Column 'email' is null",
+                status_code=Sync_Delivery_Logs.StatusCode.CANCELED.value,
+            )
 
         last_activity_seconds = fields_arr.pop("lastActivity", 946684800000) / 1000
         last_activity = datetime.fromtimestamp(last_activity_seconds).astimezone()
@@ -248,19 +285,16 @@ class PrivserUpdatesService(PrivserService):
         from privser.models import Custom_Fields
         from core.tasks import handle_sync_delivery_log_task
         from django.db.models import Q
+
         for key, value in fields_arr.items():
             try:
                 obj, created = Contacts_Parameters.objects.get_or_create(
-                    name=key,
-                    contacts=contacts_obj,
-                    defaults={"value": value}
+                    name=key, contacts=contacts_obj, defaults={"value": value}
                 )
                 changes[obj] = value  # это я буду всегда обновлять теперь!
             except Exception:
                 obj, created = Contacts_Parameters.objects.get_or_create(
-                    name=key,
-                    contacts=contacts_obj,
-                    defaults={"value": "ERROR_TEXT"}
+                    name=key, contacts=contacts_obj, defaults={"value": "ERROR_TEXT"}
                 )
                 obj.value = "ERROR_TEXT"
                 obj.save(update_fields=["value", "updated_at"])
@@ -318,12 +352,13 @@ class PrivserUpdatesService(PrivserService):
         for contacts_parameters_i, param_value in changes.items():
 
             custom_field = Custom_Fields.objects.filter(
-                Q(privser_id=contacts_parameters_i.name) | Q(privser_name=contacts_parameters_i.name)
+                Q(privser_id=contacts_parameters_i.name)
+                | Q(privser_name=contacts_parameters_i.name)
             ).first()
 
             # if custom_field and custom_field.exchange_property and not custom_field.no_sync:
-                # print("contacts_prop_obj: ", contacts_prop_obj)
-                # print("param_value: ", param_value)
+            # print("contacts_prop_obj: ", contacts_prop_obj)
+            # print("param_value: ", param_value)
 
             try:
                 employees_service.set_contact_parameters(custom_field.exchange_property, param_value)
@@ -341,13 +376,17 @@ class PrivserUpdatesService(PrivserService):
             changed_parameters=changed_parameters,
             old_parameters=old_parameters,
             target_system=Sync_Delivery_Logs.TargetSystemChoices.EXCHANGE,
-            modified_by=f"from privser {date_updated}"
+            modified_by=f"from privser {date_updated}",
         )
         for sync_delivery_log_id in sync_delivery_log_ids:
             if settings.DEBUG:
                 handle_sync_delivery_log_task.run(sync_delivery_log_id)
             else:
-                transaction.on_commit(lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(sync_id))
+                transaction.on_commit(
+                    lambda sync_id=sync_delivery_log_id: handle_sync_delivery_log_task.delay(
+                        sync_id
+                    )
+                )
                 # handle_sync_delivery_log_task.delay(sync_delivery_log_id)
 
         return email
@@ -396,7 +435,9 @@ class PrivserUpdatesService(PrivserService):
         # return email
 
     @staticmethod
-    def save_or_update_contacts_photos_from_arr(fields_arr, ignore_diff_properties: bool = False) -> str:
+    def save_or_update_contacts_photos_from_arr(
+        fields_arr, ignore_diff_properties: bool = False
+    ) -> str:
         import requests
         import os
         from django.core.files.base import ContentFile
@@ -417,7 +458,9 @@ class PrivserUpdatesService(PrivserService):
         if not employee_instance:
             return "Employee not found"
 
-        employees_pictures_instance, _ = Employees_Pictures.objects.get_or_create(employee=employee_instance)
+        employees_pictures_instance, _ = Employees_Pictures.objects.get_or_create(
+            employee=employee_instance
+        )
 
         for api_fieldname, model_fieldname in field_map.items():
             if api_fieldname not in fields_arr:
@@ -428,7 +471,9 @@ class PrivserUpdatesService(PrivserService):
             if not isinstance(images_dict, dict) or not images_dict:
                 continue
 
-            file_identifier, image_entry = next(iter(images_dict.items()))  # <-- получаем и ID файла
+            file_identifier, image_entry = next(
+                iter(images_dict.items())
+            )  # <-- получаем и ID файла
             if not isinstance(image_entry, dict):
                 continue
 
@@ -446,11 +491,15 @@ class PrivserUpdatesService(PrivserService):
             if response.status_code == 200:
                 # Формируем имя файла через UUID
                 original_name = image_entry.get("meta", {}).get("originalname")
-                extension = os.path.splitext(original_name)[1] if original_name else ".jpg"
+                extension = (
+                    os.path.splitext(original_name)[1] if original_name else ".jpg"
+                )
                 filename = f"{file_identifier}{extension}"
 
                 content = ContentFile(response.content)
-                getattr(employees_pictures_instance, model_fieldname).save(filename, content, save=False)
+                getattr(employees_pictures_instance, model_fieldname).save(
+                    filename, content, save=False
+                )
 
         employees_pictures_instance.save()
         return email
