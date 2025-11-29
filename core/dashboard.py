@@ -67,7 +67,7 @@ class EquipmentTypeListModule(modules.LinkList):
 
 
 class MyHelpTicketsModule(modules.LinkList):
-    """Custom module to display Help Tickets assigned to current user"""
+    """Custom module to display Help Tickets assigned to the current user or their groups."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -81,18 +81,25 @@ class MyHelpTicketsModule(modules.LinkList):
 
         user = request.user
         emp = getattr(user, "employee", None)
-        my_groups = user.groups.values_list("pk", flat=True)
+        my_groups = list(user.groups.values_list("pk", flat=True))
 
-        # Filter Help Tickets assigned to me (same logic as AssignedCombinedFilter)
-        mine = (
-            Q(assigned_to=emp)
-            | Q(assigned_to__user=user)
-            | Q(assigned_to_group_id__in=my_groups)
+        # Build Q-filter to match tickets assigned to this employee, their user, or any of their groups
+        mine_filter = (
+            Q(assigned_to=emp) |
+            Q(assigned_to__user=user) |
+            Q(assigned_to_group_id__in=my_groups)
         )
+
+        # Only show open / pending tickets; you can change this logic as needed
+        # Example: Only show tickets with status not 'completed'
+        status_filter = Q(status__in=["send", "unresolved"])
+
         tickets = (
-            HelpTicket.objects.filter(mine)
+            HelpTicket.objects
+            .filter(mine_filter)
+            .filter(status_filter)
             .distinct()
-            .order_by("-updated_at")[:25]
+            .order_by("-priority", "-updated_at")[:25]
         )
 
         self.children = [
