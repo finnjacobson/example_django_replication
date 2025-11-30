@@ -49,8 +49,46 @@
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register("{% static 'notifications/pwa/service-worker.js' %}")
-            .then(() => console.log("SW registered"));
+            .then((registration) => {
+                console.log("SW registered");
+                
+                // Listen for badge updates from service worker
+                navigator.serviceWorker.onmessage = (event) => {
+                    if (event.data && event.data.type === 'SET_BADGE') {
+                        if ('setAppBadge' in navigator) {
+                            if (event.data.count > 0) {
+                                navigator.setAppBadge(event.data.count).catch(() => {});
+                            } else {
+                                navigator.clearAppBadge().catch(() => {});
+                            }
+                        }
+                    }
+                };
+                
+                // Clear badge when app is opened
+                if ('clearAppBadge' in navigator) {
+                    navigator.clearAppBadge().catch(() => {});
+                    // Notify service worker to clear badge count
+                    if (registration.active) {
+                        registration.active.postMessage({ type: 'CLEAR_BADGE' });
+                    }
+                }
+            });
     }
+    
+    // Clear badge on page visibility change (when user returns to app)
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && 'serviceWorker' in navigator) {
+            if ('clearAppBadge' in navigator) {
+                navigator.clearAppBadge().catch(() => {});
+            }
+            navigator.serviceWorker.ready.then((registration) => {
+                if (registration.active) {
+                    registration.active.postMessage({ type: 'CLEAR_BADGE' });
+                }
+            });
+        }
+    });
 </script>
 <script>
     let deferredPrompt;
