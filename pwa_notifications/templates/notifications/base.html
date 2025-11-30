@@ -8,18 +8,15 @@
 
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-title" content="Dust Busters PWA">
-    <link rel="apple-touch-icon" href="{% static 'pwa_crwb/pwa/icon.png' %}">
-    <link rel="manifest" href="{% static 'pwa_crwb/pwa/manifest.json' %}">
-
+    <meta name="apple-mobile-web-app-title" content="Dust Busters Help Tickets">
+    <link rel="apple-touch-icon" href="{% static 'notifications/pwa/icon.png' %}">
+    <link rel="manifest" href="{% static 'notifications/pwa/manifest.json' %}">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Dust Busters{% endblock %}</title>
-    {#    <link rel="stylesheet" href="/static/css/styles.css">#}
-    <link href="{% static 'pwa_crwb/css/styles.css' %}" rel="stylesheet"/>
+    <link href="{% static 'pwa_attendance/css/styles.css' %}" rel="stylesheet"/>
     {% webpush_header %}
-    {#    <script type="text/javascript" src="{% static 'grappelli/js/admin_breadcrumbs.js' %}"></script>#}
-    {% block style %}{% endblock %}
+    {% block head %}{% endblock %}
 </head>
 <body>
 <div id="install-banner" style="display: none;" class="install-banner">
@@ -28,30 +25,27 @@
     <button id="dismiss-install" style="margin-left: 10px;">Later</button>
 </div>
 
-
 <div class="hero-section">
     <div class="overlay">
         <nav class="navbar">
             <span class="logo">Dust Busters</span>
             <ul class="nav-links">
                 <li>
-                    {% block employee %}<a href="{% url 'pwa_crwb_login' %}">Login</a>{% endblock %}
-                </li>
-                <li>
-                    {% block nav_links %}{% endblock %}
+                    {% block user %}<a href="{% url 'notifications_login' %}">Login</a>{% endblock %}
                 </li>
             </ul>
         </nav>
-        {% block content %}{% endblock %}
+        {% block hero %}{% endblock %}
         <ul class="nav-links" style="justify-content: flex-end;margin-top: 15px;">
-            {% if employee %}
-                <li><a href="{% url 'pwa_crwb_logout' %}">Logout</a></li>
+            {% if user %}
+                <li><a href="{% url 'notifications_logout' %}">Logout</a></li>
             {% endif %}
         </ul>
     </div>
 </div>
 
-{% webpush_button %}
+{% block content %}{% endblock %}
+
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register("{% static 'notifications/pwa/service-worker.js' %}")
@@ -117,7 +111,6 @@
         });
     }
 </script>
-{% block scripts %}{% endblock %}
+
 </body>
 </html>
-

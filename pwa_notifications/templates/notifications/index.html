@@ -1,10 +1,20 @@
 {% extends "notifications/base.html" %}
+{% load webpush_notifications %}
 
-{% block title %}Notifications{% endblock %}
+{% block title %}Help Tickets{% endblock %}
 
-{% block content %}
-<div class="main-container">
-    <!-- Empty template - add your content here -->
-</div>
+{% block hero %}
+    <section class="content-bg">
+        <div class="main-container">
+            <h2>Tickets</h2>
+            <div style="padding: 20px; text-align: center;">
+                {% if user.is_authenticated %}
+                    {% webpush_button %}
+                {% else %}
+                    <p>Please <a href="{% url 'notifications_login' %}">login</a> to enable push notifications</p>
+                {% endif %}
+            </div>
+            <!-- Empty template - add your content here -->
+        </div>
+    </section>
 {% endblock %}
-

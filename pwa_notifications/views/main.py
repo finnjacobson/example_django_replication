@@ -1,4 +1,4 @@
-from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -8,14 +8,14 @@ from webpush import send_user_notification
 from webpush.models import PushInformation
 
 
+@staff_member_required(login_url="notifications_login")
 def notifications_view(request):
     """
     Main view for notifications PWA app
     """
-    webpush_settings = getattr(settings, "WEBPUSH_SETTINGS", {})
-    vapid_public_key = webpush_settings.get("VAPID_PUBLIC_KEY", "")
+    user = request.user
     return render(request, "notifications/index.html", {
-        "vapid_public_key": vapid_public_key,
+        "user": user,
     })
 
 
