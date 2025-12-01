@@ -22,7 +22,7 @@ logs/
 
 # Django static and media files
 staticfiles/
-static/
+# static/
 media/
 uploaded_documents/
 

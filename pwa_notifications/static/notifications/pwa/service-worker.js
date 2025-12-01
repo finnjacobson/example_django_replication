@@ -1,5 +1,5 @@
 // Service Worker for Notifications PWA
-const CACHE_NAME = 'notifications-pwa-v1.39';
+const CACHE_NAME = 'notifications-pwa-v1.40';
 const urlsToCache = [
   '/notifications/',
   '/static/notifications/pwa/icon.png',

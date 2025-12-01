@@ -93,6 +93,22 @@ EXCHANGE_PASSWORD = env("EXCHANGE_PASSWORD", default=None)
 EXCHANGE_PROPERTY_SET_ID_CONF = env("EXCHANGE_PROPERTY_SET_ID_CONF", default=None)
 EXCHANGE_FOLDER_PATH = env("EXCHANGE_FOLDER_PATH", default=None)
 
+WEBPUSH_SETTINGS = {
+    # Need to move this to env, but again there's no time for it!
+    # Base64 URL-safe public key for use in JS (webpush.js / webpush_header)
+    "VAPID_PUBLIC_KEY": (
+        "BOoEQVkoJWGgQz1QlmG06lkD0KMSKaU8tppuD8svuO1VHshW2rrA-8XhDQVARAtBDaf_"
+        "rwCa0d7oDMNqCcsN0xI"
+    ),
+    # Base64 URL-safe private key string used on the server side to sign notifications
+    "VAPID_PRIVATE_KEY": (
+        "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgU7aXX0LcHoMqTgaUEYce"
+        "eGYxXNlcV-kR-WN0dwozlKihRANCAATqBEFZKCVhoEM9UJZhtOpZA9CjEimlPLaabg_L"
+        "L7jtVR7IVtq6wPvF4Q0FQEQLQQ2n_68AmtHe6AzDagnLDdMS"
+    ),
+    "VAPID_ADMIN_EMAIL": "admin@example.com",
+}
+
 INSTALLED_APPS = [
     "dal",
     "dal_select2",
@@ -127,8 +143,10 @@ INSTALLED_APPS = [
     "frontend",
     "pwa_vehicle",
     "pwa_crwb",
+    "pwa_notifications",
     "import_export",
     "treebeard",
+    "webpush",
 ]
 
 # if DEBUG and find_spec("django_extensions"):
