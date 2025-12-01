@@ -716,15 +716,15 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
 
     if order_column_name in manual:
         field = manual[order_column_name]
-        return employees_qs.order_by(f"-{field}" if order_dir == "desc" else field)
+        return employees_qs.order_by(field if order_dir == "desc" else f"-{field}")
 
     relation_map = get_relation_param_to_annotation()
     if order_column_name in relation_map and relation_map[order_column_name]:
         alias, _ = relation_map[order_column_name]
-        return employees_qs.order_by(f"-{alias}" if order_dir == "desc" else alias)
+        return employees_qs.order_by(alias if order_dir == "desc" else f"-{alias}")
 
     return employees_qs.order_by(
-        "-sorted_param" if order_dir == "desc" else "sorted_param"
+        "sorted_param" if order_dir == "desc" else "-sorted_param"
     )
 
 
