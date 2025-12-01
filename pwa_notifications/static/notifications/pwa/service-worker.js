@@ -1,5 +1,5 @@
 // Service Worker for Notifications PWA
-const CACHE_NAME = 'notifications-pwa-v1';
+const CACHE_NAME = 'notifications-pwa-v1.39';
 const urlsToCache = [
   '/notifications/',
   '/static/notifications/pwa/icon.png',
@@ -21,41 +21,23 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Helper function to get and increment badge count
-async function getBadgeCount() {
+self.addEventListener('push', async (event) => {
+  console.log('[SW] Push event received:', event);
+  
+  let data = {};
   try {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match('/badge-count');
-    if (cached) {
-      const data = await cached.json();
-      return data.count || 0;
+    if (event.data) {
+      data = event.data.json();
+      console.log('[SW] Push data parsed:', data);
+    } else {
+      console.warn('[SW] Push event has no data');
+      data = { head: 'Notification', body: 'You have a new notification' };
     }
   } catch (e) {
-    console.error('Error getting badge count:', e);
+    console.error('[SW] Error parsing push data:', e);
+    data = { head: 'Notification', body: 'You have a new notification' };
   }
-  return 0;
-}
 
-async function setBadgeCount(count) {
-  try {
-    const cache = await caches.open(CACHE_NAME);
-    const response = new Response(JSON.stringify({ count: count }), {
-      headers: { 'Content-Type': 'application/json' }
-    });
-    await cache.put('/badge-count', response);
-    
-    // Set badge using Badge API - notify all clients
-    const clients = await self.clients.matchAll();
-    clients.forEach(client => {
-      client.postMessage({ type: 'SET_BADGE', count: count });
-    });
-  } catch (e) {
-    console.error('Error setting badge count:', e);
-  }
-}
-
-self.addEventListener('push', async (event) => {
-  const data = event.data ? event.data.json() : {};
   const options = {
     body: data.body || '',
     icon: data.icon || '/static/notifications/pwa/icon.png',
@@ -63,32 +45,45 @@ self.addEventListener('push', async (event) => {
     vibrate: [200, 100, 200],
     data: {
       url: data.url || '/notifications/'
-    }
+    },
+    requireInteraction: false,
+    silent: false
   };
 
-  // Increment badge count
-  const currentCount = await getBadgeCount();
-  const newCount = currentCount + 1;
-  await setBadgeCount(newCount);
+  // Notify all clients about new notification
+  const clients = await self.clients.matchAll();
+  console.log('[SW] Notifying', clients.length, 'clients');
+  clients.forEach(client => {
+    client.postMessage({ type: 'NOTIFICATION_RECEIVED' }).catch(e => {
+      console.error('[SW] Error sending message to client:', e);
+    });
+  });
 
-  event.waitUntil(
-    self.registration.showNotification(data.head || 'Notification', options)
-  );
+  try {
+    const notification = await self.registration.showNotification(data.head || 'Notification', options);
+    console.log('[SW] Notification shown successfully:', notification);
+  } catch (e) {
+    console.error('[SW] Error showing notification:', e);
+    // Try without vibrate for iOS
+    delete options.vibrate;
+    try {
+      await self.registration.showNotification(data.head || 'Notification', options);
+      console.log('[SW] Notification shown without vibrate');
+    } catch (e2) {
+      console.error('[SW] Error showing notification (retry):', e2);
+    }
+  }
 });
 
 self.addEventListener('notificationclick', async (event) => {
   event.notification.close();
   
-  // Clear badge when notification is clicked
-  await setBadgeCount(0);
+  // Notify clients
+  const clients = await self.clients.matchAll();
+  clients.forEach(client => {
+    client.postMessage({ type: 'CLEAR_NOTIFICATIONS' });
+  });
   
   const url = event.notification.data && event.notification.data.url ? event.notification.data.url : '/notifications/';
   event.waitUntil(clients.openWindow(url));
-});
-
-// Handle messages from clients
-self.addEventListener('message', async (event) => {
-  if (event.data && event.data.type === 'CLEAR_BADGE') {
-    await setBadgeCount(0);
-  }
 });

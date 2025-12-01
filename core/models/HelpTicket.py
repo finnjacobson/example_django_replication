@@ -38,12 +38,14 @@ PRIORITY_LEVEL = [
     ("-", "-"),
 ]
 
+
 class ToolsChoices(models.TextChoices):
     SUPPLIES = "supplies", "Supplies needed"
     TOOLS = "tools", "Tools needed"
     BOTH = "both", "Supplies and tools needed"
     UNKNOWN = "unknown", "Unknown"
     NONE = "none", "No supplies or tools needed"
+
 
 # Запросы примеры:
 #
@@ -70,17 +72,42 @@ class HelpTicket(models.Model):
         verbose_name="Parent ticket",
     )
 
-    category = models.ForeignKey("core.Category", on_delete=models.SET_NULL, null=True, blank=True, related_name="help_ticket")
+    category = models.ForeignKey(
+        "core.Category",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="help_ticket",
+    )
     body = models.TextField("Ticket", blank=True, null=True)
     note = models.TextField("Note", blank=True, null=True)
-    status = models.CharField("Status", max_length=50, choices=STATUS_CHOICES, default="send")
-    priority = models.CharField("Priority level", max_length=50, choices=PRIORITY_LEVEL, default="-")
-    tools = models.CharField("Supplies/tools", max_length=32, choices=ToolsChoices.choices, blank=True, default="")
-    document = models.FileField("Document", upload_to=model_directory_path, blank=True, null=True)
+    status = models.CharField(
+        "Status", max_length=50, choices=STATUS_CHOICES, default="send"
+    )
+    priority = models.CharField(
+        "Priority level", max_length=50, choices=PRIORITY_LEVEL, default="-"
+    )
+    tools = models.CharField(
+        "Supplies/tools",
+        max_length=32,
+        choices=ToolsChoices.choices,
+        blank=True,
+        default="",
+    )
+    document = models.FileField(
+        "Document", upload_to=model_directory_path, blank=True, null=True
+    )
     date_opened = models.DateTimeField("Date opened", blank=True, null=True)
     date_completed = models.DateTimeField("Date completed", blank=True, null=True)
 
-    created_for = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="created_for_tickets", verbose_name="Created for")
+    created_for = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_for_tickets",
+        verbose_name="Created for",
+    )
     assigned_to = models.ForeignKey(
         "company.Employees",
         on_delete=models.SET_NULL,
@@ -99,17 +126,79 @@ class HelpTicket(models.Model):
     )
 
     # <-- four target FKs (nullable) -->
-    employees = models.ForeignKey("company.Employees", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_employees")
-    firecrew = models.ForeignKey("company.FireCrew", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_firecrew")
-    dispatch = models.ForeignKey("dispatch.Dispatch", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_dispatch")
-    equipment_group = models.ForeignKey("dispatch.Equipment_group", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_equipment_group")
-    saw = models.ForeignKey("dispatch.Saw", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_saw")
-    radio = models.ForeignKey("dispatch.Radio", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_radio")
-    phone = models.ForeignKey("dispatch.Phone", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_phone")
-    truck = models.ForeignKey("dispatch.Truck", on_delete=models.CASCADE, null=True, blank=True, related_name="tickets_as_truck")
+    employees = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_employees",
+    )
+    firecrew = models.ForeignKey(
+        "company.FireCrew",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_firecrew",
+    )
+    dispatch = models.ForeignKey(
+        "dispatch.Dispatch",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_dispatch",
+    )
+    equipment_group = models.ForeignKey(
+        "dispatch.Equipment_group",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_equipment_group",
+    )
+    saw = models.ForeignKey(
+        "dispatch.Saw",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_saw",
+    )
+    radio = models.ForeignKey(
+        "dispatch.Radio",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_radio",
+    )
+    phone = models.ForeignKey(
+        "dispatch.Phone",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_phone",
+    )
+    truck = models.ForeignKey(
+        "dispatch.Truck",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_truck",
+    )
 
-    created_by = models.ForeignKey("company.Employees", on_delete=models.SET_NULL, null=True, blank=True, related_name="created_tickets", verbose_name="Created by")
-    created_by_admin = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="created_tickets_admin", verbose_name="Created by admin")
+    created_by = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_tickets",
+        verbose_name="Created by",
+    )
+    created_by_admin = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_tickets_admin",
+        verbose_name="Created by admin",
+    )
     metadata = models.JSONField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -135,7 +224,9 @@ class HelpTicket(models.Model):
 
     def document_preview(self):
         if self.document:
-            return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
+            return format_html(
+                '<a href="{}" target="_blank">document</a>', self.document.url
+            )
         return ""
 
     def get_attached(self):
@@ -160,7 +251,10 @@ class HelpTicket(models.Model):
         targets = ALLOWED_ATTACHMENT_FIELDS
         set_targets = [t for t in targets if getattr(self, t) is not None]
         if len(set_targets) > 1:
-            raise ValidationError("Ticket must be attached to at most one object. Found: " + ", ".join(set_targets))
+            raise ValidationError(
+                "Ticket must be attached to at most one object. Found: "
+                + ", ".join(set_targets)
+            )
 
         if self.parent_id and self._has_cycle():
             raise ValidationError("Parent relation creates a cycle.")
