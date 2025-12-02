@@ -38,6 +38,7 @@ from company.models.Employees import (
     Notes,
 )
 from company.services import EmployeesService
+from core.models.admin_config import ConfigurableInlineMixin
 from core.resolve_param_behavior import resolve_param_behavior
 from exchange.models import Contacts_Prop
 from paychex.models import Paycheck
@@ -392,7 +393,7 @@ class EmployeesPicturesInline(admin.TabularInline):
     # ordering = ()
 
 
-class EmergencyContactInline(admin.TabularInline):
+class EmergencyContactInline(ConfigurableInlineMixin, admin.TabularInline):
     # def has_add_permission(self, request, obj=None):
     #     return False
 
@@ -507,7 +508,7 @@ class EmergencyContactInline(admin.TabularInline):
 #     ordering = ("-updated_at",)
 
 
-class NomexCheckOutInline(admin.TabularInline):
+class NomexCheckOutInline(ConfigurableInlineMixin, admin.TabularInline):
     model = NomexCheckOut
     fields = (
         "date",
@@ -521,7 +522,7 @@ class NomexCheckOutInline(admin.TabularInline):
     ordering = ("-updated_at",)
 
 
-class NomexCheckInInline(admin.TabularInline):
+class NomexCheckInInline(ConfigurableInlineMixin, admin.TabularInline):
     model = NomexCheckIn
     fields = (
         "date",
@@ -585,7 +586,7 @@ class NomexCheckInInline(admin.TabularInline):
 #     ordering = ("-updated_at",)
 
 
-class TaskBookInline(admin.TabularInline):
+class TaskBookInline(ConfigurableInlineMixin, admin.TabularInline):
     model = TaskBook
     fields = (
         "type_of_taskbook",
@@ -603,7 +604,7 @@ class TaskBookInline(admin.TabularInline):
     ordering = ("-updated_at",)
 
 
-class NotesInline(admin.TabularInline):
+class NotesInline(ConfigurableInlineMixin, admin.TabularInline):
     model = Notes
     fields = ("body",)
     readonly_fields = ()
@@ -646,7 +647,7 @@ class NotesInline(admin.TabularInline):
 #     ordering = ("-updated_at",)
 
 
-class CourseInline(admin.TabularInline):
+class CourseInline(ConfigurableInlineMixin, admin.TabularInline):
     model = Course
     fields = (
         "training_type",
@@ -681,7 +682,7 @@ class CourseInline(admin.TabularInline):
 #     ordering = ("-updated_at",)
 
 
-class StudentInline(admin.TabularInline):
+class StudentInline(ConfigurableInlineMixin, admin.TabularInline):
     model = Student
     autocomplete_fields = ("training_class",)
     fields = (
@@ -726,7 +727,7 @@ class StudentInline(admin.TabularInline):
         return "-"
 
 
-class RateOfPayInline(admin.TabularInline):
+class RateOfPayInline(ConfigurableInlineMixin, admin.TabularInline):
     model = RateOfPay
     fields = (
         "base_rate",
@@ -761,7 +762,7 @@ class RateOfPayInline(admin.TabularInline):
 #     ordering = ("-updated_at",)
 
 
-class FireRunInline(admin.TabularInline):
+class FireRunInline(ConfigurableInlineMixin, admin.TabularInline):
     model = FireRun
     fk_name = "employee"
     extra = 0
@@ -775,19 +776,19 @@ class FireRunInline(admin.TabularInline):
     #     if not crew_crew_name or crew_crew_name == "-":
     #         return "-"
     #     url = reverse("admin:company_crew_change", args=[instance.crew.id])
-    #     return format_html('<a href="{}" style="white-space: nowrap !important;" 
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;"
     # rel="noreferrer noopener">{}</a>', url, crew_crew_name)
 
     # @admin.display(description="Crew boss")
     # def crwb_link_to_firerun(self, instance):
     #     url = reverse("admin:company_firerun_change", args=[instance.id])
-    #     return format_html('<a href="{}" style="white-space: nowrap !important;" 
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;"
     # rel="noreferrer noopener">{}</a>', url, instance.crwb or "-")
 
     # @admin.display(description="Incident date")
     # def start_date_link_to_firerun(self, instance):
     #     url = reverse("admin:company_firerun_change", args=[instance.id])
-    #     return format_html('<a href="{}" style="white-space: nowrap !important;" 
+    #     return format_html('<a href="{}" style="white-space: nowrap !important;"
     # rel="noreferrer noopener">{}</a>', url, instance.start_date or "-")
 
     fields = (
@@ -889,7 +890,7 @@ class FireRunInline(admin.TabularInline):
         return fire.activity_code if fire else "-"
 
 
-class DrawsInline(admin.TabularInline):
+class DrawsInline(ConfigurableInlineMixin, admin.TabularInline):
     model = Draws
     extra = 0
     can_delete = True
@@ -906,7 +907,7 @@ class DrawsInline(admin.TabularInline):
     )
 
 
-class PayInline(admin.TabularInline):
+class PayInline(ConfigurableInlineMixin, admin.TabularInline):
     model = Draws
     extra = 0
     can_delete = True

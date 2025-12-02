@@ -612,6 +612,11 @@ class CustomIndexDashboard(Dashboard):
                             "url": reverse("admin:company_tag_changelist"),
                             "external": False,
                         },
+                        {
+                            "title": _("Inline config"),
+                            "url": reverse("admin:core_admininlineconfig_changelist"),
+                            "external": False,
+                        },
                     ],
                 )
             )
