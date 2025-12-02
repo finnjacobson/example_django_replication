@@ -816,64 +816,144 @@ class EmployeesTableData(View):
             #         all_params = all_params + saved_filter.columns_main
 
             relations_params, relations_params_trans = get_relations_params()
-            if order_column_index is not None and order_dir is not None:
+            all_columns = ["File As"] + all_params + relations_params
+
+            # Collect all order parameters from request
+            order_params = []
+            i = 0
+            while True:
+                column_key = f"order[{i}][column]"
+                dir_key = f"order[{i}][dir]"
+                if column_key not in request.POST or dir_key not in request.POST:
+                    break
+                try:
+                    column_index = int(request.POST.get(column_key))
+                    order_dir_param = request.POST.get(dir_key)
+                    if 0 <= column_index < len(all_columns) and order_dir_param:
+                        order_params.append((column_index, order_dir_param))
+                except (ValueError, IndexError):
+                    pass
+                i += 1
+
+            # Fallback to single order if no multi-order found
+            if not order_params and order_column_index is not None and order_dir is not None:
+                order_params = [(order_column_index, order_dir)]
+
+            if order_params:
                 from company.models import Employees_Parameters
 
-                all_columns = ["File As"] + all_params + relations_params
-                order_column_name = all_columns[order_column_index]
-                # print("order_column_index", order_column_index)
-                # print("order_column_name", order_column_name)
-                # print("order_dir", order_dir)
-
                 relation_param_to_annotation = get_relation_param_to_annotation()
-
                 employees_qs = get_employees_all_prefetch_related()
 
-                # Для привязки анотаций связанных таблиц, по которым мы хотим сделать ордер
-                if (
-                    order_column_name in relation_param_to_annotation
-                    and relation_param_to_annotation[order_column_name]
-                ):
-                    alias, annotation = relation_param_to_annotation[order_column_name]
-                    employees_qs = employees_qs.annotate(**{alias: annotation})
+                order_fields = []
+                annotations_to_apply = {}
+                param_type_annotations = {}
 
-                # Для ордера по полям из таблицы параметров
-                if order_column_name not in relation_param_to_annotation:
+                # Process each order column (only those that were actually clicked)
+                for idx, (column_index, order_dir_param) in enumerate(order_params):
+                    order_column_name = all_columns[column_index]
+
+                    # Check if it's a manual field (no annotation needed)
+                    manual = {
+                        "id": "id",
+                        "Fire Crew": "fire_crew__name",
+                        "Created": "created_at",
+                        "Last modified name": "last_modified_name",
+                        "Modified time in exc": "last_modified_time",
+                        "Created in exc": "datetime_created",
+                        "Updated": "updated_at",
+                    }
+
+                    if order_column_name in manual:
+                        field = manual[order_column_name]
+                        order_fields.append(field if order_dir_param == "desc" else f"-{field}")
+                        continue
+
+                    # Check if it's a relation field
+                    if (
+                        order_column_name in relation_param_to_annotation
+                        and relation_param_to_annotation[order_column_name]
+                    ):
+                        alias, annotation = relation_param_to_annotation[order_column_name]
+                        if alias not in annotations_to_apply:
+                            annotations_to_apply[alias] = annotation
+                        order_fields.append(alias if order_dir_param == "desc" else f"-{alias}")
+                        continue
+
+                    # Employees_Parameters field - needs custom annotation
                     if order_column_name == "File As":
                         order_column_name = "surname"
-                    # Получаем тип параметра напрямую
+                        # "File As" maps to "surname" which is a manual field
+                        order_fields.append("surname" if order_dir_param == "desc" else "-surname")
+                        continue
+
+                    # Create unique annotation names only for fields that need them
+                    param_type_name = f"param_type_{idx}"
+                    annotation_name = f"sorted_param_{idx}"
+
+                    # Get parameter type
                     param_type_subquery = Contacts_Prop.objects.filter(
                         property_name=order_column_name
                     ).values("property_type")[:1]
 
-                    # Подзапрос для получения значения
+                    # Subquery for value
                     value_subquery = Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
                         contacts_prop__property_name=order_column_name,
                     ).values("value")[:1]
 
-                    # Подзапрос для получения даты
+                    # Subquery for date
                     value_date_subquery = Employees_Parameters.objects.filter(
                         employee=OuterRef("pk"),
                         contacts_prop__property_name=order_column_name,
                     ).values("value_date")[:1]
 
-                    # Выбираем, по чему сортировать — по строке или по дате
-                    employees_qs = employees_qs.annotate(
-                        param_type=Subquery(param_type_subquery),
-                        sorted_param=Case(
-                            When(
-                                param_type="SystemTime",
-                                then=Subquery(value_date_subquery),
-                            ),
-                            default=Subquery(value_subquery),
-                            output_field=DateField(),  # для строк, можно заменить на DateField для дат, если надо
-                        ),
-                    )
+                    # Store annotations (will be applied in two steps)
+                    param_type_annotations[param_type_name] = Subquery(param_type_subquery)
+                    # Store sorted_param definition to apply after param_type
+                    annotations_to_apply[annotation_name] = {
+                        "param_type_name": param_type_name,
+                        "value_subquery": value_subquery,
+                        "value_date_subquery": value_date_subquery,
+                    }
 
-                employees_qs = get_order_employees_related(
-                    employees_qs, order_column_name, order_dir
-                )
+                    order_fields.append(annotation_name if order_dir_param == "desc" else f"-{annotation_name}")
+
+                # Apply param_type annotations first (needed for Case/When)
+                if param_type_annotations:
+                    employees_qs = employees_qs.annotate(**param_type_annotations)
+
+                # Separate relation annotations from sorted_param definitions
+                relation_annos = {}
+                sorted_param_defs = {}
+                for key, value in annotations_to_apply.items():
+                    if isinstance(value, dict) and "param_type_name" in value:
+                        sorted_param_defs[key] = value
+                    else:
+                        relation_annos[key] = value
+
+                # Apply relation annotations
+                if relation_annos:
+                    employees_qs = employees_qs.annotate(**relation_annos)
+
+                # Apply sorted_param annotations (can now reference param_type via Q)
+                if sorted_param_defs:
+                    sorted_annos = {}
+                    for annotation_name, annotation_data in sorted_param_defs.items():
+                        param_type_name = annotation_data["param_type_name"]
+                        sorted_annos[annotation_name] = Case(
+                            When(
+                                Q(**{param_type_name: "SystemTime"}),
+                                then=annotation_data["value_date_subquery"],
+                            ),
+                            default=annotation_data["value_subquery"],
+                            output_field=DateField(),
+                        )
+                    employees_qs = employees_qs.annotate(**sorted_annos)
+
+                # Apply all order fields
+                if order_fields:
+                    employees_qs = employees_qs.order_by(*order_fields)
 
             else:
                 print("order_by", "-updated_at")
