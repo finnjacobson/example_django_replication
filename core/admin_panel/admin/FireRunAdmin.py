@@ -2,8 +2,8 @@ from dalf.admin import DALFModelAdmin, DALFRelatedFieldAjax
 from django.contrib import admin
 from django.contrib.admin.views.main import ChangeList
 from django.template.response import TemplateResponse
-from django.urls import reverse
-from django.utils.html import format_html
+# from django.urls import reverse
+# from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
 
 from import_export.admin import ExportActionModelAdmin
@@ -61,32 +61,32 @@ class FireRunResource(resources.ModelResource):
     class Meta:
         model = FireRun
         fields = (
-            "firefighter_name",# Firefighter Name
-            "job_code",# Job Code
-            "activity_code",# Activity Code (WF)
-            "start_date",# Start Date
-            "agency",# Agency
-            "state",# State
-            "operational_periods",# Operational Periods
-            "incident_type",# Incident Type
-            "fuel_type",# Fuel Type 1-4
-            "fire_size",# Fire Size A, B, C, D, E, F, G
-            "incident_name",# Incident Name
-            "incident_type_dup",# Incident Type
-            "agency_ask_chris",# Agency ask chris,
-            "state_dup",# State
-            "operational_dup",# Operational Periods
-            "month_year",# Month/Year
-            "hotline_shifts",# Hotline Shifts
-            "fire_number",# Fire Number box9
-            "eval_hotline",# Eval Hotline? (B/LC/HL/NA)
-            "hotline_in_remarks",# Hotline in Remarks? (Y/N)
-            "total_shift",# Total Shift Tickets
-            "crew_boss",# Crew Boss
-            "contract_number",# Contract Number box4
-            "crew_number",# Crew Number
-            "rating",# Rating
-            "ranking",# Ranking
+            "firefighter_name",  # Firefighter Name
+            "job_code",  # Job Code
+            "activity_code",  # Activity Code (WF)
+            "start_date",  # Start Date
+            "agency",  # Agency
+            "state",  # State
+            "operational_periods",  # Operational Periods
+            "incident_type",  # Incident Type
+            "fuel_type",  # Fuel Type 1-4
+            "fire_size",  # Fire Size A, B, C, D, E, F, G
+            "incident_name",  # Incident Name
+            "incident_type_dup",  # Incident Type
+            "agency_ask_chris",  # Agency ask chris,
+            "state_dup",  # State
+            "operational_dup",  # Operational Periods
+            "month_year",  # Month/Year
+            "hotline_shifts",  # Hotline Shifts
+            "fire_number",  # Fire Number box9
+            "eval_hotline",  # Eval Hotline? (B/LC/HL/NA)
+            "hotline_in_remarks",  # Hotline in Remarks? (Y/N)
+            "total_shift",  # Total Shift Tickets
+            "crew_boss",  # Crew Boss
+            "contract_number",  # Contract Number box4
+            "crew_number",  # Crew Number
+            "rating",  # Rating
+            "ranking",  # Ranking
         )
         export_order = fields
 
@@ -225,8 +225,10 @@ class DayOnFireInline(admin.TabularInline):
 
     # @admin.display(description="Updated At")
     # def updated_at_link(self, instance):
-    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-    #     return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name),
+    #  args=[instance.id])
+    #     return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>',
+    #  url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
 
 
 @admin.register(FireRun)
