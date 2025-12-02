@@ -29,6 +29,7 @@ class DispatchStatusFilter(admin.SimpleListFilter):
             return queryset
         return queryset.filter(crew__fire__dispatch_entries__status=val).distinct()
 
+
 class FireRunResource(resources.ModelResource):
     firefighter_name = fields.Field(column_name="Firefighter Name")
     job_code = fields.Field(column_name="Job Code")
@@ -36,7 +37,7 @@ class FireRunResource(resources.ModelResource):
     start_date = fields.Field(column_name="Start Date")
     agency = fields.Field(column_name="Agency")
     state = fields.Field(column_name="State")
-    operational_periods = fields.Field(column_name="Operational Periods")
+    operational_periods = fields.Field(column_name="Oper. periods")
     incident_type = fields.Field(column_name="Incident Type")
     fuel_type = fields.Field(column_name="Fuel Type 1-4")
     fire_size = fields.Field(column_name="Fire Size A, B, C, D, E, F, G")

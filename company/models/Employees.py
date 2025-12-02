@@ -1697,7 +1697,7 @@ class FireRun(models.Model):
         "Total shift tickets", blank=True, null=True
     )
     operational_periods = models.IntegerField(
-        "Operational periods", blank=True, null=True
+        "Oper. periods", blank=True, null=True
     )
     activity_code = models.CharField(
         "Activity code", max_length=25, blank=True, null=True

@@ -863,7 +863,7 @@ class FireRunInline(admin.TabularInline):
         fire = instance.crew.fire if instance.crew and instance.crew.fire else None
         return fire.fire_number if fire else "-"
 
-    @admin.display(description="Management Type or Complexity Level")
+    @admin.display(description="Level")  # Management Type or Complexity Level
     def crew_fire_incident_type(self, instance):
         fire = instance.crew.fire if instance.crew and instance.crew.fire else None
         return fire.incident_type if fire else "-"
