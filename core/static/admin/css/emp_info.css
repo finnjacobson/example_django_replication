@@ -156,17 +156,21 @@ fieldset.grp-module .grp-row.grp-cells.document_preview {
     padding-right: 10px !important;
     padding-left: 10px !important;
 }
+
 #fire_run_entries-group .grp-td * {
     white-space: nowrap !important;
 }
+
 #fire_run_entries-group .grp-td,
-#fire_run_entries-group .grp-td > div {
+#fire_run_entries-group .grp-td>div {
     min-width: 25px !important;
 }
+
 #fire_run_entries-group .grp-td {
     padding: 0 !important;
     vertical-align: middle;
 }
+
 #fire_run_entries-group .grp-td.grp-tools-container {
     width: 100% !important;
 }
