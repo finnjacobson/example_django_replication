@@ -162,7 +162,7 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(
             modules.ModelList(
-                _("History"),
+                _("Objects"),
                 column=1,
                 collapsible=True,
                 css_classes=("collapse closed grp-closed g-d-12",),

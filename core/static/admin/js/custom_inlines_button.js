@@ -11,6 +11,14 @@ document.addEventListener("DOMContentLoaded", function () {
     //     fireRunGroup.appendChild(customDiv);  // 👈 вставляем внутрь, в самый конец
     // }
 
+    const fireRunGroup = document.querySelector("#fire_run_entries-group");
+    if (fireRunGroup) {
+        const customDiv = document.createElement("div");
+        customDiv.innerHTML = '<a target="_blank" rel="noreferrer noopener" href="/admin/company/firerun/?employee__id__exact='+empId+'">See all FireRun</a>';
+        customDiv.style.margin = "0 10px";
+        fireRunGroup.appendChild(customDiv);
+    }
+
     const studentGroup = document.querySelector("#student_entries-group");
     if (studentGroup) {
         const customDiv = document.createElement("div");

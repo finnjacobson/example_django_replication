@@ -103,8 +103,8 @@ textarea.vLargeTextField {
 }
 
 .grp-container .select2-container {
-    width: 500px !important;
-    min-width: 400px;
+    width: 386px !important;
+    min-width: 386px;
 }
 
 .grp-container .select2-container--default .select2-selection--multiple .select2-selection__choice {

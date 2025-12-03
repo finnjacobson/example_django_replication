@@ -30,6 +30,24 @@ class DispatchStatusFilter(admin.SimpleListFilter):
         return queryset.filter(crew__fire__dispatch_entries__status=val).distinct()
 
 
+class TaskBookFilter(admin.SimpleListFilter):
+    title = "Task Book"
+    parameter_name = "has_task_book"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Has Task Book"),
+            ("no", "No Task Book"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(task_book__isnull=False)
+        elif self.value() == "no":
+            return queryset.filter(task_book__isnull=True)
+        return queryset
+
+
 class FireRunResource(resources.ModelResource):
     firefighter_name = fields.Field(column_name="Firefighter Name")
     job_code = fields.Field(column_name="Job Code")
@@ -261,13 +279,15 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     list_filter = (
         ("crew", DALFRelatedFieldAjax),
         ("crwb", DALFRelatedFieldAjax),
+        ("task_book", DALFRelatedFieldAjax),
+        TaskBookFilter,
         ("employee", DALFRelatedFieldAjax),
         ("job_title", MultiSelectDropdownFilter),
         DispatchStatusFilter,
         ("start_date", DateRangeFilter),
     )
 
-    autocomplete_fields = ("employee", "crwb", "crew")
+    autocomplete_fields = ("employee", "crwb", "task_book", "crew")
     # raw_id_fields = ("employee", "crwb", "crew")
 
     # #TO-DO
@@ -290,6 +310,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         "job_title",
         # "firefighter_name",
         "crwb",
+        "task_book",
         "start_date",
         "total_shift_tickets",
         "operational_periods",
@@ -318,6 +339,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         "job_title",
         # "firefighter_name",
         "crwb",
+        "task_book",
         "start_date",
         "total_shift_tickets",
         "operational_periods",
@@ -336,7 +358,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         # "month_year",
         "hotline_shifts",
     )
-    ordering = ()
+    ordering = ("-start_date",)
 
     fields = (
         "employee",
@@ -344,6 +366,7 @@ class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
         # "firefighter_name",
         "start_date",
         "crwb",
+        "task_book",
         "total_shift_tickets",
         "operational_periods",
         "activity_code",

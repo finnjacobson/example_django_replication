@@ -1673,6 +1673,13 @@ class FireRun(models.Model):
     crew = models.ForeignKey(
         Crew, on_delete=models.CASCADE, related_name="fire_run_entries"
     )
+    task_book = models.ForeignKey(
+        TaskBook,
+        on_delete=models.CASCADE,
+        related_name="fire_run_entries",
+        blank=True,
+        null=True,
+    )
     firefighter_name = models.CharField(
         max_length=255, blank=True, null=True
     )  # Логируем и заполняем из этого employee

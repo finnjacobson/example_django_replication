@@ -812,6 +812,7 @@ class FireRunInline(ConfigurableInlineMixin, admin.TabularInline):
         "hotline_in_remarks",
         "rating",
         "ranking",
+        "task_book",
     )
     readonly_fields = (
         # "start_date_link_to_firerun",
@@ -832,6 +833,7 @@ class FireRunInline(ConfigurableInlineMixin, admin.TabularInline):
         "hotline_shifts",
         "eval_hotline",
         "hotline_in_remarks",
+        "task_book",
         # "rating",
         # "ranking",
     )
