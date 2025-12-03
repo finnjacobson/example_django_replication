@@ -6,26 +6,34 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
 from django.utils import timezone
 
-# Какие app'ы включать в диаграмму:
-APPS = ["company", "dispatch", "exchange"]  # при желании дополни
-# APPS = [
-#     "exchange",
-#     "company",
-#     "privser",
-#     "synchronization",
-#     "paychex",
-#     "dispatch",
-#     "frontend",
-#     "pwa_vehicle",
-#     "pwa_crwb",
-# ]
+# Which apps to include in the diagram:
+# APPS = ["company", "dispatch", "exchange"]
+APPS = [
+    "core",
+    "more_admin_filters",
+    "django_extensions",
+    "dalf",
+    "ajax_datatable",
+    "exchange",
+    "company",
+    "attendance",
+    "privser",
+    "synchronization",
+    "paychex",
+    "dispatch",
+    "frontend",
+    "pwa_vehicle",
+    "pwa_crwb",
+    "pwa_notifications",
+]
+
 
 @staff_member_required
 def schema_diagram_view(request):
     """
-    Генерит ER-диаграмму через django-extensions graph_models и показывает картинку.
+    Generates ER diagram via django-extensions graph_models and displays the image.
 
-    На сервере установлен Graphviz и питон-пакеты:
+    On the server, Graphviz and Python packages are installed:
     sudo apt-get update && sudo apt-get install -y graphviz
     pip install django-extensions pydot pydotplus
     """
@@ -33,17 +41,20 @@ def schema_diagram_view(request):
     out_dir.mkdir(parents=True, exist_ok=True)
     img_path = out_dir / "schema_full.png"
 
-    # Команда для генерации PNG (с полями). Убери --verbose-names если не нужно.
+    # Command to generate PNG (with fields). Remove --verbose-names if not needed.
     cmd = [
-        sys.executable, "manage.py", "graph_models",
+        sys.executable,
+        "manage.py",
+        "graph_models",
         *APPS,
-        "-g",                  # group-models
+        "-g",  # group-models
         "--verbose-names",
-        "-o", str(img_path)
+        "-o",
+        str(img_path),
     ]
 
     try:
-        # cwd=BASE_DIR гарантирует, что manage.py найдется.
+        # cwd=BASE_DIR ensures that manage.py will be found.
         subprocess.run(cmd, check=True, capture_output=True, cwd=settings.BASE_DIR)
     except subprocess.CalledProcessError as e:
         return render(
@@ -59,8 +70,9 @@ def schema_diagram_view(request):
         )
 
     # bust cache
-    img_url = f'{settings.MEDIA_URL}diagrams/schema_full.png?ts={int(timezone.now().timestamp())}'
-    return render(request, "admin/schema/schema_diagram.html", {
-        "title": "ER Diagram",
-        "img_url": img_url
-    })
+    img_url = f"{settings.MEDIA_URL}diagrams/schema_full.png?ts={int(timezone.now().timestamp())}"
+    return render(
+        request,
+        "admin/schema/schema_diagram.html",
+        {"title": "ER Diagram", "img_url": img_url},
+    )
