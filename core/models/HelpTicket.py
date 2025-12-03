@@ -16,12 +16,16 @@ ALLOWED_ATTACHMENT_FIELDS = {
     "phone",
     "truck",
 }
-
+# __Change help ticket status names - task from Lee
+# Send = Not started
+# Processing = Started
+# Completed  = Finished
+# Un Resolved = Unable to complete
 STATUS_CHOICES = [
-    ("send", "Send"),
-    ("processing", "Processing"),
-    ("completed", "Completed"),
-    ("unresolved", "Unresolved"),
+    ("send", "Not started"),
+    ("processing", "Started"),
+    ("completed", "Finished"),
+    ("unresolved", "Unable to complete"),
 ]
 
 PRIORITY_LEVEL = [

@@ -1,16 +1,5 @@
 from django.db import models
 
-# STATUS_CHOICES = [
-#     ("send", "Send"),
-#     ("processing", "Processing"),
-#     ("completed", "Completed"),
-#     ("unresolved", "Unresolved"),
-# ]
-
-'''
-
-'''
-
 
 class Paycheck(models.Model):
     paycheck_id = models.CharField(max_length=128, unique=True, db_index=True)

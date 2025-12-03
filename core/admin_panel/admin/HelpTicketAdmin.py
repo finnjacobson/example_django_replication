@@ -150,12 +150,12 @@ class StatusCombinedFilter(admin.SimpleListFilter):
     def lookups(self, request, model_admin):
         return [
             ("all", "All"),
-            ("send", "Send"),
-            ("processing", "Processing"),
-            ("completed", "Completed"),
-            ("unresolved", "Unresolved"),
-            ("processing_send", "Processing & Send"),
-            ("send_unresolved", "Send & Unresolved"),
+            ("send", "Not started"),
+            ("processing", "Started"),
+            ("completed", "Finished"),
+            ("unresolved", "Unable to complete"),
+            ("processing_send", "Not started & Started"),
+            ("send_unresolved", "Not started & Unable to complete"),
         ]
 
     def queryset(self, request, queryset):

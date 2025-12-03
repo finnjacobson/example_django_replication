@@ -1,12 +1,5 @@
 from django.db import models
 
-# STATUS_CHOICES = [
-#     ("send", "Send"),
-#     ("processing", "Processing"),
-#     ("completed", "Completed"),
-#     ("unresolved", "Unresolved"),
-# ]
-
 '''
 {
     "metadata": {
