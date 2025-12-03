@@ -22,6 +22,8 @@ class CompanyAdmin(FlexListAdmin):
         "tax",
         "mspa",
         "email",
+        "articles_of_organization_file",
+        "mspa_license_file",
         "updated_at",
     )
     list_editable = (
@@ -32,6 +34,8 @@ class CompanyAdmin(FlexListAdmin):
         "tax",
         "mspa",
         "email",
+        "articles_of_organization_file",
+        "mspa_license_file",
     )
     ordering = ()
 
@@ -43,6 +47,8 @@ class CompanyAdmin(FlexListAdmin):
         "tax",
         "mspa",
         "email",
+        "articles_of_organization_file",
+        "mspa_license_file",
         "updated_at",
     )
     readonly_fields = (
