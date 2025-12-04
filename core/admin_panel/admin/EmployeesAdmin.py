@@ -785,14 +785,26 @@ class FireRunInline(ConfigurableInlineMixin, admin.TabularInline):
     #     return format_html('<a href="{}" style="white-space: nowrap !important;"
     # rel="noreferrer noopener">{}</a>', url, instance.crwb or "-")
 
-    # @admin.display(description="Incident date")
-    # def start_date_link_to_firerun(self, instance):
-    #     url = reverse("admin:company_firerun_change", args=[instance.id])
-    #     return format_html('<a href="{}" style="white-space: nowrap !important;"
-    # rel="noreferrer noopener">{}</a>', url, instance.start_date or "-")
+    @admin.display(description="")
+    def arrow_to_firerun(self, instance):
+        url = reverse("admin:company_firerun_change", args=[instance.id])
+        return format_html(
+            '<a href="{}" class="grp-edit-link-arrow" title="Change">➜</a>',
+            url,
+        )
+
+    @admin.display(description="Incident date")
+    def start_date_link_to_firerun(self, instance):
+        url = reverse("admin:company_firerun_change", args=[instance.id])
+        return format_html(
+            '<a href="{}" style="white-space: nowrap !important;" rel="noreferrer noopener">{}</a>',
+            url,
+            instance.start_date.strftime("%m/%d/%Y") or "-",
+        )
 
     fields = (
-        # "start_date_link_to_firerun",
+        "arrow_to_firerun",
+        "start_date_link_to_firerun",
         "start_date",
         "job_title",
         "crew_fire_activity_code",
@@ -815,7 +827,8 @@ class FireRunInline(ConfigurableInlineMixin, admin.TabularInline):
         "task_book",
     )
     readonly_fields = (
-        # "start_date_link_to_firerun",
+        "arrow_to_firerun",
+        "start_date_link_to_firerun",
         "start_date",
         "job_title",
         "crew_fire_activity_code",

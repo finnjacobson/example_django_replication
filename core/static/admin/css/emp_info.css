@@ -174,3 +174,13 @@ fieldset.grp-module .grp-row.grp-cells.document_preview {
 #fire_run_entries-group .grp-td.grp-tools-container {
     width: 100% !important;
 }
+
+a.grp-edit-link-arrow {
+    font-size: 20px;
+    font-weight: 100;
+    color: gray;
+}
+
+a.grp-edit-link-arrow:hover {
+    color: #309bbf;
+}
