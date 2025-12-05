@@ -7,7 +7,6 @@ from django.db import models, transaction
 from django.db.models import Value
 from django.db.models.functions import Coalesce
 from django.utils.html import format_html
-from sorl.thumbnail import get_thumbnail
 
 from core.middleware import get_current_user
 from core.utils import model_directory_path, model_directory_path_ava
@@ -200,6 +199,45 @@ DRAWTYPE_CHOICES = [
 ]
 
 
+def get_document_preview(document_field):
+    """
+    Generate HTML preview for document field.
+    Supports images (with thumbnail), PDF (with PDF.js preview), and other files (as link).
+    """
+    if not document_field:
+        return ""
+    url = document_field.url
+    _, ext = os.path.splitext(url)
+    ext = ext.lower()
+
+    if ext in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"):
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener noreferrer">'
+            '<img src="{}" style="max-width:100px; max-height:100px; object-fit:contain;"/></a>',
+            url,
+            url,
+        )
+
+    if ext == ".pdf":
+        return format_html(
+            '<div class="pdf-preview-container">'
+            '<a class="pdf-preview" href="{}" target="_blank" rel="noopener noreferrer" '
+            'style="width:160px; height:120px; border:1px solid #ddd; '
+            'border-radius:4px; background:#f5f5f5; display:flex; '
+            'align-items:center; justify-content:center; cursor:pointer; '
+            'position:relative; overflow:hidden; text-decoration:none;" '
+            'title="Click to open PDF in new tab">'
+            '<span style="color:#999; font-size:12px;">Loading...</span>'
+            '</a>'
+            '</div>',
+            url,
+        )
+
+    return format_html(
+        '<a href="{}" target="_blank" rel="noopener noreferrer">open</a>', url
+    )
+
+
 class Employees(models.Model):
     class StatusCode(models.IntegerChoices):
         NEW = 0, "New"
@@ -297,12 +335,7 @@ class Employees(models.Model):
         return self.get_param_value("MobilePhone")
 
     def document_preview(self):
-        if self.document:
-            thumb = get_thumbnail(
-                self.document, "200x200", crop=False, upscale=False, quality=60
-            )
-            return format_html('<img class="img-click" src="{}" />', thumb.url)
-        return format_html('<div class="img-click">No Image</div>')
+        return get_document_preview(self.document)
 
     def __str__(self):
         return self.get_file_as or self.get_email or "-"
@@ -655,11 +688,7 @@ class MSPA(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        return get_document_preview(self.document)
 
 
 class IdentificationDocuments(models.Model):
@@ -721,11 +750,7 @@ class IdentificationDocuments(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        return get_document_preview(self.document)
 
 
 class DispatchingStatus(models.Model):
@@ -991,11 +1016,7 @@ class EmploymentPacket(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        return get_document_preview(self.document)
 
 
 class IQCCard(models.Model):
@@ -1038,11 +1059,7 @@ class IQCCard(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        return get_document_preview(self.document)
 
 
 class Interaction(models.Model):
@@ -1143,11 +1160,7 @@ class TaskBook(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        return get_document_preview(self.document)
 
 
 class Availability(models.Model):
@@ -1401,17 +1414,7 @@ class TrainingClass(models.Model):
         # return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            ext = os.path.splitext(self.document.name)[1].lower()
-            if ext == ".pdf":
-                return format_html(
-                    '<a href="{}" target="_blank">View PDF</a>', self.document.url
-                )
-            else:
-                return format_html(
-                    '<a href="{}" target="_blank">document</a>', self.document.url
-                )
-        return "No file"
+        return get_document_preview(self.document)
 
 
 class Student(models.Model):
@@ -1463,17 +1466,7 @@ class Student(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            ext = os.path.splitext(self.document.name)[1].lower()
-            if ext == ".pdf":
-                return format_html(
-                    '<a href="{}" target="_blank">View PDF</a>', self.document.url
-                )
-            else:
-                return format_html(
-                    '<a href="{}" target="_blank">document</a>', self.document.url
-                )
-        return "No file"
+        return get_document_preview(self.document)
 
 
 class RateOfPay(models.Model):
@@ -1813,11 +1806,7 @@ class CrewTimeReport(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        return get_document_preview(self.document)
 
 
 class Evaluation(models.Model):
@@ -1868,11 +1857,7 @@ class Evaluation(models.Model):
         return ", ".join(parts)
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        return get_document_preview(self.document)
 
 
 class DayOnFire(models.Model):
@@ -1904,8 +1889,6 @@ class DayOnFire(models.Model):
         max_digits=4, decimal_places=2, blank=True, null=True
     )
     hotline_in_remarks = models.BooleanField("Hotline in remarks", default=False)
-    # TODO we need to count operational periods and hotline shifts from the sum of the day on fire but
-    # we need those fields on day on fire for that.
     operational_periods = models.BooleanField("Operational periods", default=False)
     document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
     # job_title = models.CharField(max_length=255, blank=True, null=True)
@@ -1947,39 +1930,8 @@ class DayOnFire(models.Model):
 
         return ", ".join(parts)
 
-    # def document_preview(self):
-    #     if self.document:
-    #         return format_html('<a href="{}" target="_blank">document</a>', self.document.url)
-    #     return ""
     def document_preview(self):
-        if not self.document:
-            return ""
-        url = self.document.url
-        _, ext = os.path.splitext(url)
-        ext = ext.lower()
-
-        # Изображения — миниатюра с ссылкой на полный файл
-        if ext in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"):
-            return format_html(
-                '<a href="{}" target="_blank" rel="noopener noreferrer">'
-                '<img src="{}" style="max-width:100px; max-height:100px; object-fit:contain;"/></a>',
-                url,
-                url,
-            )
-
-        # PDF — встраиваем просмотр (браузер должен поддерживать)
-        if ext == ".pdf":
-            return format_html(
-                '<a href="{}" target="_blank" rel="noopener noreferrer">open PDF</a><br>'
-                '<iframe src="{}" style="width:160px; height:120px;" frameborder="0"></iframe>',
-                url,
-                url,
-            )
-
-        # Остальное — просто ссылка на скачивание/открытие
-        return format_html(
-            '<a href="{}" target="_blank" rel="noopener noreferrer">open</a>', url
-        )
+        return get_document_preview(self.document)
 
     document_preview.short_description = "Document preview"
 

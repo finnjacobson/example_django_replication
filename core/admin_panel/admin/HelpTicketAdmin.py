@@ -370,7 +370,7 @@ class HelpTicketAdmin(FlexListAdmin):
         ),
         "body",
         "note",
-        "document",
+        ("document", "document_preview"),
         "category",
         "tools",
         "created_by",
@@ -405,7 +405,7 @@ class HelpTicketAdmin(FlexListAdmin):
         ),
         "body",
         "note",
-        "document",
+        ("document", "document_preview"),
         "category",
         "tools",
         "created_by",
@@ -432,7 +432,7 @@ class HelpTicketAdmin(FlexListAdmin):
         return self._base_fields
 
     def get_readonly_fields(self, request, obj=None):
-        ro = ("created_by", "created_by_admin", "created_at", "updated_at")
+        ro = ("created_by", "created_by_admin", "created_at", "updated_at", "document_preview")
         if obj:
             return ro + ("parent_link",)
         return ro
@@ -477,6 +477,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "created_by_admin",
         "created_at",
         "updated_at",
+        "document_preview",
     )
 
     list_filter = (

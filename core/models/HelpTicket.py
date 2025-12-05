@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
-from django.utils.html import format_html
 from django.contrib.auth.models import Group
 
 from core.utils import model_directory_path
@@ -227,11 +226,10 @@ class HelpTicket(models.Model):
         return f"{self.title}"
 
     def document_preview(self):
-        if self.document:
-            return format_html(
-                '<a href="{}" target="_blank">document</a>', self.document.url
-            )
-        return ""
+        from company.models.Employees import get_document_preview
+        return get_document_preview(self.document)
+
+    document_preview.short_description = "Document preview"
 
     def get_attached(self):
         for name in ALLOWED_ATTACHMENT_FIELDS:

@@ -88,6 +88,8 @@ class GlobalMediaMixin:
             "grappelli/js/grappelli_related_link.js",
             "core/collapsible.js",
             "admin/js/helpticket_overlay_ajax_no_template.js",
+            "pdf/pdf.min.js",
+            "admin/js/pdf_preview.js",
         )
 
 
