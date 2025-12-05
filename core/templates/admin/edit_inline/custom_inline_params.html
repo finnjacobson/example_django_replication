@@ -4,35 +4,60 @@
             <h2 class="grp-collapse-handler">{{ group_name }}</h2>
         {% endif %}
 
-        <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 0 5px 10px">
+        <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 8px 12px 0px">
 
             {% for field in group.fields %}
                 <div style="min-width: 280px; display: inline-block">
-                    <label style="display: block; font-weight: bold;">
-                        {{ field.name }}
-                    </label>
-                    <span>
-                        {% if field.is_checkbox %}
-                            <input type="checkbox" name="{{ field.id }}" {% if field.value %}checked{% endif %}>
-                        {% elif field.is_date %}
-                            <input type="text" name="{{ field.id }}" class="vDateField" value="{{ field.value }}">
-                        {% elif field.is_file %}
-                            {% if field.value %}
-                                <a href="{{ field.value.url }}" target="_blank">{{ field.value.name }}</a><br>
-                                <input type="checkbox" name="delete_{{ field.id }}"> Clear<br>
+                    {% if field.id %}
+                        {% comment %}
+                         <span> Это супер работает, но заказчик захотел чтобы были пустые значения.
+                            {% if field.is_checkbox %}
+                                <input type="checkbox" name="{{ field.id }}" {% if field.value %}checked{% endif %}>
+                            {% elif field.is_date %}
+                                <input type="text" name="{{ field.id }}" class="vDateField" value="{{ field.value }}">
+                            {% elif field.is_file %}
+                                {% if field.value %}
+                                    <a href="{{ field.value.url }}" target="_blank">{{ field.value.name }}</a><br>
+                                    <input type="checkbox" name="delete_{{ field.id }}"> Clear<br>
+                                {% endif %}
+                                {{ field.widget_html|safe }}
+                            {% elif field.choices %}
+                                <select name="{{ field.id }}">
+                                    <option value="">---------</option>
+                                    {% for val, label in field.choices %}
+                                        <option value="{{ val }}" {% if val == field.value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <input type="text" name="{{ field.id }}" value="{{ field.value }}">
                             {% endif %}
-                            {{ field.widget_html|safe }}
-                        {% elif field.choices %}
-                            <select name="{{ field.id }}">
-                                <option value="">---------</option>
-                                {% for val, label in field.choices %}
-                                    <option value="{{ val }}" {% if val == field.value %}selected{% endif %}>{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                        {% else %}
-                            <input type="text" name="{{ field.id }}" value="{{ field.value }}">
-                        {% endif %}
-                    </span>
+                        </span>
+                        {% endcomment %}
+
+                        <span class="param-value">
+                            {% if field.is_checkbox %}
+                                <input type="checkbox" name="{{ field.id }}">
+                            {% elif field.is_date %}
+                                <input type="text" name="{{ field.id }}" class="vDateField" value="">
+                            {% elif field.is_file %}
+                                {{ field.widget_html|safe }}
+                            {% elif field.choices %}
+                                <select name="{{ field.id }}">
+                                    <option value="">---------</option>
+                                    {% for val, label in field.choices %}
+                                        <option value="{{ val }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <input type="text" name="{{ field.id }}" value="">
+                            {% endif %}
+                        </span>
+
+                        <label style="display: block; font-weight: bold;">
+                            {{ field.name }}
+                        </label>
+
+                    {% endif %}
                 </div>
             {% endfor %}
 

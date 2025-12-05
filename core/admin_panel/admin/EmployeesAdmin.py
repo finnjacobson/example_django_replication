@@ -1024,6 +1024,18 @@ def get_grouped_parameters(
     }
 
     def build_field(raw_name):
+        # Special marker for empty field (used to align table columns)
+        if raw_name is None:
+            return {
+                "name": "",
+                "id": "",
+                "value": "",
+                "is_checkbox": False,
+                "is_date": False,
+                "is_file": False,
+                "choices": None,
+                "widget_html": "",
+            }
         name = norm_name(raw_name)
         pair = all_params.get(name)
         if pair:
@@ -1051,14 +1063,16 @@ def get_grouped_parameters(
                 row = []
                 for name in it:
                     f = build_field(name)
-                    if f:
+                    # Always add field, even if it's empty (None marker)
+                    if f is not None:
                         row.append(f)
                         fields.append(f)
                 if row:
                     rows.append(row)
             else:
                 f = build_field(it)
-                if f:
+                # Always add field, even if it's empty (None marker)
+                if f is not None:
                     rows.append([f])
                     fields.append(f)
 
@@ -1732,6 +1746,7 @@ class EmployeesAdmin(FlexListAdmin):
     def employees_parameters_custom_block_for_admin(self, obj, request):
         FIELDS = {
             "Availability": [
+                None,  # Empty field for table column alignment (updated_at)
                 "Availability status",
                 # "Date of change",
                 "Date of expected future change",
@@ -1741,6 +1756,7 @@ class EmployeesAdmin(FlexListAdmin):
                 "Availability notes",
             ],
             "Dispatching statuses": [
+                None,  # Empty field for table column alignment (updated_at)
                 # "Dispatch Status Update Date",
                 # "Dispatch Status Update Time",
                 "Dispatch Call Status",
@@ -1750,6 +1766,7 @@ class EmployeesAdmin(FlexListAdmin):
                 "Dispatch notes",
             ],
             "Interactions": [
+                None,  # Empty field for table column alignment (updated_at)
                 "Type of interaction",
                 "Last Attempted Communication",
                 "Negative interaction",
@@ -1822,6 +1839,7 @@ class EmployeesAdmin(FlexListAdmin):
             obj,
             Availability,
             columns=[
+                "updated_at",
                 "availability_status",
                 # "date_of_change",
                 "date_of_expected_future_change",
@@ -1829,13 +1847,13 @@ class EmployeesAdmin(FlexListAdmin):
                 "location_city",
                 "travel_time",
                 "notes",
-                "updated_at",
             ],
         )
         dispatchingstatus_table = render_table(
             obj,
             DispatchingStatus,
             columns=[
+                "updated_at",
                 # "date",
                 # "time",
                 "dispatch_status",
@@ -1843,13 +1861,13 @@ class EmployeesAdmin(FlexListAdmin):
                 "ETA",
                 "location",
                 "notes",
-                "updated_at",
             ],
         )
         interaction_table = render_table(
             obj,
             Interaction,
             columns=[
+                "updated_at",
                 "type_of_interaction",
                 "date",
                 "negative_interaction",
