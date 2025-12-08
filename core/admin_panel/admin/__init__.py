@@ -25,7 +25,11 @@ from .FireCrewAdmin import FireCrewAdmin  # noqa: F401
 from .DispatchingStatusAdmin import DispatchingStatusAdmin  # noqa: F401
 from .EmergencyContactAdmin import EmergencyContactAdmin  # noqa: F401
 from .MSPAAdmin import MSPAAdmin  # noqa: F401
-from .IdentificationDocumentsAdmin import IdentificationDocumentsAdmin  # noqa: F401
+# from .IdentificationDocumentsAdmin import IdentificationDocumentsAdmin  # noqa: F401
+from .DriverLicenseAdmin import DriverLicenseAdmin  # noqa: F401
+from .PassportAdmin import PassportAdmin  # noqa: F401
+from .SocialSecurityNumberAdmin import SocialSecurityNumberAdmin  # noqa: F401
+from .MedicalCardAdmin import MedicalCardAdmin  # noqa: F401
 from .ManifestAdmin import ManifestAdmin  # noqa: F401
 from .DrugTestAdmin import DrugTestAdmin  # noqa: F401
 from .NomexCheckOutAdmin import NomexCheckOutAdmin  # noqa: F401

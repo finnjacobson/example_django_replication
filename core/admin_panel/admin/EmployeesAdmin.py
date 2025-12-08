@@ -1785,11 +1785,16 @@ class EmployeesAdmin(FlexListAdmin):
                 "ID 2 Back",
             ],
             "Passport": [
-                "Passport Number",
+                "Passport Issue Date",
                 "Passport Expiration Date",
+                "Passport Number",
+                "Passport Document",
             ],
             "Social Security Number": [
+                "Social Security Issue Date",
+                "Social Security Expiration Date",
                 "Social Security Number",
+                "Social Security Document",
             ],
             "Drug test": [
                 "Drug Test date",
@@ -1808,11 +1813,11 @@ class EmployeesAdmin(FlexListAdmin):
                 "IQC document",
             ],
             "Manifest": [
-                "Manifest Date, 2025",
-                "Manifest Date, 2024",
-                "Manifest Date, 2023",
-                "Manifest Date, 2022",
-                "Manifest Date, 2021",
+                # "Manifest Date, 2025",
+                # "Manifest Date, 2024",
+                # "Manifest Date, 2023",
+                # "Manifest Date, 2022",
+                # "Manifest Date, 2021",
                 "Manifest Date",
             ],
             "MSPA": [
@@ -1823,8 +1828,8 @@ class EmployeesAdmin(FlexListAdmin):
                 "MSPA document",
             ],
             "Medical Card": [
-                "Medical Card Expiration Date",
                 "Medical Card Issue Date",
+                "Medical Card Expiration Date",
                 "Medical Card Type",
                 "Medical Card Document",
             ],
@@ -1912,25 +1917,25 @@ class EmployeesAdmin(FlexListAdmin):
             "Driver's License": format_html(
                 '<a style="margin: 5px 5px 0 10px;" target="_blank" '
                 'rel="noreferrer noopener" '
-                'href="/admin/company/identificationdocuments/?q={}&type__exact=DL">History</a>',
+                'href="/admin/company/driverlicense/?q={}">History</a>',
                 obj.get_email,
             ),
             "Passport": format_html(
                 '<a style="margin: 5px 5px 0 10px;" target="_blank" '
                 'rel="noreferrer noopener" '
-                'href="/admin/company/identificationdocuments/?q={}&type__exact=PASSPORT">History</a>',
+                'href="/admin/company/passport/?q={}">History</a>',
                 obj.get_email,
             ),
             "Social Security Number": format_html(
                 '<a style="margin: 5px 5px 0 10px;" target="_blank" '
                 'rel="noreferrer noopener" '
-                'href="/admin/company/identificationdocuments/?q={}&type__exact=SSN">History</a>',
+                'href="/admin/company/socialsecuritynumber/?q={}">History</a>',
                 obj.get_email,
             ),
             "Medical Card": format_html(
                 '<a style="margin: 5px 5px 0 10px;" target="_blank" '
                 'rel="noreferrer noopener" '
-                'href="/admin/company/identificationdocuments/?q={}&type__exact=MEDICAL_CARD">History</a>',
+                'href="/admin/company/medicalcard/?q={}">History</a>',
                 obj.get_email,
             ),
             "Drug test": format_html(

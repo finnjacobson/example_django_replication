@@ -40,7 +40,7 @@ from company.models import (
     DispatchStatus,
     TaskBookType,
     EmployeeType,
-    IdentificationDocumentsType,
+    # IdentificationDocumentsType,
     TrainingType,
     Contacts_Prop,
     Tag,
@@ -75,9 +75,9 @@ def get_value_suggestions():
             ],
             "availability_entries__availability_status": AVAILABILITY_STATUS,
             "employees__type": [status.name for status in EmployeeType],
-            "identification_documents_entries__type": [
-                status.name for status in IdentificationDocumentsType
-            ],
+            # "identification_documents_entries__type": [
+            #     status.name for status in IdentificationDocumentsType
+            # ],
             "student_entries__training_class__course__training_type__name": list(
                 TrainingType.objects.values_list("name", flat=True)
             ),
@@ -140,7 +140,11 @@ def get_cached_grouped_fields_for_relations():
             "Employees",
             "FireCrew",
             "Contacts_Prop",
-            "IdentificationDocuments",
+            # "IdentificationDocuments",
+            "DriverLicense",
+            "Passport",
+            "SocialSecurityNumber",
+            "MedicalCard",
             "Student",
             "Dispatch",
             "Nomex",
@@ -312,8 +316,8 @@ def group_rel_fields_by_prefix(rel_fields):
 # 1
 def get_all_filterable_fields_info(root_model, max_depth=5):
     cache_key = "all_filterable_fields_info"
+    # cache.delete(cache_key)
     fields = cache.get(cache_key)
-    # cache.delete("all_filterable_fields_info")
 
     if fields is None:
         excluded_substrings = [
@@ -351,6 +355,10 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
             "mspa_entries",
             # "MSPA",
             "identification_documents_entries",
+            "dl_documents_entries",
+            "passport_entries",
+            "ssn_entries",
+            "medical_card_entries",
             # "IdentificationDocuments",
             "company_manifest_entries",
             # "CompanyManifest",

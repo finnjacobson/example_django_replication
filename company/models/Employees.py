@@ -223,13 +223,13 @@ def get_document_preview(document_field):
             '<div class="pdf-preview-container">'
             '<a class="pdf-preview" href="{}" target="_blank" rel="noopener noreferrer" '
             'style="width:160px; height:120px; border:1px solid #ddd; '
-            'border-radius:4px; background:#f5f5f5; display:flex; '
-            'align-items:center; justify-content:center; cursor:pointer; '
+            "border-radius:4px; background:#f5f5f5; display:flex; "
+            "align-items:center; justify-content:center; cursor:pointer; "
             'position:relative; overflow:hidden; text-decoration:none;" '
             'title="Click to open PDF in new tab">'
             '<span style="color:#999; font-size:12px;">Loading...</span>'
-            '</a>'
-            '</div>',
+            "</a>"
+            "</div>",
             url,
         )
 
@@ -747,6 +747,220 @@ class IdentificationDocuments(models.Model):
             parts.append(f"Endorsement: {self.endorsement}")
         if self.restriction:
             parts.append(f"Restriction: {self.restriction}")
+        return ", ".join(parts)
+
+    def document_preview(self):
+        return get_document_preview(self.document)
+
+
+class DriverLicense(models.Model):
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="dl_documents_entries",
+    )
+    issue_date = models.DateField(blank=True, null=True, verbose_name="Issue Date")
+    expiration_date = models.DateField(
+        blank=True, null=True, verbose_name="Expiration Date"
+    )
+    number = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name="State, Number"
+    )
+    endorsement = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name="Endorsements"
+    )
+    restriction = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name="Restrictions"
+    )
+    front_of_id = models.FileField(
+        upload_to=model_directory_path,
+        blank=True,
+        null=True,
+        verbose_name="Front of ID",
+    )
+    back_of_id = models.FileField(
+        upload_to=model_directory_path, blank=True, null=True, verbose_name="Back of ID"
+    )
+    id_2_front = models.FileField(
+        upload_to=model_directory_path, blank=True, null=True, verbose_name="ID 2 Front"
+    )
+    id_2_back = models.FileField(
+        upload_to=model_directory_path, blank=True, null=True, verbose_name="ID 2 Back"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = "Driver License"
+        verbose_name_plural = "Driver License"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
+
+    def __str__(self):
+        parts = [f"Employee: {self.employee}"]
+        if self.issue_date:
+            parts.append(f"Issue date: {self.issue_date}")
+        if self.expiration_date:
+            parts.append(f"Expiration date: {self.expiration_date}")
+        if self.number:
+            parts.append(f"Number: {self.number}")
+        if self.endorsement:
+            parts.append(f"Endorsement: {self.endorsement}")
+        if self.restriction:
+            parts.append(f"Restriction: {self.restriction}")
+        return ", ".join(parts)
+
+    def front_of_id_preview(self):
+        return get_document_preview(self.front_of_id)
+
+    def back_of_id_preview(self):
+        return get_document_preview(self.back_of_id)
+
+    def id_2_front_preview(self):
+        return get_document_preview(self.id_2_front)
+
+    def id_2_back_preview(self):
+        return get_document_preview(self.id_2_back)
+
+
+class MedicalCard(models.Model):
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="medical_card_entries",
+    )
+    issue_date = models.DateField(blank=True, null=True, verbose_name="Issue Date")
+    expiration_date = models.DateField(
+        blank=True, null=True, verbose_name="Expiration Date"
+    )
+    type = models.CharField(
+        max_length=50,
+        choices=MEDICAL_CARD_TYPE,
+        default="",
+        blank=True,
+        null=True,
+        verbose_name="Type",
+        help_text="Type of medical card",
+    )
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = "Medical Card"
+        verbose_name_plural = "Medical Card"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
+
+    def __str__(self):
+        parts = [f"Employee: {self.employee}"]
+        if self.issue_date:
+            parts.append(f"Issue date: {self.issue_date}")
+        if self.expiration_date:
+            parts.append(f"Expiration date: {self.expiration_date}")
+        if self.type:
+            parts.append(f"Type: {self.type}")
+        return ", ".join(parts)
+
+    def document_preview(self):
+        return get_document_preview(self.document)
+
+
+class Passport(models.Model):
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="passport_entries",
+    )
+    issue_date = models.DateField(blank=True, null=True, verbose_name="Issue Date")
+    expiration_date = models.DateField(
+        blank=True, null=True, verbose_name="Expiration Date"
+    )
+    number = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name="Number"
+    )
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = "Passport"
+        verbose_name_plural = "Passport"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
+
+    def __str__(self):
+        parts = [f"Employee: {self.employee}"]
+        if self.issue_date:
+            parts.append(f"Issue date: {self.issue_date}")
+        if self.expiration_date:
+            parts.append(f"Expiration date: {self.expiration_date}")
+        if self.number:
+            parts.append(f"Number: {self.number}")
+        return ", ".join(parts)
+
+    def document_preview(self):
+        return get_document_preview(self.document)
+
+
+class SocialSecurityNumber(models.Model):
+    id = models.AutoField(primary_key=True)
+    employee = models.ForeignKey(
+        Employees,
+        on_delete=models.CASCADE,
+        related_name="ssn_entries",
+    )
+    expiration_date = models.DateField(
+        blank=True, null=True, verbose_name="Expiration Date"
+    )
+    number = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name="Number"
+    )
+    document = models.FileField(upload_to=model_directory_path, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    modified_by = models.CharField(max_length=100, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        user = get_current_user()
+        if user and "modified_by" not in kwargs.get("update_fields", []):
+            self.modified_by = str(user)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = "Social Security Number"
+        verbose_name_plural = "Social Security Number"
+        indexes = [
+            models.Index(fields=["employee", "updated_at"]),
+        ]
+
+    def __str__(self):
+        parts = [f"Employee: {self.employee}"]
+        if self.number:
+            parts.append(f"Number: {self.number}")
         return ", ".join(parts)
 
     def document_preview(self):
@@ -1696,9 +1910,7 @@ class FireRun(models.Model):
     total_shift_tickets = models.IntegerField(
         "Total shift tickets", blank=True, null=True
     )
-    operational_periods = models.IntegerField(
-        "Oper. periods", blank=True, null=True
-    )
+    operational_periods = models.IntegerField("Oper. periods", blank=True, null=True)
     activity_code = models.CharField(
         "Activity code", max_length=25, blank=True, null=True
     )  # move to Fire. Need to remove from here

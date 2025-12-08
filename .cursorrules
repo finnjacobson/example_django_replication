@@ -19,3 +19,11 @@
 ## Exception
 - User-facing strings (UI messages, error messages shown to users) can be in any language as needed for the application
 
+## Code Modification Workflow
+- When user asks questions or describes problems, DO NOT immediately make code changes
+- First: Analyze the problem, understand the context, ask clarifying questions if needed
+- Second: Propose solutions or explain the approach
+- Third: Wait for explicit user command (like "do it", "fix it", "implement") before making any code changes
+- Only make code changes when user explicitly requests them
+- If user asks "is this correct?" or "should I do this?" - provide analysis and recommendations, but do NOT implement changes
+

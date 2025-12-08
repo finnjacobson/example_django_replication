@@ -4,13 +4,15 @@
             <h2 class="grp-collapse-handler">{{ group_name }}</h2>
         {% endif %}
 
-        <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 8px 12px 0px">
+        <div class="grp-tr" style="background: #eee;white-space: nowrap; padding: 0 5px 10px">
 
             {% for field in group.fields %}
                 <div style="min-width: 280px; display: inline-block">
+                    <label style="display: block; font-weight: bold;">
+                        {{ field.name }}
+                    </label>
                     {% if field.id %}
-                        {% comment %}
-                         <span> Это супер работает, но заказчик захотел чтобы были пустые значения.
+                         <span>
                             {% if field.is_checkbox %}
                                 <input type="checkbox" name="{{ field.id }}" {% if field.value %}checked{% endif %}>
                             {% elif field.is_date %}
@@ -32,9 +34,8 @@
                                 <input type="text" name="{{ field.id }}" value="{{ field.value }}">
                             {% endif %}
                         </span>
-                        {% endcomment %}
 
-                        <span class="param-value">
+                        {% comment %} <span>
                             {% if field.is_checkbox %}
                                 <input type="checkbox" name="{{ field.id }}">
                             {% elif field.is_date %}
@@ -51,11 +52,7 @@
                             {% else %}
                                 <input type="text" name="{{ field.id }}" value="">
                             {% endif %}
-                        </span>
-
-                        <label style="display: block; font-weight: bold;">
-                            {{ field.name }}
-                        </label>
+                        </span> {% endcomment %}
 
                     {% endif %}
                 </div>

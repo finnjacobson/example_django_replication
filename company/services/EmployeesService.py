@@ -19,10 +19,10 @@ from exchange.models import Contacts_Prop
 from company.models.Employees import (
     MSPA,
     Course,
+    DriverLicense,
     Employees,
     FireCrew,
-    IdentificationDocuments,
-    IdentificationDocumentsType,
+    # IdentificationDocuments,
     DispatchingStatus,
     CompanyManifest,
     DrugTest,
@@ -30,6 +30,9 @@ from company.models.Employees import (
     IQCCard,
     Interaction,
     Availability,
+    MedicalCard,
+    Passport,
+    SocialSecurityNumber,
     Student,
     Notes,
     RateOfPay,
@@ -67,56 +70,84 @@ class EmployeesService:
                 # "MSPA document": "document",
             }
         },
+        # {
+        #     IdentificationDocuments: {
+        #         # "??": "type",
+        #         "Driver's License Issue Date": "issue_date",
+        #         "Driver's License Expiration Date": "expiration_date",
+        #         "Driver's License State, Number": "number",
+        #         # "??": "link_to_document",
+        #         "Driver's License Endorsements": "endorsement",
+        #         "Driver's License Restrictions": "restriction",
+        #     },
+        #     "extra": {"type": IdentificationDocumentsType.DL.name},
+        # },
         {
-            IdentificationDocuments: {
-                # "??": "type",
+            DriverLicense: {
                 "Driver's License Issue Date": "issue_date",
                 "Driver's License Expiration Date": "expiration_date",
                 "Driver's License State, Number": "number",
-                # "??": "link_to_document",
                 "Driver's License Endorsements": "endorsement",
                 "Driver's License Restrictions": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.DL.name},
         },
+        # {
+        #     IdentificationDocuments: {
+        #         # "??": "type",
+        #         # "??": "issue_date",
+        #         "Medical Card Expiration Date": "expiration_date",
+        #         "Medical Card Issue Date": "issue_date",
+        #         "Medical Card Type": "number",
+        #         "Medical Card Document": "document",
+        #         # "??": "number",
+        #         # "??": "link_to_document",
+        #         # "??": "endorsement",
+        #         # "??": "restriction",
+        #     },
+        #     "extra": {"type": IdentificationDocumentsType.MEDICAL_CARD.name},
+        # },
         {
-            IdentificationDocuments: {
-                # "??": "type",
-                # "??": "issue_date",
+            MedicalCard: {
                 "Medical Card Expiration Date": "expiration_date",
                 "Medical Card Issue Date": "issue_date",
-                "Medical Card Type": "number",
+                "Medical Card Type": "type",
                 "Medical Card Document": "document",
-                # "??": "number",
-                # "??": "link_to_document",
-                # "??": "endorsement",
-                # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.MEDICAL_CARD.name},
         },
+        # {
+        #     IdentificationDocuments: {
+        #         # "??": "type",
+        #         # "??": "issue_date",
+        #         "Passport Expiration Date": "expiration_date",
+        #         "Passport Number": "number",
+        #         # "??": "link_to_document",
+        #         # "??": "endorsement",
+        #         # "??": "restriction",
+        #     },
+        #     "extra": {"type": IdentificationDocumentsType.PASSPORT.name},
+        # },
         {
-            IdentificationDocuments: {
-                # "??": "type",
-                # "??": "issue_date",
+            Passport: {
                 "Passport Expiration Date": "expiration_date",
                 "Passport Number": "number",
-                # "??": "link_to_document",
-                # "??": "endorsement",
-                # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.PASSPORT.name},
         },
+        # {
+        #     IdentificationDocuments: {
+        #         # "??": "type",
+        #         # "??": "issue_date",
+        #         # "??": "expiration_date",
+        #         "Social Security Number": "number",
+        #         # "??": "link_to_document",
+        #         # "??": "endorsement",
+        #         # "??": "restriction",
+        #     },
+        #     "extra": {"type": IdentificationDocumentsType.SSN.name},
+        # },
         {
-            IdentificationDocuments: {
-                # "??": "type",
-                # "??": "issue_date",
-                # "??": "expiration_date",
+            SocialSecurityNumber: {
                 "Social Security Number": "number",
-                # "??": "link_to_document",
-                # "??": "endorsement",
-                # "??": "restriction",
             },
-            "extra": {"type": IdentificationDocumentsType.SSN.name},
         },
         {
             DispatchingStatus: {
@@ -130,41 +161,41 @@ class EmployeesService:
                 "Dispatch notes": "notes",
             }
         },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2025": "date"
-            },
-            # "extra": {"year": "2021"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2024": "date"
-            },
-            # "extra": {"year": "2022"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2023": "date"
-            },
-            # "extra": {"year": "2023"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2022": "date"
-            },
-            # "extra": {"year": "2024"}
-        },
-        {
-            CompanyManifest: {
-                # "??": "year"
-                "Manifest Date, 2021": "date"
-            },
-            # "extra": {"year": "2025"}
-        },
+        # {
+        #     CompanyManifest: {
+        #         # "??": "year"
+        #         "Manifest Date, 2025": "date"
+        #     },
+        #     # "extra": {"year": "2021"}
+        # },
+        # {
+        #     CompanyManifest: {
+        #         # "??": "year"
+        #         "Manifest Date, 2024": "date"
+        #     },
+        #     # "extra": {"year": "2022"}
+        # },
+        # {
+        #     CompanyManifest: {
+        #         # "??": "year"
+        #         "Manifest Date, 2023": "date"
+        #     },
+        #     # "extra": {"year": "2023"}
+        # },
+        # {
+        #     CompanyManifest: {
+        #         # "??": "year"
+        #         "Manifest Date, 2022": "date"
+        #     },
+        #     # "extra": {"year": "2024"}
+        # },
+        # {
+        #     CompanyManifest: {
+        #         # "??": "year"
+        #         "Manifest Date, 2021": "date"
+        #     },
+        #     # "extra": {"year": "2025"}
+        # },
         {
             CompanyManifest: {
                 # "??": "year"
@@ -206,27 +237,27 @@ class EmployeesService:
         #     },
         #     "extra": {"date": "2022"}
         # },
-        {
-            DrugTest: {
-                # "??": "date",
-                "Drug Test, 2025, Preseason": "result"
-            },
-            "extra": {"date": "2025-01-01"},
-        },
-        {
-            DrugTest: {
-                # "??": "date",
-                "Drug Test, 2024, Preseason": "result"
-            },
-            "extra": {"date": "2024-01-01"},
-        },
-        {
-            DrugTest: {
-                # "??": "date",
-                "Drug Test, 2023, Preseason": "result"
-            },
-            "extra": {"date": "2023-01-01"},
-        },
+        # {
+        #     DrugTest: {
+        #         # "??": "date",
+        #         "Drug Test, 2025, Preseason": "result"
+        #     },
+        #     "extra": {"date": "2025-01-01"},
+        # },
+        # {
+        #     DrugTest: {
+        #         # "??": "date",
+        #         "Drug Test, 2024, Preseason": "result"
+        #     },
+        #     "extra": {"date": "2024-01-01"},
+        # },
+        # {
+        #     DrugTest: {
+        #         # "??": "date",
+        #         "Drug Test, 2023, Preseason": "result"
+        #     },
+        #     "extra": {"date": "2023-01-01"},
+        # },
         {
             DrugTest: {"Drug Test date": "date", "Drug Test preseason": "result"},
         },
@@ -244,24 +275,24 @@ class EmployeesService:
         #         "??": "shirt_serial_number",
         #     }
         # },
-        {  # TO-DO
-            EmploymentPacket: {
-                "2025 Employee Packet": "packet_name",
-                "Pack Test Date": "date_sent",
-                # "??": "date_signed",
-                # "??": "link_to_document",
-            },
-            "extra": {"date_sent": "2025-01-01"},
-        },
-        {
-            EmploymentPacket: {
-                "2024 Employee Packet": "packet_name",
-                "Pack Test Date": "date_sent",
-                # "??": "date_signed",
-                # "??": "link_to_document",
-            },
-            "extra": {"date_sent": "2024-01-01"},
-        },
+        # {  # TO-DO
+        #     EmploymentPacket: {
+        #         "2025 Employee Packet": "packet_name",
+        #         "Pack Test Date": "date_sent",
+        #         # "??": "date_signed",
+        #         # "??": "link_to_document",
+        #     },
+        #     "extra": {"date_sent": "2025-01-01"},
+        # },
+        # {
+        #     EmploymentPacket: {
+        #         "2024 Employee Packet": "packet_name",
+        #         "Pack Test Date": "date_sent",
+        #         # "??": "date_signed",
+        #         # "??": "link_to_document",
+        #     },
+        #     "extra": {"date_sent": "2024-01-01"},
+        # },
         {
             EmploymentPacket: {
                 "Employee Packet": "packet_name",
@@ -270,27 +301,27 @@ class EmployeesService:
                 # "Pack Test document": "document", # чегото в рекурсию залипает....
             },
         },
-        {
-            IQCCard: {
-                #         "??": "position",
-                "IQC Provider": "pack_test",
-                # "2024 IQC": "date",
-            }
-        },
-        {
-            IQCCard: {
-                #         "??": "position",
-                # "IQC Provider": "pack_test",
-                "2024 IQC": "date",
-            }
-        },
-        {
-            IQCCard: {
-                #         "??": "position",
-                # "IQC Provider": "pack_test",
-                "2025 IQC": "date",
-            }
-        },
+        # {
+        #     IQCCard: {
+        #         #         "??": "position",
+        #         "IQC Provider": "pack_test",
+        #         # "2024 IQC": "date",
+        #     }
+        # },
+        # {
+        #     IQCCard: {
+        #         #         "??": "position",
+        #         # "IQC Provider": "pack_test",
+        #         "2024 IQC": "date",
+        #     }
+        # },
+        # {
+        #     IQCCard: {
+        #         #         "??": "position",
+        #         # "IQC Provider": "pack_test",
+        #         "2025 IQC": "date",
+        #     }
+        # },
         {
             IQCCard: {
                 "IQC Position": "position",
@@ -1363,40 +1394,40 @@ class EmployeesService:
                                         f"type          : {type(value)}\n"
                                     )
 
-                        if (
-                            model_class.__name__ == IdentificationDocuments.__name__
-                            and model_class.__module__
-                            == IdentificationDocuments.__module__
-                        ):
-                            if model_field in [
-                                "issue_date",
-                                "expiration_date",
-                            ]:
-                                try:
-                                    if not isinstance(value, datetime.date):
-                                        value = (
-                                            SanitazerService.datetime_str_to_datetime(
-                                                value
-                                            )
-                                        )
-                                except Exception:
-                                    print("================ERROR================")
-                                    print(
-                                        "User_email __ --------------------========",
-                                        employee.email,
-                                    )
-                                    print("model_field: ", model_field)
-                                    print("value", value)
-                                    print("type", type(value))
-                                    value = None
-                                    logger = logging_uniq_name.getLogger("my_log")
-                                    logger.error(
-                                        "\n================ ERROR ================\n"
-                                        f"User_email    : {employee.email}\n"
-                                        f"model_field   : {model_field}\n"
-                                        f"value         : {value}\n"
-                                        f"type          : {type(value)}\n"
-                                    )
+                        # if (
+                        #     model_class.__name__ == IdentificationDocuments.__name__
+                        #     and model_class.__module__
+                        #     == IdentificationDocuments.__module__
+                        # ):
+                        #     if model_field in [
+                        #         "issue_date",
+                        #         "expiration_date",
+                        #     ]:
+                        #         try:
+                        #             if not isinstance(value, datetime.date):
+                        #                 value = (
+                        #                     SanitazerService.datetime_str_to_datetime(
+                        #                         value
+                        #                     )
+                        #                 )
+                        #         except Exception:
+                        #             print("================ERROR================")
+                        #             print(
+                        #                 "User_email __ --------------------========",
+                        #                 employee.email,
+                        #             )
+                        #             print("model_field: ", model_field)
+                        #             print("value", value)
+                        #             print("type", type(value))
+                        #             value = None
+                        #             logger = logging_uniq_name.getLogger("my_log")
+                        #             logger.error(
+                        #                 "\n================ ERROR ================\n"
+                        #                 f"User_email    : {employee.email}\n"
+                        #                 f"model_field   : {model_field}\n"
+                        #                 f"value         : {value}\n"
+                        #                 f"type          : {type(value)}\n"
+                        #             )
 
                         if (
                             model_class.__name__ == Interaction.__name__
