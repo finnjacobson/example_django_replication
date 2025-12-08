@@ -1984,6 +1984,7 @@ class EmployeesAdmin(FlexListAdmin):
             {
                 "grouped_params": grouped_params,
                 "html_blocks": html_blocks,
+                "employee_id": obj.id,
             },
             request=request,
         )
@@ -2255,6 +2256,7 @@ class EmployeesAdmin(FlexListAdmin):
                 "admin/css/employee_params_form.css",
                 "admin/css/hide_default_add.css",
                 "admin/css/emp_info.css",
+                "admin/css/modal.css",
             )
         }
         js = (
@@ -2263,6 +2265,7 @@ class EmployeesAdmin(FlexListAdmin):
             "admin/js/employee_photo.js",
             # "admin/js/custom_fire_run_button.js",
             "admin/js/custom_inlines_button.js",
+            "admin/js/employee_modal_forms.js",
         )
 
 
@@ -2286,11 +2289,19 @@ def render_table(employee, instance_obj, columns):
             return ""
         return str(val)
 
-    rows = (
+    # Get records with IDs for data attributes
+    records = (
         instance_obj.objects.filter(employee=employee)
-        .order_by("-updated_at")
-        .values_list(*columns)[:10]
+        .order_by("-updated_at")[:10]
     )
+
+    rows_data = []
+    for record in records:
+        row_values = []
+        for col in columns:
+            val = getattr(record, col, None)
+            row_values.append((format_value(val, col), col))
+        rows_data.append((record.id, row_values))
 
     header = ""
     # header = format_html(
@@ -2304,23 +2315,21 @@ def render_table(employee, instance_obj, columns):
 
     body = format_html_join(
         "",
-        "<tr>{}</tr>",
+        '<tr data-record-id="{}">{}</tr>',
         (
             (
+                record_id,
                 format_html_join(
                     "",
                     "<td style='min-width: 260px'>{}</td>",
-                    (
-                        (format_value(val, col_name),)
-                        for val, col_name in zip(row, columns)
-                    ),  # changed: pass col_name
+                    ((val,) for val, col_name in row_values),
                 ),
             )
-            for row in rows
+            for record_id, row_values in rows_data
         ),
     )
 
-    # if not rows:
+    # if not rows_data:
     #     return format_html("<p>No availability records found.</p>")
 
     return format_html(
