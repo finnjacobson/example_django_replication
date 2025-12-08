@@ -43,11 +43,11 @@ fieldset.grp-module .grp-row.grp-cells.document_preview {
     float: right;
 }
 
-.grp-row.document_preview > div {
+.grp-row.document_preview>div {
     width: 600px !important;
 }
 
-.grp-row.document_preview > div.grp-cell.document_preview {
+.grp-row.document_preview>div.grp-cell.document_preview {
     width: auto !important;
     position: absolute;
     right: 0;
@@ -98,7 +98,7 @@ fieldset.grp-module .grp-row.grp-cells.document_preview {
     white-space: nowrap;
 }
 
-.show_emp_info .grp-readonly > span {
+.show_emp_info .grp-readonly>span {
     font-size: 14px;
     display: inline-block;
 }
@@ -111,7 +111,7 @@ fieldset.grp-module .grp-row.grp-cells.document_preview {
     opacity: .6;
 }
 
-.grp-row.remove_link > div {
+.grp-row.remove_link>div {
     padding: 0 !important;
 }
 

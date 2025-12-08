@@ -2324,6 +2324,6 @@ def render_table(employee, instance_obj, columns):
     #     return format_html("<p>No availability records found.</p>")
 
     return format_html(
-        '<table style="width: auto" class="grp-table">{}</table>',
+        '<table style="width: auto" class="grp-table table-history">{}</table>',
         format_html("{}{}", header, body),
     )
