@@ -31,7 +31,7 @@ def resolve_param_behavior(prop, instance=None):
         value = getattr(instance, "value_bool", False) if instance else False
         widget = forms.CheckboxInput()
 
-    elif prop_type == Contacts_Prop.TypeChoices.SYSTEM_TIME: # or name in FORCE_DATE_FIELDS:
+    elif prop_type == Contacts_Prop.TypeChoices.SYSTEM_TIME:  # or name in FORCE_DATE_FIELDS:
         value_date = getattr(instance, "value_date", None)
         value = value_date.strftime(fmt) if value_date else ""
         widget = AdminDateWidget(format=fmt)
