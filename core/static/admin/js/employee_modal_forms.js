@@ -122,23 +122,39 @@ document.addEventListener("DOMContentLoaded", function () {
                 fieldWrapper.appendChild(modalField);
             } else {
                 fieldWrapper.appendChild(label);
-                modalField = document.createElement("input");
-                modalField.type = originalField.type || "text";
-                modalField.name = `modal_${originalField.name}`;
-                modalField.id = `modal-${originalField.id || originalField.name}`;
-                modalField.setAttribute("data-original-field", originalField.name);
-                modalField.value = originalField.value || "";
-                modalField.style.padding = "5px";
+                
+                // Check if field name contains "notes" - use textarea instead of input
+                const fieldName = originalField.name.toLowerCase();
+                const labelText = label.textContent.toLowerCase();
+                const isNotesField = fieldName.includes("notes") || labelText.includes("notes");
+                
+                if (isNotesField) {
+                    modalField = document.createElement("textarea");
+                    modalField.name = `modal_${originalField.name}`;
+                    modalField.id = `modal-${originalField.id || originalField.name}`;
+                    modalField.setAttribute("data-original-field", originalField.name);
+                    modalField.value = originalField.value || "";
+                    modalField.rows = 4;
+                    modalField.style.padding = "5px";
+                } else {
+                    modalField = document.createElement("input");
+                    modalField.type = originalField.type || "text";
+                    modalField.name = `modal_${originalField.name}`;
+                    modalField.id = `modal-${originalField.id || originalField.name}`;
+                    modalField.setAttribute("data-original-field", originalField.name);
+                    modalField.value = originalField.value || "";
+                    modalField.style.padding = "5px";
 
-                // Copy classes for date/datetime widgets
-                if (originalField.classList.contains("vDateField")) {
-                    modalField.classList.add("vDateField");
-                }
-                if (originalField.classList.contains("vDateTimeField")) {
-                    modalField.classList.add("vDateTimeField");
-                }
-                if (originalField.step) {
-                    modalField.step = originalField.step;
+                    // Copy classes for date/datetime widgets
+                    if (originalField.classList.contains("vDateField")) {
+                        modalField.classList.add("vDateField");
+                    }
+                    if (originalField.classList.contains("vDateTimeField")) {
+                        modalField.classList.add("vDateTimeField");
+                    }
+                    if (originalField.step) {
+                        modalField.step = originalField.step;
+                    }
                 }
 
                 fieldWrapper.appendChild(modalField);
