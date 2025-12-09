@@ -3,7 +3,7 @@
     opacity: 1;
 }
 
-.modal-content button {
+.modal-content .modal-content-button {
     height: auto;
     width: auto;
     margin: 0 8px 0 0;
@@ -17,7 +17,7 @@
     transition: all 0.2s ease-in-out;
 }
 
-.modal-content button:hover {
+.modal-content .modal-content-button:hover {
     background-color: #007bff;
     color: white;
 }
@@ -63,6 +63,7 @@
     line-height: 24px;
     color: gray;
     padding: 0 4px;
+    z-index: 1000;
 }
 
 .close-modal:hover {

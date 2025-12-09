@@ -6,6 +6,7 @@ body.grp-change-form #grp-content-container > form, body.grp-change-form #grp-co
     min-width: 100%;
 }
 
+.modal .h2-modal,
 .grp-group > h2 {
     background-image: linear-gradient(#1e4452e3, #405e88e3);
     /*text-shadow: 0 1px 0 #3f4b74;*/
@@ -19,6 +20,14 @@ body.grp-change-form #grp-content-container > form, body.grp-change-form #grp-co
     text-shadow: none;
     font-size: 20px;
     padding: 0 15px 5px;
+}
+
+.modal .h2-modal {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    left: 0;
+    line-height: 34px;
 }
 
 textarea.vLargeTextField {

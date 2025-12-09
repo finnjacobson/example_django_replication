@@ -38,14 +38,16 @@ document.addEventListener("DOMContentLoaded", function () {
         const modalContent = document.createElement("div");
         modalContent.className = "modal-content";
         modalContent.style.minWidth = "600px";
+        modalContent.style.paddingTop = "50px";
+        
+        const title = document.createElement("h2");
+        title.className = "h2-modal";
+        title.textContent = `${blockType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}`;
 
         const closeBtn = document.createElement("span");
         closeBtn.className = "close-modal";
         closeBtn.setAttribute("data-modal", `modal-${blockType}`);
         closeBtn.innerHTML = "&times;";
-
-        const title = document.createElement("h2");
-        title.textContent = `Add/Edit ${blockType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}`;
 
         const form = document.createElement("form");
         form.id = `form-${blockType}`;
@@ -97,7 +99,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 modalField.name = `modal_${originalField.name}`;
                 modalField.id = `modal-${originalField.id || originalField.name}`;
                 modalField.setAttribute("data-original-field", originalField.name);
-                modalField.style.width = "100%";
                 modalField.style.padding = "5px";
 
                 // Copy options
@@ -117,7 +118,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 modalField.setAttribute("data-original-field", originalField.name);
                 modalField.value = originalField.value || "";
                 modalField.rows = 4;
-                modalField.style.width = "100%";
                 modalField.style.padding = "5px";
                 fieldWrapper.appendChild(modalField);
             } else {
@@ -128,7 +128,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 modalField.id = `modal-${originalField.id || originalField.name}`;
                 modalField.setAttribute("data-original-field", originalField.name);
                 modalField.value = originalField.value || "";
-                modalField.style.width = "100%";
                 modalField.style.padding = "5px";
 
                 // Copy classes for date/datetime widgets
@@ -154,11 +153,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
-        cancelBtn.className = "cancel-btn";
+        cancelBtn.className = "cancel-btn modal-content-button";
         cancelBtn.setAttribute("data-modal", `modal-${blockType}`);
         cancelBtn.textContent = "Cancel";
-
+        
         const saveBtn = document.createElement("button");
+        saveBtn.className = "modal-content-button";
         saveBtn.type = "submit";
         saveBtn.textContent = "Save";
 
@@ -261,28 +261,36 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Initialize date/datetime widgets
     function initializeDateWidgets(modal) {
-        if (typeof grp !== "undefined" && grp.jQuery) {
-            setTimeout(function() {
-                const dateFields = modal.querySelectorAll(".vDateField");
-                dateFields.forEach(function(field) {
-                    if (!grp.jQuery(field).hasClass("hasDatepicker")) {
-                        grp.jQuery(field).datepicker({
-                            dateFormat: "mm/dd/yy"
-                        });
-                    }
-                });
-
-                const datetimeFields = modal.querySelectorAll(".vDateTimeField");
-                datetimeFields.forEach(function(field) {
-                    if (!grp.jQuery(field).hasClass("hasDatepicker")) {
-                        grp.jQuery(field).datetimepicker({
-                            dateFormat: "mm/dd/yy",
-                            timeFormat: "HH:mm"
-                        });
-                    }
-                });
-            }, 100);
+        // Try multiple ways to access jQuery
+        const jQuery = (typeof grp !== "undefined" && grp.jQuery) || 
+                       (typeof window.jQuery !== "undefined" && window.jQuery) ||
+                       (typeof $ !== "undefined" && $);
+        
+        if (!jQuery) {
+            console.warn("jQuery not available for datepicker initialization");
+            return;
         }
+
+        setTimeout(function() {
+            const dateFields = modal.querySelectorAll(".vDateField");
+            dateFields.forEach(function(field) {
+                if (!jQuery(field).hasClass("hasDatepicker")) {
+                    jQuery(field).datepicker({
+                        dateFormat: "mm/dd/yy"
+                    });
+                }
+            });
+
+            const datetimeFields = modal.querySelectorAll(".vDateTimeField");
+            datetimeFields.forEach(function(field) {
+                if (!jQuery(field).hasClass("hasDatepicker")) {
+                    jQuery(field).datetimepicker({
+                        dateFormat: "mm/dd/yy",
+                        timeFormat: "HH:mm"
+                    });
+                }
+            });
+        }, 200);
     }
 
     // Setup modal events
@@ -330,25 +338,25 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // Setup edit buttons on table rows
-    function setupEditButtons() {
-        document.querySelectorAll(".table-history tbody tr").forEach(row => {
-            if (row.getAttribute("data-record-id")) {
-                row.style.cursor = "pointer";
-                row.addEventListener("click", function() {
-                    const container = this.closest(".block-history-container");
-                    if (container) {
-                        const blockTypeAttr = container.getAttribute("data-block-type");
-                        if (blockTypeAttr && modalBlocks.includes(blockTypeAttr)) {
-                            // For editing, we would need to fetch the record and populate fields
-                            // For now, just open modal for new entry
-                            // TODO: Implement edit functionality if needed
-                            openModal(blockTypeAttr);
-                        }
-                    }
-                });
-            }
-        });
-    }
+    // function setupEditButtons() {
+    //     document.querySelectorAll(".table-history tbody tr").forEach(row => {
+    //         if (row.getAttribute("data-record-id")) {
+    //             row.style.cursor = "pointer";
+    //             row.addEventListener("click", function() {
+    //                 const container = this.closest(".block-history-container");
+    //                 if (container) {
+    //                     const blockTypeAttr = container.getAttribute("data-block-type");
+    //                     if (blockTypeAttr && modalBlocks.includes(blockTypeAttr)) {
+    //                         // For editing, we would need to fetch the record and populate fields
+    //                         // For now, just open modal for new entry
+    //                         // TODO: Implement edit functionality if needed
+    //                         openModal(blockTypeAttr);
+    //                     }
+    //                 }
+    //             });
+    //         }
+    //     });
+    // }
 
     // Generate modals on load
     generateModals();
