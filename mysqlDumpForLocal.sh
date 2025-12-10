@@ -21,6 +21,7 @@ if mysqldump \
     --ignore-table=dbfightfire.privser_request_from_privser \
     --ignore-table=dbfightfire.django_celery_results_taskresult \
     --ignore-table=dbfightfire.company_employee_change_queue \
+    --ignore-table=dbfightfire.company_identificationdocuments \
     -u root -p'dbfightfire213#__DbF!locK' dbfightfire \
     2> "$ERROR_LOG" | gzip > "$DUMP_FILE"; then
     if grep -qiE "error|warning|failed|skip" "$ERROR_LOG"; then
