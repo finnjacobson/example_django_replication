@@ -12,6 +12,21 @@
     margin-bottom: 20px;
 }
 
+.employee-parameters-container .exhibit-n-link {
+    display: block;
+    margin-top: -10px;
+    color: #309bbf;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-left: 70px;
+    transition: color 0.3s ease;
+    &:hover {
+        color: #207799;
+    }
+}
+
 #employee-parameters-form {
     display: flex;
     min-width: 600px;

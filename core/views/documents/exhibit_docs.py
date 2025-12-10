@@ -1,74 +1,74 @@
 from django.views import View
 from django.http import HttpRequest, HttpResponse
-
-from company.models import Employees_Parameters, Employees
-from core.services.DocsExhibitService import DocsExhibitService
-from core.services.DotDeterminantService import DotDeterminantService
+from pathlib import Path
+from io import BytesIO
+from django.conf import settings
+from docxtpl import DocxTemplate
+from company.models import Employees
 
 
 class ExhibitDocsView(View):
+    doc_path = (
+        Path(settings.BASE_DIR)
+        / "core"
+        / "documents_templates"
+        / "exhibit"
+        / "1.1, Template, ODF summary Form 2025.docx"
+    )
+
     def get(self, request: HttpRequest) -> HttpResponse:
-        employee_id = request.GET.get("id")
+        dispatch_id = request.GET.get("id")
 
-        employees_instance = Employees.objects.get(id=employee_id)
+        employee = (
+            Employees.objects.get(id=dispatch_id)
+        )
 
-        incident_ordering = ""
-        incident_name = dispatch_instance.fire.incident_name if dispatch_instance.fire else ""
-        incident_number = dispatch_instance.fire.fire_number if dispatch_instance.fire else ""
-        resource_number = dispatch_instance.fire.incident_type if dispatch_instance.fire else ""
-
+        dob_value = employee.get_param_value("DOB", property_type="SystemTime")
+        dob_str = dob_value.strftime("%m/%d/%y") if dob_value else ""
+        
         context = {
-            "incident_ordering": incident_ordering,
-            "incident_name": incident_name,
-            "incident_number": incident_number,
-            "resource_number": resource_number,
+            "emp_file_as": employee.get_file_as,
+            "emp_fn": employee.get_param_value("surname").upper(),
+            "emp_ln": employee.get_param_value("given_name").upper(),
+            "emp_mn": employee.get_param_value("middle_name").upper(),
+            "emp_id": f"{employee.id:06d}",
+            "emp_ica": employee.get_param_value("ICA Number").upper(),
+            "emp_bd": dob_str,
         }
 
-        truck_entries = dispatch_instance.equipment_group.truck_entries.all() if dispatch_instance.equipment_group else []
-        employees_entries = dispatch_instance.crew.employees.all() if dispatch_instance.crew.employees else []
-
-
-        vehicles = []
-        for truck_entry in truck_entries:
-            make = truck_entry.make or ""
-            model = truck_entry.model or ""
-            if make and model:
-                make_model = f"{make}/{model}"
-            else:
-                make_model = make or model
-
-            vehicles.append({
-                "veh_drv_1": "Driver, name#1",
-                "veh_drv_2": "Dri22, name#2",
-                "veh_m": make_model,
-                "veh_year": truck_entry.year,
-                "veh_lic": truck_entry.serial_number
+        students = []
+        for student in employee.student_entries.all():
+            date_str = ""
+            if student.training_class and student.training_class.date:
+                date_str = student.training_class.date.strftime("%m/%y")
+            students.append({
+                "stu_name": student.training_class.course.training_type.name,
+                "stu_date": date_str,
             })
 
-
-        employees = []
-        i = 0
-        for employee in employees_entries:
-            female = Employees_Parameters.objects.filter(employee=employee, contacts_prop__property_name = "Female (Company Manifest)").first()
-            sawyer = Employees_Parameters.objects.filter(employee=employee, contacts_prop__property_name = "Sawyer").first()
-            dot_season = DotDeterminantService.get_dot_season(employee=employee)
-            i = i+1
-            employees.append({
-                "emp_nun": str(i),
-                "emp_name": f"{employee.get_param_value("last_name")}, {employee.get_param_value("first_name")}",
-                "emp_m": "" if female and female.value else "X",
-                "emp_f": female.value if female else "",
-                "emp_id": employee.id,
-                "emp_ipos": dot_season.job_title,
-                "emp_sc": sawyer,
-                "emp_exp": dot_season.color
-            })
-
-        docx_service = DocxService()
-        docx_service.setContext(context)
-        docx_service.setEmployeesList(employees)
-        docx_service.setVehiclesList(vehicles)
-        # docx_service.render_docx_to_file()
-        res = docx_service.generate_docx_response()
+        res = self.generate_docx_response(
+            context,
+            students,
+            filename=f"Exhibit-N {employee.get_param_value('surname')}, {employee.get_param_value("given_name")}",
+        )
 
         return res
+
+    def generate_docx_response(self, context, students, filename="Exhibit-N") -> HttpResponse:
+        doc = DocxTemplate(str(self.doc_path))
+        context = {
+            **context,
+            "students": students,
+        }
+        doc.render(context)
+        # doc.save(str(self.output_path)) # file save
+        buffer = BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+
+        response = HttpResponse(
+            buffer.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+        response["Content-Disposition"] = f'attachment; filename="{filename}.docx"'
+        return response
