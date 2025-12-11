@@ -39,6 +39,7 @@ from .IQCCardAdmin import IQCCardAdmin  # noqa: F401
 from .InteractionAdmin import InteractionAdmin  # noqa: F401
 from .TaskBookAdmin import TaskBookAdmin  # noqa: F401
 from .AvailabilityAdmin import AvailabilityAdmin  # noqa: F401
+from .BankTransactionAdmin import BankTransactionAdmin  # noqa: F401
 from .CurrentAssignedAdmin import CurrentAssignedAdmin  # noqa: F401
 from .TrainingTypeAdmin import TrainingTypeAdmin  # noqa: F401
 from .CourseAdmin import CourseAdmin  # noqa: F401
