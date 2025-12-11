@@ -25,6 +25,7 @@ STATUS_CHOICES = [
     ("processing", "Started"),
     ("completed", "Finished"),
     ("unresolved", "Unable to complete"),
+    ("waiting", "Waiting for other tasks"),
 ]
 
 PRIORITY_LEVEL = [
@@ -73,6 +74,15 @@ class HelpTicket(models.Model):
         blank=True,
         related_name="children",
         verbose_name="Parent ticket",
+    )
+
+    prerequisite = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="dependent_tickets",
+        verbose_name="Prerequisite ticket",
     )
 
     category = models.ForeignKey(
@@ -220,6 +230,7 @@ class HelpTicket(models.Model):
             models.Index(fields=["truck"]),
             models.Index(fields=["status", "priority"]),
             models.Index(fields=["category"]),
+            models.Index(fields=["prerequisite"]),
         ]
 
     def __str__(self):
@@ -261,9 +272,33 @@ class HelpTicket(models.Model):
         if self.parent_id and self._has_cycle():
             raise ValidationError("Parent relation creates a cycle.")
 
+        # Check prerequisite cycle
+        from core.services.HelpTicketPrerequisiteService import check_prerequisite_cycle
+        if check_prerequisite_cycle(self):
+            raise ValidationError("Prerequisite relation creates a cycle.")
+
     def save(self, *args, **kwargs):
         self.full_clean()
+
+        # Track old status to detect completion
+        old_status = None
+        if self.pk:
+            try:
+                old_instance = HelpTicket.objects.get(pk=self.pk)
+                old_status = old_instance.status
+            except HelpTicket.DoesNotExist:
+                pass
+
+        # Update status based on prerequisite
+        from core.services.HelpTicketPrerequisiteService import update_ticket_status_if_needed
+        update_ticket_status_if_needed(self)
+
         super().save(*args, **kwargs)
+
+        # If ticket was completed, update dependent tickets
+        if old_status != "completed" and self.status == "completed":
+            from core.services.HelpTicketPrerequisiteService import propagate_status_update
+            propagate_status_update(self)
 
     @property
     def children_count(self) -> int:

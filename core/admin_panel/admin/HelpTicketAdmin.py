@@ -154,6 +154,7 @@ class StatusCombinedFilter(admin.SimpleListFilter):
             ("processing", "Started"),
             ("completed", "Finished"),
             ("unresolved", "Unable to complete"),
+            ("waiting", "Waiting for other tasks"),
             ("processing_send", "Not started & Started"),
             ("send_unresolved", "Not started & Unable to complete"),
         ]
@@ -161,7 +162,8 @@ class StatusCombinedFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         val = self.value()
         if not val or val == "all":
-            return queryset
+            # By default, exclude "waiting" status tickets (they are hidden)
+            return queryset.exclude(status="waiting")
         if val == "processing_send":
             return queryset.filter(status__in=["processing", "send"])
         if val == "send_unresolved":
@@ -250,8 +252,20 @@ class HelpTicketForm(forms.ModelForm):
                 qs = qs.filter(category_id=instance.category_id)
             self.fields["children_select"].queryset = qs
             self.fields["children_select"].initial = instance.children.all()
+
+            # Filter prerequisite to show only sibling tickets (same parent)
+            if "prerequisite" in self.fields:
+                qs = HelpTicket.objects.exclude(pk=instance.pk)
+                if instance.parent_id:
+                    qs = qs.filter(parent_id=instance.parent_id)
+                else:
+                    qs = qs.filter(parent__isnull=True)
+                self.fields["prerequisite"].queryset = qs
         else:
             self.fields.pop("children_select", None)
+            # For new instances, show tickets with no parent
+            if "prerequisite" in self.fields:
+                self.fields["prerequisite"].queryset = HelpTicket.objects.filter(parent__isnull=True)
 
     def clean(self):
         cleaned = super().clean()
@@ -266,6 +280,16 @@ class HelpTicketForm(forms.ModelForm):
                     raise forms.ValidationError(
                         "Children must be in the same Category as this ticket."
                     )
+
+        # Validate prerequisite is a sibling (same parent)
+        prerequisite = cleaned.get("prerequisite")
+        if prerequisite:
+            current_parent = cleaned.get("parent") or (self.instance.parent if self.instance else None)
+            if prerequisite.parent != current_parent:
+                raise forms.ValidationError({
+                    "prerequisite": "Prerequisite ticket must be a sibling (have the same parent)."
+                })
+
         return cleaned
 
 
@@ -309,6 +333,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "created_for",
         "assigned_to",
         "parent",
+        "prerequisite",
         # NOTE: Group autocomplete works only if GroupAdmin has search_fields.
         # If not, use raw_id_fields fallback below.  # added
         # "assigned_to_group",  # optional if GroupAdmin supports it  # added
@@ -352,6 +377,7 @@ class HelpTicketAdmin(FlexListAdmin):
     _base_fields = (
         "title",
         "parent",
+        "prerequisite",
         # "parent_link",
         "employees",
         "firecrew",
@@ -388,6 +414,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "title",
         # "parent",
         "parent_link",
+        "prerequisite",
         "employees",
         "firecrew",
         "dispatch",
@@ -419,6 +446,7 @@ class HelpTicketAdmin(FlexListAdmin):
         qs = super().get_queryset(request)
         return qs.select_related(
             "parent",
+            "prerequisite",
             "assigned_to",
             "created_for",
             "assigned_to_group",
