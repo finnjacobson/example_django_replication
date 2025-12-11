@@ -49,6 +49,7 @@ function updateTables(employeesData, filterCounts) {
                 row.dataset.employeeId = employee.id;
                 row.setAttribute("draggable", "true");
                 row.style.backgroundColor = employee.status_color || "white";
+                row.style.visibility = "visible"; // Ensure row is visible by default
                 row.title = employee.status;
 
                 // 🛈 Первая колонка
@@ -110,6 +111,12 @@ function updateTables(employeesData, filterCounts) {
     });
 
     applySearchFilters();
+    
+    // Re-apply global search if active
+    let globalSearchInput = document.getElementById("global-search-input");
+    if (globalSearchInput && globalSearchInput.value.trim()) {
+        globalEmployeeSearch();
+    }
 }
 
 function sortCrewTable(table, columnIndex, order) {
@@ -236,6 +243,7 @@ function updateCrewZones(crewData) {
             tr.title = emp.status;
             tr.classList.add("target");
             tr.style.backgroundColor = emp.status_color || "white";
+            tr.style.visibility = "visible"; // Ensure row is visible by default
 
             let crwbTd = document.createElement("td");
             crwbTd.classList.add("edit-crwb");
@@ -497,6 +505,12 @@ function updateCrewZones(crewData) {
         }
     });
     enableCrewZoneSorting();
+    
+    // Re-apply global search if active
+    let globalSearchInput = document.getElementById("global-search-input");
+    if (globalSearchInput && globalSearchInput.value.trim()) {
+        globalEmployeeSearch();
+    }
 }
 
 
@@ -510,6 +524,147 @@ function applySearchFilters() {
             row.style.display = text.includes(query) ? "" : "none";
         });
     });
+}
+
+// Global employee search with highlighting
+function globalEmployeeSearch() {
+    let searchInput = document.getElementById("global-search-input");
+    if (!searchInput) return;
+
+    let query = searchInput.value.trim();
+    let resultsCount = document.getElementById("search-results-count");
+    let totalMatches = 0;
+
+    // Remove all previous highlights
+    if (typeof Mark !== 'undefined') {
+        // Remove from crew tables only (we don't search in employee tables)
+        document.querySelectorAll(".crew-table tbody").forEach(tbody => {
+            let marker = new Mark(tbody);
+            marker.unmark();
+        });
+    }
+
+    // Remove highlight classes from rows and make all visible (only in crew tables)
+    document.querySelectorAll(".crew-table tbody tr").forEach(row => {
+        row.classList.remove("search-match-highlight");
+        // row.style.visibility = "visible";
+        row.style.opacity = "1"; // Reset opacity when clearing search
+    });
+
+    // Get containers
+    let tablesContainer = document.querySelector(".tables-container");
+    let resizeGrip = document.querySelector(".resize-grip");
+    let crewContainer = document.querySelector(".crew-container");
+
+    if (query === "") {
+        // Reset: show all rows and clear highlights
+        if (resultsCount) resultsCount.textContent = "";
+        
+        // Show tables-container
+        if (tablesContainer) {
+            tablesContainer.style.display = "";
+        }
+        if (resizeGrip) {
+            resizeGrip.style.display = "";
+        }
+        
+        // Show all crew-zones, make all rows visible, and remove search-active class
+        if (crewContainer) {
+            document.querySelectorAll(".crew-zone").forEach(zone => {
+                zone.style.display = "";
+                zone.classList.remove("search-active");
+                // Make all rows in this zone visible
+                zone.querySelectorAll("tbody tr").forEach(row => {
+                    // row.style.visibility = "visible";
+                    row.style.opacity = "1"; // Reset opacity when clearing search
+                });
+            });
+        }
+        
+        return;
+    }
+
+    // Hide tables-container when search is active
+    if (tablesContainer) {
+        tablesContainer.style.display = "none";
+    }
+    if (resizeGrip) {
+        resizeGrip.style.display = "none";
+    }
+
+    // Add search-active class to reset transforms
+    if (crewContainer) {
+        document.querySelectorAll(".crew-zone").forEach(zone => {
+            zone.classList.add("search-active");
+        });
+    }
+
+    let queryLower = query.toLowerCase();
+    let foundRows = [];
+
+    // Search ONLY in crew tables (.crew-zone) - we don't search in .tables-container
+    // Track which crew zones have matches
+    let crewZonesWithMatches = new Set();
+    
+    document.querySelectorAll(".crew-table tbody tr").forEach(row => {
+        let rowText = row.innerText.toLowerCase();
+        let matches = rowText.includes(queryLower);
+        
+        if (matches) {
+            // row.style.visibility = "visible";
+            row.style.opacity = "1"; // Reset opacity for visible rows
+            row.classList.add("search-match-highlight");
+            foundRows.push(row);
+            totalMatches++;
+
+            // Track which crew zone this row belongs to
+            let crewZone = row.closest(".crew-zone");
+            if (crewZone) {
+                crewZonesWithMatches.add(crewZone);
+            }
+
+            // Highlight matches in the entire row (all cells, not just name)
+            if (typeof Mark !== 'undefined') {
+                let marker = new Mark(row);
+                marker.mark(query, {
+                    element: 'mark',
+                    className: 'employee-name-highlight',
+                    separateWordSearch: false,
+                    diacritics: false,
+                    caseSensitive: false,
+                    acrossElements: true // Allow highlighting across multiple cells/elements
+                });
+            }
+        } else {
+            // row.style.visibility = "hidden";
+            row.style.opacity = "0.14"; // Alternative: use opacity instead of visibility
+        }
+    });
+
+    // Hide crew zones that don't have any matches
+    if (crewContainer) {
+        document.querySelectorAll(".crew-zone").forEach(zone => {
+            if (crewZonesWithMatches.has(zone)) {
+                zone.style.display = "";
+            } else {
+                zone.style.display = "none";
+            }
+        });
+    }
+
+    // Update results count
+    if (resultsCount) {
+        if (totalMatches > 0) {
+            resultsCount.textContent = `Found: ${totalMatches}`;
+        } else {
+            resultsCount.textContent = "No matches";
+        }
+    }
+
+    // Scroll to first match if any
+    if (foundRows.length > 0) {
+        foundRows[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 }
 
 function removeEmployeeFromCrew(employeeId) {
@@ -813,6 +968,19 @@ grp.jQuery(document).ready(function () {
     document.querySelectorAll(".table-search").forEach(input => {
         input.addEventListener("input", applySearchFilters);
     });
+
+    // Global employee search
+    let globalSearchInput = document.getElementById("global-search-input");
+    if (globalSearchInput) {
+        globalSearchInput.addEventListener("input", globalEmployeeSearch);
+        // Also trigger on Enter key
+        globalSearchInput.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                globalEmployeeSearch();
+            }
+        });
+    }
 
 
     document.addEventListener("dragstart", function () {

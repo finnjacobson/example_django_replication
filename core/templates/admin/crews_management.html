@@ -11,6 +11,7 @@
     <script src="{% static 'spinner/js/spinner.js' %}"></script>
 
     <link rel="stylesheet" href="{% static 'crews_management/crews_management.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/mark.js/dist/mark.min.js"></script>
     <script src="{% static 'crews_management/crews_management.js' %}"></script>
     <script src="{% static 'crews_management/crews_modal.js' %}"></script>
     <script src="{% static 'crews_management/right_click_crews.js' %}"></script>
@@ -507,6 +508,10 @@
     </div>
     <div id="page-content" style="display: none;">
         {#    <div id="open-advanced-settings">Settings..</div>#}
+        <div id="global-employee-search" style="position: fixed; top: 63px; left: 20px; z-index: 1000; background: white; padding: 4px 8px; border-radius: 5px; box-shadow: 2px 2px 10px rgba(0,0,0,0.2);">
+            <input type="text" id="global-search-input" placeholder="🔍 Search employee by name..." style="padding: 6px 12px; font-size: 14px; border: 1px solid #ddd; border-radius: 4px; min-width: 300px;">
+            <span id="search-results-count" style="margin-left: 10px; color: #576d8c; font-weight: bold;"></span>
+        </div>
         <div class="crew-container">
             {% for crew in crews %}
                 <div id="{{ crew.name }}_{{ crew.id }}" class="crew-zone{% if crew.dispatch_status %} {{ crew.dispatch_status|cut:" " }}{% endif %}" data-crew-id="{{ crew.id }}" data-x="0" data-y="0"
