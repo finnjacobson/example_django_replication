@@ -195,6 +195,13 @@ class HelpTicket(models.Model):
         blank=True,
         related_name="tickets_as_truck",
     )
+    equipment = models.ForeignKey(
+        "dispatch.Equipment",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tickets_as_equipment",
+    )
 
     created_by = models.ForeignKey(
         "company.Employees",

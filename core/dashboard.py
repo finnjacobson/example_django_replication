@@ -313,7 +313,7 @@ class CustomIndexDashboard(Dashboard):
                             "dispatch.models.Dispatch.Phone",
                             "dispatch.models.Dispatch.Radio",
                             "dispatch.models.Dispatch.Saw",
-                            "dispatch.models.Dispatch.Nomex",
+                            # "dispatch.models.Dispatch.Nomex",
                             # "dispatch.models.VehicleCheckout.VehicleCheckout",
                             "dispatch.models.Equipment.Factory",
                             # "dispatch.models.Equipment.Equipment",
@@ -347,7 +347,7 @@ class CustomIndexDashboard(Dashboard):
                                 "external": True,
                             },
                             {
-                                "title": _("Needs maintenance"),
+                                "title": _("Action Required"),
                                 "url": reverse("needs_maintenance"),
                                 "external": True,
                             },

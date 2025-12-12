@@ -42,6 +42,7 @@ class AttachedToFilter(admin.SimpleListFilter):
             ("radio", "Radio"),
             ("phone", "Phone"),
             ("truck", "Truck"),
+            ("equipment", "Equipment"),
             ("none", "No attachment"),
         ]
 
@@ -63,6 +64,8 @@ class AttachedToFilter(admin.SimpleListFilter):
             return queryset.filter(phone__isnull=False)
         if v == "truck":
             return queryset.filter(truck__isnull=False)
+        if v == "equipment":
+            return queryset.filter(equipment__isnull=False)
         if v == "none":
             return queryset.filter(
                 employees__isnull=True,
@@ -73,6 +76,7 @@ class AttachedToFilter(admin.SimpleListFilter):
                 radio__isnull=True,
                 phone__isnull=True,
                 truck__isnull=True,
+                equipment__isnull=True,
             )
         return queryset
 
@@ -329,6 +333,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "radio",
         "phone",
         "truck",
+        "equipment",
         "created_by",
         "created_for",
         "assigned_to",
@@ -349,6 +354,7 @@ class HelpTicketAdmin(FlexListAdmin):
     #     "radio",
     #     "phone",
     #     "truck",
+    #     "equipment",
     #     "created_by",
     #     "created_for",
     #     "assigned_to",
@@ -387,6 +393,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "radio",
         "phone",
         "truck",
+        "equipment",
         "status",
         "priority",
         "created_for",
@@ -423,6 +430,7 @@ class HelpTicketAdmin(FlexListAdmin):
         "radio",
         "phone",
         "truck",
+        "equipment",
         "status",
         "priority",
         "created_for",
@@ -479,6 +487,7 @@ class HelpTicketAdmin(FlexListAdmin):
                 "radio",
                 "phone",
                 "truck",
+                "equipment",
                 "priority",
                 "created_for",
                 "assigned_to",

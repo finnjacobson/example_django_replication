@@ -8,7 +8,8 @@
         "saw",
         "radio",
         "phone",
-        "truck"
+        "truck",
+        "equipment",
     ]; // Form ALLOWED_ATTACHMENT_FIELDS
     const FORM = "form#helpticket_form, form";
 

@@ -29,7 +29,7 @@ class NomexAdmin(FlexListAdmin):
         "condition",
         "equipment_group",
         "status",
-        "needs_maintenance",
+        # "needs_maintenance",
         "notes",
     )
     list_editable = (
@@ -39,7 +39,7 @@ class NomexAdmin(FlexListAdmin):
         "serial_number",
         "condition",
         "status",
-        "needs_maintenance",
+        # "needs_maintenance",
         # "notes",
     )
     ordering = ("-updated_at",)
@@ -51,7 +51,7 @@ class NomexAdmin(FlexListAdmin):
         "serial_number",
         "condition",
         "status",
-        "needs_maintenance",
+        # "needs_maintenance",
         "notes",
         "updated_at",
     )
@@ -59,7 +59,7 @@ class NomexAdmin(FlexListAdmin):
         "updated_at",
     )
 
-    list_filter = ("equipment_group", "needs_maintenance", "status",)
+    list_filter = ("equipment_group", "status",)
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)

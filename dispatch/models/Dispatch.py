@@ -361,8 +361,8 @@ class Nomex(models.Model):
             parts.append(str(self.size))
         if self.condition:
             parts.append(str(self.condition))
-        if self.needs_maintenance:
-            parts.append("Needs maintenance")
+        # if self.needs_maintenance:
+        #     parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -411,8 +411,8 @@ class Saw(models.Model):
         #     parts.append(str(self.condition))
         if self.serial_number:
             parts.append(str(self.serial_number))
-        if self.needs_maintenance:
-            parts.append("Needs maintenance")
+        # if self.needs_maintenance:
+        #     parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -465,8 +465,8 @@ class Radio(models.Model):
             parts.append(str(self.condition))
         if self.make:
             parts.append(str(self.make))
-        if self.needs_maintenance:
-            parts.append("Needs maintenance")
+        # if self.needs_maintenance:
+        #     parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -528,8 +528,8 @@ class Phone(models.Model):
             parts.append(str(self.condition))
         if self.make:
             parts.append(str(self.make))
-        if self.needs_maintenance:
-            parts.append("Needs maintenance")
+        # if self.needs_maintenance:
+        #     parts.append("Needs maintenance")
         return ", ".join(parts)
 
 
@@ -677,6 +677,6 @@ class Truck(models.Model):
             parts.append(str(self.year))
         if self.make:
             parts.append(str(self.make))
-        if self.needs_maintenance:
-            parts.append("Needs maintenance")
+        # if self.needs_maintenance:
+        #     parts.append("Needs maintenance")
         return ", ".join(parts)
