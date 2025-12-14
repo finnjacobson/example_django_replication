@@ -74,6 +74,11 @@ from .PaychexPaycheckAdmin import PaychexPaycheckAdmin  # noqa: F401
 from .TaskAdmin import TaskAdmin, CategoryAdmin  # noqa: F401
 from .EmployeesStudentsAdmin import EmployeesStudentsAdmin  # noqa: F401
 from .EquipmentAdmin import EquipmentAdmin  # noqa: F401
+from .InspectionAdmin import InspectionAdmin, InspectionTypeAdmin  # noqa: F401
+
+# Unregister Value model from admin (not useful for direct editing)
+from eav.models import Value
+admin.site.unregister(Value)
 
 
 class GlobalMediaMixin:

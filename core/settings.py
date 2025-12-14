@@ -147,6 +147,7 @@ INSTALLED_APPS = [
     "import_export",
     "treebeard",
     "webpush",
+    "eav",
 ]
 
 # if DEBUG and find_spec("django_extensions"):
@@ -417,3 +418,6 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 MEDIA_ROOT = BASE_DIR / "uploaded_documents"
 MEDIA_URL = "/uploaded_documents/"
+
+# EAV2 Settings
+EAV2_PRIMARY_KEY_FIELD = "django.db.models.IntegerField"

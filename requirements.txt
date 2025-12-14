@@ -22,6 +22,7 @@ defusedxml==0.7.1
 diff-match-patch==20241021
 Django==5.2.5
 django-admin-flexlist==1.0.4
+django-eav2==1.8.1
 django-admin-rangefilter==0.13.3
 django-ajax-datatable==4.5.0
 django-appconf==1.1.0

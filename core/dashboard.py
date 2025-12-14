@@ -359,6 +359,48 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(
             modules.Group(
+                title=mark_safe(
+                    format_html(
+                        '{} <a href="{}" style="font-size: 0.9em; color: #999; float: right;"> _new</a>',
+                        _("Inspection"),
+                        reverse("admin:dispatch_inspectiontype_changelist"),
+                    )
+                ),
+                column=2,
+                collapsible=False,
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=(
+                            "dispatch.models.Inspection.Inspection",
+                            # "dispatch.models.Inspection.InspectionType",
+                        ),
+                    ),
+                    modules.LinkList(
+                        _(""),
+                        children=[
+                            {
+                                "title": _("EAV Settings"),
+                                "url": reverse("admin:app_list", args=["eav"]),
+                                "external": True,
+                            },
+                        ],
+                    ),
+                    # modules.ModelList(
+                    #     "Settings",
+                    #     models=(
+                    #         "eav.models.attribute.Attribute",
+                    #         "eav.models.value.Value",
+                    #         "eav.models.enum_group.EnumGroup",
+                    #         "eav.models.enum_value.EnumValue",
+                    #     ),
+                    # ),
+                ],
+            )
+        )
+
+        self.children.append(
+            modules.Group(
                 title=_("Tickets"),
                 column=2,
                 collapsible=False,
