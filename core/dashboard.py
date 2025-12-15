@@ -235,6 +235,26 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(
             modules.Group(
+                title=_("Axes"),
+                column=1,
+                collapsible=True,
+                css_classes=("collapse closed grp-closed g-d-12",),
+                children=[
+                    modules.ModelList(
+                        "",
+                        models=(
+                            # "axes.models.AccessAttempt",
+                            # "axes.models.AccessLog",
+                            # "axes.models.AccessFailureLog",
+                            "axes.*",
+                        ),
+                    ),
+                ],
+            )
+        )
+
+        self.children.append(
+            modules.Group(
                 title=_("Dispatch"),
                 column=2,
                 collapsible=False,
