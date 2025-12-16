@@ -389,7 +389,7 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
             "contacts_prop__visibility",
             "sync_updated_at",
             "updated_at",
-            "test",
+            # "test",
             "created_in_exchange",
             "employees__type",
             "assigned_to_tickets",

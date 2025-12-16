@@ -27,3 +27,8 @@
 - Only make code changes when user explicitly requests them
 - If user asks "is this correct?" or "should I do this?" - provide analysis and recommendations, but do NOT implement changes
 
+## Code Style & Formatting
+- Follow PEP 8 style guide for Python code
+- Use 4 spaces for indentation (no tabs)
+- Maximum line length: 120 characters (prefer 100 when possible)
+- Use double quotes for strings (consistent with Django conventions)
