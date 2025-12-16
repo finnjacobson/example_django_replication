@@ -739,6 +739,17 @@ def get_order_employees_related(employees_qs, order_column_name, order_dir):
 @method_decorator(staff_member_required, name="dispatch")
 class EmployeesTableView(View):
     def get(self, request, *args, **kwargs):
+
+        # for key in [
+        #     "grouped_fields_for_relations",
+        #     "employees_table_editable_fields",
+        #     "all_filterable_fields_info",
+        #     "employees_table_not_editable_fields",
+        #     "grouped_fields",
+        #     "value_suggestions",
+        # ]:
+        #     cache.delete(key)
+
         query_string = urlencode(list(request.GET.lists()), doseq=True)
         f_name = request.GET.get("f_name", None)
         url = reverse("employees_table_data")
