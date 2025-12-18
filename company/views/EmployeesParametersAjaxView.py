@@ -23,7 +23,6 @@ from django.db.models import (
     Q,
     Case,
     When,
-    FloatField,
     CharField,
     TextField,
     DateField,
@@ -32,6 +31,7 @@ from django.db.models import (
     BooleanField,
     DecimalField,
     FileField,
+    FloatField,
 )
 
 from company.models import (
@@ -94,7 +94,6 @@ def get_value_suggestions():
     return value_suggestions
 
 
-# 3
 def get_relations_params():
     # добавление в колонки
     add = [
@@ -145,7 +144,7 @@ def get_cached_grouped_fields_for_relations():
             "Passport",
             "SocialSecurityNumber",
             "MedicalCard",
-            "Student",
+            # "Student",  # Enabled for custom handling
             "Dispatch",
             "Nomex",
             "Saw",
@@ -153,7 +152,7 @@ def get_cached_grouped_fields_for_relations():
             "Truck",
             "Phone",
             "Crew",
-            "FireRun",
+            # "FireRun",  # Enabled for custom handling
             "CrewTimeReport",
             "Evaluation",
             "DayOnFire",
@@ -242,7 +241,7 @@ def get_cached_grouped_fields_for_relations():
         #             "app": "company",
         #         })
 
-        # Custom handle TrainingType
+        # Custom handle TrainingType for Student
         type_fields = [
             ("training_class__date", "date"),
             ("test_score", "str"),
@@ -267,15 +266,39 @@ def get_cached_grouped_fields_for_relations():
                     }
                 )
 
+        # Custom handle FireRun - add fire_run_entries fields to grouped
+        # FireRun fields will be automatically included via get_all_filterable_fields_info
+        # This ensures FireRun appears in filters similar to Student
+
         cache.set(cache_key, grouped, timeout=60 * 60 * 2)
 
     return grouped
 
 
-# 2
 def get_cached_grouped_fields():
     fields = get_all_filterable_fields_info(Employees, max_depth=5)
     grouped_raw = group_rel_fields_by_prefix(fields)
+    
+    # Add count fields for one-to-many relations (e.g., student_entries__matches_count)
+    # These fields allow filtering by count of matching records
+    for prefix in list(grouped_raw.keys()):
+        # Check if this is a one-to-many relation (has entries suffix or is a reverse relation)
+        if prefix.endswith("_entries") or prefix in ["student_entries", "fire_run_entries", "crew_entries"]:
+            count_field = {
+                "prefix": prefix,
+                "prefix_trans": trans(prefix),
+                "field": "matches_count",
+                "field_trans": trans("matches_count"),
+                "type": "str",  # For numeric filtering
+                "full": f"{prefix}__matches_count",
+                "name": prefix.replace("_entries", "").replace("_", " ").title(),
+                "name_full": f"{prefix}__matches_count",
+                "name_full_trans": f"{trans(prefix)} {trans('matches_count')}",
+                "model": "Employees",
+                "app": "company",
+            }
+            grouped_raw[prefix].append(count_field)
+    
     grouped = {
         key: sorted(value_list, key=lambda x: x["field_trans"])
         for key, value_list in sorted(grouped_raw.items())
@@ -313,7 +336,6 @@ def group_rel_fields_by_prefix(rel_fields):
     return dict(grouped)
 
 
-# 1
 def get_all_filterable_fields_info(root_model, max_depth=5):
     cache_key = "all_filterable_fields_info"
     # cache.delete(cache_key)
@@ -377,7 +399,7 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
             "current_assigned_entries",
             # "CurrentAssigned",
             "crew_entries",
-            "fire_run_entries",
+            # "fire_run_entries",  # Enabled for filtering (like student_entries)
             "task_book_entries",
             "__contracts",
             "contracts_as",
@@ -516,7 +538,6 @@ def parse_or_filter_groups(request_items):
     return result, group_logic_map
 
 
-# 3
 def get_relations_rows(employee, field=None):
     # вывод для внешнего вида в таблицу
     from zoneinfo import ZoneInfo
@@ -601,7 +622,6 @@ def get_relations_rows(employee, field=None):
     return result
 
 
-# 3
 def get_employees_all_prefetch_related():
     employees_qs = Employees.objects.prefetch_related(
         Prefetch(
@@ -765,14 +785,15 @@ class EmployeesTableView(View):
             # localStorage.setItem('panelOpen', 'false');\"
             # style=\"background-image: none;\">Employees</a></li>")
             # Construct a breadcrumb navigation with filter name if filter is applied
-            title = format_html(
-                '<li><a href="/admin/company/employees/" '
-                "onclick=\"document.getElementById('filter-panel').classList.remove('open'); "
-                "localStorage.setItem('panelOpen', 'false');\">Employees</a></li>"
-                "<li>{}</li>",
-                f_name,
-            )
+            # title = format_html(
+            #     '<li><a href="/admin/company/employees/" '
+            #     "onclick=\"document.getElementById('filter-panel').classList.remove('open'); "
+            #     "localStorage.setItem('panelOpen', 'false');\">Employees</a></li>"
+            #     "<li>{}</li>",
+            #     f_name,
+            # )
             # title = f", filter: {f_name}"
+            title = f_name
 
             # Тут отключил колонки для сохраненных фильтров
             # saved_filter = Saved_Filter.objects.filter(name=f_name).first()
@@ -975,7 +996,7 @@ class EmployeesTableData(View):
                     employees_qs = employees_qs.order_by(*order_fields)
 
             else:
-                print("order_by", "-updated_at")
+                # print("order_by", "-updated_at")
                 employees_qs = get_employees_all_prefetch_related()
                 employees_qs = employees_qs.order_by("-updated_at")
 
@@ -992,195 +1013,97 @@ class EmployeesTableData(View):
 
             relations_params, relations_params_trans = get_relations_params()
             if column_filters:
-                print("column_filters", column_filters)
                 search_filters = Q()
                 all_columns = ["File As"] + all_params + relations_params
-
                 relation_map = get_relation_param_to_annotation()
 
                 for col_index, filter_value in column_filters.items():
                     filter_value = (filter_value or "").strip()
-                    if col_index < len(all_columns):
-                        column_name = all_columns[col_index]
-                        print("search_by", column_name)
+                    if col_index >= len(all_columns):
+                        continue
+                    column_name = all_columns[col_index]
+                    print("search_by", column_name)
 
-                        if column_name in [
-                            "File As",
-                            "Fire Crew",
-                            "Created",
-                            "Last modified name",
-                            "Modified time in exc",
-                            "Created in exc",
-                            "Updated",
-                        ]:
-                            if column_name == "Updated":
-                                employees_qs = employees_qs.annotate(
-                                    updated_at_str=Cast(
-                                        "updated_at", output_field=CharField()
-                                    )
-                                )
-                                search_filters &= Q(
-                                    updated_at_str__icontains=filter_value
-                                )
-                            elif column_name == "Created":
-                                employees_qs = employees_qs.annotate(
-                                    created_at_str=Cast(
-                                        "created_at", output_field=CharField()
-                                    )
-                                )
-                                search_filters &= Q(
-                                    created_at_str__icontains=filter_value
-                                )
-                            elif column_name == "Last modified name":
-                                search_filters &= Q(
-                                    last_modified_name__icontains=filter_value
-                                )
-                            elif column_name == "Modified time in exc":
-                                employees_qs = employees_qs.annotate(
-                                    last_modified_time_str=Cast(
-                                        "created_at", output_field=CharField()
-                                    )
-                                )
-                                search_filters &= Q(
-                                    last_modified_time_str__icontains=filter_value
-                                )
-                            elif column_name == "Created in exc":
-                                employees_qs = employees_qs.annotate(
-                                    datetime_created_str=Cast(
-                                        "datetime_created", output_field=CharField()
-                                    )
-                                )
-                                search_filters &= Q(
-                                    datetime_created_str__icontains=filter_value
-                                )
-                            elif column_name == "Fire Crew":
-                                employees_qs = employees_qs.annotate(
-                                    fire_crew_str=Cast(
-                                        "fire_crew__name", output_field=CharField()
-                                    )
-                                )
-                                search_filters &= Q(
-                                    fire_crew_str__icontains=filter_value
-                                )
-                            elif column_name == "File As":
-
-                                # filter_value — строка поиска, employees_qs — твой queryset
-                                tokens = [
-                                    t.strip()
-                                    for t in re.split(r"[,\s]+", filter_value)
-                                    if t.strip()
-                                ]
-                                # опционально фильтруем слишком короткие токены
-                                tokens = [t for t in tokens if len(t) >= 2]
-
-                                if tokens:
-                                    from company.models import Employees_Parameters
-
-                                    props = ["surname", "given_name", "middle_name"]
-
-                                    # для каждого токена: либо сотрудник найден в таблице параметров,
-                                    # либо совпадение по email
-                                    for token in tokens:
-                                        sub = Employees_Parameters.objects.filter(
-                                            contacts_prop__property_name__in=props,
-                                            value__icontains=token,
-                                        ).values("employee_id")
-                                        search_filters &= Q(pk__in=sub)
-                                else:
-                                    # если строка пустая/невалидная — не добавляем фильтр
-                                    pass
-
-                                # если есть запятая или пробел — включаем склейку "Фамилия, Имя Отчество"
-                                # if re.search(r"[,\s]", filter_value):
-                                #     surname_sq = Employees_Parameters.objects.filter(
-                                #         employee=OuterRef("pk"),
-                                #         contacts_prop__property_name="surname",
-                                #     ).values("value")[:1]
-                                #     given_sq = Employees_Parameters.objects.filter(
-                                #         employee=OuterRef("pk"),
-                                #         contacts_prop__property_name="given_name",
-                                #     ).values("value")[:1]
-                                #     middle_sq = Employees_Parameters.objects.filter(
-                                #         employee=OuterRef("pk"),
-                                #         contacts_prop__property_name="middle_name",
-                                #     ).values("value")[:1]
-                                #
-                                #     # аннотируем один раз и фильтруем по file_as_db
-                                #     employees_qs = employees_qs.annotate(
-                                #         surname_db=Subquery(surname_sq),
-                                #         given_db=Subquery(given_sq),
-                                #         middle_db=Subquery(middle_sq),
-                                #     ).annotate(
-                                #         file_as_db=Case(
-                                #             When(
-                                #                 surname_db__isnull=False,
-                                #                 then=Concat(
-                                #                     F("surname_db"), Value(", "),
-                                #                     Coalesce(F("given_db"), Value("")),
-                                #                     Value(" "),
-                                #                     Coalesce(F("middle_db"), Value("")),
-                                #                     output_field=CharField(),
-                                #                 )
-                                #             ),
-                                #             default=Concat(
-                                #                 Coalesce(F("given_db"), Value("")),
-                                #                 Value(" "),
-                                #                 Coalesce(F("middle_db"), Value("")),
-                                #                 output_field=CharField(),
-                                #             ),
-                                #             output_field=CharField(),
-                                #         )
-                                #     )
-                                #
-                                #     search_filters &= Q(file_as_db__icontains=filter_value)
-                                #
-                                # else:
-                                #     # быстрый путь: один JOIN вместо трёх (через __in)
-                                #     search_filters &= Q(
-                                #         employees_parameters_entries__contacts_prop__property_name__in=
-                                # ["surname", "given_name", "middle_name"],
-                                #         employees_parameters_entries__value__icontains=filter_value,
-                                #     )
-                            else:
-                                search_filters &= Q(
-                                    **{f"{column_name}__icontains": filter_value}
-                                )
-
-                        # Поиск по связанным таблицам
-                        elif column_name in relation_map:
-                            alias, annotation = relation_map[column_name]
-                            if alias and annotation:
-                                employees_qs = employees_qs.annotate(
-                                    **{alias: annotation}
-                                )
-                                search_filters &= Q(
-                                    **{f"{alias}__icontains": filter_value}
-                                )
-                        # Поиск по таблице с параметрами
-                        elif column_name in ("tags", "tags__name"):
-                            search_filters &= Q(tags__name__icontains=filter_value)
-                        else:
-                            search_filters &= Q(
-                                employees_parameters_entries__contacts_prop__property_name=column_name,
-                                employees_parameters_entries__value__icontains=filter_value,
+                    if column_name in [
+                        "File As",
+                        "Fire Crew",
+                        "Created",
+                        "Last modified name",
+                        "Modified time in exc",
+                        "Created in exc",
+                        "Updated",
+                    ]:
+                        if column_name == "Updated":
+                            employees_qs = employees_qs.annotate(
+                                updated_at_str=Cast("updated_at", output_field=CharField())
                             )
+                            search_filters &= Q(updated_at_str__icontains=filter_value)
+                        elif column_name == "Created":
+                            employees_qs = employees_qs.annotate(
+                                created_at_str=Cast("created_at", output_field=CharField())
+                            )
+                            search_filters &= Q(created_at_str__icontains=filter_value)
+                        elif column_name == "Last modified name":
+                            search_filters &= Q(last_modified_name__icontains=filter_value)
+                        elif column_name == "Modified time in exc":
+                            employees_qs = employees_qs.annotate(
+                                last_modified_time_str=Cast("created_at", output_field=CharField())
+                            )
+                            search_filters &= Q(last_modified_time_str__icontains=filter_value)
+                        elif column_name == "Created in exc":
+                            employees_qs = employees_qs.annotate(
+                                datetime_created_str=Cast("datetime_created", output_field=CharField())
+                            )
+                            search_filters &= Q(datetime_created_str__icontains=filter_value)
+                        elif column_name == "Fire Crew":
+                            employees_qs = employees_qs.annotate(
+                                fire_crew_str=Cast("fire_crew__name", output_field=CharField())
+                            )
+                            search_filters &= Q(fire_crew_str__icontains=filter_value)
+                        elif column_name == "File As":
+                            # Search by surname, given_name, middle_name
+                            tokens = [
+                                t.strip() for t in re.split(r"[,\s]+", filter_value)
+                                if t.strip() and len(t.strip()) >= 2
+                            ]
+                            if tokens:
+                                from company.models import Employees_Parameters
+                                props = ["surname", "given_name", "middle_name"]
+                                for token in tokens:
+                                    sub = Employees_Parameters.objects.filter(
+                                        contacts_prop__property_name__in=props,
+                                        value__icontains=token,
+                                    ).values("employee_id")
+                                    search_filters &= Q(pk__in=sub)
+                    # Search by related tables
+                    elif column_name in relation_map:
+                        alias, annotation = relation_map[column_name]
+                        if alias and annotation:
+                            employees_qs = employees_qs.annotate(**{alias: annotation})
+                            search_filters &= Q(**{f"{alias}__icontains": filter_value})
+                    # Search by tags
+                    elif column_name in ("tags", "tags__name"):
+                        search_filters &= Q(tags__name__icontains=filter_value)
+                    # Search by parameters table
+                    else:
+                        search_filters &= Q(
+                            employees_parameters_entries__contacts_prop__property_name=column_name,
+                            employees_parameters_entries__value__icontains=filter_value,
+                        )
 
                 employees_qs = employees_qs.filter(search_filters)
 
-            # Custom filters
-            # Фильтрация по указанному полю
+            # Custom filters (includes count filters handling)
             employees_qs = apply_all_filters_with_or(
                 employees_qs, or_filter_groups, group_logic_map
             )
 
-            if request.GET.get("get_sql_query"):
-                # reset_queries()
-                # list(employees_qs)
-                # sql = connection.queries[-1]["sql"]
-                sql = str(employees_qs.query)
-                from django.http import HttpResponse
+            relations_params, relations_params_trans = get_relations_params()
+            all_columns = ["File As"] + all_params + relations_params
 
-                return HttpResponse(sql, content_type="text/plain")
+            if request.GET.get("get_sql_query"):
+                from django.http import HttpResponse
+                return HttpResponse(str(employees_qs.query), content_type="text/plain")
 
             total_records = Employees.objects.count()
             filtered_records = employees_qs.count()
@@ -1188,8 +1111,6 @@ class EmployeesTableData(View):
 
             data = []
             for employee in employees_qs:
-                # заменяем это, чтобы видеть value_file в таблице
-                # param_dict = {p.contacts_prop.property_name: p.value for p in employee.parameters}
                 param_dict = {}
                 for p in employee.parameters:
                     name = p.contacts_prop.property_name
@@ -1235,32 +1156,17 @@ class EmployeesTableData(View):
 
                 for param in all_params:
                     if param == "students":
+                        url = reverse(
+                            f"admin:{ContactsExchange._meta.app_label}_{ContactsExchange._meta.model_name}_change",
+                            args=[employee.id],
+                        )
                         row[param] = format_html(
-                            "<a href='{}?inline=students' \
-                                class='js-inline-modal' data-fragment='#student_entries-group'>edit</a>",
-                            reverse(
-                                "admin:%s_%s_change"
-                                % (
-                                    ContactsExchange._meta.app_label,
-                                    ContactsExchange._meta.model_name,
-                                ),
-                                args=[employee.id],
-                            ),
+                            "<a href='{}?inline=students' "
+                            "class='js-inline-modal' data-fragment='#student_entries-group'>edit</a>",
+                            url,
                         )
                     else:
                         row[param] = param_dict.get(param, "")
-
-                # relations_rows = get_relations_rows(employee)
-                # row.update(relations_rows)
-
-                # ___
-                # для отключения relations таблиц
-                # Ты можешь просто закомментировать или убрать это, чтобы не дёргало кучу getattr()
-                # по пустому FIELD_MAPPER.
-                # relations_rows = get_relations_rows(employee, field=None)
-                # filtered_relations = {k: v for k, v in relations_rows.items() if k in all_params}
-                # row.update(filtered_relations)
-                # ---
 
                 data.append(row)
 
@@ -1270,7 +1176,7 @@ class EmployeesTableData(View):
                 "recordsTotal": total_records,
                 "recordsFiltered": filtered_records,
                 "data": data,
-                "not_editable_fields": ["id", "File As"] + relations_params,
+                "not_editable_fields": ["id", "File As", "students"] + relations_params,
             }
 
             return JsonResponse(response)
@@ -1285,7 +1191,7 @@ def get_not_editable_fields():
     fields = cache.get(cache_key)
 
     if fields is None:
-        not_editable = ["id", "File As"]
+        not_editable = ["id", "File As", "students"]
 
         relations_params, _ = get_relations_params()
         not_editable += relations_params
@@ -1316,8 +1222,7 @@ def get_editable_fields():
     return fields
 
 
-# есть аналогичный метод.. Проверить с ним.. Один удалить ...
-@csrf_exempt  # Отключает CSRF для тестов (можно передавать CSRF-токен в `POST`)
+@csrf_exempt
 def update_employee_parameter(request):
     if request.method != "POST":
         return JsonResponse(
