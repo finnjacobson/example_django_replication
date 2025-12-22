@@ -144,6 +144,7 @@ INSTALLED_APPS = [
     "pwa_vehicle",
     "pwa_crwb",
     "pwa_notifications",
+    "automations",
     "import_export",
     "treebeard",
     "webpush",

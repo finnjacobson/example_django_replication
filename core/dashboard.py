@@ -686,6 +686,18 @@ class CustomIndexDashboard(Dashboard):
                         },
                     ],
                 )
+            ),
+            self.children.append(
+                modules.ModelList(
+                    _("Automation"),
+                    column=3,
+                    collapsible=True,
+                    css_classes=("collapse closed grp-closed g-d-12",),
+                    models=(
+                        "automations.models.Automation",
+                        "automations.models.AutomationLog",
+                    ),
+                )
             )
 
         self.children.append(
