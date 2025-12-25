@@ -30,6 +30,7 @@ from dispatch.models.Dispatch import (
     Nomex,
 )
 from dispatch.models.Equipment import Equipment
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class DispatchForm(forms.ModelForm):
@@ -176,7 +177,7 @@ class CrewInline(admin.TabularInline):
 
 
 @admin.register(Dispatch)
-class DispatchAdmin(FlexListAdmin):
+class DispatchAdmin(PDFGenerateMixin, FlexListAdmin):
     @admin.display(description="Crew")
     def crew_link(self, obj):
         crew_obj = obj.crew or obj.crew_archived
@@ -776,7 +777,7 @@ class EquipmentGroupForm(forms.ModelForm):
 
 
 @admin.register(Equipment_group)
-class EquipmentGroupAdmin(FlexListAdmin):
+class EquipmentGroupAdmin(PDFGenerateMixin, FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

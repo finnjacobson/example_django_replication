@@ -1,11 +1,9 @@
 from django.contrib import admin
 from django.urls import reverse
-# from django.template.loader import render_to_string
-# from django.urls import reverse
 from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
-
 from paychex.models import CompanyWorkers, Paycheck
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 # Inline для чеков на странице CompanyWorkers
@@ -44,7 +42,7 @@ class PaycheckInline(admin.TabularInline):
 
 
 @admin.register(CompanyWorkers)
-class PaychexCompanyWorkersAdmin(FlexListAdmin):
+class PaychexCompanyWorkersAdmin(PDFGenerateMixin, FlexListAdmin):
     def has_add_permission(self, request):
         return False
 

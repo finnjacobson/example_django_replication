@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django_admin_flexlist import FlexListAdmin
-
 from core.models.TaskToggle import Task_Toggle
 
 

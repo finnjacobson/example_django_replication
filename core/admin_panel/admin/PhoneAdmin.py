@@ -11,6 +11,7 @@ from core.models.Task import Category
 from core.models import Mqtt_Log
 from core.services.MqttScansService import MqttScansService
 from dispatch.models.Dispatch import Phone
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class HelpTicketInline(admin.TabularInline):
@@ -80,7 +81,7 @@ def beacon_visits_block_for_admin(self, obj, request):
 
 
 @admin.register(Phone)
-class PhoneAdmin(FlexListAdmin):
+class PhoneAdmin(PDFGenerateMixin, FlexListAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("equipment_group")

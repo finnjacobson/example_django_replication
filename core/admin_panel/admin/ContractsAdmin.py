@@ -7,6 +7,7 @@ from django.utils.html import format_html, format_html_join
 from django_admin_flexlist import FlexListAdmin
 
 from dispatch.models import Contracts, Dispatch
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class DispatchInline(admin.TabularInline):
@@ -94,7 +95,7 @@ class DispatchInline(admin.TabularInline):
 
 
 @admin.register(Contracts)
-class ContractsAdmin(FlexListAdmin, DALFModelAdmin):
+class ContractsAdmin(PDFGenerateMixin, FlexListAdmin, DALFModelAdmin):
     # form = ContractsForm
 
     # def has_add_permission(self, request):

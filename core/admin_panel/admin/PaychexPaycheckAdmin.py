@@ -1,6 +1,6 @@
 from django.contrib import admin
-
 from paychex.models import Paycheck, PaycheckComponent
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 # Inline для компонентов (на странице Paycheck)
@@ -26,7 +26,7 @@ class PaycheckComponentInline(admin.TabularInline):
 
 # Админ для Paycheck — чтобы можно было открыть чек и увидеть компоненты
 @admin.register(Paycheck)
-class PaychexPaycheckAdmin(admin.ModelAdmin):
+class PaychexPaycheckAdmin(PDFGenerateMixin, admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 

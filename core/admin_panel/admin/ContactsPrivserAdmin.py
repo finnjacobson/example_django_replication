@@ -43,7 +43,8 @@ class ContactsPrivserAdmin(FlexListAdmin):
 
     # def execute_link(self, obj):
     #     return format_html(
-    #         '<a class="button" style="background: var(--delete-button-bg);" href="/create/request/to/privser/{}">Create</a>',
+    #         '<a class="button" style="background: var(--delete-button-bg);" href="/create/request/to/privser/{}">
+    # Create</a>',
     #         obj.id
     #     )
     # execute_link.short_description = "Create"
@@ -56,8 +57,12 @@ class ContactsPrivserAdmin(FlexListAdmin):
     @admin.display(description="Refresh from Privser")
     def refresh_link_privser(self, obj):
         return format_html(
-            '<a class="button" style="background: var(--button-bg);" href="/admin/update/contact/from/privser/{}">Force PULL All</a>',
-            obj.id
+            (
+                '<a class="button" style="background: var(--button-bg);" '
+                'href="/admin/update/contact/from/privser/{}">'
+                'Force PULL All</a>'
+            ),
+            obj.id,
         )
 
     # @admin.display(description="Email")

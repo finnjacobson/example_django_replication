@@ -6,6 +6,7 @@ from django.utils.http import urlencode
 from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import Crew, FireRun, CrewTimeReport, Evaluation
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class FireRunInline(admin.TabularInline):
@@ -44,8 +45,16 @@ class FireRunInline(admin.TabularInline):
 
     @admin.display(description="Updated At")
     def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        url = reverse(
+            "admin:%s_%s_change"
+            % (instance._meta.app_label, instance._meta.model_name),
+            args=[instance.id],
+        )
+        return format_html(
+            '<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>',
+            url,
+            instance.updated_at.strftime("%m/%d/%Y %H:%M"),
+        )
 
 
 class CrewTimeReportInline(admin.TabularInline):
@@ -68,8 +77,16 @@ class CrewTimeReportInline(admin.TabularInline):
 
     @admin.display(description="Updated At")
     def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        url = reverse(
+            "admin:%s_%s_change"
+            % (instance._meta.app_label, instance._meta.model_name),
+            args=[instance.id],
+        )
+        return format_html(
+            '<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>',
+            url,
+            instance.updated_at.strftime("%m/%d/%Y %H:%M"),
+        )
 
 
 class EvaluationInline(admin.TabularInline):
@@ -94,12 +111,20 @@ class EvaluationInline(admin.TabularInline):
 
     @admin.display(description="Updated At")
     def updated_at_link(self, instance):
-        url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-        return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
+        url = reverse(
+            "admin:%s_%s_change"
+            % (instance._meta.app_label, instance._meta.model_name),
+            args=[instance.id],
+        )
+        return format_html(
+            '<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>',
+            url,
+            instance.updated_at.strftime("%m/%d/%Y %H:%M"),
+        )
 
 
 @admin.register(Crew)
-class CrewAdmin(FlexListAdmin, DALFModelAdmin):
+class CrewAdmin(PDFGenerateMixin, FlexListAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

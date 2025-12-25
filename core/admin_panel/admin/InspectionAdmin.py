@@ -7,6 +7,7 @@ from eav.admin import BaseEntityAdmin
 from eav.forms import BaseDynamicEntityForm
 from eav.models import Attribute, Value
 from dispatch.models.Inspection import Inspection, InspectionType, InspectionRelatedItem
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class InspectionTypeForm(ModelForm):
@@ -45,7 +46,7 @@ class InspectionTypeForm(ModelForm):
 
 
 @admin.register(InspectionType)
-class InspectionTypeAdmin(FlexListAdmin):
+class InspectionTypeAdmin(PDFGenerateMixin, FlexListAdmin):
     """Admin for InspectionType"""
 
     form = InspectionTypeForm
@@ -118,7 +119,7 @@ class InspectionRelatedItemInline(admin.TabularInline):
 
 
 @admin.register(Inspection)
-class InspectionAdmin(BaseEntityAdmin, FlexListAdmin):
+class InspectionAdmin(PDFGenerateMixin, BaseEntityAdmin, FlexListAdmin):
     """Admin for Inspection with EAV support"""
 
     form = InspectionForm

@@ -8,6 +8,7 @@ from dispatch.models.Dispatch import Truck
 from dispatch.models.VehicleCheckout import VehicleCheckout
 from core.models.HelpTicket import HelpTicket
 from core.models.Task import Category
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class VehicleCheckoutInline(admin.TabularInline):
@@ -90,7 +91,7 @@ class HelpTicketInline(admin.TabularInline):
 
 
 @admin.register(Truck)
-class TruckAdmin(FlexListAdmin):
+class TruckAdmin(PDFGenerateMixin, FlexListAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("equipment_group")

@@ -2,6 +2,7 @@ from django.contrib import admin
 from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import Course, TrainingClass
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class TrainingClassInline(admin.TabularInline):
@@ -9,8 +10,15 @@ class TrainingClassInline(admin.TabularInline):
     model = TrainingClass
 
     # def edit_link(self, instance):
-    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
-    #     return format_html('<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>', url, instance.date.strftime("%m/%d/%Y"))
+    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label,
+    # instance._meta.model_name),
+    # args=[instance.id]
+    # )
+    #     return format_html(
+    # '<a href="{}" target="_blank" rel="noreferrer noopener">{}</a>',
+    # url,
+    # instance.date.strftime("%m/%d/%Y")
+    # )
     #
     # edit_link.short_description = "class"
 
@@ -39,7 +47,9 @@ class TrainingClassInline(admin.TabularInline):
     ordering = ("date",)
 
     # def updated_at_link(self, instance):
-    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label,
+    # instance._meta.model_name),
+    # args=[instance.id])
     #     return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
     #
     # updated_at_link.short_description = "Updated At"
@@ -50,7 +60,7 @@ class TrainingClassInline(admin.TabularInline):
 
 
 @admin.register(Course)
-class CourseAdmin(FlexListAdmin):
+class CourseAdmin(PDFGenerateMixin, FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

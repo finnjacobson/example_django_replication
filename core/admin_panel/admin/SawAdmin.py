@@ -7,6 +7,7 @@ from django_admin_flexlist import FlexListAdmin
 from core.models.HelpTicket import HelpTicket
 from core.models.Task import Category
 from dispatch.models.Dispatch import Saw
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class HelpTicketInline(admin.TabularInline):
@@ -57,7 +58,7 @@ class HelpTicketInline(admin.TabularInline):
 
 
 @admin.register(Saw)
-class SawAdmin(FlexListAdmin):
+class SawAdmin(PDFGenerateMixin, FlexListAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("equipment_group")

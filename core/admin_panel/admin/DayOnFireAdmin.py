@@ -6,13 +6,13 @@ from django_admin_flexlist import FlexListAdmin
 from import_export.admin import ExportActionModelAdmin
 
 from company.models.Employees import DayOnFire
-
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 from decimal import Decimal, ROUND_HALF_UP
 from django.utils import timezone
 
 
 @admin.register(DayOnFire)
-class DayOnFireAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
+class DayOnFireAdmin(PDFGenerateMixin, FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

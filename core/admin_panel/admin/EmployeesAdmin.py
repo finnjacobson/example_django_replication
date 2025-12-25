@@ -42,6 +42,7 @@ from core.models.admin_config import ConfigurableInlineMixin
 from core.resolve_param_behavior import resolve_param_behavior
 from exchange.models import Contacts_Prop
 from paychex.models import Paycheck
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 SPECIAL_USERS_SET = {u.strip().lower() for u in settings.SPECIAL_USERS}
 
@@ -1275,7 +1276,7 @@ class TagsThroughInline(admin.TabularInline):
 
 
 @admin.register(Employees)
-class EmployeesAdmin(FlexListAdmin):
+class EmployeesAdmin(PDFGenerateMixin, FlexListAdmin):
     # autocomplete_fields = ("tags",)  # удобный многовалентный селектор в форме
     # filter_horizontal = ("tags",)  # удобный многовалентный селектор в форме
     form = EmployeesAdminForm

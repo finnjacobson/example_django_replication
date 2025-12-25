@@ -2,8 +2,9 @@ from django.contrib import admin
 from datetime import timedelta
 from django.utils.timezone import now
 from django_admin_flexlist import FlexListAdmin
-
 from company.models.Employees import CompanyManifest
+from pdf_plugin.admin_mixin import PDFGenerateMixin
+
 
 class Last12MonthsFilter(admin.SimpleListFilter):
     title = "Last 12 months"
@@ -20,8 +21,9 @@ class Last12MonthsFilter(admin.SimpleListFilter):
             return queryset.filter(date__gte=twelve_months_ago)
         return queryset
 
+
 @admin.register(CompanyManifest)
-class ManifestAdmin(FlexListAdmin):
+class ManifestAdmin(PDFGenerateMixin, FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

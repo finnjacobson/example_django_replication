@@ -3,8 +3,8 @@ from datetime import datetime
 from django.contrib import admin
 from django.db.models import Q
 from django_admin_flexlist import FlexListAdmin
-
 from company.models.Employees import TrainingClass, Student
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class StudentInline(admin.TabularInline):
@@ -37,14 +37,15 @@ class StudentInline(admin.TabularInline):
     ordering = ("-updated_at",)
 
     # def updated_at_link(self, instance):
-    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name), args=[instance.id])
+    #     url = reverse("admin:%s_%s_change" % (instance._meta.app_label, instance._meta.model_name),
+    #  args=[instance.id])
     #     return format_html('<a href="{}">{}</a>', url, instance.updated_at.strftime('%m/%d/%Y %H:%M'))
     #
     # updated_at_link.short_description = "Updated At"
 
 
 @admin.register(TrainingClass)
-class TrainingClassAdmin(FlexListAdmin):
+class TrainingClassAdmin(PDFGenerateMixin, FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):

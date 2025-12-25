@@ -1,12 +1,12 @@
 from django.contrib import admin
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django_admin_flexlist import FlexListAdmin
-
 from dispatch.models.Dispatch import Nomex
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 @admin.register(Nomex)
-class NomexAdmin(FlexListAdmin):
+class NomexAdmin(PDFGenerateMixin, FlexListAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("equipment_group")

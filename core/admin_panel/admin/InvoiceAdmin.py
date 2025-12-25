@@ -3,19 +3,18 @@ from django.contrib import admin
 from django.contrib.admin.views.main import ChangeList
 from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
-
 from dispatch.models import Invoice
-
 from decimal import Decimal
 from django.db.models import Sum
 from django.template.response import TemplateResponse
-
 from dispatch.models.Invoice import Status
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 PAID_STATUSES = (Status.PAID,)
 
+
 @admin.register(Invoice)
-class InvoiceAdmin(FlexListAdmin, DALFModelAdmin):
+class InvoiceAdmin(PDFGenerateMixin, FlexListAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -147,7 +146,9 @@ class InvoiceAdmin(FlexListAdmin, DALFModelAdmin):
     #     if hasattr(response, "context_data") and response.context_data and "cl" in response.context_data:
     #         qs = response.context_data["cl"].queryset
     #         paid_total = qs.filter(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
-    #         not_paid_total = qs.exclude(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
+    #         not_paid_total = qs
+    # .exclude(status__in=PAID_STATUSES)
+    # .aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
     #         response.context_data["summary_paid_total"] = paid_total
     #         response.context_data["summary_not_paid_total"] = not_paid_total
     #
@@ -167,8 +168,12 @@ class InvoiceAdmin(FlexListAdmin, DALFModelAdmin):
 
                 # здесь же можно класть твои суммы, раз уже знаем что это changelist
                 qs = cl.queryset
-                paid_total = qs.filter(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
-                not_paid_total = qs.exclude(status__in=PAID_STATUSES).aggregate(s=Sum("invoice_amount"))["s"] or Decimal("0")
+                paid_total = qs.filter(status__in=PAID_STATUSES).aggregate(
+                    s=Sum("invoice_amount")
+                )["s"] or Decimal("0")
+                not_paid_total = qs.exclude(status__in=PAID_STATUSES).aggregate(
+                    s=Sum("invoice_amount")
+                )["s"] or Decimal("0")
                 resp.context_data["summary_paid_total"] = f"{paid_total:,.2f}"
                 resp.context_data["summary_not_paid_total"] = f"{not_paid_total:,.2f}"
 

@@ -13,6 +13,7 @@ from django_admin_flexlist import FlexListAdmin
 from company.models import DayOnFire
 from dispatch.models.Dispatch import DispatchInvoicesProxy
 from dispatch.models import Invoice
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class HasInvoicesFilter(admin.SimpleListFilter):
@@ -32,7 +33,7 @@ class HasInvoicesFilter(admin.SimpleListFilter):
 
 
 @admin.register(DispatchInvoicesProxy)
-class DispatchInvoicesAdmin(FlexListAdmin):
+class DispatchInvoicesAdmin(PDFGenerateMixin, FlexListAdmin):
     def has_add_permission(self, request):
         return False
 
@@ -96,7 +97,7 @@ class DispatchInvoicesAdmin(FlexListAdmin):
                       ).order_by("-updated_at")
                   )
               )
-              # .annotate(_inv_cnt=Count("invoices_entries", distinct=True))  # CHANGED: for count sorting/filtering
+            # .annotate(_inv_cnt=Count("invoices_entries", distinct=True))  # CHANGED: for count sorting/filtering
         )
 
         zero_decimal = Value(0, output_field=DecimalField(max_digits=12, decimal_places=2))
@@ -275,10 +276,17 @@ class DispatchInvoicesAdmin(FlexListAdmin):
 
         list_html = format_html_join(
             "",
-            "<li style='margin:2px 0'><strong>{}:</strong> DOF=<strong>{}</strong> &nbsp; Estimated=<strong>{}</strong> &nbsp; diff=<strong>{}</strong></li>",
-            rows
+            (
+                "<li style='margin:2px 0'>"
+                "<strong>{}:</strong> DOF=<strong>{}</strong> &nbsp; "
+                "Estimated=<strong>{}</strong> &nbsp; diff=<strong>{}</strong></li>"
+            ),
+            rows,
         )
-        return format_html("<ul style='margin:0; padding-left:18px'>{}</ul>", list_html)
+        return format_html(
+            "<ul style='margin:0; padding-left:18px'>{}</ul>",
+            list_html
+        )
 
     @admin.display(description="Dispatch")
     def dispatch_title(self, obj):

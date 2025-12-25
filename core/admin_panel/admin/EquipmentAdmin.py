@@ -14,6 +14,7 @@ from dispatch.models.Equipment import (
     PARAMETER_FIELDS,
 )
 from dispatch.models.Dispatch import Equipment_group
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class HelpTicketInline(admin.TabularInline):
@@ -94,7 +95,7 @@ class EquipmentTypeForm(ModelForm):
 
 
 @admin.register(EquipmentType)
-class EquipmentTypeAdmin(FlexListAdmin):
+class EquipmentTypeAdmin(PDFGenerateMixin, FlexListAdmin):
     form = EquipmentTypeForm
     list_display = ["name", "equipment_count"]
     search_fields = ["name", "description"]
@@ -211,7 +212,7 @@ class DynamicEquipmentForm(ModelForm):
 
 
 @admin.register(Equipment)
-class EquipmentAdmin(FlexListAdmin):
+class EquipmentAdmin(PDFGenerateMixin, FlexListAdmin):
     form = DynamicEquipmentForm
 
     search_fields = ["name", "serial_number", "notes"]

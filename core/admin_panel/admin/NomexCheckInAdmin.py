@@ -1,10 +1,11 @@
 from django.contrib import admin
 from django_admin_flexlist import FlexListAdmin
-
 from company.models.Employees import NomexCheckIn
+from pdf_plugin.admin_mixin import PDFGenerateMixin
+
 
 @admin.register(NomexCheckIn)
-class NomexCheckInAdmin(FlexListAdmin):
+class NomexCheckInAdmin(PDFGenerateMixin, FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -33,8 +34,10 @@ class NomexCheckInAdmin(FlexListAdmin):
         "date",
         "pants_serial_number",
         "shirt_serial_number",
-        ("updated_at",
-        "modified_by",)
+        (
+            "updated_at",
+            "modified_by",
+        ),
     )
     readonly_fields = (
         "updated_at",

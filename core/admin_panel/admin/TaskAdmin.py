@@ -5,8 +5,8 @@ from django.db.models.functions import Coalesce
 from django.utils.html import format_html
 from treebeard.admin import TreeAdmin
 from treebeard.forms import movenodeform_factory
-
 from core.models import Task, Category, HelpTicket
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class TaskInline(admin.TabularInline):
@@ -137,7 +137,7 @@ class TaskStatusFilter(admin.SimpleListFilter):
 
 
 @admin.register(Task)
-class TaskAdmin(admin.ModelAdmin):
+class TaskAdmin(PDFGenerateMixin, admin.ModelAdmin):
     list_per_page = 50
     form = TaskForm
 
@@ -216,19 +216,19 @@ class CategoryAdmin(TreeAdmin):
         # Подзапросы, которые возвращают количество записей для категории
         task_subq = (
             Task.objects
-                .filter(category=OuterRef("pk"))
-                .order_by()
-                .values("category")
-                .annotate(c=Count("pk"))
-                .values("c")
+            .filter(category=OuterRef("pk"))
+            .order_by()
+            .values("category")
+            .annotate(c=Count("pk"))
+            .values("c")
         )
         help_subq = (
             HelpTicket.objects
-                .filter(category=OuterRef("pk"))
-                .order_by()
-                .values("category")
-                .annotate(c=Count("pk"))
-                .values("c")
+            .filter(category=OuterRef("pk"))
+            .order_by()
+            .values("category")
+            .annotate(c=Count("pk"))
+            .values("c")
         )
 
         qs = qs.annotate(
@@ -241,8 +241,8 @@ class CategoryAdmin(TreeAdmin):
         return qs
 
     def indented_name_with_count(self, obj):
-        tasks_cnt = getattr(obj, "tasks_count", 0) or 0
-        help_cnt = getattr(obj, "help_count", 0) or 0
+        # tasks_cnt = getattr(obj, "tasks_count", 0) or 0
+        # help_cnt = getattr(obj, "help_count", 0) or 0
         total_count = getattr(obj, "total_count", 0) or 0
         return format_html(
             '<span class="category-name depth-{}">{}</span> <span style="color:#666">({})</span>',

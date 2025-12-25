@@ -2,18 +2,15 @@ from dalf.admin import DALFModelAdmin, DALFRelatedFieldAjax
 from django.contrib import admin
 from django.contrib.admin.views.main import ChangeList
 from django.template.response import TemplateResponse
-# from django.urls import reverse
-# from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
-
 from import_export.admin import ExportActionModelAdmin
 from import_export import resources, fields
 from import_export.formats import base_formats
 from more_admin_filters import MultiSelectDropdownFilter
 from rangefilter.filters import DateRangeFilter
-
 from company.models.Employees import FireRun, DayOnFire
 from dispatch.models import Dispatch
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class DispatchStatusFilter(admin.SimpleListFilter):
@@ -250,7 +247,7 @@ class DayOnFireInline(admin.TabularInline):
 
 
 @admin.register(FireRun)
-class FireRunAdmin(FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
+class FireRunAdmin(PDFGenerateMixin, FlexListAdmin, ExportActionModelAdmin, DALFModelAdmin):
     def changelist_view(self, request, extra_context=None):
         resp = super().changelist_view(request, extra_context=extra_context)
 

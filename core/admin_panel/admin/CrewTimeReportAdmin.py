@@ -1,11 +1,8 @@
 from dalf.admin import DALFRelatedFieldAjax, DALFModelAdmin
 from django.contrib import admin
 from django_admin_flexlist import FlexListAdmin
-
-# from django.urls import reverse
-# from django.utils.html import format_html
-
 from company.models.Employees import CrewTimeReport, DayOnFire
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class DayOnFireInline(admin.TabularInline):
@@ -31,8 +28,9 @@ class DayOnFireInline(admin.TabularInline):
     can_delete = True
     ordering = ("-id",)
 
+
 @admin.register(CrewTimeReport)
-class CrewTimeReportAdmin(FlexListAdmin, DALFModelAdmin):
+class CrewTimeReportAdmin(PDFGenerateMixin, FlexListAdmin, DALFModelAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -64,8 +62,7 @@ class CrewTimeReportAdmin(FlexListAdmin, DALFModelAdmin):
         "hotline_in_remarks",
         "document",
         "document_preview",
-        ("updated_at",
-        "modified_by"),
+        ("updated_at", "modified_by"),
     )
     readonly_fields = (
         "updated_at",

@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.http import HttpResponseRedirect, HttpResponse
 from django_admin_flexlist import FlexListAdmin
-from company.models.Employees import *
+from company.models.Employees import Student, ContactsExchange
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 # сюда подставляем копию из Employee
@@ -49,7 +50,7 @@ class StudentInline(admin.TabularInline):
 
 
 @admin.register(ContactsExchange)
-class EmployeesStudentsAdmin(FlexListAdmin):
+class EmployeesStudentsAdmin(PDFGenerateMixin, FlexListAdmin):
     inlines = (StudentInline,)
     list_per_page = 1
     search_fields = ()

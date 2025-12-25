@@ -7,10 +7,10 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django_admin_flexlist import FlexListAdmin
 from more_admin_filters import MultiSelectDropdownFilter
-
 from company.models import Employees
 from core.admin_panel.admin.TaskAdmin import CategoryTreeFilter
 from core.models import Category, HelpTicket
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class HelpTicketChildrenInline(admin.TabularInline):
@@ -298,7 +298,7 @@ class HelpTicketForm(forms.ModelForm):
 
 
 @admin.register(HelpTicket)
-class HelpTicketAdmin(FlexListAdmin):
+class HelpTicketAdmin(PDFGenerateMixin, FlexListAdmin):
     form = HelpTicketForm
     list_per_page = 100
 

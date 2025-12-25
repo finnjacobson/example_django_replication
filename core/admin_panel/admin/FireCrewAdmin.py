@@ -10,6 +10,7 @@ from django_admin_flexlist import FlexListAdmin
 
 from company.models.Employees import FireCrew, FireCrewHistory
 from dispatch.models import Dispatch
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 class FireCrewHistoryInline(admin.TabularInline):
@@ -39,7 +40,7 @@ class FireCrewHistoryInline(admin.TabularInline):
 
 
 @admin.register(FireCrew)
-class FireCrewAdmin(FlexListAdmin):
+class FireCrewAdmin(PDFGenerateMixin, FlexListAdmin):
     # def has_add_permission(self, request):
     #     return False
     # def has_delete_permission(self, request, obj=None):
@@ -102,10 +103,9 @@ class FireCrewAdmin(FlexListAdmin):
 
     @admin.display(description="Employee Emails")
     def employee_list(self, obj):
-        # return ", ".join(obj.employees.values_list("email", flat=True))
         return format_html(
             "<ul style='margin: 0; padding-left: 1.2em; list-style-type: none;'>{}</ul>",
-            format_html_join("", "<li>{}</li>", ((str(i),) for i in obj.employees.values_list("email", flat=True)))
+            format_html_join("", "<li>{}</li>", ((str(i.get_param_value("Email")),) for i in obj.employees.all()))
         )
 
     @admin.display(description="Employees in this crew")
@@ -113,9 +113,11 @@ class FireCrewAdmin(FlexListAdmin):
         employees = obj.employees.all()
         if not employees:
             return "No employees assigned"
-
         employee_links = [
-            f'<a href="/admin/company/employees/{employee.id}/change/" target="_blank" rel="noreferrer noopener">{employee.email}</a>'
+            (
+                f'<a href="/admin/company/employees/{employee.id}/change/" '
+                f'target="_blank" rel="noreferrer noopener">{employee.get_param_value("Email")}</a>'
+            )
             for employee in employees
         ]
         return mark_safe("<br>".join(employee_links))

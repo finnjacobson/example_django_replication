@@ -2,10 +2,11 @@ from django.contrib import admin
 from django_admin_flexlist import FlexListAdmin
 
 from company.models.BankTransaction import BankTransaction
+from pdf_plugin.admin_mixin import PDFGenerateMixin
 
 
 @admin.register(BankTransaction)
-class BankTransactionAdmin(FlexListAdmin):
+class BankTransactionAdmin(PDFGenerateMixin, FlexListAdmin):
     list_per_page = 100
     search_fields = (
         "bank_number",
