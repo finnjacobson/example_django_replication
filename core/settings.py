@@ -149,6 +149,7 @@ INSTALLED_APPS = [
     "treebeard",
     "webpush",
     "eav",
+    "pdf_plugin",
 ]
 
 # if DEBUG and find_spec("django_extensions"):

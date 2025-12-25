@@ -702,6 +702,20 @@ class CustomIndexDashboard(Dashboard):
 
         self.children.append(
             modules.ModelList(
+                _("PDF Plugin"),
+                column=3,
+                collapsible=True,
+                css_classes=("collapse closed grp-closed g-d-12",),
+                models=(
+                    "pdf_plugin.models.PDFTemplate",
+                    "pdf_plugin.models.PDFFieldMap",
+                    "pdf_plugin.models.PDFRenderLog",
+                ),
+            )
+        )
+
+        self.children.append(
+            modules.ModelList(
                 _("Documentation"),
                 column=3,
                 collapsible=True,

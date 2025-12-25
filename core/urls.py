@@ -485,6 +485,7 @@ urlpatterns = [
         admin.site.admin_view(employees_status_view),
         name="employees_status",
     ),
+    path("admin/pdf-plugin/", include("pdf_plugin.urls_admin")),
     path("admin/", admin.site.urls),
     path("", include("frontend.urls")),
     path("pwa/", include("pwa_vehicle.urls")),
