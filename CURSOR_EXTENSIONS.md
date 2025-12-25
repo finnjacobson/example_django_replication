@@ -232,11 +232,3 @@ cursor --install-extension jbro.vscode-default-keybindings
   }
 }
 ```
-
-
-
-
-
-
-
-
