@@ -74,7 +74,13 @@ class CompanyWorkers(models.Model):
     status_effective_date = models.DateField("Status Effective Date", null=True, blank=True)
     raw_json = models.JSONField(null=True, blank=True)
 
-    employees = models.ForeignKey("company.Employees", on_delete=models.CASCADE, null=True, blank=True, related_name="company_workers_as_employees")
+    employees = models.ForeignKey(
+        "company.Employees",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="company_workers_as_employees",
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

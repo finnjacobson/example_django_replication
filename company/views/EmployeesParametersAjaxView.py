@@ -278,7 +278,7 @@ def get_cached_grouped_fields_for_relations():
 def get_cached_grouped_fields():
     fields = get_all_filterable_fields_info(Employees, max_depth=5)
     grouped_raw = group_rel_fields_by_prefix(fields)
-    
+
     # Add count fields for one-to-many relations (e.g., student_entries__matches_count)
     # These fields allow filtering by count of matching records
     for prefix in list(grouped_raw.keys()):
@@ -298,7 +298,7 @@ def get_cached_grouped_fields():
                 "app": "company",
             }
             grouped_raw[prefix].append(count_field)
-    
+
     grouped = {
         key: sorted(value_list, key=lambda x: x["field_trans"])
         for key, value_list in sorted(grouped_raw.items())
@@ -415,7 +415,7 @@ def get_all_filterable_fields_info(root_model, max_depth=5):
             "created_in_exchange",
             "employees__type",
             "assigned_to_tickets",
-            "company_workers_as_employees",
+            # "company_workers_as_employees",
             "created_for_tickets",
             "created_tickets",
             "punch_event_set",

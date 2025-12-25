@@ -18,6 +18,10 @@ F_L = {
     "employees_parameters_entries__contacts_prop__property_name": "property_name ",
     "test_score": "Score",
     "updated_at": "updated at",
+    "company_workers_as_employees": "Company Workers",
+    "fire_crew": "FireCrew",
+    "fire_run_entries": "FireRun",
+    "fire_run_entries_as_crwb": "FireRun_CRWB",
 }
 
 
