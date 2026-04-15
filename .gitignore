@@ -15,6 +15,7 @@ crontab
 .idea
 .vscode/
 .env.*
+!.env.example
 media/
 staticfiles/
 __pycache__/
@@ -24,3 +25,12 @@ uploaded_documents/
 cache/
 server/
 node_modules/
+
+# Large DB dumps / archives — never commit these
+*.sql
+*.sql.gz
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+

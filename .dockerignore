@@ -24,3 +24,14 @@ node_modules/
 .pycharm_tmp
 .uploaded_documents
 uploaded_documents
+
+# Large DB dumps / archives — don't bake these into the image
+*.sql
+*.sql.gz
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# Dev-only docker files; production uses ./Dockerfile and ./docker-compose.yml
+docker/
